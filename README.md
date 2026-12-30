@@ -1,5 +1,5 @@
 # Nora
 
-Application familiale de Jeremy : histoires, documents, menus, courses, budget, agenda, ingenierie.
+Application familiale de Jeremy : histoires, documents, menus, courses, budget, agenda, ingénierie.
 
-Code seul, aucune donnee personnelle. Les donnees restent sur l appareil de chaque utilisateur.
+Publication Nora : application familiale, histoires audio dans audio/.
