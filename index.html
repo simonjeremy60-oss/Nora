@@ -477,9 +477,9 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
   --alert-bg:#fdecec;--alert-ink:#9b2c2c;--radius2:18px;margin-top:14px}
 @media(prefers-color-scheme:dark){.eco{--alert-bg:#3a2326;--alert-ink:#ff9d8f}}
 .eco .num{font-variant-numeric:tabular-nums}
-.eco-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:4px 2px 10px}
-.eco-tabs::-webkit-scrollbar{display:none}
-.eco-tabs button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--surface);border-radius:999px;padding:10px 12px;font-weight:650;box-shadow:var(--shadow);min-height:44px;color:var(--dim)}
+.eco-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 2px 10px}
+.eco-tabs button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--surface);border-radius:18px;padding:9px 4px;font-weight:650;font-size:14px;box-shadow:var(--shadow);min-height:56px;color:var(--dim)}
+@media(min-width:640px){.eco-tabs button{flex-direction:row;gap:7px;border-radius:999px;padding:10px 12px;font-size:16px;min-height:48px}}
 .eco-tabs button svg{width:19px;height:19px}
 .eco-tabs button[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
 .eco .banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:var(--radius2);padding:14px 16px;margin-bottom:16px}
@@ -5547,6 +5547,18 @@ function chargesInMonth(y,m){
   }).slice().sort(function(a,b){
     return chargeDateInMonth(a,y,m)-chargeDateInMonth(b,y,m); });
 }
+/* Charges à durée limitée terminées avant le mois regardé (ex. télé,
+   dernière mensualité le 2 février : terminée en mars/avril, 0 €).
+   Sans cette fonction, projectionHTML plantait et l'onglet Charges
+   restait bloqué sur l'Accueil — le bug signalé par Jeremy. */
+function chargeChangesInMonth(y,m){
+  var first=new Date(y,m,1), floor=new Date(y-1,m,1);
+  var ended=state.charges.filter(function(c){
+    var last=parseISO(c.endDate);
+    return accountById(c.accountId) && last && last<first && last>=floor;
+  }).slice().sort(function(a,b){ return parseISO(a.endDate)-parseISO(b.endDate); });
+  return {ended:ended};
+}
 function ponctuellesHTML(){
   var manual=oneOffsInMonth(viewYear,viewMonth);
   var cal=calendarEventsInMonth(viewYear,viewMonth);
@@ -5756,7 +5768,6 @@ function accountAlerts(scenario){
 /* ---------- Navigation ---------- */
 var TABS=[
   {id:"accueil",label:"Accueil",pip:"#2bb3a3",icon:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'},
-  {id:"soldes",label:"Soldes",pip:"#2f7fc4",icon:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>'},
   {id:"charges",label:"Charges",pip:"#5ea8e0",icon:'<path d="M5 4h14v16l-2.3-1.6L14.4 20l-2.4-1.6L9.6 20l-2.3-1.6L5 20z"/><path d="M9 9h6M9 13h6"/>'},
   {id:"projets",label:"Projets",pip:"#e56ba1",icon:'<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/>'},
   {id:"reglages",label:"Réglages",pip:"#7c6bd9",icon:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'}
@@ -5842,7 +5853,7 @@ function viewAccueil(){
     h+='<div class="ok-card"><strong>Tout va bien.</strong></div>';
   }
   h+=giftRemindersHTML();
-  h+=startPointHTML(true);
+  h+=startPointHTML();
   h+=ponctuellesHTML();
   return h;
 }
@@ -5877,11 +5888,10 @@ function secondOpRowHTML(op, disabled, secondD){
       ' aria-label="Supprimer cette opération">✕</button></div>';
 }
 
-/* Éditeur du point de départ, partagé entre l'Accueil (là où Jeremy
-   vérifie et modifie à chaque visite) et l'onglet Soldes : même solde
-   de départ, mêmes en-cours carte, une seule vérité. Sur l'Accueil,
-   la version est courte ; dans Soldes, le jour de prélèvement s'ajoute. */
-function deferredEditorHTML(a,card,home){
+/* Tes comptes, en bas de l'Accueil : solde actuel et en-cours carte,
+   là où Jeremy vérifie et modifie à chaque visite. Le jour de
+   prélèvement de la carte se règle dans Charges → Carte → Modifier. */
+function deferredEditorHTML(a,card){
   if(!card){
     return '<div class="deferred"><h4>Carte à débit différé</h4>'+
       '<button class="btn block" type="button" data-add-card="'+a.id+'">+ Ajouter une carte à débit différé</button></div>';
@@ -5910,14 +5920,9 @@ function deferredEditorHTML(a,card,home){
       '<strong class="num" data-ops-total="'+card.id+'">'+
       fmtC(cardSecondOps(card).length?cardSecondOpsTotal(card):card.secondAmount||0)+
       '</strong></p></div>';
-  if(!home){
-    h+='<div style="height:10px"></div>'+
-      '<label class="field" style="margin:0"><span>Jour de prélèvement chaque mois</span>'+
-      '<input type="number" inputmode="numeric" min="1" max="31" data-card-day="'+card.id+'" value="'+card.debitDay+'"></label>';
-  }
   return h+'</div>';
 }
-function accountEditorHTML(a,home){
+function accountEditorHTML(a){
   var card=activeCards(a.id)[0];
   var h='<section class="card tint-'+(a.tint||"mint")+'">'+
     '<label class="field" style="margin:0"><span>'+esc(a.name)+
@@ -5928,23 +5933,17 @@ function accountEditorHTML(a,home){
   if(balanceIsStale(a)){
     h+='<p class="verify-note">À revérifier : recopie le solde actuel de ta banque.</p>';
   }
-  h+=deferredEditorHTML(a,card,home);
+  h+=deferredEditorHTML(a,card);
   return h+'</section>';
 }
-function startPointHTML(home){
+function startPointHTML(){
   var h='<section class="budget-section tint-mint start-point" aria-label="Tes comptes">'+
     '<h3 class="section"><span class="dot" style="background:var(--mint)"></span>Tes comptes</h3>'+
     '<div class="grid cols2">';
-  state.accounts.forEach(function(a){ h+=accountEditorHTML(a,home); });
+  state.accounts.forEach(function(a){ h+=accountEditorHTML(a); });
   h+='</div><div style="height:16px"></div>'+
      '<button class="btn primary block" id="save-balances" type="button">Enregistrer</button></section>';
   return h;
-}
-
-/* ---------- Écran Soldes ---------- */
-function viewSoldes(){
-  if(!state.accounts.length) return emptyState();
-  return '<h2 class="screen">Soldes</h2>'+startPointHTML(false);
 }
 
 /* ---------- Mensualités du mois : à venir / déjà passées ---------- */
@@ -6121,16 +6120,41 @@ function itemCard(title, detail, amountLabel, editAttr, id){
 }
 function viewCharges(){
   if(!state.accounts.length) return emptyState();
-  var h='<h2 class="screen">Charges &amp; revenus</h2><p class="sub">Aujourd’hui : <strong>'+fmtDateLong(today0())+'</strong>. '+
-    'Chaque bloc dit s’il est en lecture ou en saisie : tu sais où tu dois rentrer quelque chose.</p>'+monthNavHTML();
-  h+=dateProjectionHTML();
-  h+='<section class="budget-section tint-lav">'+projectionHTML()+'</section>';
-  h+='<section class="budget-section tint-rose">'+ponctuellesHTML()+'</section>';
-  h+='<section class="budget-section tint-sky">'+mensualitesHTML()+'</section>';
+  /* Tes charges en premier, dès l'ouverture de l'onglet : avant, l'écran
+     commençait par la même projection que l'Accueil et les charges
+     saisies étaient tout en bas, invisibles. Flèches de mois gardées. */
+  var h='<h2 class="screen">Charges &amp; revenus</h2>'+monthNavHTML();
+
+  h+='<section class="budget-section tint-sky" style="margin-top:6px">'+
+     '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Tes charges'+
+     '<span class="section-kind">Saisie</span></h3>';
+  if(state.charges.length){
+    var totalCharges=chargesInMonth(viewYear,viewMonth).reduce(function(sum,c){
+      return sum+Math.abs(c.amount); },0);
+    h+='<div class="grid cols2">';
+    state.charges.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(c){
+      var last=parseISO(c.endDate), first=parseISO(c.startDate);
+      var status=!accountById(c.accountId)
+          ? " · compte à resélectionner (Modifier), pas comptée"
+        : !monthlyActiveInMonth(c.day,viewYear,viewMonth,c.startDate,c.endDate)
+          ? (last && last<new Date(viewYear,viewMonth,1)
+              ? " · terminée, plus déduite en "+monthLabel(viewYear,viewMonth)
+              : " · pas encore commencée en "+monthLabel(viewYear,viewMonth))
+          : "";
+      h+=itemCard(c.name,"Le "+c.day+" de chaque mois · "+esc(accountName(c.accountId))+
+        (c.startDate?" · première mensualité le "+fmtDateLong(first):"")+
+        (c.endDate?" · dernière mensualité le "+fmtDateLong(last):"")+status,
+        "−"+fmt(Math.abs(c.amount)),"charge",c.id);
+    });
+    h+='</div><p class="sub" style="margin:12px 0 10px">Total en '+monthLabel(viewYear,viewMonth)+
+       ' : <strong class="num">'+fmt(totalCharges)+'</strong></p>';
+  }else{
+    h+='<section class="card empty"><p>Aucune charge pour l\'instant.</p></section><div style="height:12px"></div>';
+  }
+  h+='<button class="btn primary block" data-add="charge" type="button">+ Ajouter une charge</button></section>';
 
   h+='<section class="budget-section tint-mint"><h3 class="section"><span class="dot" style="background:var(--mint)"></span>Revenus récurrents'+
-     '<span class="section-kind">Saisie</span></h3>'+
-     '<p class="section-help">À saisir : salaire et revenus qui reviennent chaque mois. Les trois montants prudent / moyen / haut restent notés ; la projection utilise le montant '+state.scenario+' déjà choisi.</p><div class="grid cols2">';
+     '<span class="section-kind">Saisie</span></h3><div class="grid cols2">';
   state.incomes.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(i){
     h+=itemCard(i.name,"Le "+i.day+" de chaque mois · "+esc(accountName(i.accountId))+
       (i.startDate?" · premier versement le "+fmtDateLong(parseISO(i.startDate)):"")+
@@ -6140,27 +6164,9 @@ function viewCharges(){
   });
   h+='</div><div style="height:12px"></div><button class="btn block" data-add="income" type="button">+ Ajouter un revenu</button></section>';
 
-  h+='<section class="budget-section tint-sky"><h3 class="section"><span class="dot" style="background:var(--sky)"></span>Charges récurrentes datées'+
-     '<span class="section-kind">Saisie</span></h3>'+
-     '<p class="section-help">À saisir : prélèvements à date fixe chaque mois (crédit, électricité, téléphone…). Pour une dépense à durée limitée, indique sa dernière mensualité : elle disparaîtra des mois suivants. Ce sont les réglages ; le bloc « Mensualités » plus haut montre seulement leur passage ce mois-ci.</p><div class="grid cols2">';
-  var totalCharges=chargesInMonth(viewYear,viewMonth).reduce(function(sum,c){
-    return sum+Math.abs(c.amount); },0);
-  state.charges.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(c){
-    var last=parseISO(c.endDate), first=parseISO(c.startDate);
-    var status=last && last<today0() ? " · terminée, plus déduite"
-      : first && first>today0() ? " · pas encore commencée" : "";
-    h+=itemCard(c.name,"Le "+c.day+" de chaque mois · "+esc(accountName(c.accountId))+
-      (c.startDate?" · première mensualité le "+fmtDateLong(first):"")+
-      (c.endDate?" · dernière mensualité le "+fmtDateLong(last):"")+status,
-      "−"+fmt(Math.abs(c.amount)),"charge",c.id);
-  });
-  h+='</div>';
-  if(state.charges.length) h+='<p class="sub" style="margin-top:10px">Total des charges datées actives en '+monthLabel(viewYear,viewMonth)+' : <strong class="num">'+fmt(totalCharges)+'</strong>. Une charge terminée n’y est plus comptée.</p>';
-  h+='<div style="height:4px"></div><button class="btn block" data-add="charge" type="button">+ Ajouter une charge</button></section>';
-
   h+='<section class="budget-section tint-turq"><h3 class="section"><span class="dot" style="background:var(--turq)"></span>Enveloppes mensuelles estimées'+
      '<span class="section-kind">Saisie estimée</span></h3>'+
-     '<p class="section-help">À estimer : courses, essence et dépenses sans date fixe. Nora répartit le montant sur tout le mois dans la projection.</p><div class="grid cols2">';
+     '<p class="section-help">Courses, essence… sans date fixe, réparties sur le mois.</p><div class="grid cols2">';
   state.envelopes.forEach(function(e){
     h+=itemCard(e.name,"Répartie sur le mois · "+esc(accountName(e.accountId)),
       "−"+fmt(e.monthly)+" / mois","envelope",e.id);
@@ -6169,9 +6175,7 @@ function viewCharges(){
 
   h+='<section class="budget-section tint-rose"><h3 class="section"><span class="dot" style="background:var(--rose)"></span>Carte à débit différée'+
      '<span class="section-kind">Lecture · réglages</span></h3>'+
-     '<p class="section-help">Les montants ne se saisissent pas ici : ils se recopient sur <strong>l’Accueil</strong>, au même endroit '+
-     'que ton solde de départ — le prochain prélèvement, et celui d\'après si ta banque te le montre déjà. Ici, tu règles seulement '+
-     'la carte elle-même (compte prélevé, jour de prélèvement).</p>';
+     '<p class="section-help">Montants à recopier sur <strong>l’Accueil</strong>, avec ton solde. Ici : compte et jour de prélèvement (Modifier).</p>';
   var cards=activeCards(null);
   if(cards.length){
     h+='<div class="grid cols2">';
@@ -6187,24 +6191,24 @@ function viewCharges(){
                   return (o.label?esc(o.label)+" ":"")+fmtC(o.amount); }).join(" · ")
               : "")
           : "<br>2 · Prélèvement suivant du "+fmtDateLong(cardSecondDate(c))+
-            " : pas encore connu (décoché sur l’Accueil), estimé dans la projection d'après le prélèvement connu")+
+            " : pas encore connu (décoché sur l’Accueil)")+
         "<br>Total déjà dépensé sur la carte : "+fmt(cardKnownTotal(c))+
         (c.lastDebitAmount&&lastD?"<br>Dernier prélèvement passé : "+fmt(c.lastDebitAmount)+" le "+fmtDateLong(lastD):""),
         "−"+fmt(cardKnownTotal(c)),"card",c.id);
     });
-    h+='</div><p class="sub" style="margin-top:10px">Les deux prélèvements connus sont déduits dès maintenant du '+
-       '« vraiment libre », et le solde projeté chute aux jours de prélèvement. '+
-       'Si tes enveloppes courses/essence sont payées par cette carte, baisse-les d\'autant : '+
-       'sinon ces dépenses seraient comptées deux fois (enveloppe + prélèvement carte).</p>';
+    h+='</div><p class="sub" style="margin-top:10px">Si tes enveloppes courses/essence sont payées par cette carte, '+
+       'baisse-les d\'autant, sinon elles seraient comptées deux fois.</p>';
   }else{
-    h+='<section class="card empty"><p>Aucune carte à débit différé. Si tes achats sont prélevés '+
-       'en une fois le mois suivant, ajoute-la pour ne plus avoir un train de retard sur ton solde : '+
-       'après l\'ajout, Nora t\'emmènera sur l’Accueil saisir les deux prélèvements.</p></section>';
+    h+='<section class="card empty"><p>Aucune carte à débit différé.</p></section>';
   }
   if(state.accounts.some(function(a){return !activeCards(a.id).length;})){
     h+='<div style="height:12px"></div><button class="btn block" data-add="card" type="button">+ Ajouter une carte à débit différé</button>';
   }
   h+='</section>';
+
+  h+='<section class="budget-section tint-rose">'+ponctuellesHTML()+'</section>';
+  h+='<section class="budget-section tint-sky">'+mensualitesHTML()+'</section>';
+  h+='<section class="budget-section tint-lav">'+projectionHTML()+'</section>';
   h+='<section class="budget-section tint-lav">'+viewEvenementsBudget()+'</section>';
   return h;
 }
@@ -6561,7 +6565,7 @@ function openForm(kind, existing, preset){
   formModal((existing?"Modifier — ":"Ajouter — ")+def.title, def.fields(obj), function(data){
     if(def.apply(obj,data)===false) return false;
     if(!existing) state[def.collection].push(obj);
-    if(kind==="card" && !existing) currentTab=(currentTab==="soldes"?"soldes":"accueil");
+    if(kind==="card" && !existing) currentTab="accueil";
     if(state.example && kind!=="account"){ /* on garde l'étiquette exemple tant que non effacé */ }
     toast(existing?"Modification enregistrée.":"Ajouté au Budget.");
   });
@@ -6585,12 +6589,22 @@ function confirmErase(fromSettings){
 }
 
 /* ---------- Rendu + événements ---------- */
-var VIEWS={accueil:viewAccueil,soldes:viewSoldes,
+var VIEWS={accueil:viewAccueil,
   charges:viewCharges,projets:viewProjets,reglages:viewReglages};
 function renderEco(){
   if(!VIEWS[currentTab]) currentTab="accueil";
   renderTabs(); renderBanner();
-  $("#eco-app").innerHTML=VIEWS[currentTab]();
+  try{
+    $("#eco-app").innerHTML=VIEWS[currentTab]();
+  }catch(e){
+    /* Jamais d'écran bloqué en silence : on le dit, les données restent. */
+    $("#eco-app").innerHTML='<section class="card empty"><p>Cet écran n\'a pas pu s\'afficher. '+
+      'Tes données sont toujours là.</p>'+
+      '<button class="btn primary" id="eco-error-home" type="button">Retour à l\'Accueil</button></section>';
+    var eh=$("#eco-error-home");
+    if(eh) eh.addEventListener("click",function(){ currentTab="accueil"; renderEco(); window.scrollTo(0,0); });
+    return;
+  }
   bind();
 }
 function bind(){
@@ -6706,9 +6720,8 @@ function bind(){
       var id=inp.getAttribute("data-card-current");
       var card=(state.cards||[]).filter(function(c){return c.id===id;})[0];
       if(!card) return;
-      var dayInp=budgetRoot().querySelector('[data-card-day="'+id+'"]');
       var secondBox=budgetRoot().querySelector('[data-card-second-enabled="'+id+'"]');
-      var newDay=dayInp?Math.min(31,Math.max(1,parseInt(dayInp.value,10)||1)):card.debitDay;
+      var newDay=card.debitDay;
       card.current=Math.abs(parseAmt(inp.value));
       card.secondEnabled=secondBox?!!secondBox.checked:false;
       /* Les opérations saisies font le deuxième prélèvement ; décoché,
@@ -6723,9 +6736,7 @@ function bind(){
       }
       card.updatedAt=Date.now();
     });
-    var fromSoldes=currentTab==="soldes";
     save(); currentTab="accueil"; renderEco();
-    if(fromSoldes) window.scrollTo(0,0);
     toast("Enregistré.");
   });
 
