@@ -557,6 +557,46 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 .agenda-meta{display:block;font-size:14px;color:var(--dim);overflow-wrap:anywhere}
 @media(max-width:479px){.agenda-date{width:92px}}
 
+/* ---------- Ordre des modules, infos Famille, recettes, calendriers ---------- */
+textarea.field{font:inherit;color:inherit;width:100%}
+.toggle-row .t-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer}
+.move-btns{display:flex;gap:6px;flex:none}
+.move-btns button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;background:var(--surface-alt);font-size:17px;font-weight:700}
+.move-btns button:disabled{opacity:.35}
+.family-section{margin-top:40px;text-align:left;border-top:1px solid var(--border);padding-top:8px}
+.family-section h2{font-size:22px;font-weight:700;margin-top:20px}
+.family-list{margin-top:14px;overflow:hidden}
+.family-list li{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.family-list li+li{border-top:1px solid var(--border)}
+.family-main{flex:1;min-width:180px}
+.family-title{display:block;font-weight:650;overflow-wrap:anywhere}
+.family-meta{display:block;font-size:14px;color:var(--dim);overflow-wrap:anywhere}
+.family-badge{display:inline-flex;align-items:center;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;flex:none}
+.family-acts{display:flex;gap:8px;flex-wrap:wrap}
+.family-form{margin-top:16px;padding:20px;display:grid;gap:14px}
+.family-form h3{margin:0;font-size:17px;font-weight:700}
+.family-grid{display:grid;gap:14px}
+@media(min-width:640px){.family-grid{grid-template-columns:1fr 1fr}}
+.recipe-form{margin-top:16px;padding:20px;display:grid;gap:14px}
+.recipe-form h2{font-size:18px;font-weight:700}
+.recipe-grid{display:grid;gap:14px}
+@media(min-width:640px){.recipe-grid{grid-template-columns:1fr 1fr}}
+.my-recipes{margin-top:12px;overflow:hidden}
+.my-recipes li{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.my-recipes li+li{border-top:1px solid var(--border)}
+.avoid-badge{margin-top:10px;align-self:flex-start;background:#fff3d6;color:#6b5410;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:650}
+@media(prefers-color-scheme:dark){.avoid-badge{background:#3d3418;color:#f2d98c}}
+.cal-link-row{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
+.cal-link-row+.cal-link-row{border-top:1px solid var(--border)}
+.cal-link-main{flex:1;min-width:180px}
+.cal-link-url{display:block;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+.eng-table.fab{font-size:14px}
+.eco .month-nav{flex-wrap:nowrap}.eco .month-nav button{flex:none}.eco .month-nav .m-today{font-size:13px;padding:6px 10px}.eco .month-select{flex:1;min-width:0;min-height:48px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:17px;font-weight:700;text-transform:capitalize;padding:8px 36px 8px 16px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.eco .proj-check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
+.eco .proj-check input{width:24px;height:24px;accent-color:var(--accent);margin:0;flex:none}
+.eco .mensu-row.excluded{opacity:.5}
+.eco .mensu-row.excluded .proj-name{text-decoration:line-through}
+
 </style>
 </head>
 <body>
@@ -921,7 +961,7 @@ function categorize(name){
 
 /* ---------- État local (sur l'appareil uniquement) ---------- */
 var STORAGE_KEY = "nora-safari-v1";
-var MODULE_KEYS = ["histoires","documents","menus","courses","agenda","budget","ingenierie"];
+var MODULE_KEYS = ["histoires","documents","menus","courses","budget","ingenierie"];
 var USER_TINTS = ["#bcd8f2","#f6c6d8","#b7e0c0","#f9d976","#ddd3f2","#f7c59f","#c9d9ec","#cfe3d8"];
 function defaultModules(withIngenierie){
   var m = {};
@@ -930,7 +970,7 @@ function defaultModules(withIngenierie){
 }
 function makeUser(id, name, tint, withIngenierie){
   return { id:id, name:name, initial:name.charAt(0).toUpperCase(), tint:tint,
-           modules:defaultModules(withIngenierie),
+           modules:defaultModules(withIngenierie), moduleOrder:MODULE_KEYS.slice(),
            pinHash:null, pinSalt:null, pinOnOpen:false, tours:{} };
 }
 function seedState(){
@@ -956,6 +996,10 @@ function seedState(){
     budgets: {},
     agendaEvents: [],
     agendaIcalLink: "",
+    familyInfos: [],
+    customRecipes: [],
+    calendarLinks: [],
+    agendaMigrated: true,
     deviceUserId: null
   };
 }
@@ -985,6 +1029,12 @@ function loadState(){
       MODULE_KEYS.forEach(function(k){
         if (typeof u.modules[k] !== "boolean") u.modules[k] = k !== "ingenierie" || u.name === "Jeremy";
       });
+      var seenOrder = {};
+      u.moduleOrder = (Array.isArray(u.moduleOrder) ? u.moduleOrder : []).filter(function(k){
+        if (MODULE_KEYS.indexOf(k) === -1 || seenOrder[k]) return false;
+        seenOrder[k] = true; return true;
+      });
+      MODULE_KEYS.forEach(function(k){ if (!seenOrder[k]) u.moduleOrder.push(k); });
       if (typeof u.pinHash !== "string") u.pinHash = null;
       if (typeof u.pinSalt !== "string") u.pinSalt = null;
       u.pinOnOpen = !!u.pinOnOpen && !!u.pinHash;
@@ -995,6 +1045,53 @@ function loadState(){
     parsed.users.forEach(function(u){ if (!u.tours || typeof u.tours !== "object") u.tours = {}; });
     if (!Array.isArray(parsed.agendaEvents)) parsed.agendaEvents = [];
     if (typeof parsed.agendaIcalLink !== "string") parsed.agendaIcalLink = "";
+    /* Nouvelles collections (mise à jour) : on ajoute, on n'efface rien.
+       Les anciens événements Agenda deviennent des informations Famille,
+       l'ancien lien iCal devient le premier lien calendrier des Réglages. */
+    if (!Array.isArray(parsed.familyInfos)) parsed.familyInfos = [];
+    parsed.familyInfos = parsed.familyInfos.filter(function(f){ return f && typeof f === "object"; });
+    parsed.familyInfos.forEach(function(f){
+      if (f.id == null) f.id = parsed.nextId++;
+      if (["anniversaire","naissance","gout","habitude","info"].indexOf(f.type) === -1) f.type = "info";
+      f.person = typeof f.person === "string" ? f.person : "";
+      f.text = typeof f.text === "string" ? f.text : "";
+      f.date = typeof f.date === "string" ? f.date : "";
+      f.budget = Math.abs(+f.budget || 0);
+    });
+    if (!parsed.agendaMigrated){
+      parsed.agendaEvents.forEach(function(ev){
+        if (!ev || !ev.title) return;
+        parsed.familyInfos.push({ id: parsed.nextId++, type:"info",
+          person: ev.child || "Famille", text: ev.title + (ev.note ? " — " + ev.note : ""),
+          date: ev.date || "", budget: 0 });
+      });
+      parsed.agendaMigrated = true;
+    }
+    if (!Array.isArray(parsed.customRecipes)) parsed.customRecipes = [];
+    parsed.customRecipes = parsed.customRecipes.filter(function(r){
+      return r && typeof r.name === "string" && r.name.trim() && Array.isArray(r.ingredients);
+    });
+    parsed.customRecipes.forEach(function(r){
+      if (!r.id) r.id = "recette-" + (parsed.nextId++);
+      r.emoji = typeof r.emoji === "string" && r.emoji ? r.emoji : "🍽️";
+      r.minutes = Math.max(1, parseInt(r.minutes, 10) || 30);
+      r.thermomix = r.thermomix ? (typeof r.thermomix === "string" ? r.thermomix : "Au Thermomix TM6.") : null;
+      r.ingredients = r.ingredients.filter(function(i){ return typeof i === "string" && i.trim(); });
+      r.steps = Array.isArray(r.steps) ? r.steps.filter(function(x){ return typeof x === "string" && x.trim(); }) : [];
+      r.custom = true;
+    });
+    if (!Array.isArray(parsed.calendarLinks)) parsed.calendarLinks = [];
+    parsed.calendarLinks = parsed.calendarLinks.filter(function(l){
+      return l && typeof l.url === "string" && l.url.trim();
+    });
+    parsed.calendarLinks.forEach(function(l){
+      if (l.id == null) l.id = parsed.nextId++;
+      l.label = typeof l.label === "string" && l.label.trim() ? l.label : "Calendrier partagé";
+    });
+    if (parsed.calendarLinks.length === 0 && parsed.agendaIcalLink){
+      parsed.calendarLinks.push({ id: parsed.nextId++, label:"Calendrier partagé",
+        url: parsed.agendaIcalLink });
+    }
     /* S'assurer que les 7 jours existent, quel que soit l'ancien état */
     WEEK_DAYS.forEach(function(dayLabel, i){
       var exists = parsed.menus.some(function(m){ return m && m.dayLabel === dayLabel; });
@@ -1084,7 +1181,7 @@ var storyUi = { heroChoice:"Cléa et Lou", customName:"", placeId:PLACES[0].id, 
 var player = null; /* {story, playing, elapsed, shuffle, finished, timer} */
 var docUi = { filename:null, preview:null, docType:"Fiche de paie", person:"Vanessa",
               format:"PDF compressé", customDest:null, done:null, error:null };
-var menuUi = { notice:null, error:null, openDay:null };
+var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null };
 var courseUi = { draft:"", error:null };
 var budgetUi = { pin:"", unlocked:false, error:null };
 var pinUi = { targetId: screen === "code" ? currentUserId : null, entered:"", error:null,
@@ -1097,7 +1194,7 @@ docUi.person = currentUser().name;
 
 function currentProfile(){ return currentUser(); }
 function userModuleNames(user){
-  return MODULES.filter(function(m){ return moduleEnabled(m.screen, user); })
+  return orderedModules(user).filter(function(m){ return moduleEnabled(m.screen, user); })
     .map(function(m){ return m.name; }).join(", ") || "Aucun module affiché";
 }
 function viewProfiles(){
@@ -1125,7 +1222,9 @@ function viewProfiles(){
       + icon("chevleft",18)+' Rester '+esc(currentUser().name)+'</button></p>';
   }
   html += '<p class="small dim" style="margin-top:20px">Les histoires, les menus et les courses sont communs à la maison. '
-    + 'Si un utilisateur a un code, Nora le demande quand on bascule vers lui.</p></div>';
+    + 'Si un utilisateur a un code, Nora le demande quand on bascule vers lui.</p>';
+  html += familySectionHtml();
+  html += '</div>';
   return html;
 }
 
@@ -1236,7 +1335,6 @@ function render(){
   else if (screen === "documents") app.innerHTML = viewDocuments();
   else if (screen === "menus") app.innerHTML = viewMenus();
   else if (screen === "courses") app.innerHTML = viewCourses();
-  else if (screen === "agenda") app.innerHTML = viewAgenda();
   else if (screen === "budget"){ app.innerHTML = viewBudget(); mountBudget(); }
   else if (screen === "ingenierie"){ app.innerHTML = viewIngenierie(); updateCalcs(); filterEng(); }
   else if (screen === "reglages") app.innerHTML = viewSettings();
@@ -1349,7 +1447,8 @@ var TOURS = {
   menus: [
     ["La semaine en un coup d'œil", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous). Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres, ingrédients compris."],
     ["Thermomix TM6 en pleine page", "Quand un menu se fait au Thermomix, le badge bleu « Thermomix TM6 » ouvre la recette en pleine page, avec les ingrédients et les étapes. La flèche retour te ramène à la semaine."],
-    ["Envoyer aux Courses, changer d'idée", "« Envoyer aux Courses » dépose les ingrédients dans la liste, avec le menu de provenance. « Autre idée » change un soir, et tu peux réinitialiser toutes les idées de la semaine."]
+    ["Envoyer aux Courses, changer d'idée", "« Envoyer aux Courses » dépose les ingrédients dans la liste, avec le menu de provenance. « Autre idée » change un soir, et tu peux réinitialiser toutes les idées de la semaine."],
+    ["Ajouter ta recette", "Le bouton « Ajouter une recette » met ton plat dans la bibliothèque de Nora : il ressortira dans les propositions au hasard, et ses ingrédients partiront aux Courses comme les autres. Les aliments détestés notés dans les informations Famille sont évités."]
   ],
   courses: [
     ["Ajouter directement", "Écris l'article dans le champ sous le titre et valide : pas d'écran en plus. Nora le range toute seule dans le bon rayon, et tu peux corriger le rayon avec le petit menu à droite."],
@@ -1358,12 +1457,8 @@ var TOURS = {
   ],
   ingenierie: [
     ["Ton carnet mécanique, hors ligne", "Couples de serrage, filetages et taraudage, ajustements, tolérances ISO, conversions, calculateurs, astuces SolidWorks et phrases d'anglais pour les réunions clients."],
-    ["Chercher en un mot", "La recherche en haut filtre les fiches en direct : tape « M8 », « taraudage » ou « retard » et il ne reste que ce qui t'intéresse. Connaissances publiques uniquement, rien de ton entreprise."]
-  ],
-  agenda: [
-    ["L'école et la famille, sans double agenda", "Pique-nique à préparer, sortie, réunion, cantine, anniversaire : saisis vite l'événement, sa date et l'enfant concerné. Nora le rappelle sur l'accueil la veille, par exemple « Demain : pique-nique de Cléa »."],
-    ["Votre agenda iPhone reste la référence", "Vous partagez déjà l'agenda de l'iPhone avec Vanessa : Nora ne doit pas devenir un deuxième agenda. En bas du module, un champ prépare le branchement du calendrier partagé en lien iCal, pour lire les mêmes événements sans double saisie."],
-    ["Ce qui viendra plus tard", "La lecture directe de l'agenda Apple n'est pas possible en application web, et les vraies notifications viendront avec l'application native ou un serveur de notifications. Pour le moment, tout reste sur cet appareil, sans appel réseau."]
+    ["Chercher en un mot", "La recherche en haut filtre les fiches en direct : tape « M8 », « taraudage » ou « retard » et il ne reste que ce qui t'intéresse. Connaissances publiques uniquement, rien de ton entreprise."],
+    ["Fabrication : l'usinage", "Les fiches Fabrication donnent les tolérances faisables en usinage selon la dimension de la cote, en mm et en degrés, les tolérances géométriques, et le prix faible, modéré ou élevé selon la précision demandée."]
   ],
   budget: [
     ["Bienvenue dans ton Budget", "C'est l'ancien Éconora, intégré à Nora. Aucune connexion à ta banque, aucune IA, rien n'est envoyé : tes chiffres restent sur cet appareil. Au premier lancement, les montants sont des exemples fictifs étiquetés, pour découvrir tranquillement."],
@@ -1371,7 +1466,8 @@ var TOURS = {
     ["Étape 2 : le « vraiment libre »", "L'aperçu du Budget affiche ce qu'il te reste vraiment : tes soldes, moins les charges à venir avant le prochain revenu, moins la carte différée déjà dépensée. Ton salaire à venir n'est pas compté : il n'est pas encore arrivé."],
     ["La carte à débit différé, sans double comptage", "Tes achats du mois sont déduits tout de suite du « vraiment libre », car l'argent est déjà dépensé. Dans la Prévision, la courbe ne chute qu'au jour du prélèvement, début du mois suivant. Après le prélèvement, le compteur repart à zéro. Le jour de prélèvement se règle par compte."],
     ["Charges : à venir ou déjà passées", "Dans Charges, les mensualités du mois sont rangées en « À venir » et « Déjà passées » selon leur date. Le cadenas permet d'ajuster le jour même, par exemple une mensualité prévue le 5 pas encore débitée le 7. Tu y ajoutes aussi les dépenses ponctuelles du mois."],
-    ["Calendrier, projets, prévision", "Le Calendrier provisionne Noël et les anniversaires sur une fenêtre courte, 3 mois par défaut (réglable : 1, 2, 3, 6 ou 12 mois). Les Projets calculent l'effort mensuel. La Prévision montre 60 jours, avec les scénarios de revenu prudent, moyen et haut."],
+    ["Calendrier, projets, prévision", "Le Calendrier provisionne Noël et les anniversaires sur une fenêtre courte, 3 mois par défaut (réglable : 1, 2, 3, 6 ou 12 mois). Les anniversaires notés dans les informations Famille y apparaissent aussi. Les Projets calculent l'effort mensuel. La Prévision montre 60 jours, avec les scénarios de revenu prudent, moyen et haut."],
+    ["Voir un mois en particulier", "Dans Charges, les flèches et le menu déroulant des mois affichent le mois que tu veux : sa projection complète, revenus, charges, enveloppes et anniversaires. Tu peux cocher ou décocher une charge dans la projection pour simuler, sans toucher au mois en cours. Une charge à durée limitée disparaît toute seule après sa dernière mensualité."],
     ["Partir de zéro, et sauvegarder", "Quand tu as compris le principe : Réglages du Budget, puis « Tout effacer et partir de zéro » pour saisir tes vrais chiffres. Pense à exporter la sauvegarde JSON de temps en temps : c'est elle qui te permettra de tout retrouver si tu changes de téléphone."]
   ]
 };
@@ -1437,16 +1533,22 @@ var MODULES = [
   {screen:"documents", name:"Documents", desc:"Photographier et ranger tes papiers au bon endroit", icon:"scan", badge:"Privé · sans IA", tint:"#c9d9ec"},
   {screen:"menus", name:"Menus", desc:"Les repas de la semaine, sans te creuser la tête", icon:"utensils", badge:"Famille", tint:"#f9d976"},
   {screen:"courses", name:"Courses", desc:"Ta liste rangée par rayon, alimentée par les menus", icon:"cart", badge:"Famille", tint:"#b7e0c0"},
-  {screen:"agenda", name:"Agenda", desc:"L'école et la famille : pique-niques, sorties et dates à ne pas oublier", icon:"calendar", badge:"Famille", tint:"#f7c59f"},
   {screen:"budget", name:"Budget", desc:"Savoir ce qu'il te reste vraiment, sans accès bancaire", icon:"coins", badge:"Privé · sans IA", tint:"#ddd3f2"},
   {screen:"ingenierie", name:"Ingénierie", desc:"Ton carnet mécanique de poche, hors ligne", icon:"wrench", badge:"Privé · IA autorisée", tint:"#cfe3d8"}
 ];
+function orderedModules(user){
+  user = user || currentUser();
+  var order = (user && Array.isArray(user.moduleOrder)) ? user.moduleOrder : MODULE_KEYS;
+  return MODULES.slice().sort(function(a, b){
+    return order.indexOf(a.screen) - order.indexOf(b.screen);
+  });
+}
 function viewHome(){
   var dayNames = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
   var todayLabel = dayNames[new Date().getDay()];
   var tonight = null;
   state.menus.forEach(function(m){ if (m.dayLabel === todayLabel) tonight = m; });
-  var tonightDish = tonight ? DISHES[tonight.dishIndex % DISHES.length] : null;
+  var tonightDish = tonight ? dishForDay(tonight) : null;
   var toBuy = state.shopping.filter(function(i){ return !i.checked; }).length;
   var hour = new Date().getHours();
   var greeting = (hour >= 18 || hour < 5) ? "Bonsoir" : "Bonjour";
@@ -1485,21 +1587,19 @@ function viewHome(){
       + shortcuts.join("") + '</section>';
   }
 
-  if (moduleEnabled("agenda")){
-    var reminders = agendaReminders();
-    if (reminders.length){
-      html += '<section class="agenda-reminders" aria-label="Rappels agenda">';
-      reminders.forEach(function(ev){
-        html += '<button type="button" class="agenda-reminder" data-action="go" data-screen="agenda"'
-          + ' aria-label="Ouvrir l\'agenda : '+esc(agendaWhenLabel(ev.date))+' '+esc(ev.title)+'">'
-          + icon("calendar",24)
-          + '<span>'+esc(agendaWhenLabel(ev.date))+' : '+esc(ev.title)+' ('+esc(ev.child)+')'
-          + (ev.note ? '<small>'+esc(ev.note)+'</small>' : '') + '</span></button>';
-      });
-      html += '</section>';
-    }
+  var reminders = familyReminders();
+  if (reminders.length){
+    html += '<section class="agenda-reminders" aria-label="Rappels famille">';
+    reminders.forEach(function(r){
+      html += '<button type="button" class="agenda-reminder" data-action="switch-user"'
+        + ' aria-label="Voir les informations famille : '+esc(r.label)+'">'
+        + icon("calendar",24)
+        + '<span>'+esc(r.label)
+        + (r.detail ? '<small>'+esc(r.detail)+'</small>' : '') + '</span></button>';
+    });
+    html += '</section>';
   }
-  var visible = MODULES.filter(function(m){ return moduleEnabled(m.screen); });
+  var visible = orderedModules(me).filter(function(m){ return moduleEnabled(m.screen); });
   if (visible.length === 0){
     html += '<div class="card empty-modules"><p>Tous les modules sont masqués pour '+esc(me.name)+'.</p>'
       + '<button type="button" class="btn-primary" data-action="go" data-screen="reglages">'
@@ -1517,8 +1617,7 @@ function viewHome(){
     html += '</nav>';
   }
   html += '<p class="home-note">Histoires, menus, courses et budget utilisables au quotidien. '
-    + 'Le Budget reste en exemples et le rangement pCloud n\'est pas encore branché. '
-    + 'Tout reste sur cet appareil.</p>';
+    + 'Le rangement pCloud n\'est pas encore branché. Tout reste sur cet appareil.</p>';
   return html;
 }
 
@@ -1869,6 +1968,95 @@ function ingredientsHtml(dish){
     + dish.ingredients.map(function(ing){ return '<li>'+esc(ing)+'</li>'; }).join("")
     + '</ul>';
 }
+function allDishes(){
+  return DISHES.concat(state.customRecipes || []);
+}
+function dishForDay(day){
+  var all = allDishes();
+  if (day && day.dishId){
+    for (var i = 0; i < all.length; i++) if (all[i].id === day.dishId) return all[i];
+  }
+  var idx = day && typeof day.dishIndex === "number" ? day.dishIndex : 0;
+  return all[((idx % all.length) + all.length) % all.length];
+}
+function setMenuDish(day, index){
+  var all = allDishes();
+  day.dishIndex = index;
+  day.dishId = all[index] && all[index].id ? all[index].id : null;
+}
+function normalizeFood(t){
+  return String(t || "").toLowerCase()
+    .replace(/[àâä]/g,"a").replace(/[éèêë]/g,"e").replace(/[îï]/g,"i")
+    .replace(/[ôö]/g,"o").replace(/[ùûü]/g,"u").replace(/ç/g,"c").replace(/œ/g,"oe");
+}
+function avoidedFoods(){
+  return (state.familyInfos || []).filter(function(f){
+    return f.type === "gout" && f.text && f.text.trim();
+  }).map(function(f){ return { food:f.text.trim(), person:f.person || "la famille" }; });
+}
+function dishAvoidedBy(dish){
+  var hay = normalizeFood(dish.name + " " + (dish.ingredients || []).join(" "));
+  var found = null;
+  avoidedFoods().forEach(function(a){
+    var needle = normalizeFood(a.food).replace(/s$/, "");
+    if (needle && hay.indexOf(needle) !== -1) found = a;
+  });
+  return found;
+}
+function pickDishIndex(excludeIndex){
+  var all = allDishes();
+  var pool = all.map(function(_, i){ return i; }).filter(function(i){
+    return i !== excludeIndex && !dishAvoidedBy(all[i]);
+  });
+  if (!pool.length) pool = all.map(function(_, i){ return i; }).filter(function(i){ return i !== excludeIndex; });
+  if (!pool.length) pool = [0];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function recipeFormHtml(){
+  return '<form class="card recipe-form" id="recipe-form" aria-label="Ajouter une recette">'
+    + '<h2>Ajouter une recette à la bibliothèque</h2>'
+    + '<p class="small dim">Elle ressortira dans les propositions au hasard (« Autre idée », '
+    + '« Réinitialiser les idées ») et ses ingrédients partiront aux Courses avec le menu de provenance.</p>'
+    + (menuUi.recipeError ? '<p class="pin-error" role="alert" style="margin-top:0">'+esc(menuUi.recipeError)+'</p>' : '')
+    + '<div class="recipe-grid">'
+    + '<label class="flabel"><span>Nom du plat</span>'
+    + '<input class="field" id="recipe-name" autocomplete="off" maxlength="80" placeholder="Ex. Tarte aux poireaux de Vanessa" aria-label="Nom du plat"></label>'
+    + '<label class="flabel"><span>Temps de préparation (minutes)</span>'
+    + '<input class="field" id="recipe-minutes" type="number" inputmode="numeric" min="1" max="600" value="30" aria-label="Temps de préparation en minutes"></label>'
+    + '</div>'
+    + '<label class="flabel"><span>Ingrédients, un par ligne</span>'
+    + '<textarea class="field" id="recipe-ingredients" rows="5" placeholder="Poireaux\nPâte brisée\nCrème fraîche\nŒufs" aria-label="Ingrédients, un par ligne"></textarea></label>'
+    + '<label class="toggle-row" style="padding:4px 0">'
+    + '<span class="t-text"><span class="t-name">Se fait au Thermomix TM6</span>'
+    + '<span class="t-desc">Le badge bleu Thermomix TM6 s\'affichera sur la carte du menu.</span></span>'
+    + '<input type="checkbox" class="switch-input" id="recipe-thermomix" aria-label="Recette au Thermomix TM6"></label>'
+    + '<label class="flabel"><span>Étapes (optionnel, une par ligne)</span>'
+    + '<textarea class="field" id="recipe-steps" rows="4" placeholder="Émincer les poireaux, 5 s / vitesse 5.\nCuire 10 min / 100 °C / vitesse 1." aria-label="Étapes de la recette, une par ligne"></textarea></label>'
+    + '<label class="flabel"><span>Petite image du plat (optionnel, un emoji)</span>'
+    + '<input class="field" id="recipe-emoji" autocomplete="off" maxlength="4" placeholder="🥧" aria-label="Emoji du plat"></label>'
+    + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
+    + '<button type="submit" class="btn-primary">'+icon("plus",18)+' Ajouter à la bibliothèque</button>'
+    + '<button type="button" class="btn-soft" data-action="recipe-cancel">Annuler</button></div></form>';
+}
+function myRecipesHtml(){
+  var mine = state.customRecipes || [];
+  if (!mine.length) return '';
+  var html = '<h2 class="section">Mes recettes ('+mine.length+')</h2>'
+    + '<p class="small dim">Tes recettes sont dans la bibliothèque de Nora, avec les plats proposés au hasard.</p>'
+    + '<ul class="card my-recipes">';
+  mine.forEach(function(r){
+    html += '<li><span style="font-size:26px" aria-hidden="true">'+esc(r.emoji)+'</span>'
+      + '<span class="family-main"><span class="family-title">'+esc(r.name)+'</span>'
+      + '<span class="family-meta">'+r.minutes+' min'+(r.thermomix ? ' · Thermomix TM6' : '')
+      + ' · '+r.ingredients.length+' ingrédient'+(r.ingredients.length>1?'s':'')+'</span></span>'
+      + (menuUi.confirmRecipeId === r.id
+          ? '<span class="family-acts"><button type="button" class="btn-primary" data-action="recipe-delete-confirm" data-id="'+esc(r.id)+'">Confirmer la suppression</button>'
+            + '<button type="button" class="btn-soft" data-action="recipe-delete-cancel">Annuler</button></span>'
+          : '<button type="button" class="trash-btn" data-action="recipe-delete-ask" data-id="'+esc(r.id)+'" aria-label="Supprimer la recette '+esc(r.name)+'">'+icon("trash",18)+'</button>')
+      + '</li>';
+  });
+  return html + '</ul>';
+}
 function viewMenus(){
   if (menuUi.openDay){
     var open = findMenuDay(menuUi.openDay);
@@ -1892,8 +2080,17 @@ function viewMenus(){
     + '</div>'
     + '<div class="menu-actions">'
     +   '<button type="button" class="btn-primary" data-action="menu-send">'+icon("cart",20)+' Envoyer les ingrédients aux Courses</button>'
+    +   '<button type="button" class="btn-soft" data-action="recipe-toggle" aria-expanded="'+menuUi.recipeForm+'">'
+    +     icon("plus",16)+' Ajouter une recette</button>'
     +   '<button type="button" class="btn-soft" data-action="go" data-screen="courses">Voir la liste de courses</button>'
     + '</div>';
+  var avoided = avoidedFoods();
+  if (avoided.length){
+    html += '<p class="small dim" style="margin-top:12px">Nora évite dans ses propositions : '
+      + avoided.map(function(a){ return esc(a.food)+' (détesté par '+esc(a.person)+')'; }).join(', ')
+      + ' — d\'après les informations Famille.</p>';
+  }
+  if (menuUi.recipeForm) html += recipeFormHtml();
   if (menuUi.notice) html += '<p class="notice" role="status">✅ '+esc(menuUi.notice)+'</p>';
   if (menuUi.error) html += '<p class="notice" role="alert">'+esc(menuUi.error)+'</p>';
   html += '<div class="swipe-hint"><span>5 jours affichés : glisse vers la gauche ou la droite pour voir les autres.</span>'
@@ -1906,7 +2103,7 @@ function viewMenus(){
   order.forEach(function(dayLabel){
     var day = findMenuDay(dayLabel);
     if (!day) return;
-    var dish = DISHES[day.dishIndex % DISHES.length];
+    var dish = dishForDay(day);
     if (day.absent){
       html += '<article class="menu-card absent"><h2>'+esc(day.dayLabel)+'</h2>'
         + '<span class="absent-emoji" aria-hidden="true">🎉</span>'
@@ -1920,8 +2117,14 @@ function viewMenus(){
         + '<span class="dish-emoji" aria-hidden="true">'+dish.emoji+'</span>'
         + '<button type="button" class="dish-name" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" '
         +   'aria-label="Voir en grand le menu du '+day.dayLabel.toLowerCase()+' : '+esc(dish.name)+'">'+esc(dish.name)+'</button>'
-        + '<p class="meta-line">'+icon("clock",14)+' '+dish.minutes+' min</p>'
+        + '<p class="meta-line">'+icon("clock",14)+' '+dish.minutes+' min'
+        + (dish.custom ? ' · ma recette' : '') + '</p>'
         + ingredientsHtml(dish);
+      var avoidedBy = dishAvoidedBy(dish);
+      if (avoidedBy){
+        html += '<span class="avoid-badge">⚠️ Contient '+esc(avoidedBy.food)
+          + ', détesté par '+esc(avoidedBy.person)+'</span>';
+      }
       if (dish.thermomix){
         html += '<button type="button" class="tm6-badge" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" '
           + 'aria-label="Thermomix TM6 : voir les étapes pour '+esc(dish.name)+'">Thermomix TM6</button>';
@@ -1936,14 +2139,15 @@ function viewMenus(){
         + '</div></article>';
     }
   });
-  html += '</div>'
-    + '<p class="small dim" style="margin-top:24px">Plats d\'exemple du prototype. « Autre idée » repropose un plat pour ce soir-là, '
-    + '« Réinitialiser les idées » refait toute la semaine (les soirs d\'invités restent en place).</p>';
+  html += '</div>' + myRecipesHtml()
+    + '<p class="small dim" style="margin-top:24px">« Autre idée » repropose un plat au hasard pour ce soir-là, '
+    + '« Réinitialiser les idées » refait toute la semaine (les soirs d\'invités restent en place). '
+    + 'Tes recettes ajoutées font partie du tirage.</p>';
   return html;
 }
 function viewMenuDetail(day){
-  var dish = DISHES[day.dishIndex % DISHES.length];
-  var steps = TM6_STEPS[dish.name] || null;
+  var dish = dishForDay(day);
+  var steps = TM6_STEPS[dish.name] || (dish.steps && dish.steps.length ? dish.steps : null);
   var html = '<div class="menu-detail">'
     + '<button type="button" class="back-btn" data-action="menu-close" aria-label="Retour aux menus de la semaine">'
     +   icon("chevleft",20) + ' Retour aux menus</button>'
@@ -1959,13 +2163,15 @@ function viewMenuDetail(day){
   html += '<div class="detail-cols">'
     + '<section class="card detail-box" aria-label="Ingrédients"><h2>Ingrédients</h2>'
     +   ingredientsHtml(dish) + '</section>'
-    + '<section class="card detail-box" aria-label="Étapes Thermomix TM6"><h2>'
-    +   (steps ? "Au Thermomix TM6, étape par étape" : "Préparation") + '</h2>';
+    + '<section class="card detail-box" aria-label="Étapes de la recette"><h2>'
+    +   (steps && dish.thermomix ? "Au Thermomix TM6, étape par étape" : "Préparation") + '</h2>';
   if (steps){
     html += '<ol class="tm6-steps">'
       + steps.map(function(step){ return '<li>'+esc(step)+'</li>'; }).join("") + '</ol>';
+  } else if (dish.thermomix){
+    html += '<p class="dim" style="margin-top:12px">'+esc(dish.thermomix)+'</p>';
   } else {
-    html += '<p class="dim" style="margin-top:12px">Pas d\'étapes Thermomix pour ce plat : il se fait à la poêle ou au four, '
+    html += '<p class="dim" style="margin-top:12px">Pas d\'étapes détaillées pour ce plat : il se fait à la poêle ou au four, '
       + 'avec les ingrédients ci-contre.</p>';
   }
   html += '</section></div>'
@@ -2039,130 +2245,166 @@ function viewCourses(){
   return html;
 }
 
-/* ---------- Agenda / École et famille ----------
-   Prototype local : événements saisis vite dans Nora, rappel sur l'accueil.
-   Le lien iCal du calendrier partagé iPhone est seulement préparé et gardé
-   sur l'appareil : aucun appel réseau, aucune lecture de l'agenda Apple. */
-var agendaUi = { title:"", date:"", child:"Cléa", note:"", remind:true, error:null, notice:null, icalDraft:null };
-function agendaDateLabel(iso){
+/* ---------- Informations Famille ----------
+   Partagées entre tous les utilisateurs de cet appareil : ce que Jeremy
+   remplit, Vanessa le voit aussi (et inversement). Elles vivent tout en
+   bas de la page qui s'ouvre quand on touche le nom de l'utilisateur.
+   Les modules piochent dedans : Budget provisionne les anniversaires,
+   Menus évite les aliments détestés. Ajout, modification et suppression
+   à tout moment : une naissance, un goût découvert, un sport le mercredi… */
+var FAMILY_TYPES = {
+  anniversaire: "Anniversaire",
+  naissance: "Naissance",
+  gout: "Aliment détesté",
+  habitude: "Habitude",
+  info: "Information"
+};
+var familyUi = { editingId:null, confirmDeleteId:null, notice:null, error:null };
+function familyDateLabel(iso){
   var d = new Date(iso + "T12:00:00");
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
+  return d.toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"});
 }
-function agendaDayOffset(iso){
+function familyNextBirthday(iso){
+  var base = new Date(iso + "T12:00:00");
+  if (isNaN(base)) return null;
   var today = new Date(); today.setHours(0,0,0,0);
-  var d = new Date(iso + "T00:00:00");
-  return Math.round((d - today) / 86400000);
+  var next = new Date(today.getFullYear(), base.getMonth(), base.getDate());
+  if (next < today) next = new Date(today.getFullYear() + 1, base.getMonth(), base.getDate());
+  return next;
 }
-function agendaWhenLabel(iso){
-  var off = agendaDayOffset(iso);
-  if (off === 0) return "Aujourd'hui";
-  if (off === 1) return "Demain";
-  if (off === -1) return "Hier";
-  if (off > 1 && off <= 7) return "Dans " + off + " jours";
-  return agendaDateLabel(iso);
-}
-function agendaReminders(){
-  return (state.agendaEvents || []).filter(function(ev){
-    var off = agendaDayOffset(ev.date);
-    return off === 0 || (off === 1 && ev.remind !== false);
-  }).sort(function(a,b){ return a.date < b.date ? -1 : 1; });
-}
-function viewAgenda(){
-  var events = (state.agendaEvents || []).slice().sort(function(a,b){
-    return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+function familyReminders(){
+  var today = new Date(); today.setHours(0,0,0,0);
+  var out = [];
+  (state.familyInfos || []).forEach(function(f){
+    if (f.type === "anniversaire" && f.date){
+      var next = familyNextBirthday(f.date);
+      if (!next) return;
+      var days = Math.round((next - today) / 86400000);
+      if (days <= 7){
+        out.push({ days: days,
+          label: (days === 0 ? "Aujourd'hui" : days === 1 ? "Demain" : "Dans " + days + " jours")
+            + " : anniversaire de " + (f.person || f.text || "la famille"),
+          detail: "Pense au cadeau" + (f.budget ? " (budget prévu : " + f.budget + " €, provisionné dans le Budget)" : "") });
+      }
+    } else if (f.date && f.type !== "naissance"){
+      var d = new Date(f.date + "T00:00:00");
+      if (isNaN(d)) return;
+      var off = Math.round((d - today) / 86400000);
+      if (off >= 0 && off <= 1){
+        out.push({ days: off,
+          label: (off === 0 ? "Aujourd'hui" : "Demain") + " : " + (f.text || FAMILY_TYPES[f.type])
+            + (f.person ? " (" + f.person + ")" : ""),
+          detail: "Information famille" });
+      }
+    }
   });
-  var upcoming = events.filter(function(ev){ return agendaDayOffset(ev.date) >= 0; });
-  var past = events.filter(function(ev){ return agendaDayOffset(ev.date) < 0; }).reverse();
-  if (!agendaUi.date){
-    var t = new Date(); t.setDate(t.getDate() + 1);
-    agendaUi.date = t.toISOString().slice(0, 10);
+  return out.sort(function(a, b){ return a.days - b.days; });
+}
+function familyInfoTitle(f){
+  if (f.type === "anniversaire") return "Anniversaire de " + (f.person || f.text || "…");
+  if (f.type === "naissance") return "Naissance" + (f.person ? " de " + f.person : "")
+    + (f.text ? " — " + f.text : "");
+  if (f.type === "gout") return (f.person || "Quelqu'un") + " déteste : " + f.text;
+  if (f.type === "habitude") return (f.person ? f.person + " : " : "") + f.text;
+  return (f.person ? f.person + " — " : "") + f.text;
+}
+function familyInfoMeta(f){
+  var bits = [];
+  if (f.date) bits.push(familyDateLabel(f.date));
+  if (f.type === "anniversaire" && f.date){
+    var next = familyNextBirthday(f.date);
+    if (next) bits.push("prochain le " + next.toLocaleDateString("fr-FR", {day:"numeric", month:"long"}));
+    if (f.budget) bits.push("budget cadeau " + f.budget + " €, provisionné dans le Budget");
   }
-  var html = '<div class="narrow">'
-    + '<h1 class="page">Agenda</h1>'
-    + '<p class="sub">L\'école et la famille : pique-niques, sorties, réunions, cantine, '
-    + 'anniversaires. Saisis vite ici ce qu\'il ne faut pas oublier, Nora te le rappelle sur l\'accueil.</p>';
-  if (agendaUi.notice) html += '<p class="notice" role="status">✅ '+esc(agendaUi.notice)+'</p>';
-  if (agendaUi.error) html += '<p class="notice" role="alert">'+esc(agendaUi.error)+'</p>';
-
-  html += '<form class="card agenda-form" id="agenda-form">'
-    + '<h2>Ajouter un événement</h2>'
-    + '<label class="flabel"><span>Quoi ?</span>'
-    + '<input class="field" id="agenda-title" data-bind="agenda-title" value="'+esc(agendaUi.title)+'"'
-    + ' placeholder="Pique-nique à préparer, sortie piscine, réunion…" autocomplete="off" maxlength="80"></label>'
-    + '<div class="agenda-grid">'
-    + '<label class="flabel"><span>Date</span>'
-    + '<input class="field" type="date" id="agenda-date" data-bind="agenda-date" value="'+esc(agendaUi.date)+'" aria-label="Date de l\'événement"></label>'
-    + '<label class="flabel"><span>Pour qui ?</span>'
-    + '<select class="field" id="agenda-child" data-bind="agenda-child" aria-label="Enfant concerné">'
-    + optionsHtml(["Cléa","Lou","Cléa et Lou","Famille"], agendaUi.child) + '</select></label>'
-    + '</div>'
-    + '<label class="flabel"><span>Note (optionnel)</span>'
-    + '<input class="field" id="agenda-note" data-bind="agenda-note" value="'+esc(agendaUi.note)+'"'
-    + ' placeholder="Sandwich, gourde, casquette…" autocomplete="off" maxlength="120"></label>'
-    + '<label class="toggle-row"><span class="t-text"><span class="t-name">Me le rappeler la veille sur l\'accueil</span>'
-    + '<span class="t-desc">« Demain : pique-nique de Cléa », bien visible en ouvrant Nora.</span></span>'
-    + '<input type="checkbox" class="switch-input" id="agenda-remind" data-bind="agenda-remind"'
-    + (agendaUi.remind ? " checked" : "")+' aria-label="Rappel la veille sur l\'accueil"></label>'
-    + '<button type="submit" class="btn-primary" style="width:100%;padding:13px 24px">'
-    + icon("plus",18)+' Ajouter à l\'agenda</button></form>';
-
-  html += '<h2 class="section">À venir</h2>';
-  if (upcoming.length === 0){
-    html += '<div class="card empty-modules"><p>Rien à venir pour le moment. '
-      + 'Le prochain pique-nique ou la prochaine sortie de l\'école, saisis-le ci-dessus en dix secondes.</p></div>';
+  if (f.type === "gout") bits.push("évité dans les propositions de Menus");
+  return bits.join(" · ");
+}
+function familySectionHtml(){
+  var infos = (state.familyInfos || []).slice();
+  var editing = null;
+  infos.forEach(function(f){ if (f.id === familyUi.editingId) editing = f; });
+  var html = '<section class="family-section" aria-label="Informations famille">'
+    + '<h2>Informations famille</h2>'
+    + '<p class="sub">Partagées entre tous les utilisateurs de cet appareil : si tu les remplis, '
+    + 'Vanessa les verra aussi, et inversement. Anniversaires, goûts, habitudes, naissance… '
+    + 'Ajoute une information quand tu y penses, même plus tard : Nora s\'en sert dans le Budget '
+    + '(provisions anniversaires) et dans les Menus (aliments détestés évités).</p>';
+  if (familyUi.notice) html += '<p class="notice" role="status">✅ '+esc(familyUi.notice)+'</p>';
+  if (familyUi.error) html += '<p class="notice" role="alert">'+esc(familyUi.error)+'</p>';
+  if (infos.length){
+    html += '<ul class="card family-list">';
+    infos.forEach(function(f){
+      html += '<li><span class="family-badge">'+esc(FAMILY_TYPES[f.type] || "Information")+'</span>'
+        + '<span class="family-main"><span class="family-title">'+esc(familyInfoTitle(f))+'</span>'
+        + (familyInfoMeta(f) ? '<span class="family-meta">'+esc(familyInfoMeta(f))+'</span>' : '')
+        + '</span>';
+      if (familyUi.confirmDeleteId === f.id){
+        html += '<span class="family-acts">'
+          + '<button type="button" class="btn-primary" data-action="family-delete-confirm" data-id="'+f.id+'">Confirmer la suppression</button>'
+          + '<button type="button" class="btn-soft" data-action="family-delete-cancel">Annuler</button></span>';
+      } else {
+        html += '<span class="family-acts">'
+          + '<button type="button" class="btn-soft" data-action="family-edit" data-id="'+f.id+'" aria-label="Modifier : '+esc(familyInfoTitle(f))+'">Modifier</button>'
+          + '<button type="button" class="trash-btn" data-action="family-delete-ask" data-id="'+f.id+'" aria-label="Supprimer : '+esc(familyInfoTitle(f))+'">'+icon("trash",18)+'</button>'
+          + '</span>';
+      }
+      html += '</li>';
+    });
+    html += '</ul>';
   } else {
-    html += '<ul class="card agenda-list">';
-    upcoming.forEach(function(ev){ html += agendaRow(ev, false); });
-    html += '</ul>';
+    html += '<p class="dim" style="margin-top:14px">Rien pour le moment. Commence par un anniversaire, '
+      + 'un aliment détesté ou une habitude de la semaine.</p>';
   }
-  if (past.length){
-    html += '<h2 class="section">Passés</h2><ul class="card agenda-list past">';
-    past.slice(0, 10).forEach(function(ev){ html += agendaRow(ev, true); });
-    html += '</ul>';
-  }
-
-  var ical = agendaUi.icalDraft != null ? agendaUi.icalDraft : (state.agendaIcalLink || "");
-  html += '<section class="set-section" aria-label="Calendrier partagé iPhone">'
-    + '<h2>Ton calendrier partagé iPhone</h2>'
-    + '<div class="card set-card">'
-    + '<p class="small dim" style="line-height:1.55">Vous utilisez déjà l\'agenda partagé de l\'iPhone avec Vanessa, '
-    + 'et Nora ne doit pas devenir un deuxième agenda à remplir en double. '
-    + 'En application web, Nora ne peut pas lire directement l\'agenda Apple de ton téléphone. '
-    + 'Le branchement prévu : publier ce calendrier partagé en lien iCal (depuis iCloud.com, '
-    + '« Calendrier public »), puis coller le lien ici pour que Nora lise les mêmes événements, '
-    + 'sans double saisie. Les vraies notifications sur l\'écran verrouillé viendront avec '
-    + 'l\'application native ou un serveur de notifications.</p>'
-    + '<form id="agenda-ical-form" style="margin-top:14px">'
-    + '<label class="flabel"><span>Lien calendrier partagé (iCal)</span>'
-    + '<input class="field" id="agenda-ical" data-bind="agenda-ical" value="'+esc(ical)+'"'
-    + ' placeholder="webcal://… ou https://…/calendrier.ics" autocomplete="off" inputmode="url"></label>'
-    + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'
-    + '<button type="submit" class="btn-primary">Garder ce lien sur l\'appareil</button>'
-    + (state.agendaIcalLink
-        ? '<button type="button" class="btn-soft" data-action="agenda-ical-clear">Retirer le lien</button>' : '')
-    + '</div></form>'
-    + '<p class="small dim" style="margin-top:12px">'
-    + (state.agendaIcalLink
-        ? 'Lien gardé sur cet appareil. Dans ce prototype, Nora ne va pas encore le lire : '
-          + 'aucun appel réseau, les événements ci-dessus restent ceux saisis dans Nora.'
-        : 'Pour le moment, aucun lien n\'est branché : Nora ne fait aucun appel réseau '
-          + 'et n\'affiche que les événements saisis ci-dessus.')
-    + '</p></div></section></div>';
+  var people = state.users.map(function(u){ return u.name; }).concat(["Cléa","Lou","Famille"]);
+  html += '<form class="card family-form" id="family-form" aria-label="'
+    + (editing ? "Modifier une information famille" : "Ajouter une information famille") + '">'
+    + '<h3>'+(editing ? "Modifier l\'information" : "Ajouter une information")+'</h3>'
+    + '<div class="family-grid">'
+    + '<label class="flabel"><span>Type d\'information</span>'
+    + '<select class="field" id="family-type" aria-label="Type d\'information">'
+    + Object.keys(FAMILY_TYPES).map(function(k){
+        return '<option value="'+k+'"'+((editing && editing.type === k) ? " selected" : "")+'>'
+          + FAMILY_TYPES[k] + '</option>';
+      }).join("") + '</select></label>'
+    + '<label class="flabel"><span>Personne concernée</span>'
+    + '<input class="field" id="family-person" list="family-people" autocomplete="off" maxlength="40" '
+    + 'placeholder="Ex. Vanessa, Cléa, Famille" value="'+esc(editing ? editing.person : "")+'" '
+    + 'aria-label="Personne concernée"><datalist id="family-people">'
+    + people.map(function(n){ return '<option value="'+esc(n)+'"></option>'; }).join("")
+    + '</datalist></label></div>'
+    + '<label class="flabel"><span>Détail</span>'
+    + '<input class="field" id="family-text" autocomplete="off" maxlength="140" '
+    + 'placeholder="Ex. brocolis · sport tous les mercredis soirs · née le matin, 3,2 kg" '
+    + 'value="'+esc(editing ? editing.text : "")+'" aria-label="Détail de l\'information"></label>'
+    + '<div class="family-grid">'
+    + '<label class="flabel"><span>Date (anniversaire, naissance…)</span>'
+    + '<input class="field" id="family-date" type="date" value="'+esc(editing ? editing.date : "")+'" '
+    + 'aria-label="Date de l\'information"></label>'
+    + '<label class="flabel"><span>Budget cadeau (€, anniversaires)</span>'
+    + '<input class="field" id="family-budget" type="number" inputmode="decimal" min="0" '
+    + 'placeholder="Ex. 50" value="'+(editing && editing.budget ? editing.budget : "")+'" '
+    + 'aria-label="Budget cadeau en euros"></label></div>'
+    + '<p class="small dim">Pour un anniversaire, indique la date de naissance et, si tu veux, un budget cadeau : '
+    + 'le Budget le provisionnera sur les 3 mois avant. Pour un aliment détesté, écris juste l\'aliment dans le détail.</p>'
+    + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
+    + '<button type="submit" class="btn-primary">'+icon(editing ? "check" : "plus",18)+' '
+    + (editing ? "Enregistrer" : "Ajouter l\'information")+'</button>'
+    + (editing ? '<button type="button" class="btn-soft" data-action="family-edit-cancel">Annuler</button>' : '')
+    + '</div></form></section>';
   return html;
 }
-function agendaRow(ev, past){
-  return '<li>'
-    + '<span class="agenda-date"><strong>'+esc(agendaWhenLabel(ev.date))+'</strong>'
-    + '<span>'+esc(agendaDateLabel(ev.date))+'</span></span>'
-    + '<span class="agenda-main"><span class="agenda-title">'+esc(ev.title)+'</span>'
-    + '<span class="agenda-meta">'+esc(ev.child)
-    + (ev.note ? ' · ' + esc(ev.note) : '')
-    + (ev.remind !== false && !past ? ' · rappel la veille' : '') + '</span></span>'
-    + '<button type="button" class="trash-btn" data-action="agenda-delete" data-id="'+ev.id+'"'
-    + ' aria-label="Supprimer '+esc(ev.title)+'">'+icon("trash",18)+'</button></li>';
+function familyBirthdaysForBudget(){
+  return (state.familyInfos || []).filter(function(f){
+    return f.type === "anniversaire" && f.date;
+  }).map(function(f){
+    var d = new Date(f.date + "T12:00:00");
+    return { id: "famille-" + f.id,
+      name: "Anniversaire de " + (f.person || f.text || "la famille"),
+      day: d.getDate(), month: d.getMonth() + 1,
+      budget: Math.abs(+f.budget || 0), leadMonths: 3 };
+  }).filter(function(b){ return b.day >= 1 && b.month >= 1; });
 }
-
 
 /* ---------- Budget : Éconora injecté, visuel Nora ---------- */
 var budgetMountedFor = null;
@@ -2207,7 +2449,7 @@ function mountBudget(){
   BudgetEco.mount(root, state.budgets[me.id] || null, function(data){
     state.budgets[me.id] = data;
     saveState();
-  }, resetTab);
+  }, resetTab, familyBirthdaysForBudget());
 }
 
 /* ---------- Ingénierie (profil Jeremy) : carnet mécanique hors ligne,
@@ -2293,6 +2535,83 @@ function viewIngenierie(){
     + '<li>Angles : ±1° pour les petits côtés, jusqu\'à ±10 minutes d\'arc pour les grands.</li>'
     + '<li>Si une cote est fonctionnelle, cote-la explicitement : la tolérance générale est un filet de sécurité, pas un choix de conception.</li>'
     + '</ul>');
+
+  html += engCard("wrench","Fabrication — Usinage : tolérances faisables",
+    "Premier procédé de la partie Fabrication : l'usinage (fraisage, tournage). "
+    + "Ce qui est faisable selon la dimension de la cote, et à quel prix : "
+    + "standard = prix faible, soignée = prix modéré, très élevée = prix élevé. "
+    + "Tolérances linéaires en mm, en ± :",
+    engTable(["Dimension de la cote (mm)","Standard ± (prix faible)","Soignée ± (prix modéré)","Très élevée ± (prix élevé)"], [
+      ["Jusqu'à 6","0,10","0,05","0,01"],
+      ["6 à 30","0,20","0,10","0,02"],
+      ["30 à 120","0,30","0,15","0,03"],
+      ["120 à 400","0,50","0,20","0,05"],
+      ["400 à 1 000","0,80","0,30","0,10"]
+    ]).replace('class="eng-table"','class="eng-table fab"')
+    + '<ul class="eng-list">'
+    + '<li><strong>Standard</strong> : la tolérance générale ISO 2768-m, sans rien demander de spécial. '
+    + 'C\'est le prix de base de l\'usinage courant.</li>'
+    + '<li><strong>Soignée</strong> : machine en bon état, bridage réfléchi, contrôle en cours d\'usinage. '
+    + 'Prix modéré, accessible chez la plupart des usineurs.</li>'
+    + '<li><strong>Très élevée</strong> : passes de finition, température stable, mesure au micromètre ou en '
+    + 'métrologie, rebut possible. Le prix grimpe vite, surtout sur les grandes dimensions.</li>'
+    + '<li>En dessous de ±0,01 mm, on quitte l\'usinage courant : rectification, électroérosion ou rodage, '
+    + 'prix élevé et délais plus longs.</li>'
+    + '<li>Ne serre que les cotes fonctionnelles : chaque tolérance serrée sur le plan se paie, '
+    + 'même sur une cote qui ne sert à rien.</li>'
+    + '</ul>'
+    + '<p class="eng-warn">⚠️ Ordres de grandeur pour concevoir et chiffrer, pas des garanties : '
+    + 'la faisabilité réelle dépend de la matière, de la géométrie, de la machine et de l\'usineur. '
+    + 'Vérifie toujours la norme applicable et demande au fabricant avant de figer un plan.</p>');
+
+  html += engCard("ruler","Fabrication — Usinage : angles et état de surface",
+    "Tolérances angulaires selon la longueur du côté le plus court de l'angle, en degrés :",
+    engTable(["Côté le plus court (mm)","Standard ±","Soignée ±","Très élevée ±"], [
+      ["Jusqu'à 10","1°","0,5°","0,1°"],
+      ["10 à 50","0,5° (30')","0,25° (15')","0,05° (3')"],
+      ["50 à 120","0,33° (20')","0,17° (10')","0,03° (2')"],
+      ["120 à 400","0,17° (10')","0,08° (5')","0,02° (1')"],
+      ["Plus de 400","0,08° (5')","0,04° (2,5')","0,01° (0,5')"]
+    ]).replace('class="eng-table"','class="eng-table fab"')
+    + '<ul class="eng-list">'
+    + '<li>Un angle se contrôle mal sur un petit côté : si l\'angle est fonctionnel, cote plutôt '
+    + 'une distance entre deux points, plus facile à mesurer.</li>'
+    + '</ul>'
+    + engTable(["État de surface Ra (µm)","Aspect","Prix"], [
+      ["6,3","Brut d'usinage, traces d'outil visibles","Faible"],
+      ["3,2","Usinage courant soigné","Faible à modéré"],
+      ["1,6","Finition soignée, portées de joint","Modéré"],
+      ["0,8","Très lisse, portées de roulement","Élevé"],
+      ["0,4 et moins","Rectification, polissage","Très élevé"]
+    ]).replace('class="eng-table"','class="eng-table fab"')
+    + '<p class="eng-warn">⚠️ Valeurs indicatives : confirme l\'état de surface et les angles '
+    + 'avec la norme du plan et le fabricant, surtout pour une portée d\'étanchéité ou de roulement.</p>');
+
+  html += engCard("ruler","Fabrication — Usinage : tolérances géométriques",
+    "Forme et position, en mm pour une longueur de référence de 100 mm. "
+    + "Plus la pièce est grande, plus la valeur admissible grandit en proportion.",
+    engTable(["Tolérance géométrique","Courante","Soignée","Très élevée"], [
+      ["Planéité","0,10","0,05","0,01"],
+      ["Parallélisme","0,10","0,05","0,02"],
+      ["Perpendicularité","0,20","0,10","0,03"],
+      ["Concentricité / coaxialité (Ø)","0,10","0,05","0,02"],
+      ["Battement radial","0,10","0,05","0,02"],
+      ["Position d'un perçage (Ø)","0,20","0,10","0,05"]
+    ]).replace('class="eng-table"','class="eng-table fab"')
+    + '<ul class="eng-list">'
+    + '<li><strong>Prix faible</strong> : valeurs courantes, obtenues en usinant les faces concernées '
+    + 'dans le même montage, sans reprise.</li>'
+    + '<li><strong>Prix modéré</strong> : valeurs soignées, bridage et ordre d\'usinage réfléchis, '
+    + 'contrôle au comparateur.</li>'
+    + '<li><strong>Prix élevé</strong> : valeurs très élevées, machine de précision, contrôle en métrologie '
+    + '(machine à mesurer tridimensionnelle), parfois rectification.</li>'
+    + '<li>Le choix des références (datums) change tout : une tolérance géométrique sans référence '
+    + 'claire sur le plan est inchiffrable, et souvent incontrôlable.</li>'
+    + '<li>Deux faces parallèles à 0,02 mm sur une pièce mécano-soudée : prévoir une reprise '
+    + 'd\'usinage après soudure, la déformation thermique dépasse largement la tolérance.</li>'
+    + '</ul>'
+    + '<p class="eng-warn">⚠️ Ordres de grandeur hors ligne pour concevoir juste : avant fabrication, '
+    + 'vérifie la norme de tolérancement du plan et ce que ton fabricant sait tenir, machine par machine.</p>');
 
   html += engCard("refresh","Conversions utiles","",
     engTable(["Grandeur","Conversion"], [
@@ -2494,18 +2813,30 @@ function viewSettings(){
         + 'value="'+esc(draft != null ? draft : u.name)+'" autocomplete="off" maxlength="30" '
         + 'aria-label="Nouveau prénom pour '+esc(u.name)+'">'
         + '<button type="submit" class="btn-primary">Enregistrer</button></form></div>'
-        /* Modules */
-        + '<div><h3>Modules sur l\'accueil de '+esc(u.name)+'</h3>';
-      MODULES.forEach(function(m){
+        /* Modules : affichés ou non, et ordre sur l'accueil (par utilisateur) */
+        + '<div><h3>Modules sur l\'accueil de '+esc(u.name)+'</h3>'
+        + '<p class="small dim" style="margin-bottom:6px">Monte les modules les plus utilisés en haut '
+        + 'avec les flèches : l\'ordre est mémorisé pour '+esc(u.name)+'.</p>';
+      var ordered = orderedModules(u);
+      ordered.forEach(function(m, idx){
         var on = moduleEnabled(m.screen, u);
-        html += '<label class="toggle-row">'
+        html += '<div class="toggle-row">'
+          + '<label class="t-main" for="mod-toggle-'+esc(u.id)+'-'+m.screen+'">'
           + '<span class="t-icon" style="background:'+m.tint+'">'+icon(m.icon,20)+'</span>'
           + '<span class="t-text"><span class="t-name">'+m.name+'</span>'
-          + '<span class="t-desc">'+esc(m.desc)+'</span></span>'
-          + '<input type="checkbox" class="switch-input" data-bind="module-toggle" data-user="'+esc(u.id)+'" '
+          + '<span class="t-desc">'+esc(m.desc)+'</span></span></label>'
+          + '<span class="move-btns">'
+          + '<button type="button" data-action="module-move" data-user="'+esc(u.id)+'" data-module="'+m.screen+'" data-dir="-1"'
+          + (idx === 0 ? " disabled" : "")
+          + ' aria-label="Monter '+m.name+' sur l\'accueil de '+esc(u.name)+'">↑</button>'
+          + '<button type="button" data-action="module-move" data-user="'+esc(u.id)+'" data-module="'+m.screen+'" data-dir="1"'
+          + (idx === ordered.length - 1 ? " disabled" : "")
+          + ' aria-label="Descendre '+m.name+' sur l\'accueil de '+esc(u.name)+'">↓</button>'
+          + '</span>'
+          + '<input type="checkbox" class="switch-input" id="mod-toggle-'+esc(u.id)+'-'+m.screen+'" data-bind="module-toggle" data-user="'+esc(u.id)+'" '
           + 'data-module="'+m.screen+'"'+(on?" checked":"")+' '
           + 'aria-label="Afficher '+m.name+' sur l\'accueil de '+esc(u.name)+'">'
-          + '</label>';
+          + '</div>';
       });
       html += '</div>'
         /* Code */
@@ -2574,6 +2905,44 @@ function viewSettings(){
     + '<button type="button" class="btn-primary" data-action="add-user-start">'
     + icon("plus",18)+' Ajouter un utilisateur</button></div>'
     + '</section>';
+
+  /* Calendriers partagés (liens iCal) : lecture seule préparée */
+  html += '<section class="set-section" aria-label="Calendriers partagés">'
+    + '<h2>'+icon("calendar",20)+' Calendriers partagés</h2>'
+    + '<p class="sub">Les liens iCal de vos calendriers partagés (agenda iPhone avec Vanessa, école…). '
+    + 'Tu peux en mettre plusieurs. Nora les garde sur cet appareil, en lecture seule préparée : '
+    + 'elle ne va pas encore les lire et ne fait aucun appel réseau. Votre agenda iPhone reste la référence, '
+    + 'pas de double saisie.</p>'
+    + '<div class="card set-card">';
+  if ((state.calendarLinks || []).length){
+    state.calendarLinks.forEach(function(l){
+      html += '<div class="cal-link-row"><span class="cal-link-main">'
+        + '<span class="u-name" style="font-weight:650">'+esc(l.label)+'</span>'
+        + '<span class="cal-link-url">'+esc(l.url)+'</span></span>'
+        + '<button type="button" class="trash-btn" data-action="cal-link-delete" data-id="'+l.id+'" '
+        + 'aria-label="Retirer le lien '+esc(l.label)+'">'+icon("trash",18)+'</button></div>';
+    });
+  } else {
+    html += '<p class="small dim">Aucun lien calendrier pour le moment.</p>';
+  }
+  html += '<form id="cal-link-form" style="margin-top:14px;display:grid;gap:12px">'
+    + '<div class="family-grid">'
+    + '<label class="flabel"><span>Nom du calendrier</span>'
+    + '<input class="field" id="cal-link-label" autocomplete="off" maxlength="60" '
+    + 'placeholder="Ex. Famille, École de Cléa" aria-label="Nom du calendrier"></label>'
+    + '<label class="flabel"><span>Lien iCal (webcal:// ou https://)</span>'
+    + '<input class="field" id="cal-link-url" autocomplete="off" inputmode="url" '
+    + 'placeholder="webcal://…" aria-label="Lien iCal du calendrier partagé"></label></div>'
+    + '<div><button type="submit" class="btn-primary">'+icon("plus",18)+' Ajouter ce calendrier</button></div>'
+    + '</form></div></section>';
+
+  /* Informations famille : où les trouver */
+  html += '<section class="set-section" aria-label="Informations famille">'
+    + '<h2>'+icon("users",20)+' Informations famille</h2>'
+    + '<p class="sub">Anniversaires, goûts, habitudes, naissance : partagées entre tous les utilisateurs. '
+    + 'Elles se remplissent tout en bas de la page qui s\'ouvre quand tu touches ton nom sur l\'accueil.</p>'
+    + '<div class="card set-card"><button type="button" class="btn-soft" data-action="switch-user">'
+    + icon("users",18)+' Ouvrir la page utilisateur et les informations famille</button></div></section>';
 
   /* Aides de première utilisation */
   html += '<section class="set-section" aria-label="Aides de première utilisation">'
@@ -2820,14 +3189,17 @@ app.addEventListener("click", function(e){
     }
   }
   else if (action === "menu-reset"){
-    var pool = DISHES.map(function(_, i){ return i; });
+    var allReset = allDishes();
+    var pool = allReset.map(function(_, i){ return i; })
+      .filter(function(i){ return !dishAvoidedBy(allReset[i]); });
+    if (!pool.length) pool = allReset.map(function(_, i){ return i; });
     for (var i = pool.length - 1; i > 0; i--){
       var j = Math.floor(Math.random() * (i + 1));
       var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
     }
     weekOrder().forEach(function(dayLabel, idx){
       var d = findMenuDay(dayLabel);
-      if (d) d.dishIndex = pool[idx % pool.length];
+      if (d) setMenuDish(d, pool[idx % pool.length]);
     });
     saveState();
     menuUi.notice = "Nouvelle semaine d'idées, du " + state.weekStart.toLowerCase()
@@ -2837,7 +3209,43 @@ app.addEventListener("click", function(e){
   }
   else if (action === "menu-other"){
     var day = findMenuDay(btn.getAttribute("data-daylabel"));
-    if (day){ day.dishIndex = (day.dishIndex + 1) % DISHES.length; day.absent = false; menuUi.notice = null; saveState(); render(); }
+    if (day){
+      var currentDish = dishForDay(day);
+      var currentIdx = allDishes().indexOf(currentDish);
+      setMenuDish(day, pickDishIndex(currentIdx));
+      day.absent = false; menuUi.notice = null; saveState(); render();
+    }
+  }
+  else if (action === "recipe-toggle"){
+    menuUi.recipeForm = !menuUi.recipeForm; menuUi.recipeError = null; render();
+    if (menuUi.recipeForm){
+      var rn = document.getElementById("recipe-name");
+      if (rn) rn.focus();
+    }
+  }
+  else if (action === "recipe-cancel"){
+    menuUi.recipeForm = false; menuUi.recipeError = null; render();
+  }
+  else if (action === "recipe-delete-ask"){
+    menuUi.confirmRecipeId = btn.getAttribute("data-id"); render();
+  }
+  else if (action === "recipe-delete-cancel"){
+    menuUi.confirmRecipeId = null; render();
+  }
+  else if (action === "recipe-delete-confirm"){
+    var recId = btn.getAttribute("data-id");
+    var removed = null;
+    state.customRecipes = (state.customRecipes || []).filter(function(r){
+      if (r.id === recId){ removed = r; return false; }
+      return true;
+    });
+    state.menus.forEach(function(m){
+      if (m.dishId === recId){ m.dishId = null; m.dishIndex = pickDishIndex(-1); setMenuDish(m, m.dishIndex); }
+    });
+    menuUi.confirmRecipeId = null;
+    menuUi.notice = removed ? "« " + removed.name + " » retirée de la bibliothèque." : null;
+    menuUi.error = null;
+    saveState(); render();
   }
   else if (action === "menu-absent"){
     var d2 = findMenuDay(btn.getAttribute("data-daylabel"));
@@ -2850,7 +3258,7 @@ app.addEventListener("click", function(e){
   else if (action === "menu-send-one"){
     var d3 = findMenuDay(btn.getAttribute("data-daylabel"));
     if (d3 && !d3.absent){
-      var dish1 = DISHES[d3.dishIndex % DISHES.length];
+      var dish1 = dishForDay(d3);
       var source1 = "Menu du " + d3.dayLabel.toLowerCase() + " · " + dish1.name;
       var added1 = 0;
       dish1.ingredients.forEach(function(ingredient){
@@ -2879,7 +3287,7 @@ app.addEventListener("click", function(e){
     weekOrder().forEach(function(dayLabel){
       var day = findMenuDay(dayLabel);
       if (!day || day.absent) return;
-      var dish = DISHES[day.dishIndex % DISHES.length];
+      var dish = dishForDay(day);
       var source = "Menu du " + day.dayLabel.toLowerCase() + " · " + dish.name;
       dish.ingredients.forEach(function(ingredient){
         var key = ingredient.toLowerCase() + "|" + source;
@@ -2899,18 +3307,52 @@ app.addEventListener("click", function(e){
     render();
   }
 
-  else if (action === "agenda-delete"){
-    var agId = Number(btn.getAttribute("data-id"));
-    state.agendaEvents = (state.agendaEvents || []).filter(function(ev){ return ev.id !== agId; });
-    agendaUi.notice = "Événement supprimé de l'agenda Nora.";
-    agendaUi.error = null;
+  else if (action === "family-edit"){
+    familyUi.editingId = Number(btn.getAttribute("data-id"));
+    familyUi.confirmDeleteId = null; familyUi.error = null; familyUi.notice = null;
+    render();
+    var ff = document.getElementById("family-form");
+    if (ff) ff.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  else if (action === "family-edit-cancel"){
+    familyUi.editingId = null; familyUi.error = null; render();
+  }
+  else if (action === "family-delete-ask"){
+    familyUi.confirmDeleteId = Number(btn.getAttribute("data-id")); render();
+  }
+  else if (action === "family-delete-cancel"){
+    familyUi.confirmDeleteId = null; render();
+  }
+  else if (action === "family-delete-confirm"){
+    var famId = Number(btn.getAttribute("data-id"));
+    state.familyInfos = (state.familyInfos || []).filter(function(f){ return f.id !== famId; });
+    if (familyUi.editingId === famId) familyUi.editingId = null;
+    familyUi.confirmDeleteId = null;
+    familyUi.notice = "Information famille supprimée.";
+    familyUi.error = null;
     saveState(); render();
   }
-  else if (action === "agenda-ical-clear"){
-    state.agendaIcalLink = "";
-    agendaUi.icalDraft = "";
-    agendaUi.notice = "Lien calendrier retiré de cet appareil.";
-    agendaUi.error = null;
+  else if (action === "module-move"){
+    var mvUser = getUser(btn.getAttribute("data-user"));
+    var mvKey = btn.getAttribute("data-module");
+    var mvDir = Number(btn.getAttribute("data-dir"));
+    if (mvUser && Array.isArray(mvUser.moduleOrder)){
+      var pos = mvUser.moduleOrder.indexOf(mvKey);
+      var swap = pos + mvDir;
+      if (pos !== -1 && swap >= 0 && swap < mvUser.moduleOrder.length){
+        var held = mvUser.moduleOrder[swap];
+        mvUser.moduleOrder[swap] = mvUser.moduleOrder[pos];
+        mvUser.moduleOrder[pos] = held;
+        settingsUi.notice = null; settingsUi.error = null;
+        saveState(); render();
+      }
+    }
+  }
+  else if (action === "cal-link-delete"){
+    var calId = Number(btn.getAttribute("data-id"));
+    state.calendarLinks = (state.calendarLinks || []).filter(function(l){ return l.id !== calId; });
+    settingsUi.notice = "Lien calendrier retiré de cet appareil.";
+    settingsUi.error = null;
     saveState(); render();
   }
   else if (action === "reminder-dismiss"){
@@ -2981,7 +3423,6 @@ app.addEventListener("change", function(e){
       render();
     }
   }
-  else if (bind === "agenda-remind"){ agendaUi.remind = el.checked; }
   else if (bind === "onboard-module"){
     if (!onboardUi.selected) onboardUi.selected = {};
     onboardUi.selected[el.getAttribute("data-module")] = el.checked;
@@ -3040,11 +3481,6 @@ app.addEventListener("input", function(e){
   else if (bind === "course-draft"){ courseUi.draft = el.value; }
   else if (bind === "new-user-name"){ settingsUi.newName = el.value; }
   else if (bind === "onboard-name"){ onboardUi.name = el.value; }
-  else if (bind === "agenda-title"){ agendaUi.title = el.value; }
-  else if (bind === "agenda-date"){ agendaUi.date = el.value; }
-  else if (bind === "agenda-child"){ agendaUi.child = el.value; }
-  else if (bind === "agenda-note"){ agendaUi.note = el.value; }
-  else if (bind === "agenda-ical"){ agendaUi.icalDraft = el.value; }
   else if (bind === "rename-draft"){ settingsUi.renameDrafts[el.getAttribute("data-id")] = el.value; }
 });
 
@@ -3117,43 +3553,91 @@ app.addEventListener("submit", function(e){
     saveState(); render();
     return;
   }
-  if (e.target.id === "agenda-form"){
+  if (e.target.id === "recipe-form"){
     e.preventDefault();
-    var agTitle = agendaUi.title.trim();
-    agendaUi.notice = null;
-    if (!agTitle){
-      agendaUi.error = "Écris d'abord quoi retenir, par exemple « Pique-nique à préparer ».";
+    var rName = (document.getElementById("recipe-name") || {}).value || "";
+    rName = rName.trim().replace(/\s+/g, " ");
+    var rIng = ((document.getElementById("recipe-ingredients") || {}).value || "")
+      .split(/[\n,;]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var rSteps = ((document.getElementById("recipe-steps") || {}).value || "")
+      .split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var rMinutes = parseInt((document.getElementById("recipe-minutes") || {}).value, 10);
+    var rTm6 = !!(document.getElementById("recipe-thermomix") || {}).checked;
+    var rEmoji = ((document.getElementById("recipe-emoji") || {}).value || "").trim();
+    if (!rName){
+      menuUi.recipeError = "Écris d'abord le nom du plat.";
       render(); return;
     }
-    if (!agendaUi.date){
-      agendaUi.error = "Choisis la date de l'événement.";
+    if (!rIng.length){
+      menuUi.recipeError = "Écris au moins un ingrédient, un par ligne : ils partiront aux Courses.";
       render(); return;
     }
-    if (!Array.isArray(state.agendaEvents)) state.agendaEvents = [];
-    state.agendaEvents.push({ id: state.nextId++, title: agTitle, date: agendaUi.date,
-      child: agendaUi.child, note: agendaUi.note.trim(), remind: agendaUi.remind });
-    agendaUi.error = null;
-    agendaUi.notice = agendaWhenLabel(agendaUi.date) + " : " + agTitle + " (" + agendaUi.child + ")"
-      + (agendaUi.remind && agendaDayOffset(agendaUi.date) >= 1
-          ? ". Nora te le rappellera sur l'accueil la veille." : ".");
-    agendaUi.title = ""; agendaUi.note = "";
+    if (!Array.isArray(state.customRecipes)) state.customRecipes = [];
+    state.customRecipes.push({ id: "recette-" + (state.nextId++), name: rName,
+      emoji: rEmoji || "🍽️", minutes: Math.min(600, Math.max(1, rMinutes || 30)),
+      thermomix: rTm6 ? "Au Thermomix TM6." : null,
+      ingredients: rIng, steps: rSteps, custom: true });
+    menuUi.recipeForm = false; menuUi.recipeError = null;
+    menuUi.notice = "« " + rName + " » est dans la bibliothèque de Nora : elle ressortira "
+      + "dans les propositions au hasard, et ses ingrédients partiront aux Courses.";
+    menuUi.error = null;
     saveState(); render();
     return;
   }
-  if (e.target.id === "agenda-ical-form"){
+  if (e.target.id === "family-form"){
     e.preventDefault();
-    var icalInput = document.getElementById("agenda-ical");
-    var link = icalInput ? icalInput.value.trim() : "";
-    agendaUi.error = null;
-    if (link && !/^(webcal|https?):\/\//i.test(link)){
-      agendaUi.error = "Ce lien ne ressemble pas à un lien calendrier : il commence en général par webcal:// ou https://.";
+    var fType = (document.getElementById("family-type") || {}).value || "info";
+    var fPerson = ((document.getElementById("family-person") || {}).value || "").trim();
+    var fText = ((document.getElementById("family-text") || {}).value || "").trim();
+    var fDate = (document.getElementById("family-date") || {}).value || "";
+    var fBudget = Math.abs(parseFloat(String((document.getElementById("family-budget") || {}).value || "")
+      .replace(",", ".")) || 0);
+    familyUi.notice = null;
+    if (fType === "anniversaire" && !fDate){
+      familyUi.error = "Pour un anniversaire, indique la date de naissance : le Budget s'en servira pour provisionner le cadeau.";
       render(); return;
     }
-    state.agendaIcalLink = link;
-    agendaUi.icalDraft = link;
-    agendaUi.notice = link
-      ? "Lien calendrier gardé sur cet appareil. Nora ne va pas encore le lire : aucun appel réseau dans ce prototype."
-      : "Aucun lien calendrier branché.";
+    if (fType === "gout" && !fText){
+      familyUi.error = "Écris l'aliment détesté dans le détail, par exemple « brocolis ».";
+      render(); return;
+    }
+    if (!fPerson && !fText){
+      familyUi.error = "Écris au moins la personne concernée ou le détail.";
+      render(); return;
+    }
+    if (!Array.isArray(state.familyInfos)) state.familyInfos = [];
+    if (familyUi.editingId != null){
+      state.familyInfos.forEach(function(f){
+        if (f.id === familyUi.editingId){
+          f.type = fType; f.person = fPerson; f.text = fText;
+          f.date = fDate; f.budget = fType === "anniversaire" ? fBudget : 0;
+        }
+      });
+      familyUi.notice = "Information famille mise à jour, visible par tous les utilisateurs.";
+      familyUi.editingId = null;
+    } else {
+      state.familyInfos.push({ id: state.nextId++, type: fType, person: fPerson,
+        text: fText, date: fDate, budget: fType === "anniversaire" ? fBudget : 0 });
+      familyUi.notice = "Information famille ajoutée : tous les utilisateurs la verront ici.";
+    }
+    familyUi.error = null;
+    saveState(); render();
+    return;
+  }
+  if (e.target.id === "cal-link-form"){
+    e.preventDefault();
+    var calLabel = ((document.getElementById("cal-link-label") || {}).value || "").trim();
+    var calUrl = ((document.getElementById("cal-link-url") || {}).value || "").trim();
+    settingsUi.notice = null;
+    if (!/^(webcal|https?):\/\//i.test(calUrl)){
+      settingsUi.error = "Ce lien ne ressemble pas à un lien calendrier : il commence en général par webcal:// ou https://.";
+      render(); return;
+    }
+    if (!Array.isArray(state.calendarLinks)) state.calendarLinks = [];
+    state.calendarLinks.push({ id: state.nextId++,
+      label: calLabel || "Calendrier partagé", url: calUrl });
+    settingsUi.error = null;
+    settingsUi.notice = "Lien calendrier gardé sur cet appareil. Nora ne va pas encore le lire : aucun appel réseau.";
     saveState(); render();
     return;
   }
@@ -3277,13 +3761,17 @@ function exampleData(){
   };
 }
 function emptyData(){
-  return {version:1,example:false,scenario:"prudent",accounts:[],incomes:[],charges:[],envelopes:[],events:[],projects:[],cards:[],oneOffs:[],adjustments:{date:"",overrides:{}}};
+  return {version:1,example:false,scenario:"prudent",accounts:[],incomes:[],charges:[],envelopes:[],events:[],projects:[],cards:[],oneOffs:[],adjustments:{date:"",overrides:{}},projectionExclusions:{}};
 }
 
 /* ---------- État ---------- */
 var state;
-function mountEco(root, data, onSave, resetTab){
+var familyBirthdaysRaw = [];
+var familyEvents = [];
+function allEvents(){ return (state.events || []).concat(familyEvents); }
+function mountEco(root, data, onSave, resetTab, familyBirthdays){
   budgetRootEl = root; onSaveCb = onSave;
+  familyBirthdaysRaw = Array.isArray(familyBirthdays) ? familyBirthdays : [];
   if (resetTab) currentTab = "accueil";
   state = data ? JSON.parse(JSON.stringify(data)) : exampleData();
   normalize();
@@ -3299,6 +3787,16 @@ function normalize(){
   });
   if(!state.adjustments || typeof state.adjustments!=="object") state.adjustments={date:"",overrides:{}};
   if(!state.adjustments.overrides) state.adjustments.overrides={};
+  if(!state.projectionExclusions || typeof state.projectionExclusions!=="object")
+    state.projectionExclusions={};
+  /* Anniversaires des informations Famille : événements virtuels, reconstruits
+     à chaque ouverture depuis les infos Famille (source unique, pas de doublon
+     persisté). Provisionnés comme les événements du Calendrier, sur 3 mois. */
+  var firstAccountId = state.accounts.length ? state.accounts[0].id : null;
+  familyEvents = familyBirthdaysRaw.map(function(b){
+    return {id:b.id, name:b.name, accountId:firstAccountId, month:b.month, day:b.day,
+      annual:true, budget:b.budget||0, gifts:1, date:"", leadMonths:b.leadMonths||3, family:true};
+  });
   /* Ajustements manuels : valables aujourd'hui seulement. Un autre jour,
      la répartition repart des dates réelles. */
   if(state.adjustments.date!==isoDate(today0())) state.adjustments={date:isoDate(today0()),overrides:{}};
@@ -3469,10 +3967,24 @@ var mensualitesUnlocked=false;
 function isCurrentViewMonth(){ var t=today0(); return viewYear===t.getFullYear()&&viewMonth===t.getMonth(); }
 function monthLabel(y,m){ return MOIS[m]+" "+y; }
 function monthNavHTML(){
+  var t=today0(), opts="", viewInRange=false;
+  for(var i=-6;i<=18;i++){
+    var d=new Date(t.getFullYear(),t.getMonth()+i,1);
+    var sel=d.getFullYear()===viewYear&&d.getMonth()===viewMonth;
+    if(sel) viewInRange=true;
+    var label=monthLabel(d.getFullYear(),d.getMonth());
+    label=label.charAt(0).toUpperCase()+label.slice(1);
+    opts+='<option value="'+d.getFullYear()+'-'+d.getMonth()+'"'+(sel?' selected':'')+'>'+
+      label+(i===0?' (mois en cours)':'')+'</option>';
+  }
+  if(!viewInRange){
+    var vl=monthLabel(viewYear,viewMonth);
+    opts='<option value="'+viewYear+'-'+viewMonth+'" selected>'+
+      vl.charAt(0).toUpperCase()+vl.slice(1)+'</option>'+opts;
+  }
   return '<div class="month-nav" aria-label="Mois affiché">'+
     '<button type="button" data-month-nav="-1" aria-label="Mois précédent">‹</button>'+
-    '<div class="m-label">'+monthLabel(viewYear,viewMonth)+
-    (isCurrentViewMonth()?' <span class="tag">mois en cours</span>':'')+'</div>'+
+    '<select class="month-select" data-month-select aria-label="Choisir le mois affiché">'+opts+'</select>'+
     (isCurrentViewMonth()?'':'<button type="button" class="m-today" data-month-nav="0">Aujourd\'hui</button>')+
     '<button type="button" data-month-nav="1" aria-label="Mois suivant">›</button></div>';
 }
@@ -3483,8 +3995,8 @@ function oneOffsInMonth(y,m){
 }
 function calendarEventsInMonth(y,m){
   var out=[];
-  (state.events||[]).forEach(function(ev){
-    if(!accountById(ev.accountId)) return;
+  allEvents().forEach(function(ev){
+    if(ev.accountId && !accountById(ev.accountId) && !ev.family) return;
     var d=null;
     if(ev.annual){ if((ev.month||1)-1===m) d=new Date(y,m,clampDay(y,m,ev.day||1)); }
     else { var nd=parseISO(ev.date); if(nd&&nd.getFullYear()===y&&nd.getMonth()===m) d=nd; }
@@ -3533,7 +4045,8 @@ function ponctuellesHTML(){
       var past=x.date<today0();
       h+='<div class="mensu-row'+(past?" passed":"")+'"><div><div style="font-weight:700">'+esc(x.ev.name)+' '+
         '<span class="tag cal">Calendrier</span>'+(past?' <span class="tag">passé</span>':'')+'</div>'+
-        '<div class="when">'+fmtDateLong(x.date)+' · '+esc(accountName(x.ev.accountId))+
+        '<div class="when">'+fmtDateLong(x.date)+' · '+
+        esc(x.ev.family ? "infos Famille" : accountName(x.ev.accountId))+
         ' · provision '+fmt(eventMonthly(x.ev))+' / mois pendant '+eventLead(x.ev)+
         ' mois ('+eventWindowLabel(x.ev)+'), déjà comptée dans la prévision</div></div>'+
         '<div class="amt num">−'+fmt(x.ev.budget||0)+'</div></div>';
@@ -3629,8 +4142,8 @@ function dailySmoothed(date, accountId){
     if(accountId && e.accountId!==accountId) return;
     total += (e.monthly||0)/dim;
   });
-  state.events.forEach(function(ev){
-    if(accountId && ev.accountId!==accountId) return;
+  allEvents().forEach(function(ev){
+    if(accountId && ev.accountId && ev.accountId!==accountId) return;
     /* Uniquement pendant la fenêtre choisie (ex. oct./nov./déc. pour Noël) :
        hors fenêtre, aucune déduction. */
     if(eventProvisionActiveOn(ev,date)) total += eventMonthly(ev)/dim;
@@ -3753,8 +4266,8 @@ function renderBanner(){
    de provision d'un événement à venir. Aucune notification système. */
 function giftRemindersHTML(){
   var t=today0(), items=[];
-  (state.events||[]).forEach(function(ev){
-    if(!accountById(ev.accountId)) return;
+  allEvents().forEach(function(ev){
+    if(ev.accountId && !accountById(ev.accountId) && !ev.family) return;
     var nd=eventNextDate(ev);
     if(!nd||nd<t) return;
     var w=eventWindow(ev,nd);
@@ -4039,7 +4552,8 @@ function mensualitesHTML(){
       var adj=chargeIsAdjusted(c,viewYear,viewMonth);
       return '<div class="mensu-row'+(target==="upcoming"?" passed":"")+'"><div>'+
         '<div style="font-weight:700">'+esc(c.name)+(adj?' <span class="tag adj">ajusté aujourd\'hui</span>':'')+'</div>'+
-        '<div class="when">Prévue le '+fmtDateLong(d)+' · '+esc(accountName(c.accountId))+'</div></div>'+
+        '<div class="when">Prévue le '+fmtDateLong(d)+' · '+esc(accountName(c.accountId))+
+        (c.endDate?' · dernière mensualité le '+fmtDateLong(parseISO(c.endDate)):'')+'</div></div>'+
         '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+
         '<span class="amt num">−'+fmt(Math.abs(c.amount))+'</span>'+
         (current&&mensualitesUnlocked
@@ -4073,6 +4587,79 @@ function mensualitesHTML(){
   return h;
 }
 
+/* Projection du mois choisi : revenus, charges (cochables pour simuler),
+   enveloppes, ponctuelles et anniversaires. Cocher/décocher une charge ne
+   touche que cette projection : le mois en cours et le « vraiment libre »
+   ne bougent pas. Une charge à durée limitée disparaît après sa dernière
+   mensualité (chargesInMonth). */
+function projectionHTML(){
+  var y=viewYear, m=viewMonth, sc=state.scenario;
+  var incomes=state.incomes.filter(function(inc){
+    if(!accountById(inc.accountId)) return false;
+    var limit=parseISO(inc.endDate);
+    return !limit || new Date(y,m,clampDay(y,m,inc.day))<=limit;
+  });
+  var totalIncomes=incomes.reduce(function(sum,inc){return sum+incomeAmount(inc,sc);},0);
+  var charges=chargesInMonth(y,m);
+  var excluded=function(c){ return !!(state.projectionExclusions||{})[overrideKey(c.id,y,m)]; };
+  var totalCharges=charges.filter(function(c){return !excluded(c);})
+    .reduce(function(sum,c){return sum+Math.abs(c.amount);},0);
+  var totalEnvelopes=state.envelopes.filter(function(e){return accountById(e.accountId);})
+    .reduce(function(sum,e){return sum+(e.monthly||0);},0);
+  var totalOneOffs=oneOffsInMonth(y,m).reduce(function(sum,o){return sum+o.amount;},0);
+  var cal=calendarEventsInMonth(y,m);
+  var totalCal=cal.reduce(function(sum,x){return sum+(x.ev.budget||0);},0);
+  var net=totalIncomes-totalCharges-totalEnvelopes-totalOneOffs-totalCal;
+  var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>'+
+    'Projection de '+monthLabel(y,m)+'</h3>';
+  h+='<section class="card" aria-label="Projection du mois choisi">';
+  h+='<div class="flow-row"><div>Revenus attendus (scénario '+sc+')</div>'+
+     '<div class="amt num in">+'+fmt(totalIncomes)+'</div></div>';
+  h+='<div class="flow-row"><div>Charges du mois cochées ci-dessous</div>'+
+     '<div class="amt num out">−'+fmt(totalCharges)+'</div></div>';
+  if(totalEnvelopes>0)
+    h+='<div class="flow-row"><div>Enveloppes estimées (courses, essence…)</div>'+
+       '<div class="amt num out">−'+fmt(totalEnvelopes)+'</div></div>';
+  if(totalOneOffs>0)
+    h+='<div class="flow-row"><div>Dépenses ponctuelles du mois</div>'+
+       '<div class="amt num out">−'+fmt(totalOneOffs)+'</div></div>';
+  cal.forEach(function(x){
+    h+='<div class="flow-row"><div>'+esc(x.ev.name)+' <span class="tag cal">'+
+       (x.ev.family?'infos Famille':'Calendrier')+'</span>'+
+       '<div class="when">'+fmtDateLong(x.date)+
+       (x.ev.budget?' · provision '+fmt(eventMonthly(x.ev))+' / mois pendant '+eventLead(x.ev)+' mois':' · sans budget cadeau')+
+       '</div></div><div class="amt num out">−'+fmt(x.ev.budget||0)+'</div></div>';
+  });
+  h+='<div class="flow-row total" style="font-weight:800"><div>Solde projeté du mois</div>'+
+     '<div class="amt num'+(net<0?' out':' in')+'">'+fmtSigned(net)+'</div></div>';
+  h+='<p class="free-note" style="margin-top:8px">Estimation du mois entier, hors soldes de départ '+
+     'et hors prélèvement de carte différée. Les anniversaires viennent des informations Famille '+
+     'et du Calendrier ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
+  h+='</section>';
+  if(charges.length){
+    h+='<section class="card" style="margin-top:12px" aria-label="Charges de la projection">'+
+       '<p class="free-note" style="margin-bottom:6px"><strong>Charges de '+monthLabel(y,m)+' :</strong> '+
+       'décoche une charge pour la retirer de la projection et simuler son absence. '+
+       'Ça ne change ni la charge, ni le mois en cours, ni le « vraiment libre ».</p>';
+    charges.forEach(function(c){
+      var d=chargeDateInMonth(c,y,m), ex=excluded(c);
+      h+='<div class="mensu-row'+(ex?' excluded':'')+'">'+
+        '<label class="proj-check"><input type="checkbox" data-proj="'+c.id+'"'+(ex?'':' checked')+
+        ' aria-label="Inclure '+esc(c.name)+' dans la projection de '+monthLabel(y,m)+'">'+
+        '<span><span class="proj-name" style="font-weight:700">'+esc(c.name)+'</span>'+
+        '<span class="when" style="display:block">Le '+fmtDateLong(d)+' · '+esc(accountName(c.accountId))+
+        (c.endDate?' · dernière mensualité le '+fmtDateLong(parseISO(c.endDate)):'')+
+        (ex?' · retirée de la projection':'')+'</span></span></label>'+
+        '<span class="amt num">−'+fmt(Math.abs(c.amount))+'</span></div>';
+    });
+    h+='</section>';
+  }else{
+    h+='<section class="card empty" style="margin-top:12px"><p>Aucune charge en '+monthLabel(y,m)+
+       ' : les charges à durée limitée ont disparu après leur dernière mensualité.</p></section>';
+  }
+  return h;
+}
+
 /* ---------- Écran Charges ---------- */
 function itemCard(title, detail, amountLabel, editAttr, id){
   return '<section class="card item"><div><div class="t">'+esc(title)+'</div>'+
@@ -4085,6 +4672,7 @@ function viewCharges(){
   if(!state.accounts.length) return emptyState();
   var h='<h2 class="screen">Charges &amp; revenus</h2><p class="sub">Ce qui entre et sort chaque mois, '+
     'à date fixe ou en enveloppe estimée.</p>'+monthNavHTML();
+  h+=projectionHTML();
   h+=ponctuellesHTML();
   h+=mensualitesHTML();
   h+='<h3 class="section"><span class="dot" style="background:var(--mint)"></span>Revenus récurrents</h3><div class="grid cols2">';
@@ -4147,7 +4735,7 @@ function viewCalendrier(){
   if(!state.accounts.length) return emptyState();
   var evs=state.events.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);});
   var t=today0();
-  var totalMonthly=evs.reduce(function(s,e){
+  var totalMonthly=allEvents().reduce(function(s,e){
     return s+(eventProvisionActiveOn(e,t)?eventMonthly(e):0); },0);
   var h='<h2 class="screen">Calendrier</h2><p class="sub">Anniversaires, Noël et fêtes : pour chaque événement, '+
     'choisis quand commencer à provisionner (3 mois avant par défaut, pas un an). '+
@@ -4171,6 +4759,26 @@ function viewCalendrier(){
   }else{
     h+='<section class="card empty"><p>Aucun événement pour l\'instant. Ajoute Noël et les anniversaires '+
        'pour ne plus jamais être pris au dépourvu.</p></section>';
+  }
+  if(familyEvents.length){
+    h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
+       'Anniversaires des informations Famille</h3><div class="grid cols2">';
+    familyEvents.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);})
+    .forEach(function(ev){
+      var nd=eventNextDate(ev);
+      var days=Math.ceil((nd-today0())/86400000);
+      h+='<section class="card item"><div><div class="t">'+esc(ev.name)+'</div>'+
+        '<div class="d">Chaque année le '+fmtDateLong(nd)+
+        (days===0?' · aujourd\'hui !':' · dans '+days+' j')+'<br>'+
+        (ev.budget
+          ? 'Budget cadeau '+fmt(ev.budget)+' · '+esc(eventProvisionStatus(ev))
+          : 'Sans budget cadeau : ajoute-le dans les informations Famille pour le provisionner.')+
+        '</div></div><div class="right"><div class="amt num">'+fmt(ev.budget||0)+'</div></div></section>';
+    });
+    h+='</div><p class="sub" style="margin-top:10px">Ces anniversaires viennent des informations Famille '+
+       '(touche ton nom sur l\'accueil, tout en bas de la page) : modifie-les là-bas, pas ici. '+
+       'Si un anniversaire est déjà créé ci-dessus dans le Calendrier, laisse son budget à 0 '+
+       'dans les informations Famille pour ne pas le compter deux fois.</p>';
   }
   h+='<div style="height:14px"></div><button class="btn primary block" data-add="event" type="button">+ Ajouter un événement</button>';
   return h;
@@ -4490,6 +5098,22 @@ function bind(){
     toast("Soldes et carte différée enregistrés. Prévision à jour.");
   });
 
+  var monthSelect=budgetRoot().querySelector("[data-month-select]");
+  if(monthSelect) monthSelect.addEventListener("change",function(){
+    var parts=monthSelect.value.split("-");
+    viewYear=parseInt(parts[0],10); viewMonth=parseInt(parts[1],10);
+    if(!isCurrentViewMonth()) mensualitesUnlocked=false;
+    renderEco();
+  });
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-proj]"),function(box){
+    box.addEventListener("change",function(){
+      var key=overrideKey(box.getAttribute("data-proj"),viewYear,viewMonth);
+      if(!state.projectionExclusions) state.projectionExclusions={};
+      if(box.checked) delete state.projectionExclusions[key];
+      else state.projectionExclusions[key]=true;
+      save(); renderEco();
+    });
+  });
   Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-month-nav]"),function(b){
     b.addEventListener("click",function(){
       var v=parseInt(b.getAttribute("data-month-nav"),10);
