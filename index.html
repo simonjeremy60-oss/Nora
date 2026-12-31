@@ -480,7 +480,8 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 .eco-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 2px 10px}
 .eco-tabs button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--surface);border-radius:18px;padding:9px 4px;font-weight:650;font-size:14px;box-shadow:var(--shadow);min-height:56px;color:var(--dim)}
 @media(min-width:640px){.eco-tabs button{flex-direction:row;gap:7px;border-radius:999px;padding:10px 12px;font-size:16px;min-height:48px}}
-.eco-tabs button svg{width:19px;height:19px}
+.eco-tabs button svg{width:19px;height:19px;flex:none}
+.eco-tabs button span{text-align:center;line-height:1.15}
 .eco-tabs button[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
 .eco .banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:var(--radius2);padding:14px 16px;margin-bottom:16px}
 .eco .banner p{margin:0;font-size:15px}
@@ -549,8 +550,18 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 .eco .legend b{color:var(--ink)}
 .eco .deferred{margin-top:14px;padding-top:14px;border-top:1px dashed var(--border)}
 .eco .deferred h4{margin:0 0 4px;font-size:16px}
-.eco .debit-box{background:var(--surface-alt);border-radius:14px;padding:14px;margin-top:12px}
+.eco .debit-box{background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:14px;margin-top:12px}
+.eco .debit-box.first{background:color-mix(in srgb,var(--sky) 38%,var(--surface))}
+.eco .debit-box.second{background:color-mix(in srgb,var(--rose) 38%,var(--surface))}
 .eco .debit-box.off{opacity:.62}
+/* Lecture (Charges et revenus) : un carré par prélèvement, sommes dissociées. */
+.eco .debit-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.eco .debit-pair .debit-box{margin-top:0;padding:12px}
+.eco .debit-pair .debit-box h5{flex-wrap:wrap}
+.eco .debit-amount{font-size:24px;font-weight:800;margin-top:8px;white-space:nowrap}
+.eco .debit-amount.unknown{font-size:16px;color:var(--soft);white-space:normal}
+.eco .debit-ops{margin-top:6px;font-size:13px;color:var(--soft);line-height:1.45;overflow-wrap:anywhere}
+.eco .card-acts{display:flex;gap:6px;margin-top:12px;justify-content:flex-end}
 .eco .debit-box h5{margin:0 0 3px;font-size:16px;display:flex;align-items:center;gap:9px}
 .eco .debit-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:800;flex:none}
 .eco .debit-box .free-note{font-size:14px}
@@ -5768,7 +5779,7 @@ function accountAlerts(scenario){
 /* ---------- Navigation ---------- */
 var TABS=[
   {id:"accueil",label:"Accueil",pip:"#2bb3a3",icon:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'},
-  {id:"charges",label:"Charges",pip:"#5ea8e0",icon:'<path d="M5 4h14v16l-2.3-1.6L14.4 20l-2.4-1.6L9.6 20l-2.3-1.6L5 20z"/><path d="M9 9h6M9 13h6"/>'},
+  {id:"charges",label:"Charges et revenus",pip:"#5ea8e0",icon:'<path d="M5 4h14v16l-2.3-1.6L14.4 20l-2.4-1.6L9.6 20l-2.3-1.6L5 20z"/><path d="M9 9h6M9 13h6"/>'},
   {id:"projets",label:"Projets",pip:"#e56ba1",icon:'<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/>'},
   {id:"reglages",label:"Réglages",pip:"#7c6bd9",icon:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'}
 ];
@@ -5898,13 +5909,13 @@ function deferredEditorHTML(a,card){
   }
   var firstD=cardDebitDate(card), secondD=cardSecondDate(card);
   var h='<div class="deferred"><h4>Carte à débit différé</h4>'+
-    '<div class="debit-box"><h5><span class="debit-num" aria-hidden="true">1</span>Prélèvement du '+fmtDateLong(firstD)+'</h5>'+
+    '<div class="debit-box first"><h5><span class="debit-num" aria-hidden="true">1</span>Prélèvement du '+fmtDateLong(firstD)+'</h5>'+
     '<label class="field"><span>Montant (€)</span>'+
     '<input type="text" inputmode="decimal" autocomplete="off" data-card-current="'+card.id+'" value="'+
       String(card.current||0).replace(".",",")+'" aria-label="Montant du prélèvement carte du '+fmtDateLong(firstD)+'"></label></div>'+
     '<label class="checkline"><input type="checkbox" data-card-second-enabled="'+card.id+'"'+
       (card.secondEnabled?" checked":"")+'> Je connais déjà le prélèvement suivant</label>'+
-    '<div class="debit-box'+(card.secondEnabled?"":" off")+'" data-card-second-box="'+card.id+'">'+
+    '<div class="debit-box second'+(card.secondEnabled?"":" off")+'" data-card-second-box="'+card.id+'">'+
     '<h5><span class="debit-num" aria-hidden="true">2</span>Prélèvement du '+fmtDateLong(secondD)+'</h5>'+
     '<div class="ops-list" data-card-ops="'+card.id+'">'+
       (cardSecondOps(card).length
@@ -6046,7 +6057,7 @@ function projectionHTML(){
        '<div class="amt num out">−'+fmt(totalOneOffs)+'</div></div>';
   cal.forEach(function(x){
     h+='<div class="flow-row"><div>'+esc(x.ev.name)+' <span class="tag cal">'+
-       (x.ev.family?'infos Famille':'fête saisie dans Charges')+'</span>'+
+       (x.ev.family?'infos Famille':'fête saisie dans Charges et revenus')+'</span>'+
        '<div class="when">'+fmtDateLong(x.date)+
        (x.ev.budget?' · provision '+fmt(eventMonthly(x.ev))+' / mois pendant '+eventLead(x.ev)+' mois':' · sans budget cadeau')+
        '</div></div><div class="amt num out">−'+fmt(x.ev.budget||0)+'</div></div>';
@@ -6071,7 +6082,7 @@ function projectionHTML(){
      monthLabel(y,m)+', hors montant reporté et hors prélèvement de carte différée. '+
      'Le repère à suivre est ce qui te restera avant le salaire de '+monthLabel(y,m)+
      ', avant qu’il tombe. Les anniversaires viennent des '+
-     'informations Famille et des fêtes saisies plus bas dans Charges ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
+     'informations Famille et des fêtes saisies plus bas dans Charges et revenus ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
   h+='</section>';
   if(charges.length){
     h+='<section class="card" style="margin-top:12px" aria-label="Charges de la projection">'+
@@ -6123,7 +6134,7 @@ function viewCharges(){
   /* Tes charges en premier, dès l'ouverture de l'onglet : avant, l'écran
      commençait par la même projection que l'Accueil et les charges
      saisies étaient tout en bas, invisibles. Flèches de mois gardées. */
-  var h='<h2 class="screen">Charges &amp; revenus</h2>'+monthNavHTML();
+  var h='<h2 class="screen">Charges et revenus</h2>'+monthNavHTML();
 
   h+='<section class="budget-section tint-sky" style="margin-top:6px">'+
      '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Tes charges'+
@@ -6181,20 +6192,29 @@ function viewCharges(){
     h+='<div class="grid cols2">';
     cards.forEach(function(c){
       var lastD=parseISO(c.lastDebitDate);
-      h+=itemCard(c.name,
-        "1 · Prélèvement du "+fmtDateLong(cardDebitDate(c))+" : "+fmt(c.current||0)+" · "+esc(accountName(c.accountId))+
-        (c.secondEnabled
-          ? "<br>2 · Prélèvement suivant du "+fmtDateLong(cardSecondDate(c))+" : "+fmt(cardSecondAmount(c))+" déjà connus"+
-            (cardSecondOps(c).length
-              ? "<br>Opérations déjà connues ("+secondOpsCountLabel(cardSecondOps(c).length)+") : "+
-                cardSecondOps(c).map(function(o){
-                  return (o.label?esc(o.label)+" ":"")+fmtC(o.amount); }).join(" · ")
-              : "")
-          : "<br>2 · Prélèvement suivant du "+fmtDateLong(cardSecondDate(c))+
-            " : pas encore connu (décoché sur l’Accueil)")+
-        "<br>Total déjà dépensé sur la carte : "+fmt(cardKnownTotal(c))+
-        (c.lastDebitAmount&&lastD?"<br>Dernier prélèvement passé : "+fmt(c.lastDebitAmount)+" le "+fmtDateLong(lastD):""),
-        "−"+fmt(cardKnownTotal(c)),"card",c.id);
+      /* Un carré par prélèvement : les deux sommes sont bien dissociées. */
+      h+='<section class="card"><div class="t" style="font-weight:700">'+esc(c.name)+'</div>'+
+        '<div class="d" style="color:var(--soft);font-size:14px">'+esc(accountName(c.accountId))+'</div>'+
+        '<div class="debit-pair">'+
+        '<div class="debit-box first"><h5><span class="debit-num" aria-hidden="true">1</span>'+
+          'Prélèvement du '+fmtDateLong(cardDebitDate(c))+'</h5>'+
+          '<div class="debit-amount num">−'+fmt(c.current||0)+'</div></div>'+
+        '<div class="debit-box second'+(c.secondEnabled?"":" off")+'"><h5><span class="debit-num" aria-hidden="true">2</span>'+
+          'Prélèvement du '+fmtDateLong(cardSecondDate(c))+'</h5>'+
+          (c.secondEnabled
+            ? '<div class="debit-amount num">−'+fmt(cardSecondAmount(c))+'</div>'+
+              (cardSecondOps(c).length
+                ? '<p class="debit-ops">'+secondOpsCountLabel(cardSecondOps(c).length)+' : '+
+                  cardSecondOps(c).map(function(o){
+                    return (o.label?esc(o.label)+" ":"")+fmtC(o.amount); }).join(" · ")+'</p>'
+                : "")
+            : '<div class="debit-amount unknown">Pas encore connu</div>')+
+        '</div></div>'+
+        '<p class="sub" style="margin:12px 0 0">Total déjà dépensé sur la carte : <strong class="num">−'+
+          fmt(cardKnownTotal(c))+'</strong>'+
+          (c.lastDebitAmount&&lastD?"<br>Dernier prélèvement passé : "+fmt(c.lastDebitAmount)+" le "+fmtDateLong(lastD):"")+'</p>'+
+        '<div class="card-acts"><button class="icon-btn" type="button" data-edit="card:'+c.id+'">Modifier</button>'+
+        '<button class="icon-btn" type="button" data-del="card:'+c.id+'" aria-label="Supprimer '+esc(c.name)+'">Supprimer</button></div></section>';
     });
     h+='</div><p class="sub" style="margin-top:10px">Si tes enveloppes courses/essence sont payées par cette carte, '+
        'baisse-les d\'autant, sinon elles seraient comptées deux fois.</p>';
