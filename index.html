@@ -733,6 +733,28 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .eco .account-projection strong{display:block}
 .eco .account-projection .amt{font-size:21px;font-weight:800}
 @media(max-width:639px){.eco .budget-section{padding:15px}.eco .section-kind{margin-left:0}.eco h3.section{flex-wrap:wrap}}
+/* Accueil Budget : point de départ modifiable, puis le compte mois par mois
+   (M, M+1, M+2…) en report de solde, charges détaillées une par une. */
+.eco .start-point{margin-top:18px}
+.eco .start-point .grid{margin-top:14px}
+.eco .verify-note{margin-top:10px;background:#fff3d6;color:#6b5410;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+@media(prefers-color-scheme:dark){.eco .verify-note{background:#3d3418;color:#f2d98c}}
+.eco .month-chain{display:grid;gap:10px;margin:14px 0 4px}
+@media(min-width:640px){.eco .month-chain{grid-template-columns:repeat(3,1fr)}}
+.eco .month-chip{display:block;width:100%;text-align:left;background:var(--surface);border:2px solid transparent;border-radius:16px;box-shadow:var(--shadow);padding:13px 14px;color:var(--text)}
+.eco .month-chip[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.eco .month-chip .mc-rel{display:block;font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.02em}
+.eco .month-chip .mc-name{display:block;font-weight:750;text-transform:capitalize;margin-top:1px}
+.eco .month-chip .mc-end{display:block;font-size:23px;font-weight:800;line-height:1.15;margin-top:7px}
+.eco .month-chip .mc-end.neg{color:var(--alert-ink)}
+.eco .month-chip .mc-meta{display:block;color:var(--soft);font-size:13px;line-height:1.45;margin-top:5px}
+.eco .month-chip .mc-change{display:block;font-size:13px;font-weight:700;line-height:1.45;margin-top:7px}
+.eco .ledger{margin-top:12px;background:var(--surface);border-radius:14px;padding:6px 14px}
+.eco .ledger .flow-row.total{font-weight:800}
+.eco .ledger .flow-row.ended{opacity:.62}
+.eco .tag.end{background:color-mix(in srgb,var(--mint) 60%,var(--surface))}
+.eco .tag.start{background:color-mix(in srgb,var(--sky) 60%,var(--surface))}
+.eco .chain-equation{font-weight:650;color:var(--text)}
 </style>
 </head>
 <body>
@@ -2007,12 +2029,12 @@ var TOURS = {
   ],
   budget: [
     ["Bienvenue dans ton Budget", "C'est l'ancien Éconora, intégré à Nora. Aucune connexion à ta banque, aucune IA, rien n'est envoyé : tes chiffres restent sur cet appareil. Au premier lancement, les montants sont des exemples fictifs étiquetés, pour découvrir tranquillement."],
-    ["Étape 1 : tes soldes, au même endroit que la carte", "Dans l'onglet Soldes, recopie pour chaque compte le solde affiché par ta banque. Juste en dessous, pour ta carte à débit différé, recopie les deux prélèvements que ta banque te montre déjà : le prochain en un montant, et celui d'après opération par opération si tu le connais déjà (sinon, décoche-le). C'est tout ce que Nora te demandera à chaque visite."],
-    ["Étape 2 : le « vraiment libre »", "L'aperçu du Budget affiche ce qu'il te reste vraiment aujourd’hui : tes soldes, moins les charges à venir avant le prochain revenu, moins la carte différée déjà dépensée. Ton salaire à venir n'est pas compté : il n'est pas encore arrivé. Quand tu regardes un mois à venir, Nora enchaîne les mois : vraiment libre reporté du mois précédent, plus le salaire du mois, moins les sorties du mois."],
+    ["Étape 1 : ton point de départ, sur l'Accueil", "L'Accueil du Budget commence par ce que tu changes tout le temps : pour chaque compte, ton solde de départ — c'est le solde actuel affiché par ta banque, à vérifier et modifier là, sans changer d'onglet — et juste en dessous les en-cours de ta carte à débit différé, les deux prélèvements que ta banque te montre déjà. Première utilisation ou reprise après une pause : tu remets le solde du moment, et Nora repart de là, aujourd'hui."],
+    ["Étape 2 : M, M+1, M+2…", "Ensuite, ton compte vit mois par mois : M est le mois en cours, M+1 le suivant, M+2 celui d'après. Chaque mois repart du solde de fin du mois précédent, ajoute le salaire de ce mois à sa date, retire ses charges une par une, le prélèvement carte de ce mois et les autres sorties : le résultat devient le point de départ du mois suivant. Le « vraiment libre », lui, reste une photo d'aujourd'hui : solde de départ moins l'argent déjà engagé."],
     ["La carte à débit différé : deux prélèvements", "Exemple le 31 décembre, prélèvement le 4 : tu connais déjà le prélèvement du 4 janvier, et peut-être déjà quelques opérations du 4 février — saisis-les une par ligne (27 €, puis 23 €…), Nora additionne et le total fait ton en-cours du 4 février, sans limite d'opérations. Les deux montants connus sont déduits tout de suite du « vraiment libre », car l'argent est déjà dépensé ; dans le solde projeté à une date, la chute n'arrive qu'aux jours de prélèvement. Après le 4 janvier, le total de février devient le prochain prélèvement, et tu pourras cocher celui de mars quand ta banque le montrera."],
-    ["Solde projeté à une date", "Dans l'Aperçu et dans Charges, choisis un jour du mois affiché, par exemple le 15 janvier : Nora te montre le solde après les prélèvements et revenus jusqu'à ce jour-là, compte par compte. Plus de graphique ni de boutons prudent/moyen/haut."],
-    ["Charges : lecture ou saisie", "Chaque bloc de Charges dit s'il est en lecture ou en saisie : projection et mensualités en lecture, dépenses ponctuelles, revenus, charges datées et enveloppes en saisie ; la carte y est en lecture et réglages, ses montants se saisissent dans Soldes. Les anniversaires viennent des informations Famille ; Noël se saisit dans le bloc Anniversaires et fêtes, tout en bas de Charges."],
-    ["Voir un mois en particulier", "Les flèches et le menu déroulant des mois affichent le mois que tu veux. L’enchaînement est mois par mois : ton solde saisi ne sert qu’au point de départ, aujourd’hui. Ensuite, chaque mois repart du vraiment libre de fin du mois précédent, ajoute le salaire de ce mois, retire les sorties de ce mois — dont le seul prélèvement carte de ce mois : celui du 4 janvier est déduit en janvier, il ne réapparaît pas en février, où seul celui du 4 février est retiré. Le résultat de fin février devient le vraiment libre reporté sur mars, avant le salaire de mars. Tu peux cocher ou décocher une charge dans la projection du mois pour simuler, sans toucher au mois en cours."],
+    ["Solde projeté à une date", "Sur l'Accueil et dans Charges, choisis un jour du mois affiché, par exemple le 15 janvier : Nora te montre le solde après les prélèvements et revenus jusqu'à ce jour-là, compte par compte. Plus de graphique ni de boutons prudent/moyen/haut."],
+    ["Charges : lecture ou saisie", "Chaque bloc de Charges dit s'il est en lecture ou en saisie : projection et mensualités en lecture, dépenses ponctuelles, revenus, charges datées et enveloppes en saisie ; la carte y est en lecture et réglages, ses montants se saisissent sur l'Accueil, au même endroit que ton solde de départ. Les anniversaires viennent des informations Famille ; Noël se saisit dans le bloc Anniversaires et fêtes, tout en bas de Charges."],
+    ["Voir un mois en particulier", "Les flèches et le menu déroulant des mois affichent le mois que tu veux, et le détail change vraiment : chaque charge est listée une par une. Une charge à durée limitée porte sa dernière mensualité — par exemple la télévision, dernière mensualité le 2 février : elle est déduite en février, puis elle disparaît en mars et en avril, où Nora te la montre en « plus déduite ». Le prélèvement carte suit la même règle : celui de janvier est déduit en janvier, seul celui de février est retiré en février. Tu peux cocher ou décocher une charge dans la projection de Charges pour simuler, sans toucher au mois en cours."],
     ["Sauvegarder tout l'utilisateur", "L'export n'est plus dans le Budget : sur l'accueil, touche ton nom, puis « Exporter tout mon utilisateur ». Sur l'autre appareil, « J'ai déjà un compte » à la première ouverture, ou « Récupérer un utilisateur existant » dans ta page utilisateur."]
   ]
 };
@@ -4985,11 +5007,15 @@ function isoDate(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(
 function parseISO(s){ if(!s) return null; var p=String(s).split("-"); if(p.length!==3) return null;
   var d=new Date(+p[0],+p[1]-1,+p[2]); d.setHours(0,0,0,0); return isNaN(d)?null:d; }
 function ageLabel(ts){
-  if(!ts) return "solde jamais saisi";
+  if(!ts) return "solde de départ jamais saisi";
   var days = Math.floor((today0() - new Date(new Date(ts).setHours(0,0,0,0))) / 86400000);
-  if(days<=0) return "solde saisi aujourd'hui";
-  if(days===1) return "solde saisi hier";
-  return "solde saisi il y a "+days+" jours";
+  if(days<=0) return "solde de départ vérifié aujourd'hui";
+  if(days===1) return "solde de départ saisi hier";
+  return "solde de départ saisi il y a "+days+" jours";
+}
+function balanceIsStale(a){
+  if(!a.updatedAt) return true;
+  return new Date(new Date(a.updatedAt).setHours(0,0,0,0)) < today0();
 }
 function toast(msg){
   var r=$("#toast-root"); r.innerHTML='<div class="toast" role="status">'+esc(msg)+"</div>";
@@ -5000,6 +5026,8 @@ function toast(msg){
 function exampleData(){
   var now=Date.now(), day=86400000;
   var inMonths=function(n){ var d=today0(); d.setMonth(d.getMonth()+n); return isoDate(d); };
+  var inMonthsDay=function(n,day){ var d=today0();
+    return isoDate(new Date(d.getFullYear(),d.getMonth()+n,day)); };
   var a1=uid(), a2=uid(), a3=uid();
   var t0=today0();
   var nextDebit=new Date(t0.getFullYear(),t0.getMonth()+1,4);
@@ -5020,6 +5048,8 @@ function exampleData(){
       {id:uid(),name:"Internet (exemple)",accountId:a2,day:8,amount:39,endDate:""},
       {id:uid(),name:"Assurance auto (exemple)",accountId:a1,day:10,amount:68,endDate:""},
       {id:uid(),name:"Crédit consommation (exemple)",accountId:a1,day:12,amount:180,endDate:inMonths(18)},
+      {id:uid(),name:"Télévision en plusieurs fois (exemple)",accountId:a1,day:2,amount:49,
+       startDate:"",endDate:inMonthsDay(2,2)},
       {id:uid(),name:"Téléphone (exemple)",accountId:a1,day:15,amount:19,endDate:""},
       {id:uid(),name:"Alarme maison (exemple)",accountId:a1,day:21,amount:35,endDate:""},
       {id:uid(),name:"Électricité (exemple)",accountId:a2,day:23,amount:120,endDate:""}
@@ -5108,6 +5138,12 @@ function normalize(){
   state.accounts.forEach(function(a){
     if(["mint","sky","rose","lav","turq"].indexOf(a.tint)<0) a.tint="mint";
   });
+  /* Charges et revenus à durée limitée : première et dernière mensualité
+     optionnelles. Sans date, ils reviennent chaque mois, sans fin. */
+  state.charges.concat(state.incomes).forEach(function(x){
+    if(!parseISO(x.startDate)) x.startDate="";
+    if(!parseISO(x.endDate)) x.endDate="";
+  });
   state.cards.forEach(function(c){
     if(!c.name) c.name="Carte à débit différé";
     c.current=Math.abs(+c.current||0);
@@ -5144,15 +5180,30 @@ function accountName(id){ var a=accountById(id); return a?a.name:"Compte supprim
    - enveloppes : budget mensuel réparti jour par jour
    - provisions (calendrier/projets) : montant mensuel réparti
      jour par jour, jusqu'à l'échéance pour les projets
-   - horizon : à partir de demain (le solde saisi est celui du jour)
+   - horizon : à partir de demain (le solde de départ est celui du jour)
    ============================================================ */
-function monthlyOccurrences(day, endDateISO, horizonDays){
+/* Date d'une mensualité dans un mois donné. La première et la dernière
+   mensualité portent leur vraie date : si la dernière est le 2 février,
+   c'est le 2 février qui est déduit, et plus rien en mars ni en avril,
+   même si le jour habituel saisi est différent. */
+function monthlyDateInMonth(day,y,m,startDateISO,endDateISO){
+  var first=parseISO(startDateISO), limit=parseISO(endDateISO);
+  if(limit && limit.getFullYear()===y && limit.getMonth()===m) return limit;
+  if(first && first.getFullYear()===y && first.getMonth()===m) return first;
+  var d=new Date(y,m,clampDay(y,m,day)); d.setHours(0,0,0,0); return d;
+}
+function monthlyActiveInMonth(day,y,m,startDateISO,endDateISO){
+  var d=monthlyDateInMonth(day,y,m,startDateISO,endDateISO);
+  var first=parseISO(startDateISO), limit=parseISO(endDateISO);
+  return (!first || d>=first) && (!limit || d<=limit);
+}
+function monthlyOccurrences(day, endDateISO, horizonDays, startDateISO){
   var out=[], start=today0(), end=addDays(start,horizonDays);
-  var limit=parseISO(endDateISO);
+  var limit=parseISO(endDateISO), first=parseISO(startDateISO);
   var y=start.getFullYear(), m=start.getMonth();
   for(var i=0;i<40;i++){
-    var d=new Date(y,m,clampDay(y,m,day)); d.setHours(0,0,0,0);
-    if(d>start && d<=end && (!limit || d<=limit)) out.push(d);
+    var d=monthlyDateInMonth(day,y,m,startDateISO,endDateISO);
+    if(d>start && d<=end && (!first || d>=first) && (!limit || d<=limit)) out.push(d);
     m++; if(m>11){m=0;y++;}
     if(new Date(y,m,1)>end) break;
   }
@@ -5323,117 +5374,253 @@ function ensureProjectionDate(){
   return parseISO(projectionDateISO);
 }
 
-/* Résumé du mois affiché : enchaînement mois par mois, comme un report.
-   Le solde saisi ne sert qu'au point de départ, aujourd'hui. Ensuite
-   chaque mois repart du « vraiment libre » de fin du mois précédent,
-   ajoute le salaire de CE mois, retire les sorties de CE mois — dont
-   le seul prélèvement carte de ce mois (celui de janvier est déduit
-   en janvier, il ne réapparaît pas en février) — et le résultat
-   devient le vraiment libre reporté sur le mois suivant. Le calcul
-   reste celui de simulate/datedFlows, présenté en report de mois. */
+/* ============================================================
+   Le compte vit mois par mois : M, M+1, M+2…
+   - M est le mois en cours. Son point de départ est le solde de
+     départ saisi sur l'Accueil : le solde actuel affiché par la
+     banque, à la première utilisation comme à la reprise après
+     une pause. Dans deux mois, ce mois-là sera devenu M, et on
+     remettra le solde du moment.
+   - Chaque mois ajoute ses revenus à leur date, retire ses
+     charges une par une (une charge à durée limitée disparaît
+     après sa dernière mensualité), le seul prélèvement carte de
+     ce mois, les ponctuelles et les enveloppes/provisions.
+   - Le résultat de fin de mois est le « vraiment libre projeté
+     fin [mois] » : il est reporté tel quel en ouverture du mois
+     suivant, avant le salaire de ce mois suivant.
+   - Le « vraiment libre » sans « projeté » n'existe qu'aujourd'hui,
+     dans le mois en cours : solde de départ moins l'argent déjà
+     engagé. Dès qu'on consulte un mois futur, seul le projeté
+     apparaît, pour ne pas confondre actuel et futur.
+   Le calcul reste celui de simulate/datedFlows, présenté en
+   report de mois, sans double comptage.
+   ============================================================ */
 function incomesInMonth(y,m){
   var t=today0();
   return state.incomes.filter(function(inc){
-    if(!accountById(inc.accountId)) return false;
-    var d=new Date(y,m,clampDay(y,m,inc.day)); d.setHours(0,0,0,0);
-    var limit=parseISO(inc.endDate);
-    return !limit || d<=limit;
+    return accountById(inc.accountId) &&
+      monthlyActiveInMonth(inc.day,y,m,inc.startDate,inc.endDate);
   }).map(function(inc){
-    var d=new Date(y,m,clampDay(y,m,inc.day)); d.setHours(0,0,0,0);
+    var d=monthlyDateInMonth(inc.day,y,m,inc.startDate,inc.endDate);
     return {inc:inc,date:d,amount:incomeAmount(inc,state.scenario),already:d<=t};
   }).sort(function(a,b){return a.date-b.date;});
 }
-function monthSummaryHTML(){
-  var y=viewYear,m=viewMonth,sc=state.scenario,t=today0();
-  var monthStart=new Date(y,m,1),monthEnd=new Date(y,m+1,0);
-  monthStart.setHours(0,0,0,0);monthEnd.setHours(0,0,0,0);
+function monthOffsetLabel(y,m){
+  var t=today0();
+  var diff=(y-t.getFullYear())*12+(m-t.getMonth());
+  if(diff===0) return "M · mois en cours";
+  if(diff>0) return "M+"+diff;
+  return "M"+diff+" · mois passé";
+}
+function monthLedger(y,m){
+  var t=today0(), sc=state.scenario;
+  var monthStart=new Date(y,m,1), monthEnd=new Date(y,m+1,0);
+  monthStart.setHours(0,0,0,0); monthEnd.setHours(0,0,0,0);
   var label=monthLabel(y,m);
   var prevLabel=monthLabel(m===0?y-1:y,m===0?11:m-1);
   var nextLabel=monthLabel(m===11?y+1:y,m===11?0:m+1);
-  var h='<section class="budget-section tint-sky" aria-label="Vraiment libre en fin de '+label+'">'+
-    '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>'+
-    'Fin '+label+' — vraiment libre reporté<span class="section-kind">Lecture · enchaînement des mois</span></h3>';
-  if(monthEnd<t){
-    return h+'<p class="section-help">Ce mois est passé : à partir des soldes saisis aujourd’hui, '+
-      'Nora ne peut pas reconstruire honnêtement le solde de fin '+label+'. '+
-      'Choisis le mois en cours ou un mois à venir avec les flèches.</p></section>';
-  }
+  if(monthEnd<t) return {past:true,y:y,m:m,label:label,prevLabel:prevLabel,
+    nextLabel:nextLabel,monthStart:monthStart,monthEnd:monthEnd};
   var horizonEnd=Math.round((monthEnd-t)/86400000);
   var simEnd=simulate(horizonEnd,sc,null);
-  var startBalance,startLabel,startWhen;
+  var opening, openingLabel, openingWhen;
   if(monthStart>t){
-    var dayBefore=addDays(monthStart,-1);
-    startBalance=simulate(Math.round((dayBefore-t)/86400000),sc,null).end;
-    startLabel='Vraiment libre reporté de '+prevLabel;
-    startWhen='fin '+prevLabel+' · avant le salaire de '+label;
+    opening=simulate(Math.round((addDays(monthStart,-1)-t)/86400000),sc,null).end;
+    openingLabel="Vraiment libre projeté reporté de fin "+prevLabel;
+    openingWhen="ouverture de "+label+" · avant le salaire de "+label;
   }else{
-    startBalance=state.accounts.reduce(function(s,a){return s+(a.balance||0);},0);
-    startLabel='Soldes saisis aujourd’hui — point de départ';
-    startWhen=fmtDateLong(t)+' · ensuite, chaque mois repart du vraiment libre du mois précédent';
+    opening=state.accounts.reduce(function(s,a){return s+(a.balance||0);},0);
+    openingLabel="Solde de départ aujourd'hui, tous comptes";
+    openingWhen=fmtDateLong(t)+" · le point de départ de M, à vérifier sur l'Accueil";
   }
-  var flows=datedFlows(horizonEnd,sc,null);
-  var inMonth=function(f){return f.date>=monthStart&&f.date<=monthEnd;};
-  var sumKind=function(kind){return flows.filter(function(f){return inMonth(f)&&f.kind===kind;})
-    .reduce(function(s,f){return s+f.amount;},0);};
-  var incList=incomesInMonth(y,m);
-  var incCounted=incList.filter(function(x){return !x.already;})
-    .reduce(function(s,x){return s+x.amount;},0);
-  var chargesOut=-sumKind("charge"),cardOut=-sumKind("card"),oneOffOut=-sumKind("oneoff");
-  var cardFlows=flows.filter(function(f){return inMonth(f)&&f.kind==="card";});
-  var cardEstimated=cardFlows.some(function(f){return /estimation/.test(f.label);});
-  var cardDates=cardFlows.map(function(f){return fmtDateLong(f.date);})
-    .filter(function(v,i,a){return a.indexOf(v)===i;}).join(' et du ');
-  var smoothed=0,d=monthStart>t?monthStart:addDays(t,1);
-  while(d<=monthEnd){smoothed+=dailySmoothed(d,null);d=addDays(d,1);}
-  /* Point bas du seul mois affiché, pas depuis aujourd'hui. */
+  var flows=datedFlows(horizonEnd,sc,null).filter(function(f){
+    return f.date>=monthStart && f.date<=monthEnd;
+  });
+  var byKind=function(kind){ return flows.filter(function(f){return f.kind===kind;}); };
+  var sumFlows=function(list){ return list.reduce(function(s,f){return s+f.amount;},0); };
+  var incomeFlows=byKind("income"), chargeFlows=byKind("charge"),
+      cardFlows=byKind("card"), oneOffFlows=byKind("oneoff");
+  var smoothed=0, d=monthStart>t?monthStart:addDays(t,1);
+  while(d<=monthEnd){ smoothed+=dailySmoothed(d,null); d=addDays(d,1); }
   var monthLow=null;
   simEnd.points.forEach(function(p){
-    if(p.date>=monthStart&&p.date<=monthEnd&&(!monthLow||p.balance<monthLow.balance)) monthLow=p;
+    if(p.date>=monthStart && p.date<=monthEnd &&
+       (!monthLow || p.balance<monthLow.balance)) monthLow=p;
   });
-  h+='<p class="projected num'+(simEnd.end<0?' neg':'')+'" style="font-size:clamp(36px,9vw,50px);font-weight:800;line-height:1.05;margin:2px 0 4px">'+fmt(simEnd.end)+'</p>'+
-     '<p class="free-note">Au '+fmtDateLong(monthEnd)+', tous comptes. C’est ce montant qui sera '+
-     'reporté au début de '+nextLabel+', avant le salaire de '+nextLabel+'.</p>';
-  if(monthStart>t){
-    h+='<p class="free-note" style="margin-top:8px"><strong>Enchaînement :</strong> on repart du '+
-       'vraiment libre de fin '+prevLabel+' ('+fmt(startBalance)+'), on ajoute le salaire de '+label+
-       ', on retire les sorties de '+label+'. Ton solde saisi ne sert qu’au point de départ, '+
-       'aujourd’hui : il n’est pas réutilisé ici. Le prélèvement carte de '+prevLabel+' a été '+
-       'déduit en '+prevLabel+' : il n’apparaît plus et n’est pas redéduit en '+label+
-       (cardOut>0?' — seule la carte prélevée le '+cardDates+' est retirée ci-dessous.':'.')+'</p>';
+  var incomesIn=sumFlows(incomeFlows);
+  var chargesOut=-sumFlows(chargeFlows), cardOut=-sumFlows(cardFlows),
+      oneOffOut=-sumFlows(oneOffFlows);
+  return {past:false,y:y,m:m,label:label,prevLabel:prevLabel,nextLabel:nextLabel,
+    isCurrent:y===t.getFullYear()&&m===t.getMonth(),
+    monthStart:monthStart,monthEnd:monthEnd,opening:opening,
+    openingLabel:openingLabel,openingWhen:openingWhen,
+    incomeFlows:incomeFlows,chargeFlows:chargeFlows,cardFlows:cardFlows,
+    oneOffFlows:oneOffFlows,incomesIn:incomesIn,chargesOut:chargesOut,
+    cardOut:cardOut,oneOffOut:oneOffOut,smoothed:smoothed,
+    outTotal:chargesOut+cardOut+oneOffOut+smoothed,
+    closing:simEnd.end,monthLow:monthLow,
+    incList:incomesInMonth(y,m),activeCharges:chargesInMonth(y,m)};
+}
+/* Charges qui expliquent ce qui change d'un mois à l'autre :
+   dernière mensualité ce mois-ci, première ce mois-ci, et celles
+   déjà terminées qui ne sont plus déduites ce mois-ci. */
+function chargeChangesInMonth(y,m){
+  var monthStart=new Date(y,m,1); monthStart.setHours(0,0,0,0);
+  var ending=[],starting=[],ended=[];
+  state.charges.forEach(function(c){
+    if(!accountById(c.accountId)) return;
+    var first=parseISO(c.startDate), last=parseISO(c.endDate);
+    var active=monthlyActiveInMonth(c.day,y,m,c.startDate,c.endDate);
+    if(active && last && last.getFullYear()===y && last.getMonth()===m) ending.push(c);
+    if(active && first && first.getFullYear()===y && first.getMonth()===m) starting.push(c);
+    if(!active && last && last<monthStart){
+      var monthsAgo=(y-last.getFullYear())*12+(m-last.getMonth());
+      if(monthsAgo>=1 && monthsAgo<=6) ended.push(c);
+    }
+  });
+  var byEnd=function(a,b){ return parseISO(a.endDate)-parseISO(b.endDate); };
+  return {ending:ending,starting:starting,ended:ended.sort(byEnd)};
+}
+function monthChainHTML(){
+  var t=today0(), h='<div class="month-chain" aria-label="Ton compte mois par mois, de M à M+5">';
+  for(var i=0;i<6;i++){
+    var d=new Date(t.getFullYear(),t.getMonth()+i,1);
+    var y=d.getFullYear(), m=d.getMonth(), led=monthLedger(y,m);
+    var changes=chargeChangesInMonth(y,m);
+    var selected=y===viewYear && m===viewMonth;
+    var changeText="";
+    if(changes.ending.length)
+      changeText="Dernière mensualité : "+changes.ending.map(function(c){
+        return esc(c.name)+" ("+fmtDate(parseISO(c.endDate))+")"; }).join(", ")+".";
+    else if(changes.ended.length && i>0)
+      changeText="Plus déduite : "+changes.ended.map(function(c){
+        return esc(c.name); }).join(", ")+".";
+    else if(changes.starting.length)
+      changeText="Commence : "+changes.starting.map(function(c){
+        return esc(c.name); }).join(", ")+".";
+    h+='<button type="button" class="month-chip" data-month-jump="'+y+'-'+m+'"'+
+      (selected?' aria-current="true"':'')+
+      ' aria-label="Voir le détail de '+led.label+'">'+
+      '<span class="mc-rel">'+monthOffsetLabel(y,m)+'</span>'+
+      '<span class="mc-name">'+led.label+'</span>'+
+      '<span class="mc-end num'+(led.closing<0?' neg':'')+'">'+fmt(led.closing)+'</span>'+
+      '<span class="mc-meta">'+(led.isCurrent?'Solde projeté fin ':'Vraiment libre projeté fin ')+led.label+'<br>'+
+      'Revenus +'+fmt(led.incomesIn)+' · sorties −'+fmt(led.outTotal)+'</span>'+
+      (changeText?'<span class="mc-change">'+changeText+'</span>':'')+
+      '</button>';
   }
+  return h+'</div><p class="free-note">Touche un mois pour voir son détail ligne par ligne. '+
+    'Le montant de fin de mois — solde projeté pour M, vraiment libre projeté pour M+1 et au-delà — devient le point de départ du mois suivant, '+
+    'avant son salaire.</p>';
+}
+function monthDetailHTML(){
+  var y=viewYear,m=viewMonth,t=today0(),led=monthLedger(y,m);
+  var h='<section class="budget-section tint-sky" aria-label="Détail de '+led.label+'">'+
+    '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>'+
+    'Détail de '+led.label+' — '+monthOffsetLabel(y,m)+
+    '<span class="section-kind">Lecture · report de mois</span></h3>';
+  if(led.past){
+    return h+'<p class="section-help">Ce mois est passé : à partir de ton solde de départ '+
+      'd’aujourd’hui, Nora ne peut pas reconstruire honnêtement le solde de fin '+led.label+'. '+
+      'Choisis le mois en cours ou un mois à venir avec les flèches.</p></section>';
+  }
+  var changes=chargeChangesInMonth(y,m);
+  var endingIds={},startingIds={};
+  changes.ending.forEach(function(c){ endingIds[c.id]=true; });
+  changes.starting.forEach(function(c){ startingIds[c.id]=true; });
+  h+='<p class="projected num'+(led.closing<0?' neg':'')+'" style="font-size:clamp(36px,9vw,50px);font-weight:800;line-height:1.05;margin:2px 0 4px">'+fmt(led.closing)+'</p>'+
+     '<p class="free-note"><strong>'+(led.isCurrent?'Solde projeté fin ':'Vraiment libre projeté fin ')+led.label+'</strong>, au '+
+     fmtDateLong(led.monthEnd)+', tous comptes. C’est ce montant qui sera reporté en ouverture de '+
+     led.nextLabel+', avant le salaire de '+led.nextLabel+' ; les sorties de '+led.nextLabel+
+     ' ne sont pas encore retirées.</p>'+
+     '<p class="section-help chain-equation" style="margin-top:10px">'+
+     (led.monthStart>t
+       ? 'Report de fin '+led.prevLabel+' ('+fmt(led.opening)+') + revenus de '+led.label+
+         ' ('+fmt(led.incomesIn)+') − sorties de '+led.label+' ('+fmt(led.outTotal)+
+         ') = vraiment libre projeté fin '+led.label+'.'
+       : 'Solde de départ aujourd’hui ('+fmt(led.opening)+') + revenus restants de '+led.label+
+         ' ('+fmt(led.incomesIn)+') − sorties restantes de '+led.label+' ('+fmt(led.outTotal)+
+         ') = solde projeté fin '+led.label+'.')+'</p>';
   if(!state.incomes.length){
-    h+='<p class="free-note" style="margin-top:8px"><strong>Aucun salaire ni revenu récurrent n’est renseigné</strong> '+
+    h+='<p class="free-note"><strong>Aucun salaire ni revenu récurrent n’est renseigné</strong> '+
        'dans Charges : changer de mois ne peut donc ajouter aucun salaire. Ajoute ton salaire dans '+
-       'Charges → Revenus récurrents, et il sera compté chaque mois.</p>';
+       'Charges → Revenus récurrents, et il arrivera chaque mois à sa date.</p>';
   }
-  h+='<div class="breakdown" style="margin-top:12px" aria-label="Détail de '+label+'">'+
-     '<div class="flow-row"><div>'+startLabel+
-     '<div class="when">'+startWhen+'</div></div><div class="amt num">'+fmt(startBalance)+'</div></div>';
-  if(incList.length){
-    incList.forEach(function(x){
+  h+='<div class="ledger" aria-label="Mouvements de '+led.label+'">'+
+     '<div class="flow-row"><div>'+led.openingLabel+
+     '<div class="when">'+led.openingWhen+'</div></div>'+
+     '<div class="amt num">'+fmt(led.opening)+'</div></div>';
+  if(led.incList.length){
+    led.incList.forEach(function(x){
       h+='<div class="flow-row"><div>'+esc(x.inc.name)+
          '<div class="when">'+fmtDateLong(x.date)+' · '+esc(accountName(x.inc.accountId))+
-         (x.already?' · déjà reçu, déjà dans ton solde saisi'
-                   :' · ajouté au vraiment libre reporté')+'</div></div>'+
-         (x.already
-           ? '<div class="amt num" style="color:var(--soft)">déjà compté</div>'
-           : '<div class="amt num in">+'+fmt(x.amount)+'</div>')+'</div>';
+         (x.already?' · déjà reçu, déjà dans ton solde de départ'
+                   :' · salaire/revenu de '+led.label+', ajouté ce mois-ci')+'</div></div>'+
+         (x.already?'<div class="amt num" style="color:var(--soft)">déjà compté</div>'
+                   :'<div class="amt num in">+'+fmt(x.amount)+'</div>')+'</div>';
     });
   }else{
-    h+='<div class="flow-row"><div>Salaires et revenus de '+label+'</div>'+
+    h+='<div class="flow-row"><div>Salaires et revenus de '+led.label+'</div>'+
        '<div class="amt num">+'+fmt(0)+'</div></div>';
   }
-  if(chargesOut>0)h+='<div class="flow-row"><div>Charges de '+label+'</div><div class="amt num out">−'+fmt(chargesOut)+'</div></div>';
-  if(cardOut>0)h+='<div class="flow-row"><div>Carte différée — prélèvement du '+cardDates+
-    '<div class="when">le seul prélèvement carte déduit en '+label+
-    (cardEstimated?' · estimation d’après tes montants connus, en attendant le vrai prélèvement':'')+
-    '</div></div><div class="amt num out">−'+fmt(cardOut)+'</div></div>';
-  if(oneOffOut>0)h+='<div class="flow-row"><div>Dépenses ponctuelles / à venir</div><div class="amt num out">−'+fmt(oneOffOut)+'</div></div>';
-  if(smoothed>0.5)h+='<div class="flow-row"><div>Enveloppes et provisions du mois</div><div class="amt num out">−'+fmt(smoothed)+'</div></div>';
-  h+='<div class="flow-row total"><div>Vraiment libre fin '+label+' — reporté sur '+nextLabel+'</div>'+
-     '<div class="amt num'+(simEnd.end<0?' out':'')+'">'+fmt(simEnd.end)+'</div></div></div>'+
-     (monthLow?'<p class="free-note" style="margin-top:10px">Point bas en '+label+' : <strong class="num">'+
-     fmt(monthLow.balance)+'</strong> le '+fmtDateLong(monthLow.date)+'.</p>':'')+'</section>';
+  var countedChargeIds={};
+  led.chargeFlows.forEach(function(f){
+    if(f.sourceId) countedChargeIds[f.sourceId]=true;
+    var c=state.charges.filter(function(x){return x.id===f.sourceId;})[0];
+    h+='<div class="flow-row"><div>'+esc(c?c.name:f.label)+
+       (c&&endingIds[c.id]?' <span class="tag end">dernière mensualité</span>':'')+
+       (c&&startingIds[c.id]?' <span class="tag start">première mensualité</span>':'')+
+       '<div class="when">'+fmtDateLong(f.actualDate||f.date)+' · '+esc(accountName(f.accountId))+
+       (c&&c.endDate?' · fin le '+fmtDateLong(parseISO(c.endDate)):'')+
+       (f.adjusted?' · pas encore débité, compté dès maintenant':'')+'</div></div>'+
+       '<div class="amt num out">−'+fmt(-f.amount)+'</div></div>';
+  });
+  /* Charges du mois en cours déjà passées : déjà dans le solde de
+     départ, montrées pour mémoire, jamais redéduites. */
+  if(led.monthStart<=t){
+    led.activeCharges.filter(function(c){ return !countedChargeIds[c.id]; })
+      .forEach(function(c){
+        h+='<div class="flow-row ended"><div>'+esc(c.name)+
+           '<div class="when">'+fmtDateLong(chargeDateInMonth(c,y,m))+' · '+
+           esc(accountName(c.accountId))+' · déjà passée, déjà dans ton solde de départ</div></div>'+
+           '<div class="amt num" style="color:var(--soft)">déjà comptée</div></div>';
+      });
+  }
+  if(!led.chargeFlows.length && led.monthStart>t){
+    h+='<div class="flow-row"><div>Charges de '+led.label+'</div>'+
+       '<div class="amt num">−'+fmt(0)+'</div></div>';
+  }
+  led.cardFlows.forEach(function(f){
+    var estimated=/estimation/.test(f.label);
+    h+='<div class="flow-row"><div>Carte différée — prélèvement du '+fmtDateLong(f.date)+
+       '<div class="when">le seul prélèvement carte déduit en '+led.label+
+       (estimated?' · estimation d’après tes en-cours connus, en attendant le vrai montant'
+                  :' · montant déjà connu sur l’Accueil')+'</div></div>'+
+       '<div class="amt num out">−'+fmt(-f.amount)+'</div></div>';
+  });
+  led.oneOffFlows.forEach(function(f){
+    h+='<div class="flow-row"><div>'+esc(f.label)+
+       '<div class="when">'+fmtDateLong(f.actualDate||f.date)+' · '+esc(accountName(f.accountId))+
+       '</div></div><div class="amt num out">−'+fmt(-f.amount)+'</div></div>';
+  });
+  if(led.smoothed>0.5){
+    h+='<div class="flow-row"><div>Enveloppes et provisions de '+led.label+
+       '<div class="when">courses, essence, anniversaires et projets, répartis sur le mois</div></div>'+
+       '<div class="amt num out">−'+fmt(led.smoothed)+'</div></div>';
+  }
+  changes.ended.forEach(function(c){
+    h+='<div class="flow-row ended"><div>'+esc(c.name)+
+       ' <span class="tag end">terminée</span>'+
+       '<div class="when">dernière mensualité le '+fmtDateLong(parseISO(c.endDate))+
+       ' · plus déduite en '+led.label+'</div></div>'+
+       '<div class="amt num" style="color:var(--soft)">0 € ce mois-ci</div></div>';
+  });
+  h+='<div class="flow-row total"><div>'+(led.isCurrent?'Solde projeté fin ':'Vraiment libre projeté fin ')+led.label+
+     ' — reporté sur '+led.nextLabel+'</div>'+
+     '<div class="amt num'+(led.closing<0?' out':'')+'">'+fmt(led.closing)+'</div></div></div>'+
+     (led.monthLow?'<p class="free-note" style="margin-top:10px">Point bas en '+led.label+
+     ' : <strong class="num">'+fmt(led.monthLow.balance)+'</strong> le '+
+     fmtDateLong(led.monthLow.date)+'.</p>':'')+'</section>';
   return h;
 }
 function dateProjectionHTML(){
@@ -5445,11 +5632,11 @@ function dateProjectionHTML(){
     '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Solde projeté à une date'+
     '<span class="section-kind">Lecture · projection</span></h3>'+
     '<p class="section-help">Choisis un jour dans '+monthLabel(viewYear,viewMonth)+
-    ' : Nora suit l’enchaînement des mois — vraiment libre reporté, salaire de chaque mois '+
+    ' : Nora suit l’enchaînement des mois — vraiment libre projeté reporté de fin du mois précédent, salaire de chaque mois '+
     'ajouté à sa date, sorties et prélèvement carte de chaque mois retirés à leur date — '+
     'jusqu’à ce jour-là, inclus. Un prélèvement carte n’est retiré qu’une fois, dans son mois.</p>';
   if(monthEnd<t){
-    h+='<p class="free-note">Ce mois est passé : à partir des soldes saisis aujourd’hui, Nora ne peut pas reconstruire honnêtement le solde d’un jour passé. '+
+    h+='<p class="free-note">Ce mois est passé : à partir de ton solde de départ d’aujourd’hui, Nora ne peut pas reconstruire honnêtement le solde d’un jour passé. '+
        'Choisis le mois en cours ou un mois à venir.</p>'+
        '<div style="height:12px"></div><button class="btn primary" type="button" data-month-nav="0">Revenir à aujourd’hui ('+fmtDateLong(t)+')</button></section>';
     return h;
@@ -5478,7 +5665,7 @@ function dateProjectionHTML(){
     var as=simulate(horizon,state.scenario,a.id);
     h+='<div class="account-projection"><strong>'+esc(a.name)+'</strong>'+
        '<span class="amt num'+(as.end<0?' out':'')+'">'+fmt(as.end)+'</span>'+
-       '<div class="when" style="color:var(--soft);font-size:14px">aujourd’hui '+fmt(a.balance)+
+       '<div class="when" style="color:var(--soft);font-size:14px">solde de départ '+fmt(a.balance)+
        ' · point bas '+fmt(as.low.balance)+' le '+fmtDate(as.low.date)+'</div></div>';
   });
   h+='</div></section>';
@@ -5496,7 +5683,7 @@ function monthNavHTML(){
     var label=monthLabel(d.getFullYear(),d.getMonth());
     label=label.charAt(0).toUpperCase()+label.slice(1);
     opts+='<option value="'+d.getFullYear()+'-'+d.getMonth()+'"'+(sel?' selected':'')+'>'+
-      label+(i===0?' (mois en cours)':'')+'</option>';
+      label+(i===0?' (M · mois en cours)':i>0?' (M+'+i+')':' (M'+i+')')+'</option>';
   }
   if(!viewInRange){
     var vl=monthLabel(viewYear,viewMonth);
@@ -5525,7 +5712,7 @@ function calendarEventsInMonth(y,m){
   });
   return out.sort(function(a,b){return a.date-b.date;});
 }
-function chargeDateInMonth(c,y,m){ var d=new Date(y,m,clampDay(y,m,c.day)); d.setHours(0,0,0,0); return d; }
+function chargeDateInMonth(c,y,m){ return monthlyDateInMonth(c.day,y,m,c.startDate,c.endDate); }
 function overrideKey(chargeId,y,m){ return chargeId+"|"+y+"-"+String(m+1).padStart(2,"0"); }
 function chargeDefaultStatus(c,y,m){ return chargeDateInMonth(c,y,m)<=today0()?"passed":"upcoming"; }
 function chargeStatus(c,y,m){
@@ -5536,10 +5723,10 @@ function chargeStatus(c,y,m){
 function chargeIsAdjusted(c,y,m){ return chargeStatus(c,y,m)!==chargeDefaultStatus(c,y,m); }
 function chargesInMonth(y,m){
   return state.charges.filter(function(c){
-    if(!accountById(c.accountId)) return false;
-    var limit=parseISO(c.endDate);
-    return !limit || chargeDateInMonth(c,y,m)<=limit;
-  }).slice().sort(function(a,b){return a.day-b.day;});
+    return accountById(c.accountId) &&
+      monthlyActiveInMonth(c.day,y,m,c.startDate,c.endDate);
+  }).slice().sort(function(a,b){
+    return chargeDateInMonth(a,y,m)-chargeDateInMonth(b,y,m); });
 }
 function ponctuellesHTML(){
   var manual=oneOffsInMonth(viewYear,viewMonth);
@@ -5597,11 +5784,11 @@ function datedFlows(horizonDays, scenario, accountId){
   var flows=[];
   state.charges.forEach(function(c){
     if(accountId && c.accountId!==accountId) return;
-    monthlyOccurrences(c.day,c.endDate,horizonDays).forEach(function(d){
-      /* Déplacée en « déjà passée » aujourd'hui : déjà dans le solde saisi, on ne la redéduit pas. */
+    monthlyOccurrences(c.day,c.endDate,horizonDays,c.startDate).forEach(function(d){
+      /* Déplacée en « déjà passée » aujourd'hui : déjà dans le solde de départ, on ne la redéduit pas. */
       if(chargeStatus(c,d.getFullYear(),d.getMonth())==="passed" &&
          chargeIsAdjusted(c,d.getFullYear(),d.getMonth())) return;
-      flows.push({date:d,label:c.name,amount:-Math.abs(c.amount),accountId:c.accountId,kind:"charge"});
+      flows.push({date:d,label:c.name,amount:-Math.abs(c.amount),accountId:c.accountId,kind:"charge",sourceId:c.id});
     });
     /* Mensualité du mois en cours déplacée en « à venir » (ex. prévue le 5,
        pas encore débitée le 7 à cause d'un week-end) : de nouveau déduite,
@@ -5609,11 +5796,11 @@ function datedFlows(horizonDays, scenario, accountId){
     var t=today0();
     if(chargeStatus(c,t.getFullYear(),t.getMonth())==="upcoming" &&
        chargeIsAdjusted(c,t.getFullYear(),t.getMonth())){
-      var limit=parseISO(c.endDate), occ=chargeDateInMonth(c,t.getFullYear(),t.getMonth());
-      if(!limit||occ<=limit){
+      var occ=chargeDateInMonth(c,t.getFullYear(),t.getMonth());
+      if(monthlyActiveInMonth(c.day,t.getFullYear(),t.getMonth(),c.startDate,c.endDate)){
         flows.push({date:addDays(t,1),actualDate:occ,adjusted:true,
           label:c.name+" (à venir, pas encore débité)",
-          amount:-Math.abs(c.amount),accountId:c.accountId,kind:"charge"});
+          amount:-Math.abs(c.amount),accountId:c.accountId,kind:"charge",sourceId:c.id});
       }
     }
   });
@@ -5628,13 +5815,13 @@ function datedFlows(horizonDays, scenario, accountId){
     if(eff<=addDays(today0(),horizonDays)){
       flows.push({date:eff,actualDate:d,
         label:o.name+(o.kind==="avenir"?" (à venir, non débité)":" (ponctuelle)"),
-        amount:-Math.abs(o.amount),accountId:o.accountId,kind:"oneoff",oneOffKind:o.kind});
+        amount:-Math.abs(o.amount),accountId:o.accountId,kind:"oneoff",oneOffKind:o.kind,sourceId:o.id});
     }
   });
   state.incomes.forEach(function(inc){
     if(accountId && inc.accountId!==accountId) return;
-    monthlyOccurrences(inc.day,inc.endDate,horizonDays).forEach(function(d){
-      flows.push({date:d,label:inc.name,amount:incomeAmount(inc,scenario),accountId:inc.accountId,kind:"income"});
+    monthlyOccurrences(inc.day,inc.endDate,horizonDays,inc.startDate).forEach(function(d){
+      flows.push({date:d,label:inc.name,amount:incomeAmount(inc,scenario),accountId:inc.accountId,kind:"income",sourceId:inc.id});
     });
   });
   activeCards(accountId).forEach(function(card){
@@ -5642,11 +5829,11 @@ function datedFlows(horizonDays, scenario, accountId){
     var endDate=addDays(today0(),horizonDays);
     if((card.current||0)>0 && first>today0() && first<=endDate){
       flows.push({date:first,label:"Carte différée — prélèvement déjà connu",
-        amount:-card.current,accountId:card.accountId,kind:"card"});
+        amount:-card.current,accountId:card.accountId,kind:"card",sourceId:card.id});
     }
     if(cardSecondAmount(card)>0 && second>today0() && second<=endDate){
       flows.push({date:second,label:"Carte différée — prélèvement suivant déjà connu",
-        amount:-cardSecondAmount(card),accountId:card.accountId,kind:"card"});
+        amount:-cardSecondAmount(card),accountId:card.accountId,kind:"card",sourceId:card.id});
     }
     /* Mois pas encore connus : estimation d'après les montants connus.
        Si le prélèvement suivant est décoché (pas encore d'info), c'est lui
@@ -5657,7 +5844,7 @@ function datedFlows(horizonDays, scenario, accountId){
       while(d<=endDate){
         if(d>today0()) flows.push({date:d,
           label:"Carte différée (estimation d'après tes montants connus)",
-          amount:-recurring,accountId:card.accountId,kind:"card"});
+          amount:-recurring,accountId:card.accountId,kind:"card",sourceId:card.id});
         d=addMonthsClamped(d,1,card.debitDay||d.getDate());
       }
     }
@@ -5704,7 +5891,7 @@ function simulate(horizonDays, scenario, accountId){
   }
   return {points:points,low:low,start:points[0].balance,end:balance,flows:flows};
 }
-/* Vraiment libre : soldes saisis − sorties prévues avant le prochain revenu
+/* Vraiment libre (aujourd’hui seulement) : soldes de départ − sorties prévues avant le prochain revenu
    (le revenu futur n'est pas compté). Sans revenu : 30 jours de sorties. */
 function vraimentLibre(scenario){
   var total=state.accounts.reduce(function(s,a){return s+(a.balance||0);},0);
@@ -5766,7 +5953,7 @@ function accountAlerts(scenario){
 
 /* ---------- Navigation ---------- */
 var TABS=[
-  {id:"accueil",label:"Aperçu",pip:"#2bb3a3",icon:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'},
+  {id:"accueil",label:"Accueil",pip:"#2bb3a3",icon:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'},
   {id:"soldes",label:"Soldes",pip:"#2f7fc4",icon:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>'},
   {id:"charges",label:"Charges",pip:"#5ea8e0",icon:'<path d="M5 4h14v16l-2.3-1.6L14.4 20l-2.4-1.6L9.6 20l-2.3-1.6L5 20z"/><path d="M9 9h6M9 13h6"/>'},
   {id:"projets",label:"Projets",pip:"#e56ba1",icon:'<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/>'},
@@ -5788,7 +5975,7 @@ function renderBanner(){
   var el=$("#budget-banner");
   if(state.example){
     el.innerHTML='<div class="banner"><p><strong>Exemple fictif.</strong> Ces chiffres servent à découvrir ton Budget. '+
-      'Teste tranquillement, puis pars de zéro avec tes vrais soldes.</p>'+
+      'Teste tranquillement, puis pars de zéro avec ton vrai solde de départ.</p>'+
       '<div class="acts"><button class="btn small" id="bn-keep" type="button">Explorer l\'exemple</button>'+
       '<button class="btn small primary" id="bn-zero" type="button">Tout effacer et partir de zéro</button></div></div>';
     $("#bn-keep").addEventListener("click",function(){ el.innerHTML=""; });
@@ -5835,76 +6022,79 @@ function giftRemindersHTML(){
 }
 
 /* ---------- Écran Accueil ---------- */
+/* ---------- Écran Accueil du Budget ----------
+   En haut, ce qui se change tout le temps : solde de départ et
+   en-cours carte, modifiables sur place. Ensuite le compte mois
+   par mois (M, M+1, M+2…). Le « vraiment libre » tout court
+   n'apparaît que dans le mois en cours, pour aujourd'hui ; un
+   mois futur ne montre que son « vraiment libre projeté ». */
 function viewAccueil(){
   if(!state.accounts.length) return emptyState();
   var sc=state.scenario, libre=vraimentLibre(sc), alerts=accountAlerts(sc);
   var sim=simulate(60,sc,null);
-  var _ms=new Date(viewYear,viewMonth,1),_me=new Date(viewYear,viewMonth+1,0);
-  _ms.setHours(0,0,0,0);_me.setHours(0,0,0,0);
-  var _hz=Math.max(0,Math.round((_me-today0())/86400000));
-  var upcomingAll=datedFlows(_hz,sc,null).filter(function(f){return f.date>=_ms&&f.date<=_me;});
-  var upcoming=upcomingAll.slice(0,8);
-  var h='<h2 class="screen">Aperçu</h2><p class="sub">Aujourd’hui : <strong>'+fmtDateLong(today0())+'</strong>. '+
-    'Revenus comptés au montant '+sc+' déjà renseigné dans Charges. '+
-    'Change de mois avec les flèches : chaque mois repart du vraiment libre reporté du mois '+
-    'précédent, puis ajoute son salaire et retire ses sorties.</p>'+monthNavHTML();
-  h+=monthSummaryHTML();
+  var h='<h2 class="screen">Accueil</h2><p class="sub">Aujourd’hui : <strong>'+
+    fmtDateLong(today0())+'</strong> — c’est ton mois <strong>M</strong>. '+
+    'Vérifie ton solde de départ et tes en-cours ci-dessous, puis regarde ton compte '+
+    'vivre mois par mois : M+1, M+2, et au-delà. Revenus comptés au montant '+sc+
+    ' déjà renseigné dans Charges.</p>';
+  h+=startPointHTML(true);
   if(isCurrentViewMonth()){
-  h+='<section class="card" style="margin-top:18px" aria-label="Montant vraiment libre aujourd’hui">'+
-     '<p class="free-label">Vraiment libre aujourd’hui, tous comptes</p>'+
-     '<p class="free-amount num'+(libre.amount<0?" neg":"")+'">'+fmt(libre.amount)+'</p>'+
-     '<div class="ribbon-line" style="margin:4px 0 10px"></div>';
-  if(libre.nextIncome){
-    h+='<p class="free-note">Soldes saisis ('+fmt(libre.total)+') moins toutes les sorties prévues d\'ici le prochain revenu, le '+
-       fmtDate(libre.nextIncome.date)+' ('+fmt(libre.outBefore)+' de charges, enveloppes et provisions).<br>'+
-       'Ce revenu attendu de <strong class="num">'+fmt(libre.incomeAt)+'</strong> (scénario '+sc+
-       ') n\'est pas compté : il n\'est pas encore arrivé.</p>';
+    h+='<section class="card" style="margin-top:18px" aria-label="Montant vraiment libre aujourd’hui">'+
+       '<p class="free-label">Vraiment libre aujourd’hui, tous comptes</p>'+
+       '<p class="free-amount num'+(libre.amount<0?" neg":"")+'">'+fmt(libre.amount)+'</p>'+
+       '<div class="ribbon-line" style="margin:4px 0 10px"></div>';
+    if(libre.nextIncome){
+      h+='<p class="free-note">Soldes de départ ('+fmt(libre.total)+') moins toutes les sorties prévues d’ici le prochain revenu, le '+
+         fmtDate(libre.nextIncome.date)+' ('+fmt(libre.outBefore)+' de charges, enveloppes et provisions).<br>'+
+         'Ce revenu attendu de <strong class="num">'+fmt(libre.incomeAt)+'</strong> (scénario '+sc+
+         ') n’est pas compté : il n’est pas encore arrivé.</p>';
+    }else{
+      h+='<p class="free-note">Soldes de départ ('+fmt(libre.total)+') moins les sorties prévues sur 30 jours ('+
+         fmt(libre.outBefore)+'). Aucun revenu récurrent n’est encore renseigné.</p>';
+    }
+    if(libre.cardKnown>0||libre.oneOffOut>0||libre.adjustedOut>0){
+      h+='<div class="breakdown" aria-label="Détail du montant vraiment libre">'+
+        '<div class="flow-row"><div>Soldes de départ</div><div class="amt num">'+fmt(libre.total)+'</div></div>'+
+        '<div class="flow-row"><div>Sorties prévues '+(libre.nextIncome?"avant le prochain revenu":"sur 30 jours")+
+          '</div><div class="amt num out">−'+fmt(libre.outBefore)+'</div></div>'+
+        (libre.oneOffOut>0?'<div class="flow-row"><div>Dépenses ponctuelles / à venir non débité</div>'+
+          '<div class="amt num out">−'+fmt(libre.oneOffOut)+'</div></div>':'')+
+        (libre.adjustedOut>0?'<div class="flow-row"><div>Mensualités ajustées : pas encore débitées '+
+          '<span class="tag adj">ajustement du jour</span></div>'+
+          '<div class="amt num out">−'+fmt(libre.adjustedOut)+'</div></div>':'')+
+        (libre.cardFirst>0?'<div class="flow-row"><div>Carte différée — prélèvement du '+
+          (libre.nextCardDebit?fmtDateLong(libre.nextCardDebit):"prochain prélèvement")+
+          '<div class="when">déjà dépensé, pas encore prélevé</div></div>'+
+          '<div class="amt num out">−'+fmt(libre.cardFirst)+'</div></div>':'')+
+        (libre.cardSecond>0?'<div class="flow-row"><div>Carte différée — prélèvement suivant du '+
+          (libre.secondCardDebit?fmtDateLong(libre.secondCardDebit):"mois suivant")+
+          '<div class="when">déjà dépensé, pas encore prélevé</div></div>'+
+          '<div class="amt num out">−'+fmt(libre.cardSecond)+'</div></div>':'')+
+        '<div class="flow-row total"><div>Vraiment libre aujourd’hui</div><div class="amt num">'+fmt(libre.amount)+'</div></div></div>'+
+        (libre.cardKnown>0?'<p class="free-note" style="margin-top:10px">Les en-cours connus de la carte sont déduits '+
+        '<strong>dès maintenant</strong> du vraiment libre, car l’argent est déjà dépensé. '+
+        'Dans le détail mois par mois ci-dessous, chaque prélèvement est déduit dans son mois : '+
+        'rien n’est compté deux fois. Les montants se modifient ci-dessus, sur cet Accueil.</p>':'');
+    }
+    if(libre.unknownCardDebit){
+      h+='<p class="free-note" style="margin-top:8px">Prélèvement carte du <strong>'+fmtDateLong(libre.unknownCardDebit)+
+        '</strong> : pas encore connu (décoché ci-dessus), donc rien n’est déduit pour lui dans le vraiment libre. '+
+        'Dans les mois projetés, Nora l’estime d’après ton prélèvement déjà connu, en attendant que ta banque te le montre.</p>';
+    }
+    h+='</section>';
   }else{
-    h+='<p class="free-note">Soldes saisis ('+fmt(libre.total)+') moins les sorties prévues sur 30 jours ('+
-       fmt(libre.outBefore)+'). Aucun revenu récurrent n\'est encore renseigné.</p>';
+    h+='<p class="free-note" style="margin-top:14px">Tu consultes '+monthLabel(viewYear,viewMonth)+
+       ' : le « vraiment libre » tout court, celui d’aujourd’hui, ne s’affiche pas ici. '+
+       'Pour ce mois futur, regarde le <strong>vraiment libre projeté fin '+
+       monthLabel(viewYear,viewMonth)+'</strong> dans le détail ci-dessous.</p>';
   }
-  if(libre.cardKnown>0||libre.oneOffOut>0||libre.adjustedOut>0){
-    h+='<div class="breakdown" aria-label="Détail du montant vraiment libre">'+
-      '<div class="flow-row"><div>Soldes saisis</div><div class="amt num">'+fmt(libre.total)+'</div></div>'+
-      '<div class="flow-row"><div>Sorties prévues '+(libre.nextIncome?"avant le prochain revenu":"sur 30 jours")+
-        '</div><div class="amt num out">−'+fmt(libre.outBefore)+'</div></div>'+
-      (libre.oneOffOut>0?'<div class="flow-row"><div>Dépenses ponctuelles / à venir non débité</div>'+
-        '<div class="amt num out">−'+fmt(libre.oneOffOut)+'</div></div>':'')+
-      (libre.adjustedOut>0?'<div class="flow-row"><div>Mensualités ajustées : pas encore débitées '+
-        '<span class="tag adj">ajustement du jour</span></div>'+
-        '<div class="amt num out">−'+fmt(libre.adjustedOut)+'</div></div>':'')+
-      (libre.cardFirst>0?'<div class="flow-row"><div>Carte différée — prélèvement du '+
-        (libre.nextCardDebit?fmtDateLong(libre.nextCardDebit):"prochain prélèvement")+
-        '<div class="when">déjà dépensé, pas encore prélevé</div></div>'+
-        '<div class="amt num out">−'+fmt(libre.cardFirst)+'</div></div>':'')+
-      (libre.cardSecond>0?'<div class="flow-row"><div>Carte différée — prélèvement suivant du '+
-        (libre.secondCardDebit?fmtDateLong(libre.secondCardDebit):"mois suivant")+
-        '<div class="when">déjà dépensé, pas encore prélevé</div></div>'+
-        '<div class="amt num out">−'+fmt(libre.cardSecond)+'</div></div>':'')+
-      '<div class="flow-row total"><div>Vraiment libre</div><div class="amt num">'+fmt(libre.amount)+'</div></div></div>'+
-      (libre.cardKnown>0?'<p class="free-note" style="margin-top:10px">Les prélèvements connus de la carte sont déduits '+
-      '<strong>dès maintenant</strong> car l\'argent est déjà dépensé, même si les prélèvements arrivent plus tard '+
-      'et que ton salaire tombe avant. Dans le <strong>solde projeté à une date</strong>, la chute n\'arrive qu\'aux '+
-      'jours de prélèvement : rien n\'est compté deux fois. Les montants se mettent à jour dans <strong>Soldes</strong>, '+
-      'au même endroit que ton solde.</p>':'');
-  }
-  if(libre.unknownCardDebit){
-    h+='<p class="free-note" style="margin-top:8px">Prélèvement carte du <strong>'+fmtDateLong(libre.unknownCardDebit)+
-      '</strong> : pas encore connu (décoché dans Soldes), donc rien n\'est déduit pour lui ci-dessus. '+
-      'Dans le solde projeté à une date, Nora l\'estime d\'après ton prélèvement déjà connu, en attendant que ta banque te le montre.</p>';
-  }
-  h+='</section>';
-
-  }else{
-    /* Mois à venir consulté : le détail du vraiment libre d'aujourd'hui
-       (avec le prélèvement carte du mois en cours) n'a rien à faire ici,
-       il faisait croire que ce prélèvement était redéduit le mois suivant.
-       On ne garde qu'un rappel en une ligne, sans détail. */
-    h+='<p class="free-note" style="margin-top:14px">Vraiment libre aujourd’hui : <strong class="num">'+
-       fmt(libre.amount)+'</strong> — reviens au mois en cours pour son détail. '+
-       'Pour '+monthLabel(viewYear,viewMonth)+', c’est la carte ci-dessus qui compte : '+
-       'report du mois précédent, puis salaire du mois.</p>';
-  }
+  h+='<h3 class="section"><span class="dot" style="background:var(--sky)"></span>'+
+     'Ton compte mois par mois — M, M+1, M+2…</h3>'+
+     '<p class="sub">Chaque mois repart du vraiment libre projeté de fin du mois précédent, '+
+     'ajoute son salaire à sa date et retire ses charges une par une. '+
+     'Une charge à durée limitée disparaît après sa dernière mensualité : '+
+     'change de mois et regarde le détail changer.</p>'+
+     monthNavHTML()+monthChainHTML()+monthDetailHTML();
   h+=dateProjectionHTML();
   h+=giftRemindersHTML();
   if(alerts.length){
@@ -5921,40 +6111,7 @@ function viewAccueil(){
        'Aucun compte ne passe sous son seuil de sécurité dans les 60 prochains jours (scénario '+sc+
        '). Point bas global : <span class="num">'+fmt(sim.low.balance)+'</span> le '+fmtDate(sim.low.date)+'.</div>';
   }
-
-  h+='<h3 class="section"><span class="dot" style="background:var(--mint)"></span>Tes comptes'+
-     (isCurrentViewMonth()?'':' aujourd’hui — soldes saisis, point de départ')+
-     '</h3><div class="grid cols3">';
-  state.accounts.forEach(function(a){
-    var card=activeCards(a.id)[0];
-    h+='<section class="card tint-'+(a.tint||"mint")+' account-card"><div>'+
-       '<div class="name">'+esc(a.name)+'</div>'+
-       '<div class="meta">'+esc([a.bank,a.type].filter(Boolean).join(" · "))+'</div>'+
-       '<div class="meta">'+ageLabel(a.updatedAt)+' · seuil '+fmt(a.threshold||0)+'</div>'+
-       (card&&isCurrentViewMonth()?'<div class="meta">Carte différée : <strong class="num">'+fmt(card.current)+
-         '</strong> le '+fmtDate(cardDebitDate(card))+
-         (card.secondEnabled
-           ? '<br>puis <strong class="num">'+fmt(cardSecondAmount(card))+'</strong> le '+
-             fmtDate(cardSecondDate(card))+' (déjà connu'+
-             (cardSecondOps(card).length
-               ? ', '+secondOpsCountLabel(cardSecondOps(card).length) : '')+')'
-           : '<br>prélèvement du '+fmtDate(cardSecondDate(card))+' : pas encore connu')+
-         '</div>':"")+'</div>'+
-       '<div class="bal num'+(a.balance<0?" neg":"")+'">'+fmt(a.balance)+'</div></section>';
-  });
-  h+='</div><div style="height:14px"></div>'+
-     '<button class="btn primary block" id="go-soldes" type="button">Mettre à jour mes soldes</button>';
   h+=ponctuellesHTML();
-
-  h+='<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Flux datés de '+monthLabel(viewYear,viewMonth)+'</h3>';
-  if(upcoming.length){
-    h+='<section class="card">'+upcoming.map(flowRow).join("")+
-       (upcomingAll.length>upcoming.length?'<p class="free-note" style="margin-top:8px">… et '+
-         (upcomingAll.length-upcoming.length)+' autre(s) mouvement(s) daté(s) ce mois-ci, déjà comptés dans le solde de fin de mois.</p>':'')+
-       '</section>';
-  }else{
-    h+='<section class="card empty"><p>Aucun flux daté à venir en '+monthLabel(viewYear,viewMonth)+'.</p></section>';
-  }
   return h;
 }
 function flowRow(f){
@@ -5966,7 +6123,7 @@ function flowRow(f){
 }
 function emptyState(){
   return '<h2 class="screen">Bienvenue dans ton Budget</h2>'+
-    '<p class="sub">Commence par créer tes comptes, puis saisis leurs soldes du moment. '+
+    '<p class="sub">Commence par créer tes comptes, puis saisis leur solde de départ : le solde actuel affiché par ta banque. '+
     'Aucune connexion à ta banque : tu saisis, Nora prévoit.</p>'+
     '<section class="card empty"><p>Aucun compte pour l\'instant.</p>'+
     '<button class="btn primary" id="empty-add" type="button">Créer mon premier compte</button> '+
@@ -5988,85 +6145,122 @@ function secondOpRowHTML(op, disabled, secondD){
       ' aria-label="Supprimer cette opération">✕</button></div>';
 }
 
+/* Éditeur du point de départ, partagé entre l'Accueil (là où Jeremy
+   vérifie et modifie à chaque visite) et l'onglet Soldes : même solde
+   de départ, mêmes en-cours carte, une seule vérité. Sur l'Accueil,
+   la version est courte ; dans Soldes, le jour de prélèvement s'ajoute. */
+function deferredEditorHTML(a,card,home){
+  if(!card){
+    return '<div class="deferred"><h4>Carte à débit différé</h4>'+
+      '<p class="free-note">Tes achats sont prélevés en une fois le mois suivant ? '+
+      'Ajoute ta carte : tu saisiras ici, au même endroit que ton solde de départ, '+
+      'le prochain prélèvement et celui d\'après quand ta banque te le montrera.</p>'+
+      '<div style="height:10px"></div>'+
+      '<button class="btn block" type="button" data-add-card="'+a.id+'">+ Ajouter une carte à débit différé</button></div>';
+  }
+  var lastD=parseISO(card.lastDebitDate);
+  var firstD=cardDebitDate(card), secondD=cardSecondDate(card);
+  var h='<div class="deferred"><h4>En-cours carte à débit différé — les deux prochains prélèvements</h4>'+
+    '<p class="free-note">'+(home
+      ? 'Recopie les montants que ta banque te montre déjà : ils sont déjà dépensés, '+
+        'Nora les retire du « vraiment libre » d’aujourd’hui et les déduit dans leur mois de prélèvement.'
+      : 'Ta banque te montre déjà ces montants : recopie-les ici, au même endroit que ton solde de départ. '+
+        'Ils grossissent au fil de tes dépenses, mets-les à jour à chaque visite. Les deux sont déjà dépensés : '+
+        'Nora les déduit dès maintenant du « vraiment libre », et le solde projeté chutera aux jours de prélèvement.')+'</p>'+
+    '<div class="debit-box"><h5><span class="debit-num" aria-hidden="true">1</span>Prélèvement du '+fmtDateLong(firstD)+'</h5>'+
+    '<p class="free-note">Le prochain prélèvement, déjà dépensé et pas encore prélevé.</p>'+
+    '<label class="field"><span>Montant du prélèvement du '+fmtDate(firstD)+' (€)</span>'+
+    '<input type="text" inputmode="decimal" autocomplete="off" data-card-current="'+card.id+'" value="'+
+      String(card.current||0).replace(".",",")+'" aria-label="Montant du prélèvement carte du '+fmtDateLong(firstD)+'"></label></div>'+
+    '<label class="checkline"><input type="checkbox" data-card-second-enabled="'+card.id+'"'+
+      (card.secondEnabled?" checked":"")+'> Je connais déjà le prélèvement suivant</label>'+
+    '<div class="debit-box'+(card.secondEnabled?"":" off")+'" data-card-second-box="'+card.id+'">'+
+    '<h5><span class="debit-num" aria-hidden="true">2</span>Prélèvement du '+fmtDateLong(secondD)+'</h5>'+
+    '<p class="free-note">Saisis chaque petite opération déjà passée qui sera prélevée ce jour-là, '+
+    'une par ligne : Nora les additionne, et le total fait ton en-cours du '+fmtDate(secondD)+
+    ' (ex. 27 € + 23 € = 50 €). Pas de limite d\'opérations, ajoute-en au fil des jours. '+
+    'Pas encore d\'info de ta banque pour cette date ? Laisse la case décochée : rien ne sera déduit pour ce prélèvement, '+
+    'et tu cocheras quand ta banque commencera à le montrer.</p>'+
+    '<div class="ops-list" data-card-ops="'+card.id+'">'+
+      (cardSecondOps(card).length
+        ? cardSecondOps(card).map(function(op){
+            return secondOpRowHTML(op,!card.secondEnabled,secondD); }).join("")
+        : secondOpRowHTML(null,!card.secondEnabled,secondD))+
+    '</div>'+
+    '<button type="button" class="btn small block ops-add" data-add-op="'+card.id+'"'+
+      (card.secondEnabled?"":" disabled")+'>+ Ajouter une opération</button>'+
+    '<p class="ops-total"><span>Total déjà connu le '+fmtDate(secondD)+
+      ' <span class="ops-count" data-ops-count="'+card.id+'">('+
+      secondOpsCountLabel(cardSecondOps(card).length)+')</span></span>'+
+      '<strong class="num" data-ops-total="'+card.id+'">'+
+      fmtC(cardSecondOps(card).length?cardSecondOpsTotal(card):card.secondAmount||0)+
+      '</strong></p></div>'+
+    '<p class="free-note" style="margin-top:12px">Total déjà dépensé sur la carte : '+
+    '<strong class="num" data-card-total="'+card.id+'" data-first-label="'+fmtDate(firstD)+
+    '" data-second-label="'+fmtDate(secondD)+'">'+fmt(cardKnownTotal(card))+'</strong> '+
+    '<span data-card-total-detail="'+card.id+'">'+
+    (card.secondEnabled
+      ? '('+fmt(card.current||0)+' le '+fmtDate(firstD)+' + '+fmt(cardSecondAmount(card))+' le '+fmtDate(secondD)+')'
+      : '(prélèvement du '+fmtDate(secondD)+' pas encore connu)')+'</span>'+
+    (card.lastDebitAmount&&lastD
+      ? '<br>Dernier prélèvement passé : <span class="num">'+fmt(card.lastDebitAmount)+'</span> le '+fmtDateLong(lastD) : '')+
+    '</p>';
+  if(!home){
+    h+='<div style="height:10px"></div>'+
+      '<label class="field" style="margin:0"><span>Jour de prélèvement chaque mois</span>'+
+      '<input type="number" inputmode="numeric" min="1" max="31" data-card-day="'+card.id+'" value="'+card.debitDay+'"></label>'+
+      '<p class="free-note" style="margin-top:6px">Si tu changes ce jour, les dates des deux prélèvements ci-dessus '+
+      'se recalculeront à l\'enregistrement.</p>';
+  }
+  return h+'</div>';
+}
+function accountEditorHTML(a,home){
+  var card=activeCards(a.id)[0];
+  var h='<section class="card tint-'+(a.tint||"mint")+'">'+
+    '<label class="field" style="margin:0"><span>'+esc(a.name)+
+    ' — solde de départ (€) · '+ageLabel(a.updatedAt)+'</span>'+
+    '<input class="big-money num" type="text" inputmode="decimal" autocomplete="off" '+
+    'data-balance="'+a.id+'" value="'+String(a.balance).replace(".",",")+
+    '" aria-label="Solde de départ de '+esc(a.name)+
+    ' en euros, le solde actuel affiché par ta banque"></label>'+
+    '<p class="free-note" style="margin-top:8px">C’est le solde actuel affiché par ta banque'+
+    (a.bank?' ('+esc(a.bank)+')':'')+' : vérifie-le, modifie-le ici si besoin. '+
+    'Seuil de sécurité : '+fmt(a.threshold||0)+'.</p>';
+  if(balanceIsStale(a)){
+    h+='<p class="verify-note"><strong>À vérifier avant de te fier à M+1 et M+2 :</strong> '+
+       'ce solde de départ date d’avant aujourd’hui. Recopie le solde actuel de ta banque '+
+       'ci-dessus, puis enregistre : Nora repartira de là, aujourd’hui, sans essayer de '+
+       'reconstruire les mois écoulés.</p>';
+  }
+  h+=deferredEditorHTML(a,card,home);
+  return h+'</section>';
+}
+function startPointHTML(home){
+  var h='<section class="budget-section tint-mint start-point" aria-label="Ton point de départ aujourd’hui">'+
+    '<h3 class="section"><span class="dot" style="background:var(--mint)"></span>'+
+    'Ton point de départ — aujourd’hui, '+fmtDateLong(today0())+
+    '<span class="section-kind">Saisie · à vérifier à chaque visite</span></h3>'+
+    '<p class="section-help">C’est ici que tu changes ce qui bouge tout le temps : le '+
+    '<strong>solde de départ</strong> de chaque compte — le solde actuel affiché par ta banque — '+
+    'et les <strong>en-cours</strong> de ta carte différée, juste en dessous. '+
+    'Première utilisation : Nora se base sur ce solde de départ. Reprise après une pause : '+
+    'tu remets le solde du moment, et M, M+1, M+2 sont recalculés à partir d’aujourd’hui. '+
+    'Dans deux mois, ce mois-là sera devenu ton M actuel, et tu remettras le solde de ce moment-là.</p>'+
+    '<div class="grid cols2">';
+  state.accounts.forEach(function(a){ h+=accountEditorHTML(a,home); });
+  h+='</div><div style="height:16px"></div>'+
+     '<button class="btn primary block" id="save-balances" type="button">'+
+     'Enregistrer le solde de départ et les en-cours</button></section>';
+  return h;
+}
+
 /* ---------- Écran Soldes ---------- */
 function viewSoldes(){
   if(!state.accounts.length) return emptyState();
-  var h='<h2 class="screen">Soldes</h2><p class="sub">Recopie le solde affiché par ta banque pour chaque compte. '+
-    'Juste en dessous, au même endroit, recopie les prélèvements de ta carte à débit différé que ta banque te montre déjà : '+
-    'le prochain en un montant, et celui d\'après opération par opération si tu le connais déjà. '+
-    'La date de saisie est enregistrée automatiquement.</p><div class="grid cols2">';
-  state.accounts.forEach(function(a){
-    var card=activeCards(a.id)[0];
-    h+='<section class="card tint-'+(a.tint||"mint")+'">'+
-       '<label class="field" style="margin:0"><span>'+esc(a.name)+' — '+ageLabel(a.updatedAt)+'</span>'+
-       '<input class="big-money num" type="text" inputmode="decimal" autocomplete="off" '+
-       'data-balance="'+a.id+'" value="'+String(a.balance).replace(".",",")+'" aria-label="Solde de '+esc(a.name)+' en euros"></label>'+
-       '<p class="free-note" style="margin-top:8px">Seuil de sécurité : '+fmt(a.threshold||0)+'</p>';
-    if(card){
-      var lastD=parseISO(card.lastDebitDate);
-      var firstD=cardDebitDate(card), secondD=cardSecondDate(card);
-      h+='<div class="deferred"><h4>Carte à débit différé — les deux prochains prélèvements</h4>'+
-        '<p class="free-note">Ta banque te montre déjà ces montants : recopie-les ici, au même endroit que ton solde. '+
-        'Ils grossissent au fil de tes dépenses, mets-les à jour à chaque visite. Les deux sont déjà dépensés : '+
-        'Nora les déduit dès maintenant du « vraiment libre », et le solde projeté chutera aux jours de prélèvement.</p>'+
-        '<div class="debit-box"><h5><span class="debit-num" aria-hidden="true">1</span>Prélèvement du '+fmtDateLong(firstD)+'</h5>'+
-        '<p class="free-note">Le prochain prélèvement, déjà dépensé et pas encore prélevé.</p>'+
-        '<label class="field"><span>Montant du prélèvement du '+fmtDate(firstD)+' (€)</span>'+
-        '<input type="text" inputmode="decimal" autocomplete="off" data-card-current="'+card.id+'" value="'+
-          String(card.current||0).replace(".",",")+'" aria-label="Montant du prélèvement carte du '+fmtDateLong(firstD)+'"></label></div>'+
-        '<label class="checkline"><input type="checkbox" data-card-second-enabled="'+card.id+'"'+
-          (card.secondEnabled?" checked":"")+'> Je connais déjà le prélèvement suivant</label>'+
-        '<div class="debit-box'+(card.secondEnabled?"":" off")+'" data-card-second-box="'+card.id+'">'+
-        '<h5><span class="debit-num" aria-hidden="true">2</span>Prélèvement du '+fmtDateLong(secondD)+'</h5>'+
-        '<p class="free-note">Saisis chaque petite opération déjà passée qui sera prélevée ce jour-là, '+
-        'une par ligne : Nora les additionne, et le total fait ton en-cours du '+fmtDate(secondD)+
-        ' (ex. 27 € + 23 € = 50 €). Pas de limite d\'opérations, ajoute-en au fil des jours. '+
-        'Pas encore d\'info de ta banque pour cette date ? Laisse la case décochée : rien ne sera déduit pour ce prélèvement, '+
-        'et tu cocheras quand ta banque commencera à le montrer.</p>'+
-        '<div class="ops-list" data-card-ops="'+card.id+'">'+
-          (cardSecondOps(card).length
-            ? cardSecondOps(card).map(function(op){
-                return secondOpRowHTML(op,!card.secondEnabled,secondD); }).join("")
-            : secondOpRowHTML(null,!card.secondEnabled,secondD))+
-        '</div>'+
-        '<button type="button" class="btn small block ops-add" data-add-op="'+card.id+'"'+
-          (card.secondEnabled?"":" disabled")+'>+ Ajouter une opération</button>'+
-        '<p class="ops-total"><span>Total déjà connu le '+fmtDate(secondD)+
-          ' <span class="ops-count" data-ops-count="'+card.id+'">('+
-          secondOpsCountLabel(cardSecondOps(card).length)+')</span></span>'+
-          '<strong class="num" data-ops-total="'+card.id+'">'+
-          fmtC(cardSecondOps(card).length?cardSecondOpsTotal(card):card.secondAmount||0)+
-          '</strong></p></div>'+
-        '<p class="free-note" style="margin-top:12px">Total déjà dépensé sur la carte : '+
-        '<strong class="num" data-card-total="'+card.id+'" data-first-label="'+fmtDate(firstD)+
-        '" data-second-label="'+fmtDate(secondD)+'">'+fmt(cardKnownTotal(card))+'</strong> '+
-        '<span data-card-total-detail="'+card.id+'">'+
-        (card.secondEnabled
-          ? '('+fmt(card.current||0)+' le '+fmtDate(firstD)+' + '+fmt(cardSecondAmount(card))+' le '+fmtDate(secondD)+')'
-          : '(prélèvement du '+fmtDate(secondD)+' pas encore connu)')+'</span>'+
-        (card.lastDebitAmount&&lastD
-          ? '<br>Dernier prélèvement passé : <span class="num">'+fmt(card.lastDebitAmount)+'</span> le '+fmtDateLong(lastD) : '')+
-        '</p>'+
-        '<div style="height:10px"></div>'+
-        '<label class="field" style="margin:0"><span>Jour de prélèvement chaque mois</span>'+
-        '<input type="number" inputmode="numeric" min="1" max="31" data-card-day="'+card.id+'" value="'+card.debitDay+'"></label>'+
-        '<p class="free-note" style="margin-top:6px">Si tu changes ce jour, les dates des deux prélèvements ci-dessus '+
-        'se recalculeront à l\'enregistrement.</p></div>';
-    }else{
-      h+='<div class="deferred"><h4>Carte à débit différé</h4>'+
-        '<p class="free-note">Tes achats sont prélevés en une fois le mois suivant ? '+
-        'Ajoute ta carte : tu saisiras ici, au même endroit que ton solde, le prochain prélèvement '+
-        'et celui d\'après quand ta banque te le montrera.</p>'+
-        '<div style="height:10px"></div>'+
-        '<button class="btn block" type="button" data-add-card="'+a.id+'">+ Ajouter une carte à débit différé</button></div>';
-    }
-    h+='</section>';
-  });
-  h+='</div><div style="height:16px"></div>'+
-     '<button class="btn primary block" id="save-balances" type="button">Enregistrer les soldes et la carte différée</button>'+
-     '<p class="sub" style="margin-top:12px">Astuce : à chaque passage, mets à jour ton solde et les deux prélèvements '+
-     'de la carte, la projection reste ainsi au plus près de la réalité.</p>';
-  return h;
+  return '<h2 class="screen">Soldes</h2><p class="sub">Le même point de départ que sur '+
+    'l\'Accueil : solde de départ de chaque compte et en-cours de la carte différée, '+
+    'avec en plus le jour de prélèvement. Au quotidien, tu peux tout vérifier et modifier '+
+    'directement sur l\'Accueil, sans passer par ici.</p>'+startPointHTML(false);
 }
 
 /* ---------- Mensualités du mois : à venir / déjà passées ---------- */
@@ -6117,7 +6311,7 @@ function mensualitesHTML(){
   h+='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Déjà passées — débitées</h3>'+
      rows(passed,"upcoming","← Pas encore débitée");
   h+='<p class="sub" style="margin-top:10px">Une mensualité en « À venir » est déduite du « vraiment libre » et de la projection à date. '+
-     'En « Déjà passées », elle est considérée comme déjà comprise dans le solde bancaire que tu as saisi, donc non redéduite.</p>';
+     'En « Déjà passées », elle est considérée comme déjà comprise dans ton solde de départ, donc non redéduite.</p>';
   return h;
 }
 
@@ -6129,9 +6323,8 @@ function mensualitesHTML(){
 function projectionHTML(){
   var y=viewYear, m=viewMonth, sc=state.scenario;
   var incomes=state.incomes.filter(function(inc){
-    if(!accountById(inc.accountId)) return false;
-    var limit=parseISO(inc.endDate);
-    return !limit || new Date(y,m,clampDay(y,m,inc.day))<=limit;
+    return accountById(inc.accountId) &&
+      monthlyActiveInMonth(inc.day,y,m,inc.startDate,inc.endDate);
   });
   var totalIncomes=incomes.reduce(function(sum,inc){return sum+incomeAmount(inc,sc);},0);
   var charges=chargesInMonth(y,m);
@@ -6154,7 +6347,7 @@ function projectionHTML(){
     incList.forEach(function(x){
       h+='<div class="flow-row"><div>'+esc(x.inc.name)+
          '<div class="when">Salaire / revenu du '+fmtDateLong(x.date)+' · '+esc(accountName(x.inc.accountId))+
-         (x.already?' · déjà reçu, déjà dans ton solde':' · compté dans ce mois')+'</div></div>'+
+         (x.already?' · déjà reçu, déjà dans ton solde de départ':' · compté dans ce mois')+'</div></div>'+
          '<div class="amt num in">'+(x.already?'':' +')+fmt(x.amount)+'</div></div>';
     });
   }
@@ -6185,21 +6378,21 @@ function projectionHTML(){
     var _openBal=_ms2>today0()
       ? simulate(Math.round((addDays(_ms2,-1)-today0())/86400000),sc,null).end
       : state.accounts.reduce(function(s,a){return s+(a.balance||0);},0);
-    h+='<div class="flow-row total" style="font-weight:800"><div>Vraiment libre fin '+monthLabel(y,m)+
+    h+='<div class="flow-row total" style="font-weight:800"><div>'+(_ms2>today0()?'Vraiment libre projeté fin ':'Solde projeté fin ')+monthLabel(y,m)+
        '<div class="when">'+(_ms2>today0()
-         ? 'vraiment libre reporté de '+_prevLabel+' ('+fmt(_openBal)+') + salaire de '+
+         ? 'vraiment libre projeté reporté de fin '+_prevLabel+' ('+fmt(_openBal)+') + salaire de '+
            monthLabel(y,m)+' − sorties de '+monthLabel(y,m)+
            ', prélèvement carte de '+monthLabel(y,m)+' inclus ; celui de '+_prevLabel+
            ' a été déduit en '+_prevLabel+', pas redéduit ici'
-         : 'soldes saisis aujourd’hui ('+fmt(_openBal)+', point de départ) + revenus du mois '+
+         : 'solde de départ aujourd’hui ('+fmt(_openBal)+') + revenus restants du mois '+
            '− sorties du mois, prélèvement carte du mois inclus')+
        ' (hors simulation des cases décochées ci-dessous)</div></div>'+
        '<div class="amt num'+(_endBal<0?' out':' in')+'">'+fmt(_endBal)+'</div></div>';
   }
   h+='<p class="free-note" style="margin-top:8px">Le résultat du mois compare seulement les revenus et sorties de '+
-     monthLabel(y,m)+', hors montant reporté et hors prélèvement de carte différée ; le vraiment libre de fin de mois, lui, '+
-     'repart du vraiment libre reporté du mois précédent, ajoute le salaire du mois et retire ses sorties, '+
-     'carte du mois incluse. Ton solde saisi ne sert qu’au point de départ, aujourd’hui. Les anniversaires viennent des '+
+     monthLabel(y,m)+', hors montant reporté et hors prélèvement de carte différée ; le vraiment libre projeté de fin de mois, lui, '+
+     'repart du vraiment libre projeté reporté de fin du mois précédent, ajoute le salaire du mois et retire ses sorties, '+
+     'carte du mois incluse. Ton solde de départ ne sert qu’au point de départ, aujourd’hui, dans M. Les anniversaires viennent des '+
      'informations Famille et des fêtes saisies plus bas dans Charges ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
   h+='</section>';
   if(charges.length){
@@ -6222,6 +6415,19 @@ function projectionHTML(){
   }else{
     h+='<section class="card empty" style="margin-top:12px"><p>Aucune charge en '+monthLabel(y,m)+
        ' : les charges à durée limitée ont disparu après leur dernière mensualité.</p></section>';
+  }
+  var _changes=chargeChangesInMonth(y,m);
+  if(_changes.ended.length){
+    h+='<section class="card" style="margin-top:12px" aria-label="Charges terminées, plus déduites en '+monthLabel(y,m)+'">'+
+       '<p class="free-note" style="margin-bottom:6px"><strong>Terminées, plus déduites en '+
+       monthLabel(y,m)+' :</strong></p>'+
+       _changes.ended.map(function(c){
+         return '<div class="mensu-row passed"><div><div style="font-weight:700">'+esc(c.name)+
+           ' <span class="tag end">terminée</span></div>'+
+           '<div class="when">Dernière mensualité le '+fmtDateLong(parseISO(c.endDate))+
+           ' · 0 € en '+monthLabel(y,m)+'</div></div>'+
+           '<span class="amt num" style="color:var(--soft)">0 €</span></div>';
+       }).join("")+'</section>';
   }
   return h;
 }
@@ -6248,7 +6454,8 @@ function viewCharges(){
      '<p class="section-help">À saisir : salaire et revenus qui reviennent chaque mois. Les trois montants prudent / moyen / haut restent notés ; la projection utilise le montant '+state.scenario+' déjà choisi.</p><div class="grid cols2">';
   state.incomes.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(i){
     h+=itemCard(i.name,"Le "+i.day+" de chaque mois · "+esc(accountName(i.accountId))+
-      (i.endDate?" · jusqu'au "+fmtDateLong(parseISO(i.endDate)):"")+
+      (i.startDate?" · premier versement le "+fmtDateLong(parseISO(i.startDate)):"")+
+      (i.endDate?" · dernier versement le "+fmtDateLong(parseISO(i.endDate)):"")+
       "<br>Prudent "+fmt(i.prudent)+" · Moyen "+fmt(i.moyen)+" · Haut "+fmt(i.haut),
       fmt(i[state.scenario]||0),"income",i.id);
   });
@@ -6256,16 +6463,20 @@ function viewCharges(){
 
   h+='<section class="budget-section tint-sky"><h3 class="section"><span class="dot" style="background:var(--sky)"></span>Charges récurrentes datées'+
      '<span class="section-kind">Saisie</span></h3>'+
-     '<p class="section-help">À saisir : prélèvements à date fixe chaque mois (crédit, électricité, téléphone…). Ce sont les réglages ; le bloc « Mensualités » plus haut montre seulement leur passage ce mois-ci.</p><div class="grid cols2">';
-  var totalCharges=0;
+     '<p class="section-help">À saisir : prélèvements à date fixe chaque mois (crédit, électricité, téléphone…). Pour une dépense à durée limitée, indique sa dernière mensualité : elle disparaîtra des mois suivants. Ce sont les réglages ; le bloc « Mensualités » plus haut montre seulement leur passage ce mois-ci.</p><div class="grid cols2">';
+  var totalCharges=chargesInMonth(viewYear,viewMonth).reduce(function(sum,c){
+    return sum+Math.abs(c.amount); },0);
   state.charges.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(c){
-    totalCharges+=Math.abs(c.amount);
+    var last=parseISO(c.endDate), first=parseISO(c.startDate);
+    var status=last && last<today0() ? " · terminée, plus déduite"
+      : first && first>today0() ? " · pas encore commencée" : "";
     h+=itemCard(c.name,"Le "+c.day+" de chaque mois · "+esc(accountName(c.accountId))+
-      (c.endDate?" · fin le "+fmtDateLong(parseISO(c.endDate)):""),
+      (c.startDate?" · première mensualité le "+fmtDateLong(first):"")+
+      (c.endDate?" · dernière mensualité le "+fmtDateLong(last):"")+status,
       "−"+fmt(Math.abs(c.amount)),"charge",c.id);
   });
   h+='</div>';
-  if(state.charges.length) h+='<p class="sub" style="margin-top:10px">Total des charges datées : <strong class="num">'+fmt(totalCharges)+' / mois</strong>.</p>';
+  if(state.charges.length) h+='<p class="sub" style="margin-top:10px">Total des charges datées actives en '+monthLabel(viewYear,viewMonth)+' : <strong class="num">'+fmt(totalCharges)+'</strong>. Une charge terminée n’y est plus comptée.</p>';
   h+='<div style="height:4px"></div><button class="btn block" data-add="charge" type="button">+ Ajouter une charge</button></section>';
 
   h+='<section class="budget-section tint-turq"><h3 class="section"><span class="dot" style="background:var(--turq)"></span>Enveloppes mensuelles estimées'+
@@ -6279,8 +6490,8 @@ function viewCharges(){
 
   h+='<section class="budget-section tint-rose"><h3 class="section"><span class="dot" style="background:var(--rose)"></span>Carte à débit différée'+
      '<span class="section-kind">Lecture · réglages</span></h3>'+
-     '<p class="section-help">Les montants ne se saisissent pas ici : ils se recopient dans <strong>Soldes</strong>, au même endroit '+
-     'que ton solde — le prochain prélèvement, et celui d\'après si ta banque te le montre déjà. Ici, tu règles seulement '+
+     '<p class="section-help">Les montants ne se saisissent pas ici : ils se recopient sur <strong>l’Accueil</strong>, au même endroit '+
+     'que ton solde de départ — le prochain prélèvement, et celui d\'après si ta banque te le montre déjà. Ici, tu règles seulement '+
      'la carte elle-même (compte prélevé, jour de prélèvement).</p>';
   var cards=activeCards(null);
   if(cards.length){
@@ -6297,7 +6508,7 @@ function viewCharges(){
                   return (o.label?esc(o.label)+" ":"")+fmtC(o.amount); }).join(" · ")
               : "")
           : "<br>2 · Prélèvement suivant du "+fmtDateLong(cardSecondDate(c))+
-            " : pas encore connu (décoché dans Soldes), estimé dans la projection d'après le prélèvement connu")+
+            " : pas encore connu (décoché sur l’Accueil), estimé dans la projection d'après le prélèvement connu")+
         "<br>Total déjà dépensé sur la carte : "+fmt(cardKnownTotal(c))+
         (c.lastDebitAmount&&lastD?"<br>Dernier prélèvement passé : "+fmt(c.lastDebitAmount)+" le "+fmtDateLong(lastD):""),
         "−"+fmt(cardKnownTotal(c)),"card",c.id);
@@ -6309,7 +6520,7 @@ function viewCharges(){
   }else{
     h+='<section class="card empty"><p>Aucune carte à débit différé. Si tes achats sont prélevés '+
        'en une fois le mois suivant, ajoute-la pour ne plus avoir un train de retard sur ton solde : '+
-       'après l\'ajout, Nora t\'emmènera dans Soldes saisir les deux prélèvements.</p></section>';
+       'après l\'ajout, Nora t\'emmènera sur l’Accueil saisir les deux prélèvements.</p></section>';
   }
   if(state.accounts.some(function(a){return !activeCards(a.id).length;})){
     h+='<div style="height:12px"></div><button class="btn block" data-add="card" type="button">+ Ajouter une carte à débit différé</button>';
@@ -6478,7 +6689,7 @@ var FORMS={
       '<div class="row2">'+field("Banque",textIn("bank",o.bank,"Ex. Caisse d'Épargne"))+
       field("Type",'<select name="type">'+["Courant","Épargne","Placement","Autre"].map(function(t){
         return '<option'+(o.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select>')+'</div>'+
-      '<div class="row2">'+field("Solde actuel (€)",moneyIn("balance",o.balance))+
+      '<div class="row2">'+field("Solde de départ (€) — solde actuel de ta banque",moneyIn("balance",o.balance))+
       field("Seuil de sécurité (€)",moneyIn("threshold",o.threshold==null?200:o.threshold))+'</div>'; },
     apply:function(o,d){ o.name=d.name.trim()||"Compte"; o.bank=d.bank.trim(); o.type=d.type;
       var b=parseAmt(d.balance);
@@ -6492,22 +6703,27 @@ var FORMS={
       field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+'</div>'+
       '<div class="row2">'+field("Montant prudent (€)",moneyIn("prudent",o.prudent))+
       field("Montant moyen (€)",moneyIn("moyen",o.moyen))+'</div>'+
-      '<div class="row2">'+field("Montant haut (€)",moneyIn("haut",o.haut))+
-      field("Date de fin (optionnel)",'<input type="date" name="endDate" value="'+esc(o.endDate||"")+'">')+'</div>'+
-      '<p class="free-note">Revenu variable ? Indique trois montants : le montant déjà choisi décidera lequel est compté dans la projection.</p>'; },
+      field("Montant haut (€)",moneyIn("haut",o.haut))+
+      '<div class="row2">'+field("Premier versement (optionnel)",'<input type="date" name="startDate" value="'+esc(o.startDate||"")+'">')+
+      field("Dernier versement (optionnel)",'<input type="date" name="endDate" value="'+esc(o.endDate||"")+'">')+'</div>'+
+      '<p class="free-note">Revenu variable ? Indique trois montants : le montant déjà choisi décidera lequel est compté dans la projection. Sans dates de début et de fin, le revenu arrive chaque mois, sans fin.</p>'; },
     apply:function(o,d){ o.name=d.name.trim()||"Revenu"; o.day=Math.min(31,Math.max(1,parseInt(d.day,10)||1));
       o.accountId=d.accountId; o.prudent=Math.abs(parseAmt(d.prudent));
       o.moyen=Math.abs(parseAmt(d.moyen))||o.prudent; o.haut=Math.abs(parseAmt(d.haut))||o.moyen;
-      o.endDate=d.endDate||""; }},
+      o.startDate=d.startDate||""; o.endDate=d.endDate||"";
+      if(o.startDate && o.endDate && o.endDate<o.startDate){ toast("Le dernier versement doit être après le premier."); return false; } }},
   charge:{title:"Charge datée",collection:"charges",
     fields:function(o){ return field("Nom",textIn("name",o.name,"Ex. Électricité, alarme, crédit…"))+
       '<div class="row2">'+field("Montant (€)",moneyIn("amount",o.amount))+
       field("Jour du mois",dayIn("day",o.day||1))+'</div>'+
-      '<div class="row2">'+field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+
-      field("Date de fin (crédits, optionnel)",'<input type="date" name="endDate" value="'+esc(o.endDate||"")+'">')+'</div>'+
-      '<p class="free-note">Jour 31 un mois court ? Nora prélèvera le dernier jour du mois.</p>'; },
+      field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+
+      '<div class="row2">'+field("Première mensualité (optionnel)",'<input type="date" name="startDate" value="'+esc(o.startDate||"")+'">')+
+      field("Dernière mensualité (optionnel)",'<input type="date" name="endDate" value="'+esc(o.endDate||"")+'">')+'</div>'+
+      '<p class="free-note">Dépense à durée limitée ? Indique sa dernière mensualité, par exemple le 2 février pour la télévision : elle sera déduite en février, puis elle disparaîtra en mars et en avril. Sans date de fin, la charge revient chaque mois. Jour 31 un mois court ? Nora prélèvera le dernier jour du mois.</p>'; },
     apply:function(o,d){ o.name=d.name.trim()||"Charge"; o.amount=Math.abs(parseAmt(d.amount));
-      o.day=Math.min(31,Math.max(1,parseInt(d.day,10)||1)); o.accountId=d.accountId; o.endDate=d.endDate||""; }},
+      o.day=Math.min(31,Math.max(1,parseInt(d.day,10)||1)); o.accountId=d.accountId;
+      o.startDate=d.startDate||""; o.endDate=d.endDate||"";
+      if(o.startDate && o.endDate && o.endDate<o.startDate){ toast("La dernière mensualité doit être après la première."); return false; } }},
   envelope:{title:"Enveloppe mensuelle",collection:"envelopes",
     fields:function(o){ return field("Nom",textIn("name",o.name,"Ex. Courses, essence…"))+
       '<div class="row2">'+field("Budget estimé (€ / mois)",moneyIn("monthly",o.monthly))+
@@ -6547,8 +6763,8 @@ var FORMS={
       '<div class="row2">'+field("Jour de prélèvement chaque mois",dayIn("debitDay",o.debitDay||4))+
       field("Date du prochain prélèvement",'<input type="date" name="nextDebitDate" value="'+
         esc(o.nextDebitDate||isoDate(computeNextDebitDate(o.debitDay||1)))+'">')+'</div>'+
-      '<p class="free-note">Les montants ne se saisissent pas ici : ils se recopient dans <strong>Soldes</strong>, '+
-      'au même endroit que ton solde, où tu verras les deux prochains prélèvements — le prochain en un montant, '+
+      '<p class="free-note">Les montants ne se saisissent pas ici : ils se recopient sur <strong>l’Accueil</strong>, '+
+      'au même endroit que ton solde de départ, où tu verras les deux prochains prélèvements — le prochain en un montant, '+
       'et celui d\'après à saisir opération par opération quand ta banque commencera à le montrer. '+
       'Ici, tu règles seulement le compte et le jour de prélèvement. '+
       'Après chaque prélèvement, le total suivant déjà connu devient le prochain, et le nouveau suivant repart décoché.</p>'; },
@@ -6600,7 +6816,7 @@ function openForm(kind, existing, preset){
   formModal((existing?"Modifier — ":"Ajouter — ")+def.title, def.fields(obj), function(data){
     if(def.apply(obj,data)===false) return false;
     if(!existing) state[def.collection].push(obj);
-    if(kind==="card" && !existing) currentTab="soldes";
+    if(kind==="card" && !existing) currentTab=(currentTab==="soldes"?"soldes":"accueil");
     if(state.example && kind!=="account"){ /* on garde l'étiquette exemple tant que non effacé */ }
     toast(existing?"Modification enregistrée.":"Ajouté au Budget.");
   });
@@ -6633,7 +6849,6 @@ function renderEco(){
   bind();
 }
 function bind(){
-  var go=$("#go-soldes"); if(go) go.addEventListener("click",function(){ currentTab="soldes"; renderEco(); window.scrollTo(0,0); });
   var ea=$("#empty-add"); if(ea) ea.addEventListener("click",function(){ openForm("account"); });
   var ee=$("#empty-example"); if(ee) ee.addEventListener("click",function(){
     state=exampleData(); save(); renderEco(); toast("Exemple fictif rechargé."); });
@@ -6763,8 +6978,10 @@ function bind(){
       }
       card.updatedAt=Date.now();
     });
-    save(); currentTab="accueil"; renderEco(); window.scrollTo(0,0);
-    toast("Soldes et carte différée enregistrés. Projection à jour.");
+    var fromSoldes=currentTab==="soldes";
+    save(); currentTab="accueil"; renderEco();
+    if(fromSoldes) window.scrollTo(0,0);
+    toast("Point de départ enregistré : M, M+1 et M+2 sont recalculés à partir d’aujourd’hui.");
   });
 
   var monthSelect=budgetRoot().querySelector("[data-month-select]");
@@ -6794,6 +7011,15 @@ function bind(){
       var v=parseInt(b.getAttribute("data-month-nav"),10);
       if(v===0){ var t=today0(); viewYear=t.getFullYear(); viewMonth=t.getMonth(); }
       else { viewMonth+=v; if(viewMonth<0){viewMonth=11;viewYear--;} if(viewMonth>11){viewMonth=0;viewYear++;} }
+      projectionDateISO=defaultProjectionDateISO();
+      if(!isCurrentViewMonth()) mensualitesUnlocked=false;
+      renderEco();
+    });
+  });
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-month-jump]"),function(b){
+    b.addEventListener("click",function(){
+      var parts=b.getAttribute("data-month-jump").split("-");
+      viewYear=parseInt(parts[0],10); viewMonth=parseInt(parts[1],10);
       projectionDateISO=defaultProjectionDateISO();
       if(!isCurrentViewMonth()) mensualitesUnlocked=false;
       renderEco();
