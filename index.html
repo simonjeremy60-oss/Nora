@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Nora</title>
-<meta name="description" content="Nora, l'application de la maison : histoires, documents, menus, courses, budget et ingénierie.">
+<meta name="description" content="Nora, l'application de la maison : histoires, comptines, documents, menus, courses, budget et ingénierie.">
 <!-- Ajout à l'écran d'accueil iOS : vrai plein écran, sans barre Safari -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -117,7 +117,49 @@ select.field{appearance:none;-webkit-appearance:none;background-image:url("data:
   .home-note{font-size:14px}
 }
 @media(min-width:768px){.modules{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:1024px){.modules{grid-template-columns:repeat(5,1fr)}}
+
+/* Réorganisation de l'accueil par appui long : les modules se signalent
+   par un contour et un léger tremblement, puis se déplacent au doigt. */
+.modules button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+.modules.editing button{outline:2px dashed var(--accent);outline-offset:-2px;touch-action:none;cursor:grab;
+  animation:mod-wiggle .26s ease-in-out infinite alternate}
+.modules.editing button:nth-child(even){animation-delay:-.13s}
+@keyframes mod-wiggle{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+@media (prefers-reduced-motion:reduce){.modules.editing button{animation:none}}
+.modules .mod-placeholder{background:var(--surface-alt);border-radius:var(--radius);box-shadow:none;outline:2px dashed var(--border);outline-offset:-2px}
+.mod-dragging{position:fixed;z-index:60;margin:0;pointer-events:none;box-shadow:0 14px 34px rgba(35,39,46,.28);
+  background:var(--surface);border-radius:var(--radius);text-align:left;padding:12px}
+@media(min-width:640px){.mod-dragging{padding:20px}}
+.home-edit-bar{margin-top:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--accent-soft);border-radius:var(--radius);padding:14px 16px}
+.home-edit-bar p{flex:1;min-width:200px;font-weight:550}
+.home-hint{margin-top:14px;text-align:center;font-size:13px;color:var(--dim)}
+
+/* ---------- Comptines ---------- */
+.comptine-list{margin-top:14px;display:grid;gap:10px}
+@media(min-width:760px){.comptine-list{grid-template-columns:1fr 1fr}}
+.comptine-row{display:flex;align-items:stretch;gap:6px;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.comptine-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:14px 6px 14px 16px;text-align:left}
+.comptine-open .c-main{flex:1;min-width:0}
+.comptine-open .c-title{display:block;font-weight:650;line-height:1.3}
+.comptine-open .c-meta{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.comptine-fav{flex:none;width:52px;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+.comptine-fav[aria-pressed="true"]{color:#d9930d}
+.comptine-fav[aria-pressed="true"] svg path{fill:currentColor}
+.comptine-lyrics{margin-top:18px;padding:22px;font-size:19px;line-height:1.75;white-space:pre-line}
+@media(min-width:640px){.comptine-lyrics{padding:30px;font-size:21px}}
+.comptine-add{margin-top:30px;padding:20px;display:grid;gap:12px}
+.comptine-add h2{font-size:18px;font-weight:650}
+.comptine-add textarea{width:100%;border:1px solid var(--border);background:var(--surface);
+  border-radius:12px;padding:12px 14px;font:inherit;min-height:130px;resize:vertical}
+
+/* Étapes numérotées (guide Firebase dans les Réglages) */
+.steps-list{margin-top:6px;counter-reset:etape;list-style:none;padding:0}
+.steps-list li{counter-increment:etape;position:relative;padding:12px 0 12px 46px;line-height:1.55}
+.steps-list li+li{border-top:1px solid var(--border)}
+.steps-list li::before{content:counter(etape);position:absolute;left:0;top:10px;
+  width:32px;height:32px;border-radius:999px;background:var(--accent);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font-weight:700}
 
 /* ---------- Histoires ---------- */
 .cover-card{margin-top:20px;overflow:hidden}
@@ -304,7 +346,8 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 .home-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .switch-user{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border-radius:999px;padding:6px 16px 6px 6px;font-weight:600;box-shadow:var(--shadow);min-height:44px}
 .switch-user .su-avatar{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:999px;font-weight:700;color:#23272e}
-@media(min-width:1024px){.modules{grid-template-columns:repeat(3,1fr)}}
+/* Sept modules : quatre colonnes sur grand écran, rangées 4 + 3. */
+@media(min-width:1024px){.modules{grid-template-columns:repeat(4,1fr)}}
 
 /* ---------- Texte de l'histoire dans le lecteur ---------- */
 .story-text{margin-top:16px;text-align:left;background:var(--surface-alt);border-radius:16px;padding:18px;font-size:17px;line-height:1.65}
@@ -727,6 +770,8 @@ var ICONS = {
   store:'<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
   home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
   calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.532.532 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.532.532 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.532.532 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.532.532 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'
 };
@@ -1029,7 +1074,7 @@ function categorize(name){
 
 /* ---------- État local (sur l'appareil uniquement) ---------- */
 var STORAGE_KEY = "nora-safari-v1";
-var MODULE_KEYS = ["histoires","documents","menus","courses","budget","ingenierie"];
+var MODULE_KEYS = ["histoires","comptines","documents","menus","courses","budget","ingenierie"];
 var USER_TINTS = ["#bcd8f2","#f6c6d8","#b7e0c0","#f9d976","#ddd3f2","#f7c59f","#c9d9ec","#cfe3d8"];
 function defaultModules(withIngenierie){
   var m = {};
@@ -1068,6 +1113,8 @@ function seedState(){
     familyInfos: [],
     sync: {lastExportAt:null,lastImportAt:null},
     customRecipes: [],
+    comptineFavorites: [],
+    customComptines: [],
     calendarLinks: [],
     agendaMigrated: true,
     deviceUserId: null
@@ -1104,7 +1151,15 @@ function loadState(){
         if (MODULE_KEYS.indexOf(k) === -1 || seenOrder[k]) return false;
         seenOrder[k] = true; return true;
       });
-      MODULE_KEYS.forEach(function(k){ if (!seenOrder[k]) u.moduleOrder.push(k); });
+      MODULE_KEYS.forEach(function(k){
+        if (seenOrder[k]) return;
+        /* Nouveau module Comptines : il arrive juste après Histoires sur
+           les accueils déjà réglés, pas tout au bout. */
+        var after = k === "comptines" ? u.moduleOrder.indexOf("histoires") : -1;
+        if (after !== -1) u.moduleOrder.splice(after + 1, 0, k);
+        else u.moduleOrder.push(k);
+        seenOrder[k] = true;
+      });
       if (typeof u.pinHash !== "string") u.pinHash = null;
       if (typeof u.pinSalt !== "string") u.pinSalt = null;
       u.pinOnOpen = !!u.pinOnOpen && !!u.pinHash;
@@ -1163,6 +1218,20 @@ function loadState(){
       r.ingredients = r.ingredients.filter(function(i){ return typeof i === "string" && i.trim(); });
       r.steps = Array.isArray(r.steps) ? r.steps.filter(function(x){ return typeof x === "string" && x.trim(); }) : [];
       r.custom = true;
+    });
+    if (!Array.isArray(parsed.comptineFavorites)) parsed.comptineFavorites = [];
+    parsed.comptineFavorites = parsed.comptineFavorites.filter(function(id){
+      return typeof id === "string" && id;
+    });
+    if (!Array.isArray(parsed.customComptines)) parsed.customComptines = [];
+    parsed.customComptines = parsed.customComptines.filter(function(c){
+      return c && typeof c.title === "string" && c.title.trim()
+        && typeof c.text === "string" && c.text.trim();
+    });
+    parsed.customComptines.forEach(function(c){
+      if (!c.id) c.id = "comptine-perso-" + (parsed.nextId++);
+      c.title = c.title.trim().slice(0, 100);
+      c.text = c.text.slice(0, 4000);
     });
     if (!Array.isArray(parsed.calendarLinks)) parsed.calendarLinks = [];
     parsed.calendarLinks = parsed.calendarLinks.filter(function(l){
@@ -1262,6 +1331,8 @@ function exportWholeUser(){
     shared:{
       shopping:cloneData(state.shopping||[]), menus:cloneData(state.menus||[]),
       weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes||[]),
+      comptineFavorites:cloneData(state.comptineFavorites||[]),
+      customComptines:cloneData(state.customComptines||[]),
       documents:cloneData(state.documents||[]), calendarLinks:cloneData(state.calendarLinks||[]),
       reminderDismissed:!!state.reminderDismissed
     },
@@ -1279,7 +1350,7 @@ function exportWholeUser(){
   state.sync=state.sync||{}; state.sync.lastExportAt=payload.exportedAt; saveState();
   accountUi.error=null;
   accountUi.notice="Fichier de "+me.name+" exporté : profil, famille "+(fam.name||"")+
-    ", Budget complet, Menus, Courses et réglages. Enregistre-le dans pCloud ou Fichiers, "+
+    ", Budget complet, Menus, Courses, Comptines et réglages. Enregistre-le dans pCloud ou Fichiers, "+
     "puis importe-le sur l'autre appareil depuis « J'ai déjà un compte » ou ta page utilisateur.";
   render();
 }
@@ -1363,7 +1434,18 @@ function applyPendingImport(){
   imported.pinOnOpen=!!imported.pinOnOpen && !!imported.pinHash;
   if(!imported.modules || typeof imported.modules!=="object") imported.modules=defaultModules(false);
   MODULE_KEYS.forEach(function(k){ if(typeof imported.modules[k]!=="boolean") imported.modules[k]=true; });
-  if(!Array.isArray(imported.moduleOrder)) imported.moduleOrder=MODULE_KEYS.slice();
+  var seenImportedOrder={};
+  imported.moduleOrder=(Array.isArray(imported.moduleOrder)?imported.moduleOrder:[]).filter(function(k){
+    if(MODULE_KEYS.indexOf(k)===-1 || seenImportedOrder[k]) return false;
+    seenImportedOrder[k]=true; return true;
+  });
+  MODULE_KEYS.forEach(function(k){
+    if(seenImportedOrder[k]) return;
+    var after=k==="comptines"?imported.moduleOrder.indexOf("histoires"):-1;
+    if(after!==-1) imported.moduleOrder.splice(after+1,0,k);
+    else imported.moduleOrder.push(k);
+    seenImportedOrder[k]=true;
+  });
   if(!imported.tours || typeof imported.tours!=="object") imported.tours={};
 
   var importedFamily=payload.family && typeof payload.family==="object"
@@ -1446,6 +1528,17 @@ function applyPendingImport(){
     return {id:typeof l.id==="number"?l.id:state.nextId++,
       label:String(l.label||"Calendrier partagé").slice(0,80),url:String(l.url).slice(0,500)};
   });
+  if(Array.isArray(shared.comptineFavorites)) shared.comptineFavorites=shared.comptineFavorites
+    .filter(function(id){ return typeof id==="string" && id; }).slice(0,200);
+  if(Array.isArray(shared.customComptines)) shared.customComptines=shared.customComptines.filter(function(c){
+    return c && typeof c.title==="string" && c.title.trim()
+      && typeof c.text==="string" && c.text.trim();
+  }).map(function(c){
+    return {id:typeof c.id==="string"&&c.id?c.id:"comptine-perso-"+(state.nextId++),
+      title:String(c.title).trim().slice(0,100),text:String(c.text).slice(0,4000)};
+  });
+  if(Array.isArray(shared.comptineFavorites)) state.comptineFavorites=cloneData(shared.comptineFavorites);
+  if(Array.isArray(shared.customComptines)) state.customComptines=cloneData(shared.customComptines);
   if(Array.isArray(shared.shopping)) state.shopping=cloneData(shared.shopping);
   if(Array.isArray(shared.menus) && shared.menus.length) state.menus=cloneData(shared.menus);
   WEEK_DAYS.forEach(function(dayLabel,i){
@@ -1476,8 +1569,9 @@ function accountPanelHtml(){
     +(accountUi.notice?'<p class="notice" role="status">✅ '+esc(accountUi.notice)+'</p>':'')
     +(accountUi.error?'<p class="notice" role="alert">'+esc(accountUi.error)+'</p>':'')
     +'<div class="sync-state"><strong>Synchronisation automatique : pas encore branchée</strong>'
-    +'Nora ne peut pas encore se connecter toute seule à pCloud ou iCloud depuis cette page, et il n’y a pas de serveur Nora qui recopierait tes données. '
-    +'Le lien immédiat entre iPad et téléphone passe donc par un fichier : exporte tout ton utilisateur ici, enregistre le fichier dans pCloud ou Fichiers, '
+    +'Elle passera par Firebase, avec tes données chiffrées sur ton appareil avant l’envoi : le guide étape par étape, '
+    +'à faire une fois sur ton PC, est dans les Réglages, section « Synchronisation entre tes appareils ». '
+    +'En attendant, le lien entre iPad et téléphone passe par un fichier : exporte tout ton utilisateur ici, enregistre le fichier dans pCloud ou Fichiers, '
     +'puis sur l’autre appareil, touche ton nom sur l’accueil et choisis « Récupérer un utilisateur existant ». À refaire après chaque modification importante : ce transfert manuel ne crée pas encore un compte toujours lié automatiquement.'
     +(lastExport?'<br>Dernier export depuis cet appareil : '+esc(importDateLabel(lastExport))+'.':'')
     +(lastImport?'<br>Dernier import sur cet appareil : '+esc(importDateLabel(lastImport))+'.':'')
@@ -1552,6 +1646,8 @@ var settingsUi = { editingId:null, confirmDeleteId:null, notice:null, error:null
                    newName:"", renameDrafts:{} };
 var onboardUi = { mode:"first", name:"", error:null, selected:null, familyId:"", familyName:"" };
 var accountUi = { notice:null, error:null, pendingImport:null };
+var comptineUi = { query:"", cat:"Toutes", openId:null, confirmDeleteId:null, error:null, notice:null };
+var homeEditMode = false; /* accueil en mode déplacement (appui long) */
 var tourUi = { module:null, step:0 };
 docUi.person = currentUser().name;
 
@@ -1573,7 +1669,7 @@ function viewProfiles(){
   state.users.forEach(function(u){
     html += '<button type="button" class="profile-card" data-action="profile" data-id="'+esc(u.id)+'"'
       + ' aria-label="Utiliser Nora en tant que '+esc(u.name)+(u.pinHash ? ", code demandé" : "")+'">'
-      + '<span class="profile-avatar" style="background:'+u.tint+'">'+esc(u.initial)+'</span>'
+      + '<span class="profile-avatar" style="background:'+esc(u.tint)+'">'+esc(u.initial)+'</span>'
       + '<span class="profile-name">'+esc(u.name)+(u.pinHash ? ' <span style="color:var(--dim);vertical-align:2px">'+icon("lock",18)+'</span>' : '')+'</span>'
       + '<span class="profile-desc">'+esc(userModuleNames(u))+'</span>'
       + (state.deviceUserId === u.id ? '<span class="profile-last">Utilisateur de cet appareil</span>' : '')
@@ -1607,7 +1703,7 @@ function viewCode(){
   var dots = "";
   for (var i = 0; i < 4; i++) dots += '<span'+(i < pinUi.entered.length ? ' class="filled"' : '')+'></span>';
   var html = '<div class="lock-wrap">'
-    + '<span class="profile-avatar" style="background:'+target.tint+';width:72px;height:72px;font-size:32px">'+esc(target.initial)+'</span>'
+    + '<span class="profile-avatar" style="background:'+esc(target.tint)+';width:72px;height:72px;font-size:32px">'+esc(target.initial)+'</span>'
     + '<h1 class="page" style="margin-top:16px">Code de '+esc(target.name)+'</h1>'
     + '<p class="sub">Tape ton code à 4 chiffres pour ouvrir l\'espace de '+esc(target.name)+'.</p>'
     + '<div class="pin-dots" aria-label="'+pinUi.entered.length+' chiffres saisis sur 4">'+dots+'</div>'
@@ -1644,6 +1740,8 @@ function go(next){
   stopPlayer();
   if (MODULE_KEYS.indexOf(next) !== -1 && !moduleEnabled(next)) next = "accueil";
   menuUi.openDay = null; menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.confirmReset=false;
+  homeEditMode = false;
+  if (next === "comptines"){ comptineUi.openId = null; comptineUi.confirmDeleteId = null; }
   if (next !== "budget"){ budgetUi.unlocked = false; budgetUi.pin = ""; }
   screen = next;
   render();
@@ -1662,6 +1760,7 @@ document.getElementById("logo-home").addEventListener("click", function(){
 function backTarget(){
   if (screen === "histoires" && player) return {label:"Retour au choix des histoires"};
   if (screen === "menus" && menuUi.openDay) return {label:"Retour aux menus de la semaine"};
+  if (screen === "comptines" && comptineUi.openId) return {label:"Retour aux comptines"};
   if (screen === "code" && pinUi.purpose !== "open") return {label:"Retour"};
   if (screen === "profils" && state.deviceUserId) return {label:"Retour à l'accueil"};
   if (screen === "choix-modules") return {label:"Retour au prénom"};
@@ -1682,6 +1781,7 @@ function updateHeaderBack(){
 document.getElementById("header-back").addEventListener("click", function(){
   if (screen === "histoires" && player){ stopPlayer(); render(); window.scrollTo(0, 0); return; }
   if (screen === "menus" && menuUi.openDay){ menuUi.openDay = null; render(); window.scrollTo(0, 0); return; }
+  if (screen === "comptines" && comptineUi.openId){ comptineUi.openId = null; comptineUi.confirmDeleteId = null; render(); window.scrollTo(0, 0); return; }
   if (screen === "code" && pinUi.purpose === "device"){ screen = "reglages"; render(); window.scrollTo(0,0); return; }
   if (screen === "code"){ screen = "profils"; render(); window.scrollTo(0,0); return; }
   if (screen === "choix-modules"){ screen = "bienvenue"; render(); window.scrollTo(0,0); return; }
@@ -1696,6 +1796,7 @@ function render(){
   else if (screen === "profils") app.innerHTML = viewProfiles();
   else if (screen === "accueil") app.innerHTML = viewHome();
   else if (screen === "histoires") app.innerHTML = player ? viewPlayer() : viewStories();
+  else if (screen === "comptines") app.innerHTML = viewComptines();
   else if (screen === "documents") app.innerHTML = viewDocuments();
   else if (screen === "menus") app.innerHTML = viewMenus();
   else if (screen === "courses") app.innerHTML = viewCourses();
@@ -1846,6 +1947,11 @@ var TOURS = {
     ["Écouter, mettre en pause", "Le gros bouton lecture lance l'histoire en vraie voix douce enregistrée, avec un fond de musique. Pause, retour et avance de 15 secondes sont juste à côté, et le texte peut s'afficher sous le lecteur."],
     ["Enchaîner les histoires", "Le bouton Aléatoire, à côté de lecture/pause : enclenché, Nora enchaîne d'autres histoires toute seule après la première, parfait pour un temps calme. Éteint, une seule histoire, puis le silence."]
   ],
+  comptines: [
+    ["Les paroles, tout de suite", "Cléa ou Lou réclame une comptine et les paroles t'échappent ? Cherche par le titre ou un mot des paroles, ou filtre par famille : berceuses, animaux, jeux de doigts… Touche la comptine, les paroles s'affichent en gros."],
+    ["Les favorites de la maison", "L'étoile à droite de chaque comptine la met en favorite. Le filtre « Favorites » ne montre plus que celles que vous chantez tout le temps."],
+    ["Ajouter les vôtres", "Tout en bas, « Ajouter une comptine » range les paroles que tu connais par cœur, ou celles de l'école. Elles partent avec l'export de ton utilisateur, comme les favorites."]
+  ],
   documents: [
     ["Photographier ou importer", "Deux gros boutons en haut : photographier un papier avec l'appareil photo, ou importer un fichier déjà sur l'appareil (Fichiers, pellicule, capture d'écran)."],
     ["Dire ce que c'est", "Choisis le type de document et la personne concernée avec les menus déroulants. Nora prépare le nom du fichier à ta place."],
@@ -1935,20 +2041,25 @@ document.getElementById("tour-root").addEventListener("click", function(e){
 
 
 /* ---------- Accueil ---------- */
+/* Badge : « IA autorisée » seulement là où l'IA est permise (Ingénierie).
+   Partout ailleurs, pas de mention IA du tout : absence = pas d'IA. */
 var MODULES = [
   {screen:"histoires", name:"Histoires", desc:"Écouter des histoires pour Cléa et Lou, au dodo ou en temps calme", icon:"book", badge:"Famille", tint:"#f6c6d8"},
-  {screen:"documents", name:"Documents", desc:"Photographier et ranger tes papiers au bon endroit", icon:"scan", badge:"Privé · sans IA", tint:"#c9d9ec"},
+  {screen:"comptines", name:"Comptines", desc:"Les paroles des comptines, quand Cléa ou Lou les réclame", icon:"music", badge:"Famille", tint:"#f7c59f"},
+  {screen:"documents", name:"Documents", desc:"Photographier et ranger tes papiers au bon endroit", icon:"scan", badge:"Privé", tint:"#c9d9ec"},
   {screen:"menus", name:"Menus", desc:"Les repas de la semaine, sans te creuser la tête", icon:"utensils", badge:"Famille", tint:"#f9d976"},
   {screen:"courses", name:"Courses", desc:"Ta liste rangée par rayon, alimentée par les menus", icon:"cart", badge:"Famille", tint:"#b7e0c0"},
-  {screen:"budget", name:"Budget", desc:"Savoir ce qu'il te reste vraiment, sans accès bancaire", icon:"coins", badge:"Privé · sans IA", tint:"#ddd3f2"},
-  {screen:"ingenierie", name:"Ingénierie", desc:"Ton carnet mécanique de poche, hors ligne", icon:"wrench", badge:"Privé · IA autorisée", tint:"#cfe3d8"}
+  {screen:"budget", name:"Budget", desc:"Savoir ce qu'il te reste vraiment, sans accès bancaire", icon:"coins", badge:"Privé", tint:"#ddd3f2"},
+  {screen:"ingenierie", name:"Ingénierie", desc:"Ton carnet mécanique de poche, hors ligne", icon:"wrench", badge:"IA autorisée", tint:"#cfe3d8"}
 ];
 function orderedModules(user){
   user = user || currentUser();
   var order = (user && Array.isArray(user.moduleOrder)) ? user.moduleOrder : MODULE_KEYS;
-  return MODULES.slice().sort(function(a, b){
-    return order.indexOf(a.screen) - order.indexOf(b.screen);
-  });
+  function rank(screen){
+    var i = order.indexOf(screen);
+    return i === -1 ? order.length + MODULE_KEYS.indexOf(screen) : i;
+  }
+  return MODULES.slice().sort(function(a, b){ return rank(a.screen) - rank(b.screen); });
 }
 function viewHome(){
   var dayNames = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
@@ -1965,7 +2076,7 @@ function viewHome(){
     + '<p class="greeting-sub">Ta journée en un coup d\'œil, puis choisis une pièce de la maison.</p></div>'
     + '<div class="home-actions">'
     + '<button type="button" class="switch-user" data-action="switch-user" aria-label="Changer d\'utilisateur, profil actuel '+esc(me.name)+'">'
-    +   '<span class="su-avatar" style="background:'+me.tint+'">'+esc(me.initial)+'</span>'+esc(me.name)+' · Changer</button>'
+    +   '<span class="su-avatar" style="background:'+esc(me.tint)+'">'+esc(me.initial)+'</span>'+esc(me.name)+' · Changer</button>'
     + '<button type="button" class="settings-btn" data-action="go" data-screen="reglages" aria-label="Ouvrir les réglages">'
     +   icon("sliders",18)+' Réglages</button>'
     + '</div></div>';
@@ -2012,21 +2123,158 @@ function viewHome(){
       + '<button type="button" class="btn-primary" data-action="go" data-screen="reglages">'
       + icon("sliders",18)+' Choisir les modules à afficher</button></div>';
   } else {
-    html += '<nav class="modules" aria-label="Modules Nora">';
+    if (homeEditMode){
+      html += '<div class="home-edit-bar" role="status">'
+        + '<p>Déplace les modules comme tu veux sur ton accueil, au doigt ou à la souris. '
+        + 'L\'ordre est mémorisé pour '+esc(me.name)+'.</p>'
+        + '<button type="button" class="btn-primary" data-action="home-edit-done">Terminé</button></div>';
+    }
+    html += '<nav class="modules'+(homeEditMode ? " editing" : "")+'" aria-label="Modules Nora">';
     visible.forEach(function(m){
-      html += '<button type="button" data-action="go" data-screen="'+m.screen+'" aria-label="Ouvrir '+m.name+'">'
+      html += '<button type="button" data-action="go" data-screen="'+m.screen+'" data-module-screen="'+m.screen+'"'
+        + ' aria-label="'+(homeEditMode ? "Déplacer " : "Ouvrir ")+m.name+'">'
         + '<span class="mod-icon" style="background:'+m.tint+'">'+icon(m.icon,30)+'</span>'
         + '<span class="mod-name">'+m.name+'</span>'
         + '<span class="mod-desc">'+esc(m.desc)+'</span>'
-        + '<span class="mod-badge">'+icon(m.badge.indexOf("Privé") === 0 ? "lock" : "users",12)+esc(m.badge)+'</span>'
+        + '<span class="mod-badge">'
+        + icon(m.badge === "Privé" ? "lock" : m.badge === "IA autorisée" ? "sparkles" : "users",12)
+        + esc(m.badge)+'</span>'
         + '</button>';
     });
     html += '</nav>';
+    if (!homeEditMode){
+      html += '<p class="home-hint">Astuce : reste appuyé sur un module pour changer l\'ordre de ton accueil.</p>';
+    }
   }
   html += '<p class="home-note">Histoires, menus, courses et budget utilisables au quotidien. '
     + 'Pour passer de l’iPad au téléphone, touche ton nom ci-dessus : exporte tout ton utilisateur, puis récupère-le sur l’autre appareil.</p>';
   return html;
 }
+
+/* ---------- Accueil : appui long puis déplacement des modules ----------
+   Rester appuyé sur un module (doigt ou souris) fait passer l'accueil
+   en mode déplacement : contours en pointillés, léger tremblement.
+   On glisse ensuite chaque module à sa place ; l'ordre est mémorisé
+   pour l'utilisateur en cours. « Terminé » ressort du mode. */
+var modulePress = null;      /* appui en cours, avant déclenchement */
+var moduleDrag = null;       /* déplacement en cours */
+var suppressModuleClickUntil = 0;
+
+function moduleTileFromEvent(e){
+  if (screen !== "accueil" || !e.target.closest) return null;
+  return e.target.closest(".modules button[data-module-screen]");
+}
+function beginModuleDrag(tile, x, y, pointerId){
+  var nav = tile.parentNode;
+  var rect = tile.getBoundingClientRect();
+  var placeholder = document.createElement("div");
+  placeholder.className = "mod-placeholder";
+  placeholder.style.height = rect.height + "px";
+  nav.insertBefore(placeholder, tile);
+  tile.classList.add("mod-dragging");
+  tile.style.width = rect.width + "px";
+  tile.style.height = rect.height + "px";
+  tile.style.left = rect.left + "px";
+  tile.style.top = rect.top + "px";
+  document.body.appendChild(tile);
+  moduleDrag = { tile:tile, placeholder:placeholder, nav:nav, pointerId:pointerId,
+                 screen:tile.getAttribute("data-module-screen"),
+                 grabX:x - rect.left, grabY:y - rect.top };
+}
+function moveModuleDrag(x, y){
+  if (!moduleDrag) return;
+  var d = moduleDrag;
+  d.tile.style.left = (x - d.grabX) + "px";
+  d.tile.style.top = (y - d.grabY) + "px";
+  var tiles = d.nav.querySelectorAll("button[data-module-screen]");
+  var index = 0;
+  tiles.forEach(function(t){
+    var r = t.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var before = cy < y - r.height / 2
+      || (Math.abs(cy - y) <= r.height / 2 && cx < x);
+    if (before) index++;
+  });
+  var children = Array.prototype.slice.call(d.nav.children)
+    .filter(function(el){ return el !== d.placeholder; });
+  if (index >= children.length) d.nav.appendChild(d.placeholder);
+  else d.nav.insertBefore(d.placeholder, children[index]);
+}
+function endModuleDrag(){
+  if (!moduleDrag) return;
+  var d = moduleDrag;
+  moduleDrag = null;
+  var visibleOrder = Array.prototype.slice.call(d.nav.children).map(function(el){
+    return el === d.placeholder ? d.screen : el.getAttribute("data-module-screen");
+  }).filter(Boolean);
+  var me = currentUser();
+  if (me && Array.isArray(me.moduleOrder)){
+    var next = visibleOrder.slice();
+    me.moduleOrder = me.moduleOrder.map(function(k){
+      return visibleOrder.indexOf(k) !== -1 ? next.shift() : k;
+    });
+    saveState();
+  }
+  d.tile.remove();
+  suppressModuleClickUntil = Date.now() + 400;
+  render(); /* on reste en mode déplacement jusqu'à « Terminé » */
+}
+app.addEventListener("pointerdown", function(e){
+  var tile = moduleTileFromEvent(e);
+  if (!tile || moduleDrag) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  if (homeEditMode){
+    beginModuleDrag(tile, e.clientX, e.clientY, e.pointerId);
+    return;
+  }
+  modulePress = { screen:tile.getAttribute("data-module-screen"),
+                  x:e.clientX, y:e.clientY, pointerId:e.pointerId, timer:null };
+  modulePress.timer = window.setTimeout(function(){
+    if (!modulePress) return;
+    var pressed = modulePress;
+    modulePress = null;
+    homeEditMode = true;
+    suppressModuleClickUntil = Date.now() + 600;
+    if (navigator.vibrate) navigator.vibrate(12);
+    render();
+    var fresh = app.querySelector('.modules button[data-module-screen="'+pressed.screen+'"]');
+    if (fresh) beginModuleDrag(fresh, pressed.x, pressed.y, pressed.pointerId);
+  }, 500);
+});
+document.addEventListener("pointermove", function(e){
+  if (moduleDrag && e.pointerId === moduleDrag.pointerId){
+    moveModuleDrag(e.clientX, e.clientY);
+    return;
+  }
+  if (modulePress && e.pointerId === modulePress.pointerId){
+    var dx = e.clientX - modulePress.x, dy = e.clientY - modulePress.y;
+    if (dx * dx + dy * dy > 100){
+      window.clearTimeout(modulePress.timer);
+      modulePress = null;
+    }
+  }
+});
+function cancelModulePress(e){
+  if (moduleDrag && e.pointerId === moduleDrag.pointerId){ endModuleDrag(); return; }
+  if (modulePress && e.pointerId === modulePress.pointerId){
+    window.clearTimeout(modulePress.timer);
+    modulePress = null;
+  }
+}
+document.addEventListener("pointerup", cancelModulePress);
+document.addEventListener("pointercancel", cancelModulePress);
+/* Pendant un déplacement, la page ne doit pas défiler sous le doigt. */
+document.addEventListener("touchmove", function(e){
+  if (moduleDrag) e.preventDefault();
+}, { passive:false });
+app.addEventListener("contextmenu", function(e){
+  if (moduleTileFromEvent(e)) e.preventDefault();
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && homeEditMode && screen === "accueil"){
+    homeEditMode = false; render();
+  }
+});
 
 /* ---------- Histoires ---------- */
 function chosenHero(){
@@ -2293,6 +2541,198 @@ function optionsHtml(values, current){
     return '<option value="'+esc(v)+'"'+(v === current ? " selected" : "")+'>'+esc(v)+'</option>';
   }).join("");
 }
+/* ---------- Comptines ----------
+   Paroles traditionnelles du domaine public, rangées par famille.
+   Les favorites et les comptines ajoutées par la famille vivent dans
+   l'état partagé : elles partent avec l'export de l'utilisateur. */
+var COMPTINE_CATS = ["Berceuses","Jeux de doigts et de mains","Animaux","À chanter et danser","Classiques"];
+var COMPTINES = [
+  {id:"dodo-enfant-do", title:"Dodo, l’enfant do", cat:"Berceuses",
+   text:"Dodo, l’enfant do,\nL’enfant dormira bien vite.\nDodo, l’enfant do,\nL’enfant dormira bientôt.\n\nUne poule blanche\nEst là dans la grange.\nQui va faire un petit coco\nPour l’enfant qui va faire dodo.\n\nDodo, l’enfant do,\nL’enfant dormira bien vite.\nDodo, l’enfant do,\nL’enfant dormira bientôt."},
+  {id:"fais-dodo-colas", title:"Fais dodo, Colas mon p’tit frère", cat:"Berceuses",
+   text:"Fais dodo, Colas mon p’tit frère,\nFais dodo, t’auras du lolo.\n\nMaman est en haut\nQui fait du gâteau.\nPapa est en bas\nQui fait du chocolat.\n\nFais dodo, Colas mon p’tit frère,\nFais dodo, t’auras du lolo."},
+  {id:"au-clair-de-la-lune", title:"Au clair de la lune", cat:"Berceuses",
+   text:"Au clair de la lune,\nMon ami Pierrot,\nPrête-moi ta plume\nPour écrire un mot.\nMa chandelle est morte,\nJe n’ai plus de feu.\nOuvre-moi ta porte\nPour l’amour de Dieu.\n\nAu clair de la lune,\nPierrot répondit :\n« Je n’ai pas de plume,\nJe suis dans mon lit.\nVa chez la voisine,\nJe crois qu’elle y est,\nCar dans sa cuisine\nOn bat le briquet. »\n\nAu clair de la lune,\nL’aimable Lubin\nFrappe chez la brune,\nElle répond soudain :\n« Qui frappe de la sorte ? »\nIl dit à son tour :\n« Ouvrez votre porte\nPour le Dieu d’amour. »"},
+  {id:"ainsi-font", title:"Ainsi font, font, font", cat:"Jeux de doigts et de mains",
+   text:"Ainsi font, font, font\nLes petites marionnettes,\nAinsi font, font, font\nTrois p’tits tours et puis s’en vont.\n\nLes mains aux côtés,\nMarionnettes, marionnettes,\nLes mains aux côtés,\nMarionnettes recommencez.\n\nAinsi font, font, font\nLes petites marionnettes,\nAinsi font, font, font\nTrois p’tits tours et puis s’en vont."},
+  {id:"petites-marionnettes", title:"Les petites marionnettes", cat:"Jeux de doigts et de mains",
+   text:"Ainsi font, font, font\nLes petites marionnettes,\nAinsi font, font, font\nTrois p’tits tours et puis s’en vont.\n\nMais elles reviendront\nLes petites marionnettes,\nMais elles reviendront\nQuand les enfants dormiront."},
+  {id:"tourne-petit-moulin", title:"Tourne, tourne, petit moulin", cat:"Jeux de doigts et de mains",
+   text:"Tourne, tourne, petit moulin,\nFrappent, frappent, petites mains.\nVole, vole, petit oiseau,\nNage, nage, poisson dans l’eau.\n\nPetit moulin a bien tourné,\nPetites mains ont bien frappé,\nPetit oiseau a bien volé,\nPetit poisson a bien nagé."},
+  {id:"il-court-le-furet", title:"Il court, il court, le furet", cat:"Jeux de doigts et de mains",
+   text:"Il court, il court, le furet,\nLe furet du bois, mesdames,\nIl court, il court, le furet,\nLe furet du bois joli.\n\nIl est passé par ici,\nLe furet du bois, mesdames,\nIl est passé par ici,\nLe furet du bois joli.\n\nIl repassera par là,\nLe furet du bois, mesdames,\nIl repassera par là,\nLe furet du bois joli."},
+  {id:"ah-les-crocodiles", title:"Ah ! Les crocodiles", cat:"Animaux",
+   text:"Un crocodile s’en allant à la guerre\nDisait adieu à ses petits enfants,\nTraînant ses pieds, traînant sa queue dans la poussière,\nIl s’en allait combattre les éléphants.\n\nAh ! Les cro-cro-cro, les cro-cro-cro, les crocodiles,\nSur les bords du Nil, ils sont partis, n’en parlons plus.\nAh ! Les cro-cro-cro, les cro-cro-cro, les crocodiles,\nSur les bords du Nil, ils sont partis, n’en parlons plus.\n\nUn crocodile s’en revenant de la guerre\nDisait bonjour à ses petits enfants,\nTraînant ses pieds, traînant sa queue dans la poussière,\nIl revenait de combattre les éléphants.\n\nAh ! Les cro-cro-cro, les cro-cro-cro, les crocodiles,\nSur les bords du Nil, ils sont partis, n’en parlons plus."},
+  {id:"une-souris-verte", title:"Une souris verte", cat:"Animaux",
+   text:"Une souris verte\nQui courait dans l’herbe,\nJe l’attrape par la queue,\nJe la montre à ces messieurs.\n\nCes messieurs me disent :\n« Trempez-la dans l’huile,\nTrempez-la dans l’eau,\nÇa fera un escargot\nTout chaud. »\n\nJe la mets dans mon chapeau,\nElle me dit qu’il fait trop chaud.\nJe la mets dans mon tiroir,\nElle me dit qu’il fait trop noir.\nJe la mets dans ma culotte,\nElle me fait trois petites crottes."},
+  {id:"petit-escargot", title:"Petit escargot", cat:"Animaux",
+   text:"Petit escargot\nPorte sur son dos\nSa maisonnette.\nAussitôt qu’il pleut,\nIl est tout heureux,\nIl sort sa tête.\n\nPetit escargot\nPorte sur son dos\nSa maisonnette.\nAussitôt qu’il pleut,\nIl est tout heureux,\nIl sort sa tête."},
+  {id:"un-elephant", title:"Un éléphant qui se balançait", cat:"Animaux",
+   text:"Un éléphant qui se balançait\nSur une toile, toile, toile d’araignée,\nEt qui trouvait ce jeu tellement, tellement amusant\nQu’il alla chercher un deuxième éléphant.\n\nDeux éléphants qui se balançaient\nSur une toile, toile, toile d’araignée,\nEt qui trouvaient ce jeu tellement, tellement amusant\nQu’ils allèrent chercher un troisième éléphant.\n\nTrois éléphants qui se balançaient\nSur une toile, toile, toile d’araignée…\nEt la toile, toile, toile d’araignée\nA craqué !"},
+  {id:"promenons-nous-dans-les-bois", title:"Promenons-nous dans les bois", cat:"Animaux",
+   text:"Promenons-nous dans les bois,\nPendant que le loup n’y est pas.\nSi le loup y était,\nIl nous mangerait.\nMais comme il n’y est pas,\nIl nous mangera pas.\n\nLoup, y es-tu ?\nQue fais-tu ?\nM’entends-tu ?\n\n« Je mets ma chemise. »\n« Je mets mon pantalon. »\n« Je mets mes chaussettes. »\n« Je mets mes chaussures. »\n« Je mets mon chapeau. »\n« J’arrive ! »"},
+  {id:"les-petits-poissons", title:"Les petits poissons dans l’eau", cat:"Animaux",
+   text:"Les petits poissons dans l’eau\nNagent, nagent, nagent, nagent, nagent.\nLes petits poissons dans l’eau\nNagent aussi bien que les gros.\n\nLes gros, les petits\nNagent comme ils peuvent.\nLes petits, les gros\nNagent comme il faut."},
+  {id:"mon-ane", title:"Mon âne", cat:"Animaux",
+   text:"Mon âne, mon âne\nA bien mal à la tête.\nMadame lui a fait faire\nUn bonnet pour sa fête,\nUn bonnet pour sa fête.\nEt des souliers lilas, la, la,\nEt des souliers lilas.\n\nMon âne, mon âne\nA bien mal aux oreilles.\nMadame lui a fait faire\nUne paire de boucles d’oreilles,\nUne paire de boucles d’oreilles.\nEt des souliers lilas, la, la,\nEt des souliers lilas.\n\nMon âne, mon âne\nA bien mal aux yeux.\nMadame lui a fait faire\nUne paire de lunettes bleues,\nUne paire de lunettes bleues.\nEt des souliers lilas, la, la,\nEt des souliers lilas.\n\nMon âne, mon âne\nA bien mal au nez.\nMadame lui a fait faire\nUn joli cache-nez,\nUn joli cache-nez.\nEt des souliers lilas, la, la,\nEt des souliers lilas."},
+  {id:"le-fermier-dans-son-pre", title:"Le fermier dans son pré", cat:"Animaux",
+   text:"Le fermier dans son pré,\nLe fermier dans son pré,\nOhé, ohé, ohé !\nLe fermier dans son pré.\n\nLe fermier prend sa femme,\nLe fermier prend sa femme,\nOhé, ohé, ohé !\nLe fermier prend sa femme.\n\nLa femme prend son enfant,\nLa femme prend son enfant,\nOhé, ohé, ohé !\nLa femme prend son enfant.\n\nL’enfant prend sa nourrice,\nL’enfant prend sa nourrice,\nOhé, ohé, ohé !\nL’enfant prend sa nourrice.\n\nLa nourrice prend le chat,\nLa nourrice prend le chat,\nOhé, ohé, ohé !\nLa nourrice prend le chat.\n\nLe chat prend la souris,\nLe chat prend la souris,\nOhé, ohé, ohé !\nLe chat prend la souris.\n\nLa souris prend le fromage,\nLa souris prend le fromage,\nOhé, ohé, ohé !\nLa souris prend le fromage.\n\nLe fromage est battu,\nLe fromage est battu,\nOhé, ohé, ohé !\nLe fromage est battu."},
+  {id:"sur-le-pont-davignon", title:"Sur le pont d’Avignon", cat:"À chanter et danser",
+   text:"Sur le pont d’Avignon,\nOn y danse, on y danse.\nSur le pont d’Avignon,\nOn y danse tous en rond.\n\nLes beaux messieurs font comme ça,\nEt puis encore comme ça.\n\nSur le pont d’Avignon,\nOn y danse, on y danse.\nSur le pont d’Avignon,\nOn y danse tous en rond.\n\nLes belles dames font comme ça,\nEt puis encore comme ça.\n\nSur le pont d’Avignon,\nOn y danse, on y danse.\nSur le pont d’Avignon,\nOn y danse tous en rond."},
+  {id:"savez-vous-planter-les-choux", title:"Savez-vous planter les choux", cat:"À chanter et danser",
+   text:"Savez-vous planter les choux,\nÀ la mode, à la mode ?\nSavez-vous planter les choux,\nÀ la mode de chez nous ?\n\nOn les plante avec le doigt,\nÀ la mode, à la mode,\nOn les plante avec le doigt,\nÀ la mode de chez nous.\n\nOn les plante avec la main,\nÀ la mode, à la mode,\nOn les plante avec la main,\nÀ la mode de chez nous.\n\nOn les plante avec le pied,\nÀ la mode, à la mode,\nOn les plante avec le pied,\nÀ la mode de chez nous.\n\nOn les plante avec le nez,\nÀ la mode, à la mode,\nOn les plante avec le nez,\nÀ la mode de chez nous."},
+  {id:"jean-petit-qui-danse", title:"Jean Petit qui danse", cat:"À chanter et danser",
+   text:"Jean Petit qui danse,\nJean Petit qui danse,\nDe son doigt il danse,\nDe son doigt il danse,\nDe son doigt, doigt, doigt,\nAinsi danse Jean Petit.\n\nJean Petit qui danse,\nJean Petit qui danse,\nDe sa main il danse,\nDe sa main il danse,\nDe sa main, main, main,\nDe son doigt, doigt, doigt,\nAinsi danse Jean Petit.\n\nJean Petit qui danse,\nJean Petit qui danse,\nDe son pied il danse,\nDe son pied il danse,\nDe son pied, pied, pied,\nDe sa main, main, main,\nDe son doigt, doigt, doigt,\nAinsi danse Jean Petit."},
+  {id:"ah-mon-beau-chateau", title:"Ah ! Mon beau château", cat:"À chanter et danser",
+   text:"Ah ! Mon beau château,\nMa tant’ tire, tire, lire,\nAh ! Mon beau château,\nMa tant’ tire, tire, lo.\n\nLe nôtre est plus beau,\nMa tant’ tire, tire, lire,\nLe nôtre est plus beau,\nMa tant’ tire, tire, lo.\n\nNous le démolirons,\nMa tant’ tire, tire, lire,\nNous le démolirons,\nMa tant’ tire, tire, lo.\n\nComment ferez-vous ?\nMa tant’ tire, tire, lire,\nComment ferez-vous ?\nMa tant’ tire, tire, lo.\n\nEn prenant une pierre,\nMa tant’ tire, tire, lire,\nEn prenant une pierre,\nMa tant’ tire, tire, lo."},
+  {id:"frere-jacques", title:"Frère Jacques", cat:"Classiques",
+   text:"Frère Jacques, frère Jacques,\nDormez-vous ? Dormez-vous ?\nSonnez les matines, sonnez les matines,\nDing, ding, dong ! Ding, ding, dong !"},
+  {id:"il-etait-un-petit-navire", title:"Il était un petit navire", cat:"Classiques",
+   text:"Il était un petit navire,\nIl était un petit navire,\nQui n’avait ja-ja-jamais navigué,\nQui n’avait ja-ja-jamais navigué,\nOhé, ohé !\n\nIl entreprit un long voyage,\nIl entreprit un long voyage,\nSur la mer Mé-Mé-Méditerranée,\nSur la mer Mé-Mé-Méditerranée,\nOhé, ohé !\n\nAu bout de cinq à six semaines,\nAu bout de cinq à six semaines,\nLes vivres vin-vin-vinrent à manquer,\nLes vivres vin-vin-vinrent à manquer,\nOhé, ohé !\n\nOn tira à la courte paille,\nOn tira à la courte paille,\nPour savoir qui-qui-qui serait mangé,\nPour savoir qui-qui-qui serait mangé,\nOhé, ohé !\n\nLe sort tomba sur le plus jeune,\nLe sort tomba sur le plus jeune,\nC’est donc lui qui-qui-qui sera mangé,\nC’est donc lui qui-qui-qui sera mangé,\nOhé, ohé !\n\nMais un grand poisson passa par là,\nMais un grand poisson passa par là,\nIl avala-va-la le petit mousse,\nIl avala-va-la le petit mousse,\nOhé, ohé !\n\nSi cette histoire vous amuse,\nSi cette histoire vous amuse,\nNous allons la-la-la recommencer,\nNous allons la-la-la recommencer,\nOhé, ohé !"},
+  {id:"maman-les-ptits-bateaux", title:"Maman, les p’tits bateaux", cat:"Classiques",
+   text:"Maman, les p’tits bateaux\nQui vont sur l’eau\nOnt-ils des jambes ?\nMais oui, mon gros bêta,\nS’ils n’en avaient pas,\nIls ne marcheraient pas.\n\nAllant sur l’eau,\nIls font le tour du monde,\nMais comme la terre est ronde,\nIls reviennent chez eux.\n\nMaman, les p’tits bateaux\nQui vont sur l’eau\nOnt-ils des jambes ?\nMais oui, mon gros bêta,\nS’ils n’en avaient pas,\nIls ne marcheraient pas."},
+  {id:"meunier-tu-dors", title:"Meunier, tu dors", cat:"Classiques",
+   text:"Meunier, tu dors,\nTon moulin, ton moulin va trop vite.\nMeunier, tu dors,\nTon moulin, ton moulin va trop fort.\n\nTon moulin, ton moulin va trop vite,\nTon moulin, ton moulin va trop fort.\nTon moulin, ton moulin va trop vite,\nTon moulin, ton moulin va trop fort."},
+  {id:"la-mere-michel", title:"C’est la mère Michel", cat:"Classiques",
+   text:"C’est la mère Michel qui a perdu son chat,\nQui crie par la fenêtre à qui le lui rendra.\nEt le père Lustucru qui lui a répondu :\n« Allez, la mère Michel, vot’ chat n’est pas perdu ! »\n\nSur l’air du tra la la, sur l’air du tra la la,\nSur l’air du tra la la, la, la.\n\nC’est la mère Michel qui lui a demandé :\n« Mon chat n’est pas perdu, vous l’avez donc trouvé ? »\nEt le père Lustucru qui lui a répondu :\n« Donnez une récompense, il vous sera rendu. »\n\nSur l’air du tra la la, sur l’air du tra la la,\nSur l’air du tra la la, la, la."},
+  {id:"a-la-claire-fontaine", title:"À la claire fontaine", cat:"Classiques",
+   text:"À la claire fontaine\nM’en allant promener,\nJ’ai trouvé l’eau si belle\nQue je m’y suis baigné.\n\nIl y a longtemps que je t’aime,\nJamais je ne t’oublierai.\n\nSous les feuilles d’un chêne\nJe me suis fait sécher.\nSur la plus haute branche\nUn rossignol chantait.\n\nIl y a longtemps que je t’aime,\nJamais je ne t’oublierai.\n\nChante, rossignol, chante,\nToi qui as le cœur gai.\nTu as le cœur à rire,\nMoi, je l’ai à pleurer.\n\nIl y a longtemps que je t’aime,\nJamais je ne t’oublierai."},
+  {id:"alouette", title:"Alouette, gentille alouette", cat:"Classiques",
+   text:"Alouette, gentille alouette,\nAlouette, je te plumerai.\n\nJe te plumerai la tête,\nJe te plumerai la tête.\nEt la tête, et la tête,\nAlouette, alouette,\nAh ! Ah ! Ah ! Ah !\n\nAlouette, gentille alouette,\nAlouette, je te plumerai.\n\nJe te plumerai le bec,\nJe te plumerai le bec.\nEt le bec, et le bec,\nEt la tête, et la tête,\nAlouette, alouette,\nAh ! Ah ! Ah ! Ah !\n\nAlouette, gentille alouette,\nAlouette, je te plumerai.\n\nJe te plumerai les yeux,\nJe te plumerai les yeux.\nEt les yeux, et les yeux,\nEt le bec, et le bec,\nEt la tête, et la tête,\nAlouette, alouette,\nAh ! Ah ! Ah ! Ah !\n\nAlouette, gentille alouette,\nAlouette, je te plumerai.\n\nJe te plumerai le cou,\nJe te plumerai le cou.\nEt le cou, et le cou,\nEt les yeux, et les yeux,\nEt le bec, et le bec,\nEt la tête, et la tête,\nAlouette, alouette,\nAh ! Ah ! Ah ! Ah !\n\nAlouette, gentille alouette,\nAlouette, je te plumerai.\n\nJe te plumerai les ailes,\nJe te plumerai les ailes.\nEt les ailes, et les ailes,\nEt le cou, et le cou,\nEt les yeux, et les yeux,\nEt le bec, et le bec,\nEt la tête, et la tête,\nAlouette, alouette,\nAh ! Ah ! Ah ! Ah !"},
+  {id:"le-bon-roi-dagobert", title:"Le bon roi Dagobert", cat:"Classiques",
+   text:"Le bon roi Dagobert\nA mis sa culotte à l’envers.\nLe grand saint Éloi\nLui dit : « Ô mon roi,\nVotre Majesté\nEst mal culottée. »\n« C’est vrai, lui dit le roi,\nJe vais la remettre à l’endroit. »\n\nLe bon roi Dagobert\nChassait dans la plaine d’Anvers.\nLe grand saint Éloi\nLui dit : « Ô mon roi,\nVotre Majesté\nSe fera tuer. »\n« C’est vrai, lui dit le roi,\nUn lapin courait après moi. »\n\nLe bon roi Dagobert\nVoulait s’embarquer sur la mer.\nLe grand saint Éloi\nLui dit : « Ô mon roi,\nVotre Majesté\nSe fera noyer. »\n« C’est vrai, lui dit le roi,\nOn pourrait bien crier : le roi boit ! »"},
+  {id:"nous-nirons-plus-au-bois", title:"Nous n’irons plus au bois", cat:"Classiques",
+   text:"Nous n’irons plus au bois,\nLes lauriers sont coupés.\nLa belle que voilà\nIra les ramasser.\n\nEntrez dans la danse,\nVoyez comme on danse,\nSautez, dansez,\nEmbrassez qui vous voudrez.\n\nMais les lauriers du bois,\nLes laisserons-nous faner ?\nNon, chacune à son tour\nIra les ramasser.\n\nEntrez dans la danse,\nVoyez comme on danse,\nSautez, dansez,\nEmbrassez qui vous voudrez."},
+  {id:"il-etait-une-bergere", title:"Il était une bergère", cat:"Classiques",
+   text:"Il était une bergère,\nEt ron et ron, petit patapon,\nIl était une bergère\nQui gardait ses moutons, ton, ton,\nQui gardait ses moutons.\n\nElle fit un fromage,\nEt ron et ron, petit patapon,\nElle fit un fromage\nDu lait de ses moutons, ton, ton,\nDu lait de ses moutons.\n\nLe chat qui la regarde,\nEt ron et ron, petit patapon,\nLe chat qui la regarde\nD’un petit air fripon, pon, pon,\nD’un petit air fripon.\n\n« Si tu y mets la patte,\nEt ron et ron, petit patapon,\nSi tu y mets la patte,\nTu auras du bâton, ton, ton,\nTu auras du bâton. »\n\nIl n’y mit pas la patte,\nEt ron et ron, petit patapon,\nIl n’y mit pas la patte,\nIl y mit le menton, ton, ton,\nIl y mit le menton.\n\nLa bergère en colère,\nEt ron et ron, petit patapon,\nLa bergère en colère\nTua son petit chaton, ton, ton,\nTua son petit chaton.\n\nElle alla à confesse,\nEt ron et ron, petit patapon,\nElle alla à confesse\nPour demander pardon, don, don,\nPour demander pardon.\n\n« Mon père, je m’accuse,\nEt ron et ron, petit patapon,\nMon père, je m’accuse\nD’avoir tué mon chaton, ton, ton,\nD’avoir tué mon chaton. »\n\n« Pour ta pénitence,\nEt ron et ron, petit patapon,\nPour ta pénitence,\nNous nous embrasserons, ron, ron,\nNous nous embrasserons. »"}
+];
+function allComptines(){
+  var custom = (state.customComptines || []).map(function(c){
+    return { id:c.id, title:c.title, cat:"Les nôtres", text:c.text, custom:true };
+  });
+  return COMPTINES.concat(custom);
+}
+function comptineById(id){
+  var found = null;
+  allComptines().forEach(function(c){ if (c.id === id) found = c; });
+  return found;
+}
+function comptineIsFavorite(id){
+  return (state.comptineFavorites || []).indexOf(id) !== -1;
+}
+function normalizeSearch(s){
+  return String(s || "").toLowerCase()
+    .replace(/[àâä]/g,"a").replace(/[éèêë]/g,"e").replace(/[îï]/g,"i")
+    .replace(/[ôö]/g,"o").replace(/[ùûü]/g,"u").replace(/ç/g,"c")
+    .replace(/[’']/g," ");
+}
+function comptineRow(c){
+  var fav = comptineIsFavorite(c.id);
+  return '<div class="comptine-row">'
+    + '<button type="button" class="comptine-open" data-action="comptine-open" data-id="'+esc(c.id)+'"'
+    + ' aria-label="Lire les paroles de '+esc(c.title)+'">'
+    + '<span class="mod-icon" style="background:#f7c59f;width:40px;height:40px;border-radius:12px">'+icon("music",20)+'</span>'
+    + '<span class="c-main"><span class="c-title">'+esc(c.title)+'</span>'
+    + '<span class="c-meta">'+esc(c.cat)+'</span></span></button>'
+    + '<button type="button" class="comptine-fav" data-action="comptine-fav" data-id="'+esc(c.id)+'"'
+    + ' aria-pressed="'+fav+'" aria-label="'+(fav ? "Retirer " : "Mettre ")+esc(c.title)+' des favorites">'
+    + icon("star",24)+'</button></div>';
+}
+function viewComptines(){
+  var open = comptineUi.openId ? comptineById(comptineUi.openId) : null;
+  if (comptineUi.openId && !open) comptineUi.openId = null;
+  if (open){
+    var fav = comptineIsFavorite(open.id);
+    var htmlOpen = '<div class="narrow">'
+      + '<h1 class="page">'+esc(open.title)+'</h1>'
+      + '<p class="sub">'+esc(open.cat)+(open.custom ? " · ajoutée par la famille" : "")+'</p>'
+      + '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">'
+      + '<button type="button" class="btn-soft" data-action="comptine-fav" data-id="'+esc(open.id)+'"'
+      + ' aria-pressed="'+fav+'">'+icon("star",18)+' '+(fav ? "Favorite de la maison" : "Mettre en favorite")+'</button>'
+      + '</div>'
+      + '<div class="card comptine-lyrics">'+esc(open.text)+'</div>';
+    if (open.custom){
+      if (comptineUi.confirmDeleteId === open.id){
+        htmlOpen += '<div class="confirm-box" style="margin-top:18px"><p style="font-weight:600">Supprimer « '+esc(open.title)+' » ?</p>'
+          + '<p class="small dim" style="margin-top:4px">Ses paroles disparaissent de Nora sur cet appareil.</p>'
+          + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'
+          + '<button type="button" class="btn-primary" data-action="comptine-delete-confirm" data-id="'+esc(open.id)+'">Oui, supprimer</button>'
+          + '<button type="button" class="btn-soft" data-action="comptine-delete-cancel">Annuler</button>'
+          + '</div></div>';
+      } else {
+        htmlOpen += '<p style="margin-top:18px"><button type="button" class="danger-btn" data-action="comptine-delete-ask"'
+          + ' data-id="'+esc(open.id)+'" aria-label="Supprimer '+esc(open.title)+'">'
+          + icon("trash",18)+' Supprimer cette comptine</button></p>';
+      }
+    }
+    htmlOpen += '</div>';
+    return htmlOpen;
+  }
+
+  var all = allComptines();
+  var hasCustom = (state.customComptines || []).length > 0;
+  var cats = ["Toutes","Favorites"].concat(COMPTINE_CATS).concat(hasCustom ? ["Les nôtres"] : []);
+  if (cats.indexOf(comptineUi.cat) === -1) comptineUi.cat = "Toutes";
+  var query = normalizeSearch(comptineUi.query.trim());
+  var filtered = all.filter(function(c){
+    if (comptineUi.cat === "Favorites" && !comptineIsFavorite(c.id)) return false;
+    if (comptineUi.cat !== "Toutes" && comptineUi.cat !== "Favorites" && c.cat !== comptineUi.cat) return false;
+    if (query && normalizeSearch(c.title + " " + c.text).indexOf(query) === -1) return false;
+    return true;
+  });
+
+  var html = '<div class="narrow">'
+    + '<h1 class="page">Comptines</h1>'
+    + '<p class="sub">Les paroles des comptines traditionnelles, sous la main quand Cléa ou Lou les réclame. '
+    + 'L’étoile met une comptine en favorite de la maison.</p>'
+    + '<div class="add-form" role="search">'
+    + '<input data-bind="comptine-query" value="'+esc(comptineUi.query)+'" autocomplete="off" enterkeyhint="search"'
+    + ' aria-label="Chercher une comptine par son titre ou ses paroles" placeholder="Chercher : souris, bateau, dodo…">'
+    + '</div>'
+    + '<div class="chip-row" role="group" aria-label="Filtrer les comptines" style="margin-top:14px">';
+  cats.forEach(function(cat){
+    html += '<button type="button" class="chip" data-action="comptine-cat" data-cat="'+esc(cat)+'"'
+      + ' aria-pressed="'+(comptineUi.cat === cat)+'">'+esc(cat)+'</button>';
+  });
+  html += '</div>';
+  if (comptineUi.notice) html += '<p class="notice" role="status">✅ '+esc(comptineUi.notice)+'</p>';
+  if (comptineUi.error) html += '<p class="notice" role="alert">'+esc(comptineUi.error)+'</p>';
+
+  if (filtered.length === 0){
+    html += '<p class="dim center" style="margin-top:32px">'
+      + (comptineUi.cat === "Favorites" && !query
+          ? "Aucune favorite pour le moment. Touche l’étoile à droite d’une comptine pour la retrouver ici."
+          : "Aucune comptine ne correspond. Essaie un autre mot, ou ajoute-la ci-dessous.")
+      + '</p>';
+  } else if (comptineUi.cat === "Toutes" && !query){
+    COMPTINE_CATS.concat(hasCustom ? ["Les nôtres"] : []).forEach(function(cat){
+      var inCat = filtered.filter(function(c){ return c.cat === cat; });
+      if (!inCat.length) return;
+      html += '<h2 class="section">'+esc(cat)+'</h2><div class="comptine-list">';
+      inCat.forEach(function(c){ html += comptineRow(c); });
+      html += '</div>';
+    });
+  } else {
+    html += '<div class="comptine-list" style="margin-top:18px">';
+    filtered.forEach(function(c){ html += comptineRow(c); });
+    html += '</div>';
+  }
+
+  html += '<form class="card comptine-add" id="comptine-add-form">'
+    + '<h2>Ajouter une comptine</h2>'
+    + '<p class="small dim">Celle de l’école, celle de mamie, celle que tu connais par cœur : '
+    + 'elle rejoindra « Les nôtres » et partira avec l’export de ton utilisateur.</p>'
+    + '<label class="flabel"><span>Titre</span>'
+    + '<input class="field" id="comptine-new-title" autocomplete="off" maxlength="100"'
+    + ' placeholder="Ex. La comptine de l’école" aria-label="Titre de la comptine"></label>'
+    + '<label class="flabel"><span>Paroles</span>'
+    + '<textarea id="comptine-new-text" maxlength="4000" aria-label="Paroles de la comptine"'
+    + ' placeholder="Écris les paroles, une ligne par vers. Une ligne vide sépare les couplets."></textarea></label>'
+    + '<div><button type="submit" class="btn-primary">'+icon("plus",18)+' Ajouter la comptine</button></div>'
+    + '</form></div>';
+  return html;
+}
+
 function viewDocuments(){
   var dest = docDestination();
   var html = '<div class="narrow">'
@@ -3339,7 +3779,7 @@ function viewSettings(){
     html += '<button type="button" class="radio-row" role="radio" aria-checked="'+isDevice+'" '
       + 'data-action="device-set" data-id="'+esc(u.id)+'" aria-label="Ouvrir Nora sur '+esc(u.name)+' sur cet appareil">'
       + '<span class="radio-dot" aria-hidden="true"></span>'
-      + '<span class="user-avatar" style="background:'+u.tint+';width:40px;height:40px;font-size:17px">'+esc(u.initial)+'</span>'
+      + '<span class="user-avatar" style="background:'+esc(u.tint)+';width:40px;height:40px;font-size:17px">'+esc(u.initial)+'</span>'
       + '<span class="user-meta"><span class="u-name" style="font-size:16px">'+esc(u.name)+'</span>'
       + '<span class="u-sub">'+(isDevice ? "Nora s\'ouvre sur "+esc(u.name)+" ici" : "Toucher pour ouvrir Nora sur "+esc(u.name)+" ici")+'</span></span>'
       + (u.pinHash ? '<span style="color:var(--dim)">'+icon("lock",18)+'</span>' : '')
@@ -3356,7 +3796,7 @@ function viewSettings(){
     var editing = settingsUi.editingId === u.id;
     var moduleCount = MODULES.filter(function(m){ return moduleEnabled(m.screen, u); }).length;
     html += '<div class="card set-card"><div class="user-row">'
-      + '<span class="user-avatar" style="background:'+u.tint+'">'+esc(u.initial)+'</span>'
+      + '<span class="user-avatar" style="background:'+esc(u.tint)+'">'+esc(u.initial)+'</span>'
       + '<span class="user-meta"><span class="u-name">'+esc(u.name)+'</span>'
       + '<span class="u-sub">'+moduleCount+' module'+(moduleCount>1?"s":"")+' affiché'+(moduleCount>1?"s":"")
       + ' · '+(u.pinHash ? "code actif"+(u.pinOnOpen ? ", demandé à l\'ouverture" : "") : "sans code")+'</span></span>'
@@ -3385,8 +3825,9 @@ function viewSettings(){
         + '<button type="submit" class="btn-primary">Enregistrer</button></form></div>'
         /* Modules : affichés ou non, et ordre sur l'accueil (par utilisateur) */
         + '<div><h3>Modules sur l\'accueil de '+esc(u.name)+'</h3>'
-        + '<p class="small dim" style="margin-bottom:6px">Monte les modules les plus utilisés en haut '
-        + 'avec les flèches : l\'ordre est mémorisé pour '+esc(u.name)+'.</p>';
+        + '<p class="small dim" style="margin-bottom:6px">Le plus simple : sur l\'accueil de '+esc(u.name)+', '
+        + 'reste appuyé sur un module, puis déplace-les au doigt. Les flèches ci-dessous font la même chose, '
+        + 'et l\'ordre est mémorisé pour '+esc(u.name)+'.</p>';
       var ordered = orderedModules(u);
       ordered.forEach(function(m, idx){
         var on = moduleEnabled(m.screen, u);
@@ -3527,6 +3968,33 @@ function viewSettings(){
     + '</div></section>';
 
 
+  /* Synchronisation Firebase : guide à faire sur le PC, quand il pourra.
+     Tant que ce n'est pas branché, Nora le dit honnêtement et l'export
+     de tout l'utilisateur reste le lien entre appareils. */
+  html += '<section class="set-section" aria-label="Synchronisation entre tes appareils">'
+    + '<h2>'+icon("refresh",20)+' Synchronisation entre tes appareils (Firebase)</h2>'
+    + '<p class="sub">À faire une seule fois, sur ton PC, quand tu pourras : environ cinq minutes. '
+    + 'Ensuite, envoie-moi les lignes de configuration dans notre discussion et je branche Nora dessus : '
+    + 'compte existant ou nouvel utilisateur à la première ouverture, famille partagée, '
+    + 'et synchronisation automatique entre ton iPad et ton téléphone.</p>'
+    + '<div class="card set-card">'
+    + '<p style="line-height:1.55">Tes données seront <strong>chiffrées sur ton appareil avant l’envoi</strong> : '
+    + 'illisibles sans ton mot de passe, y compris pour Google. Les histoires audio ne vont pas sur le serveur, '
+    + 'elles restent dans Nora et ta sauvegarde pCloud. C’est gratuit, sans carte bancaire, '
+    + 'avec 1 Gio de place : tes données pèsent quelques centaines de Ko, tu es très loin de la limite.</p>'
+    + '<ol class="steps-list">'
+    + '<li>Sur ton PC, va sur <strong>console.firebase.google.com</strong> et connecte-toi avec ton compte Google personnel.</li>'
+    + '<li>Au centre de la page, bouton <strong>« Créer un projet »</strong>. Nom du projet : <strong>nora-simon</strong>, puis <strong>Continuer</strong>.</li>'
+    + '<li>Écran Google Analytics : <strong>désactive l’interrupteur</strong>, puis <strong>« Créer le projet »</strong>. Attends la fin de la création, puis <strong>Continuer</strong>.</li>'
+    + '<li>Sur la page d’accueil du projet, colonne de gauche : <strong>Création → Authentication</strong>, bouton <strong>« Commencer »</strong>. Onglet <strong>« Sign-in method »</strong>, ligne <strong>« E-mail/Mot de passe »</strong> : active le premier interrupteur, puis <strong>Enregistrer</strong>.</li>'
+    + '<li>Colonne de gauche : <strong>Création → Firestore Database</strong>, bouton <strong>« Créer une base de données »</strong>. Emplacement : <strong>eur3 (Europe)</strong>. Choisis <strong>Mode production</strong>, puis <strong>Créer</strong>.</li>'
+    + '<li>En haut à gauche, la <strong>roue dentée</strong> à côté de « Vue d’ensemble du projet » → <strong>« Paramètres du projet »</strong>. Descends jusqu’à <strong>« Vos applications »</strong>, touche l’icône <strong>&lt;/&gt;</strong> (Web), surnom : <strong>nora</strong>, puis <strong>« Enregistrer l’application »</strong>.</li>'
+    + '<li>Firebase affiche un bloc de configuration avec <strong>apiKey</strong>, <strong>authDomain</strong>, <strong>projectId</strong>… Copie ces lignes et <strong>envoie-les-moi dans notre discussion</strong>. Ce ne sont pas des secrets : c’est l’adresse de ton projet, la protection vient de ton compte et du chiffrement.</li>'
+    + '</ol>'
+    + '<p class="small dim" style="margin-top:12px">En attendant, rien ne change : pour passer de l’iPad au téléphone, '
+    + 'touche ton nom sur l’accueil, « Exporter tout mon utilisateur », puis « Récupérer un utilisateur existant » sur l’autre appareil.</p>'
+    + '</div></section>';
+
   /* Écran d'accueil plein écran */
   html += '<section class="set-section" aria-label="Nora sur l\'écran d\'accueil">'
     + '<h2>Nora en plein écran, depuis l\'écran d\'accueil</h2>'
@@ -3537,8 +4005,9 @@ function viewSettings(){
     + '<li>Sur chaque appareil, choisis une fois son utilisateur ici : ton téléphone s\'ouvrira sur toi, '
     + 'celui de Vanessa sur elle, et l\'iPad familial sur qui vous voulez.</li>'
     + '</ol>'
-    + '<p class="small dim" style="margin-top:12px">La synchronisation automatique n’est pas encore branchée. '
-    + 'Pour lier deux appareils maintenant : sur l’accueil, touche ton nom, « Exporter tout mon utilisateur », '
+    + '<p class="small dim" style="margin-top:12px">La synchronisation automatique n’est pas encore branchée : '
+    + 'le guide Firebase, juste au-dessus, est à faire une fois sur ton PC. En attendant, pour lier deux appareils : '
+    + 'sur l’accueil, touche ton nom, « Exporter tout mon utilisateur », '
     + 'enregistre le fichier dans pCloud ou Fichiers, puis sur l’autre appareil touche ton nom et « Récupérer un utilisateur existant ».</p>'
     + '</div></section>'
     + '</div>';
@@ -3557,7 +4026,46 @@ app.addEventListener("click", function(e){
   if (!btn) return;
   var action = btn.getAttribute("data-action");
 
-  if (action === "go"){ go(btn.getAttribute("data-screen")); }
+  if (action === "go"){
+    /* En mode déplacement, toucher un module ne l'ouvre pas ; et le clic
+       qui suit un appui long ou un déplacement est ignoré. */
+    if (homeEditMode && screen === "accueil") return;
+    if (Date.now() < suppressModuleClickUntil) return;
+    go(btn.getAttribute("data-screen"));
+  }
+  else if (action === "home-edit-done"){ homeEditMode = false; render(); }
+  else if (action === "comptine-open"){
+    comptineUi.openId = btn.getAttribute("data-id");
+    comptineUi.confirmDeleteId = null; comptineUi.error = null; comptineUi.notice = null;
+    render(); window.scrollTo(0, 0);
+  }
+  else if (action === "comptine-fav"){
+    var favId = btn.getAttribute("data-id");
+    if (!Array.isArray(state.comptineFavorites)) state.comptineFavorites = [];
+    var favPos = state.comptineFavorites.indexOf(favId);
+    if (favPos === -1) state.comptineFavorites.push(favId);
+    else state.comptineFavorites.splice(favPos, 1);
+    saveState(); render();
+  }
+  else if (action === "comptine-cat"){
+    comptineUi.cat = btn.getAttribute("data-cat");
+    comptineUi.error = null; comptineUi.notice = null;
+    render();
+  }
+  else if (action === "comptine-delete-ask"){
+    comptineUi.confirmDeleteId = btn.getAttribute("data-id"); render();
+  }
+  else if (action === "comptine-delete-cancel"){
+    comptineUi.confirmDeleteId = null; render();
+  }
+  else if (action === "comptine-delete-confirm"){
+    var delId = btn.getAttribute("data-id");
+    state.customComptines = (state.customComptines || []).filter(function(c){ return c.id !== delId; });
+    state.comptineFavorites = (state.comptineFavorites || []).filter(function(id){ return id !== delId; });
+    comptineUi.openId = null; comptineUi.confirmDeleteId = null;
+    comptineUi.notice = "Comptine supprimée.";
+    saveState(); render(); window.scrollTo(0, 0);
+  }
   else if (action === "account-export"){ exportWholeUser(); }
   else if (action === "account-import-confirm"){ applyPendingImport(); }
   else if (action === "account-import-cancel"){
@@ -4139,6 +4647,12 @@ app.addEventListener("input", function(e){
   }
   else if (bind === "doc-dest"){ docUi.customDest = el.value; }
   else if (bind === "course-draft"){ courseUi.draft = el.value; }
+  else if (bind === "comptine-query"){
+    comptineUi.query = el.value;
+    var cpos = el.selectionStart; render();
+    var cq = document.querySelector('[data-bind="comptine-query"]');
+    if (cq){ cq.focus(); try { cq.setSelectionRange(cpos, cpos); } catch (err) {} }
+  }
   else if (bind === "library-query"){
     menuUi.libraryQuery=el.value;
     var pos=el.selectionStart; render();
@@ -4362,6 +4876,27 @@ app.addEventListener("submit", function(e){
     settingsUi.error = null;
     settingsUi.notice = "Lien calendrier gardé sur cet appareil. Nora ne va pas encore le lire : aucun appel réseau.";
     saveState(); render();
+    return;
+  }
+  if (e.target.id === "comptine-add-form"){
+    e.preventDefault();
+    var titleEl = document.getElementById("comptine-new-title");
+    var textEl = document.getElementById("comptine-new-text");
+    var newTitle = titleEl ? titleEl.value.trim().replace(/\s+/g, " ") : "";
+    var newText = textEl ? textEl.value.trim() : "";
+    if (!newTitle || !newText){
+      comptineUi.error = "Écris le titre et les paroles de la comptine, puis touche « Ajouter la comptine ».";
+      comptineUi.notice = null;
+      render(); return;
+    }
+    if (!Array.isArray(state.customComptines)) state.customComptines = [];
+    var created = { id:"comptine-perso-" + (state.nextId++),
+                    title:newTitle.slice(0, 100), text:newText.slice(0, 4000) };
+    state.customComptines.push(created);
+    comptineUi.error = null; comptineUi.notice = null;
+    comptineUi.cat = "Les nôtres"; comptineUi.query = "";
+    comptineUi.openId = created.id;
+    saveState(); render(); window.scrollTo(0, 0);
     return;
   }
   if (e.target.id !== "add-form") return;
