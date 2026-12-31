@@ -1708,9 +1708,9 @@ function accountPanelHtml(){
    - Données chiffrées sur l'appareil avant l'envoi : clé dérivée
      du mot de passe (PBKDF2) puis AES-GCM (WebCrypto). Firestore
      ne reçoit qu'un bloc illisible, plus révision/date/appareil.
-   - utilisateurs/{uid}/etat : profil, Budget du titulaire,
+   - utilisateurs/{uid}/etat/actuel : profil, Budget du titulaire,
      réglages et données de la maison.
-   - familles/{familleId}/etat : données partagées de la famille,
+   - familles/{familleId}/etat/actuel : données partagées de la famille,
      chiffrées avec une clé de famille. Le code famille permet à
      Vanessa de relier son propre compte à la même famille.
    ============================================================ */
@@ -1737,7 +1737,7 @@ var syncUi = {
   message: syncSession ? "Synchronisation en cours…" : "Synchronisation non activée",
   error: null, notice: null, authMode: "signin", email: syncSession ? (syncSession.email || "") : "",
   pendingRemote: null, pendingFamily: null, needsFamilyCode: false, busy: false,
-  decryptFailed: false, confirmResend: false
+  decryptFailed: !!(syncSession && syncSession.decryptFailed), confirmResend: false
 };
 var syncTimer = null, syncInFlight = false, syncAgain = false;
 var pendingSignup = null;   /* {email,password} le temps de choisir les modules */
@@ -1949,7 +1949,11 @@ function docFields(doc){
 }
 function firestoreGet(path){
   return firestoreRequest("GET", path).then(function(doc){
-    return doc ? docFields(doc) : null;
+    /* Un document Firestore a toujours des champs ici. Une réponse
+       sans champs (liste de collection vide, par exemple) n'est pas
+       un document : la traiter comme « rien sur le serveur », sinon
+       elle passe pour des données illisibles (faux N-201). */
+    return doc && doc.fields ? docFields(doc) : null;
   });
 }
 function firestorePatch(path, fields, updateTime){
@@ -2302,7 +2306,7 @@ function syncPanelHtml(){
 }
 
 /* ---------- Envoi / réception ---------- */
-function userDocPath(){ return "utilisateurs/" + syncSession.uid + "/etat"; }
+function userDocPath(){ return "utilisateurs/" + syncSession.uid + "/etat/actuel"; }
 function pushUserDoc(remoteUpdateTime, force){
   var ownerId = syncSession.ownerUserId;
   var snap = userSnapshot(ownerId);
@@ -2350,7 +2354,7 @@ function pushFamilyDoc(remoteUpdateTime, force){
       return encryptPayload(payload, syncSession.familyKeyB64,
           "familles/" + fid).then(function(enc){
         var rev = (syncSession.familyRev || 0) + 1;
-        return firestorePatch("familles/" + fid + "/etat", {
+        return firestorePatch("familles/" + fid + "/etat/actuel", {
           version:1, rev:rev, updatedAt:payload.savedAt, deviceId:syncDeviceId(),
           iv:enc.iv, cipher:enc.cipher, compression:enc.compression
         }, remoteUpdateTime).then(function(){
@@ -2372,7 +2376,7 @@ function syncFamily(){
       saveSyncSession();
       return false;
     }
-    return firestoreGet("familles/" + fid + "/etat").then(function(remote){
+    return firestoreGet("familles/" + fid + "/etat/actuel").then(function(remote){
       if (!remote){
         syncUi.needsFamilyCode = false;
         return pushFamilyDoc(null, true);
@@ -2433,8 +2437,16 @@ function syncFamily(){
    Se reconnecter ne sert à rien : seule la sortie propre est de
    renvoyer, depuis l'appareil qui contient les données à jour, une
    copie chiffrée avec le mot de passe actuel. */
+function setDecryptFailed(value){
+  syncUi.decryptFailed = !!value;
+  if (!value) syncUi.confirmResend = false;
+  if (syncSession){
+    syncSession.decryptFailed = !!value;
+    saveSyncSession();
+  }
+}
 function markDecryptFailed(){
-  syncUi.decryptFailed = true;
+  setDecryptFailed(true);
   syncUi.confirmResend = false;
   syncUi.error = syncErrorText("N-201",
     "Données du serveur illisibles avec ce mot de passe. " + (state.onboarded
@@ -2469,7 +2481,13 @@ function resendLocalData(password){
           syncSession.ownerUserId = currentUser().id;
           syncSession.userHash = null; syncSession.metaDirty = true;
           saveSyncSession();
-          return pushUserDoc(null, true);
+          return pushUserDoc(null, true).then(function(){
+            setDecryptFailed(false);
+            syncUi.busy = false;
+            syncUi.notice = "Données renvoyées. Tes autres appareils les récupéreront avec ce mot de passe.";
+            render();
+            return syncNow();
+          });
         });
       }
       return deriveKeyB64(password, remote.salt).then(function(key){
@@ -2480,7 +2498,7 @@ function resendLocalData(password){
             syncSession.saltB64 = remote.salt;
             syncSession.derivedKeyB64 = key;
             saveSyncSession();
-            syncUi.decryptFailed = false;
+            setDecryptFailed(false);
             syncUi.confirmResend = false;
             syncUi.busy = false;
             render();
@@ -2499,7 +2517,7 @@ function resendLocalData(password){
             syncUi.pendingRemote = null;
             saveSyncSession();
             return pushUserDoc(remote._updateTime, true).then(function(){
-              syncUi.decryptFailed = false;
+              setDecryptFailed(false);
               syncUi.confirmResend = false;
               syncUi.busy = false;
               syncUi.notice = "Données renvoyées. Tes autres appareils les récupéreront avec ce mot de passe.";
@@ -2562,6 +2580,15 @@ function syncNow(){
   var applied = false;
   return firestoreGet(userDocPath()).then(function(remote){
     if (!remote){
+      if (!syncSession.saltB64){
+        /* Session d'avant la correction des chemins : clé dérivée sans
+           sel, rien n'a jamais été écrit sur le serveur. Ne pas pousser
+           avec un sel vide : demander le renvoi avec mot de passe, qui
+           crée un vrai sel et la première copie serveur. */
+        var e = new Error("Données du serveur illisibles avec ce mot de passe.");
+        e.code = "DECRYPT_FAILED";
+        throw e;
+      }
       syncSession.userRev = 0;
       return pushUserDoc(null, true);
     }
@@ -2665,6 +2692,7 @@ function syncNow(){
       setSyncStatus("error", syncUi.error);
     }
     updateSyncDom();
+    if (document.querySelector(".sync-panel")) render();
     return false;
   });
 }
@@ -2678,7 +2706,7 @@ function scheduleSync(){
 function connectWithPassword(email, password, isSignup, options){
   options = options || {};
   syncUi.busy = true; syncUi.error = null; syncUi.notice = null;
-  syncUi.decryptFailed = false; syncUi.confirmResend = false;
+  syncUi.confirmResend = false;
   syncUi.email = email;
   setSyncStatus("connecting");
   render();
@@ -2703,6 +2731,7 @@ function connectWithPassword(email, password, isSignup, options){
               baseSession.derivedKeyB64 = key;
               pendingAuth = baseSession;
               syncSession = null;
+              setDecryptFailed(false);
               syncUi.busy = false;
               onboardUi = { mode:"complete-account", name:"", error:null,
                             selected:null, familyId:"", familyName:"" };
@@ -2716,6 +2745,7 @@ function connectWithPassword(email, password, isSignup, options){
           return deriveKeyB64(password, baseSession.saltB64).then(function(key){
             baseSession.derivedKeyB64 = key;
             syncSession = baseSession;
+            setDecryptFailed(false);
             saveSyncSession();
             syncUi.busy = false;
             syncUi.notice = "Compte relié : tes données sont envoyées.";
@@ -2739,6 +2769,7 @@ function connectWithPassword(email, password, isSignup, options){
               baseSession.userRev = remote.rev;
               baseSession.pendingChoice = true;
               syncSession = baseSession;
+              setDecryptFailed(false);
               syncUi.pendingRemote = { payload:payload, rev:remote.rev,
                                        updateTime:remote._updateTime };
               saveSyncSession();
@@ -2749,6 +2780,7 @@ function connectWithPassword(email, password, isSignup, options){
               return false;
             }
             syncSession = baseSession;
+            setDecryptFailed(false);
             saveSyncSession();
             syncUi.busy = false;
             if (!state.onboarded || localHash !== payload.snapshotHash){
@@ -2775,7 +2807,10 @@ function connectWithPassword(email, password, isSignup, options){
     })
     .catch(function(err){
       syncUi.busy = false;
-      if (!syncSession || !syncSession.derivedKeyB64) syncSession = null;
+      if (!syncSession || !syncSession.derivedKeyB64){
+        syncSession = null;
+        setDecryptFailed(false);
+      }
       saveSyncSession();
       var offline = !navigator.onLine || (err && err.name === "TypeError");
       if (!offline && err && err.name === "OperationError" && syncSession){
@@ -2812,7 +2847,7 @@ function disconnectSync(){
   syncUi.pendingRemote = null;
   syncUi.pendingFamily = null;
   syncUi.needsFamilyCode = false;
-  syncUi.decryptFailed = false;
+  setDecryptFailed(false);
   syncUi.confirmResend = false;
   syncUi.error = null;
   syncUi.notice = "Compte déconnecté. Tes données restent sur cet appareil.";
@@ -2820,17 +2855,44 @@ function disconnectSync(){
   setSyncStatus("disconnected");
   render();
 }
+/* Après un N-201, « Synchroniser maintenant » revérifie si la copie
+   du serveur est devenue lisible (renvoi depuis un autre appareil),
+   sans jamais effacer l'état illisible ni le bouton de renvoi tant
+   que ce n'est pas le cas. */
+function recheckDecryptFailed(){
+  if (!syncSession || !syncUi.decryptFailed) return syncNow();
+  return firestoreGet(userDocPath()).then(function(remote){
+    if (!remote || !remote.cipher || !remote.salt) throw new Error("toujours-illisible");
+    return decryptPayload(remote, syncSession.derivedKeyB64,
+      "utilisateurs/" + syncSession.uid);
+  }).then(function(){
+    setDecryptFailed(false);
+    syncUi.error = null;
+    return syncNow();
+  }).catch(function(){
+    markDecryptFailed();
+    render();
+    return false;
+  });
+}
 function initSync(){
-  if (syncSession) syncNow();
+  if (syncSession && syncUi.decryptFailed){
+    markDecryptFailed();
+    render();
+    recheckDecryptFailed();
+  } else if (syncSession) syncNow();
   window.setInterval(function(){
-    if (syncSession && !document.hidden) syncNow();
+    if (syncSession && !document.hidden && !syncUi.decryptFailed) syncNow();
   }, 45000);
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && syncSession) syncNow();
-    else if (document.hidden && syncSession) syncNow();
+    if (syncSession && !syncUi.decryptFailed) syncNow();
   });
-  window.addEventListener("online", function(){ if (syncSession) syncNow(); });
-  window.addEventListener("focus", function(){ if (syncSession) syncNow(); });
+  window.addEventListener("online", function(){
+    if (syncSession && !syncUi.decryptFailed) syncNow();
+  });
+  window.addEventListener("focus", function(){
+    if (syncSession && !syncUi.decryptFailed) syncNow();
+  });
 }
 
 /* Code à 4 chiffres : jamais stocké en clair, seulement son empreinte salée. */
@@ -5359,8 +5421,8 @@ app.addEventListener("click", function(e){
   }
   else if (action === "sync-open"){ screen = "profils"; render(); window.scrollTo(0,0); }
   else if (action === "sync-now"){
-    syncUi.error = null; syncUi.decryptFailed = false; syncUi.confirmResend = false;
-    syncNow();
+    if (syncUi.decryptFailed){ recheckDecryptFailed(); }
+    else { syncUi.error = null; syncNow(); }
   }
   else if (action === "sync-resend-ask"){ syncUi.confirmResend = true; render(); }
   else if (action === "sync-resend-cancel"){ syncUi.confirmResend = false; render(); }
