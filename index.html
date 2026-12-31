@@ -529,8 +529,10 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 .eco input:focus,.eco select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .eco input.big-money{font-size:28px;font-weight:800;text-align:right;padding:12px 14px}
 .eco .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.eco .row2>*{min-width:0}
+.eco input[type=date]{min-width:0}
 .eco .checkline{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:600}
-.eco .checkline input{width:22px;height:22px;accent-color:var(--accent)}
+.eco .checkline input{width:24px;height:24px;flex:none;accent-color:var(--accent)}
 .eco .item{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .eco .item .t{font-weight:700}
 .eco .item .d{color:var(--soft);font-size:14px;margin-top:1px;line-height:1.45}
@@ -606,6 +608,16 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 .eco .tag.avenir{background:color-mix(in srgb,var(--rose) 55%,var(--surface))}
 .eco .tag.cal{background:color-mix(in srgb,var(--sky) 55%,var(--surface))}
 .eco .tag.adj{background:#fff3d6;color:#6b5410}
+.eco .tag.flexible{background:color-mix(in srgb,var(--mint) 65%,var(--surface))}
+.eco .tag.oblig{background:var(--surface-alt);color:var(--soft)}
+.eco .tag.todefine{background:#fff3d6;color:#6b5410}
+@media(prefers-color-scheme:dark){.eco .tag.todefine{background:#3d3418;color:#f2d98c}}
+.eco .item-main{flex:1;min-width:0;text-align:left;padding:2px 0;border-radius:10px}
+.eco .item-main .t{display:block}
+.eco .item-main .d{display:block}
+.eco .item-main:active{opacity:.65}
+.eco .recovery-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 2px;border-top:1px solid var(--border)}
+.eco .recovery-row .when{color:var(--soft);font-size:14px;margin-top:2px}
 .eco .lock-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:var(--radius2);padding:12px 16px;margin-bottom:14px}
 .eco .lock-bar p{margin:0;font-size:15px;flex:1;min-width:200px;line-height:1.5}
 .eco .mensu-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--border);flex-wrap:wrap}
@@ -5060,15 +5072,16 @@ function exampleData(){
       {id:uid(),name:"Salaire compagne → compte commun (exemple)",accountId:a2,day:30,prudent:1600,moyen:1650,haut:1700,endDate:""}
     ],
     charges:[
-      {id:uid(),name:"Crédit immobilier + assurance (exemple)",accountId:a2,day:5,amount:950,endDate:""},
-      {id:uid(),name:"Internet (exemple)",accountId:a2,day:8,amount:39,endDate:""},
-      {id:uid(),name:"Assurance auto (exemple)",accountId:a1,day:10,amount:68,endDate:""},
-      {id:uid(),name:"Crédit consommation (exemple)",accountId:a1,day:12,amount:180,endDate:inMonths(18)},
+      {id:uid(),name:"Crédit immobilier + assurance (exemple)",accountId:a2,day:5,amount:950,endDate:"",adjustable:false},
+      {id:uid(),name:"Virement livret A (exemple)",accountId:a1,day:6,amount:150,endDate:"",adjustable:true},
+      {id:uid(),name:"Internet (exemple)",accountId:a2,day:8,amount:39,endDate:"",adjustable:false},
+      {id:uid(),name:"Assurance auto (exemple)",accountId:a1,day:10,amount:68,endDate:"",adjustable:false},
+      {id:uid(),name:"Crédit consommation (exemple)",accountId:a1,day:12,amount:180,endDate:inMonths(18),adjustable:false},
       {id:uid(),name:"Télévision en plusieurs fois (exemple)",accountId:a1,day:2,amount:49,
-       startDate:"",endDate:inMonthsDay(2,2)},
-      {id:uid(),name:"Téléphone (exemple)",accountId:a1,day:15,amount:19,endDate:""},
-      {id:uid(),name:"Alarme maison (exemple)",accountId:a1,day:21,amount:35,endDate:""},
-      {id:uid(),name:"Électricité (exemple)",accountId:a2,day:23,amount:120,endDate:""}
+       startDate:"",endDate:inMonthsDay(2,2),adjustable:false},
+      {id:uid(),name:"Téléphone (exemple)",accountId:a1,day:15,amount:19,endDate:"",adjustable:false},
+      {id:uid(),name:"Alarme maison (exemple)",accountId:a1,day:21,amount:35,endDate:"",adjustable:false},
+      {id:uid(),name:"Électricité (exemple)",accountId:a2,day:23,amount:120,endDate:"",adjustable:false}
     ],
     envelopes:[
       {id:uid(),name:"Courses (exemple)",accountId:a2,monthly:550},
@@ -5097,11 +5110,11 @@ function exampleData(){
       {id:uid(),name:"Montant à venir non débité (exemple)",accountId:a2,amount:45,
        date:isoDate(addDays(t0,2)),kind:"avenir"}
     ],
-    adjustments:{date:"",overrides:{}}
+    adjustments:{date:"",overrides:{}},recoveryPlans:[]
   };
 }
 function emptyData(){
-  return {version:1,example:false,scenario:"prudent",accounts:[],incomes:[],charges:[],envelopes:[],events:[],projects:[],cards:[],oneOffs:[],adjustments:{date:"",overrides:{}},projectionExclusions:{}};
+  return {version:1,example:false,scenario:"prudent",accounts:[],incomes:[],charges:[],envelopes:[],events:[],projects:[],cards:[],oneOffs:[],adjustments:{date:"",overrides:{}},projectionExclusions:{},recoveryPlans:[]};
 }
 
 /* ---------- État ---------- */
@@ -5159,6 +5172,28 @@ function normalize(){
   state.charges.concat(state.incomes).forEach(function(x){
     if(!parseISO(x.startDate)) x.startDate="";
     if(!parseISO(x.endDate)) x.endDate="";
+  });
+  /* Obligatoire ou ajustable : défini par Jeremy, charge par charge
+     (télé = obligatoire, livret A = ajustable). Pas encore défini = null,
+     Nora ne devine jamais et ne propose de réduire que les ajustables. */
+  state.charges.forEach(function(c){
+    if(c.adjustable!==true && c.adjustable!==false) c.adjustable=null;
+    /* « Encore à venir ce mois-ci » : mois concerné au format AAAA-MM.
+       Ex. virement d'épargne arrêté par Jeremy, mais celui de janvier
+       déjà programmé à la banque : coché en janvier, il reste déduit
+       en janvier même si son jour est passé ; la date d'arrêt
+       (endDate, dernière mensualité incluse) empêche février. */
+    if(!/^\d{4}-\d{2}$/.test(c.pendingMonth||"")) c.pendingMonth="";
+  });
+  if(!Array.isArray(state.recoveryPlans)) state.recoveryPlans=[];
+  state.recoveryPlans=state.recoveryPlans.filter(function(pl){
+    if(!pl || !(Math.abs(+pl.amount||0)>0)) return false;
+    pl.amount=Math.abs(+pl.amount);
+    pl.months=Math.min(12,Math.max(1,parseInt(pl.months,10)||1));
+    if(pl.type==="reduction") return !!pl.chargeId && !!parseISO(pl.startDate);
+    if(pl.type==="transfer") return !!parseISO(pl.date) &&
+      !!accountById(pl.fromAccountId) && !!accountById(pl.toAccountId);
+    return false;
   });
   state.cards.forEach(function(c){
     if(!c.name) c.name="Carte à débit différé";
@@ -5545,10 +5580,16 @@ function calendarEventsInMonth(y,m){
 function chargeDateInMonth(c,y,m){ return monthlyDateInMonth(c.day,y,m,c.startDate,c.endDate); }
 function overrideKey(chargeId,y,m){ return chargeId+"|"+y+"-"+String(m+1).padStart(2,"0"); }
 function chargeDefaultStatus(c,y,m){ return chargeDateInMonth(c,y,m)<=today0()?"passed":"upcoming"; }
+function monthKey(y,m){ return y+"-"+String(m+1).padStart(2,"0"); }
+function chargePendingInMonth(c,y,m){ return c.pendingMonth===monthKey(y,m); }
 function chargeStatus(c,y,m){
   var ov=state.adjustments&&state.adjustments.date===isoDate(today0())
     ? state.adjustments.overrides[overrideKey(c.id,y,m)] : null;
-  return ov==="passed"||ov==="upcoming" ? ov : chargeDefaultStatus(c,y,m);
+  if(ov==="passed"||ov==="upcoming") return ov;
+  /* Cochée « encore à venir ce mois-ci » : programmée à la banque,
+     pas encore débitée, donc à venir même si son jour est passé. */
+  if(chargePendingInMonth(c,y,m)) return "upcoming";
+  return chargeDefaultStatus(c,y,m);
 }
 function chargeIsAdjusted(c,y,m){ return chargeStatus(c,y,m)!==chargeDefaultStatus(c,y,m); }
 function chargesInMonth(y,m){
@@ -5605,7 +5646,27 @@ function ponctuellesHTML(){
 }
 
 /* Flux datés (charges + revenus + prélèvement carte + ponctuelles) sur l'horizon */
-function datedFlows(horizonDays, scenario, accountId){
+/* Plan de redressement validé par Jeremy : réduction temporaire d'une
+   charge ajustable (ex. livret A −100 €/mois pendant 3 mois) ou virement
+   d'un autre compte, en une fois ou échelonné. Rien n'est automatique :
+   un plan n'existe que s'il l'a validé, et il peut l'arrêter dans Projets. */
+function planReductionFor(charge, date, plans){
+  var total=0;
+  (plans||[]).forEach(function(pl){
+    if(pl.type!=="reduction" || pl.chargeId!==charge.id) return;
+    var start=parseISO(pl.startDate);
+    if(!start || date<start) return;
+    var diff=(date.getFullYear()-start.getFullYear())*12+(date.getMonth()-start.getMonth());
+    if(diff>=0 && diff<(pl.months||1)) total+=Math.abs(pl.amount||0);
+  });
+  return Math.min(total, Math.abs(charge.amount||0));
+}
+function chargeAmountInMonth(c,y,m){
+  return Math.max(0, Math.abs(c.amount||0)-
+    planReductionFor(c,chargeDateInMonth(c,y,m),state.recoveryPlans||[]));
+}
+function datedFlows(horizonDays, scenario, accountId, extraPlans){
+  var plans=(state.recoveryPlans||[]).concat(extraPlans||[]);
   var flows=[];
   state.charges.forEach(function(c){
     if(accountId && c.accountId!==accountId) return;
@@ -5613,19 +5674,27 @@ function datedFlows(horizonDays, scenario, accountId){
       /* Déplacée en « déjà passée » aujourd'hui : déjà dans le solde de départ, on ne la redéduit pas. */
       if(chargeStatus(c,d.getFullYear(),d.getMonth())==="passed" &&
          chargeIsAdjusted(c,d.getFullYear(),d.getMonth())) return;
-      flows.push({date:d,label:c.name,amount:-Math.abs(c.amount),accountId:c.accountId,kind:"charge",sourceId:c.id});
+      flows.push({date:d,label:c.name,
+        amount:-(Math.abs(c.amount)-planReductionFor(c,d,plans)),
+        accountId:c.accountId,kind:"charge",sourceId:c.id});
     });
     /* Mensualité du mois en cours déplacée en « à venir » (ex. prévue le 5,
        pas encore débitée le 7 à cause d'un week-end) : de nouveau déduite,
        placée demain dans la projection à date. */
     var t=today0();
     if(chargeStatus(c,t.getFullYear(),t.getMonth())==="upcoming" &&
-       chargeIsAdjusted(c,t.getFullYear(),t.getMonth())){
+       (chargeIsAdjusted(c,t.getFullYear(),t.getMonth()) ||
+        chargePendingInMonth(c,t.getFullYear(),t.getMonth()))){
       var occ=chargeDateInMonth(c,t.getFullYear(),t.getMonth());
-      if(monthlyActiveInMonth(c.day,t.getFullYear(),t.getMonth(),c.startDate,c.endDate)){
+      /* Jour encore à venir ce mois-ci : le flux normal ci-dessus suffit,
+         pas de doublon. Jour passé mais pas encore débité : déduit dès
+         maintenant, placé demain dans la projection. */
+      if(occ<=t && monthlyActiveInMonth(c.day,t.getFullYear(),t.getMonth(),c.startDate,c.endDate)){
         flows.push({date:addDays(t,1),actualDate:occ,adjusted:true,
-          label:c.name+" (à venir, pas encore débité)",
-          amount:-Math.abs(c.amount),accountId:c.accountId,kind:"charge",sourceId:c.id});
+          label:c.name+(chargePendingInMonth(c,t.getFullYear(),t.getMonth())
+            ?" (à venir à la banque ce mois-ci)":" (à venir, pas encore débité)"),
+          amount:-(Math.abs(c.amount)-planReductionFor(c,occ,plans)),
+          accountId:c.accountId,kind:"charge",sourceId:c.id});
       }
     }
   });
@@ -5674,6 +5743,20 @@ function datedFlows(horizonDays, scenario, accountId){
       }
     }
   });
+  plans.forEach(function(pl){
+    if(pl.type!=="transfer") return;
+    var first=parseISO(pl.date); if(!first) return;
+    for(var i=0;i<(pl.months||1);i++){
+      var d=addMonthsClamped(first,i,first.getDate());
+      if(d<=today0() || d>addDays(today0(),horizonDays)) continue;
+      if(!accountId || accountId===pl.toAccountId)
+        flows.push({date:d,label:"Plan de redressement — virement reçu",
+          amount:Math.abs(pl.amount),accountId:pl.toAccountId,kind:"recovery",sourceId:pl.id});
+      if(!accountId || accountId===pl.fromAccountId)
+        flows.push({date:d,label:"Plan de redressement — virement envoyé",
+          amount:-Math.abs(pl.amount),accountId:pl.fromAccountId,kind:"recovery",sourceId:pl.id});
+    }
+  });
   flows.sort(function(a,b){return a.date-b.date;});
   return flows;
 }
@@ -5698,12 +5781,12 @@ function dailySmoothed(date, accountId){
   return total;
 }
 /* Simulation jour par jour. accountId null = tous comptes. */
-function simulate(horizonDays, scenario, accountId){
+function simulate(horizonDays, scenario, accountId, extraPlans){
   var start=today0();
   var balance=state.accounts
     .filter(function(a){return !accountId||a.id===accountId;})
     .reduce(function(s,a){return s+(a.balance||0);},0);
-  var flows=datedFlows(horizonDays,scenario,accountId);
+  var flows=datedFlows(horizonDays,scenario,accountId,extraPlans);
   var byDay={};
   flows.forEach(function(f){ var k=isoDate(f.date); byDay[k]=(byDay[k]||0)+f.amount; });
   var points=[{date:start,balance:balance}];
@@ -5830,6 +5913,142 @@ function giftRemindersHTML(){
   }).join("");
 }
 
+/* ---------- Redresser un compte déficitaire ----------
+   Détection : le solde projeté du compte passe sous 0 avant le prochain
+   salaire versé sur ce compte. Propositions simples, sans IA : réduire
+   une charge ajustable pendant quelques mois, ou virement d'un autre
+   compte. Effet chiffré avant le salaire, validation par Jeremy,
+   rien ne s'applique tout seul. Plan suivi dans Projets. */
+var recoveryProposals={};
+function nextChargeOccurrence(c){
+  var t=today0();
+  for(var i=0;i<15;i++){
+    var base=new Date(t.getFullYear(),t.getMonth()+i,1);
+    var y=base.getFullYear(), m=base.getMonth();
+    if(!monthlyActiveInMonth(c.day,y,m,c.startDate,c.endDate)) continue;
+    var d=chargeDateInMonth(c,y,m);
+    if(d>t) return d;
+  }
+  return null;
+}
+function accountDeficit(a){
+  var flows=datedFlows(120,state.scenario,a.id);
+  var inc=flows.filter(function(f){
+    return f.kind==="income" && addDays(f.date,-1)>today0(); })[0]||null;
+  var target=inc?addDays(inc.date,-1):addDays(today0(),30);
+  var horizon=Math.max(0,Math.round((target-today0())/86400000));
+  var sim=simulate(horizon,state.scenario,a.id);
+  if(sim.low.balance>=-0.5) return null;
+  return {account:a,low:sim.low,target:target,income:inc,
+    targetBalance:sim.end,needed:Math.ceil(-sim.low.balance/10)*10};
+}
+function recoveryEffect(def,plan,accountId){
+  var horizon=Math.max(0,Math.round((def.target-today0())/86400000));
+  return simulate(horizon,state.scenario,accountId||def.account.id,[plan]).end;
+}
+function recoveryProposalsFor(def){
+  var props=[];
+  state.charges.filter(function(c){
+    return c.accountId===def.account.id && c.adjustable===true && Math.abs(c.amount)>0;
+  }).map(function(c){ return {c:c,next:nextChargeOccurrence(c)}; })
+    .filter(function(x){ return x.next && x.next<=def.target; })
+    .sort(function(a,b){ return Math.abs(b.c.amount)-Math.abs(a.c.amount); })
+    .slice(0,2)
+    .forEach(function(x){
+      var amount=Math.min(Math.abs(x.c.amount),def.needed);
+      var plan={type:"reduction",chargeId:x.c.id,accountId:def.account.id,
+        amount:amount,months:3,startDate:isoDate(x.next)};
+      props.push({kind:"reduction",def:def,plan:plan,charge:x.c,
+        title:"« "+x.c.name+" » : −"+fmt(amount)+" / mois pendant 3 mois",
+        effect:recoveryEffect(def,plan)});
+    });
+  var horizon=Math.max(0,Math.round((def.target-today0())/86400000));
+  var sources=state.accounts.filter(function(a){ return a.id!==def.account.id; })
+    .map(function(a){ return {a:a,low:simulate(horizon,state.scenario,a.id).low.balance}; })
+    .sort(function(a,b){ return b.low-a.low; });
+  if(sources.length){
+    var amount=Math.min(def.needed,Math.floor(Math.max(0,sources[0].low)/10)*10);
+    if(amount>=10){
+      var plan={type:"transfer",fromAccountId:sources[0].a.id,
+        toAccountId:def.account.id,amount:amount,months:1,
+        date:isoDate(addDays(today0(),1))};
+      props.push({kind:"transfer",def:def,plan:plan,
+        title:"Virement de "+fmt(amount)+" depuis « "+sources[0].a.name+" »",
+        effect:recoveryEffect(def,plan)});
+    }
+  }
+  return props;
+}
+function recoveryHTML(){
+  var defs=state.accounts.map(accountDeficit).filter(Boolean);
+  recoveryProposals={};
+  if(!defs.length) return "";
+  var h='<section class="budget-section tint-rose" aria-label="Redresser">'+
+    '<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Redresser</h3>';
+  defs.forEach(function(def){
+    var props=recoveryProposalsFor(def);
+    h+='<p class="free-note"><strong>'+esc(def.account.name)+' : '+
+      fmt(def.low.balance)+' le '+fmtDate(def.low.date)+'</strong>'+
+      (def.income?' avant le salaire du '+fmtDate(def.income.date):'')+'.</p>';
+    props.forEach(function(prop){
+      var key=uid(); recoveryProposals[key]=prop;
+      h+='<div class="recovery-row"><div><div style="font-weight:700">'+
+        esc(prop.title)+'</div><div class="when">Avant le salaire : '+
+        fmt(def.targetBalance)+' → <strong>'+fmt(prop.effect)+'</strong></div></div>'+
+        '<button class="btn small primary" type="button" data-recovery="'+key+'">Choisir</button></div>';
+    });
+    var hasAdjustable=state.charges.some(function(c){
+      return c.accountId===def.account.id && c.adjustable===true; });
+    if(!hasAdjustable){
+      h+='<p class="free-note" style="margin-top:10px">Dis quelles charges sont ajustables '+
+        '(livret A, épargne…) : Nora pourra proposer de les réduire quelques mois.</p>'+
+        '<div style="height:8px"></div><button class="btn small" type="button" '+
+        'data-goto-tab="charges">Définir mes charges</button>';
+    }else if(!props.length){
+      h+='<p class="free-note" style="margin-top:10px">Aucune réduction possible avant le salaire.</p>';
+    }
+  });
+  return h+'</section>';
+}
+function planScheduleDates(pl){
+  var dates=[], first=parseISO(pl.type==="reduction"?pl.startDate:pl.date);
+  if(!first) return dates;
+  var day=first.getDate();
+  if(pl.type==="reduction"){
+    var c=state.charges.filter(function(x){return x.id===pl.chargeId;})[0];
+    if(c) day=c.day;
+  }
+  for(var i=0;i<(pl.months||1);i++) dates.push(addMonthsClamped(first,i,day));
+  return dates;
+}
+function planLabel(pl){
+  if(pl.type==="reduction"){
+    var c=state.charges.filter(function(x){return x.id===pl.chargeId;})[0];
+    return "« "+(c?c.name:"Charge supprimée")+" » réduit de "+fmt(pl.amount)+
+      " / mois pendant "+pl.months+" mois";
+  }
+  return "Virement de "+fmt(pl.amount)+" de « "+accountName(pl.fromAccountId)+
+    " » vers « "+accountName(pl.toAccountId)+" »"+
+    (pl.months>1?" chaque mois pendant "+pl.months+" mois":"");
+}
+function recoveryPlansHTML(){
+  var plans=state.recoveryPlans||[];
+  if(!plans.length) return "";
+  var h='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
+    'Plan de redressement<span class="section-kind">Suivi</span></h3><div class="grid cols2">';
+  plans.forEach(function(pl){
+    var dates=planScheduleDates(pl), t=today0();
+    var done=dates.filter(function(d){return d<=t;}).length;
+    var next=dates.filter(function(d){return d>t;})[0]||null;
+    h+='<section class="card"><div class="item"><div><div class="t">'+esc(planLabel(pl))+'</div>'+
+      '<div class="d">'+done+"/"+pl.months+" mois écoulés"+
+      (next?' · prochain le '+fmtDateLong(next):' · terminé')+'</div></div>'+
+      '<div class="right"><div class="acts"><button class="icon-btn" type="button" '+
+      'data-del-plan="'+pl.id+'">Arrêter</button></div></div></div></section>';
+  });
+  return h+'</div>';
+}
+
 /* ---------- Écran Accueil du Budget ----------
    Ordre demandé par Jeremy, sans flèches de mois ni carte
    « fin de mois reporté » qui portaient la confusion :
@@ -5853,6 +6072,7 @@ function viewAccueil(){
        ? 'Après les charges et la carte déjà engagées, avant le prochain revenu du '+
          fmtDateLong(libre.nextIncome.date)+'.'
        : 'Après les charges et la carte déjà engagées.')+'</p></section>';
+  h+=recoveryHTML();
   h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Points à surveiller</h3>';
   if(alerts.length){
     alerts.forEach(function(al){
@@ -5966,16 +6186,17 @@ function mensualitesHTML(){
   var adjCount=list.filter(function(c){return chargeIsAdjusted(c,viewYear,viewMonth);}).length;
   function rows(items,target,label){
     if(!items.length) return '<section class="card empty"><p>Aucune mensualité ici pour '+monthLabel(viewYear,viewMonth)+'.</p></section>';
-    var total=items.reduce(function(s,c){return s+Math.abs(c.amount);},0);
+    var total=items.reduce(function(s,c){return s+chargeAmountInMonth(c,viewYear,viewMonth);},0);
     return '<section class="card">'+items.map(function(c){
       var d=chargeDateInMonth(c,viewYear,viewMonth);
       var adj=chargeIsAdjusted(c,viewYear,viewMonth);
       return '<div class="mensu-row'+(target==="upcoming"?" passed":"")+'"><div>'+
-        '<div style="font-weight:700">'+esc(c.name)+(adj?' <span class="tag adj">ajusté aujourd\'hui</span>':'')+'</div>'+
+        '<div style="font-weight:700">'+esc(c.name)+(adj?' <span class="tag adj">ajusté aujourd\'hui</span>':'')+
+        (chargePendingInMonth(c,viewYear,viewMonth)?' <span class="tag avenir">à venir à la banque</span>':'')+'</div>'+
         '<div class="when">Prévue le '+fmtDateLong(d)+' · '+esc(accountName(c.accountId))+
         (c.endDate?' · dernière mensualité le '+fmtDateLong(parseISO(c.endDate)):'')+'</div></div>'+
         '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+
-        '<span class="amt num">−'+fmt(Math.abs(c.amount))+'</span>'+
+        '<span class="amt num">−'+fmt(chargeAmountInMonth(c,viewYear,viewMonth))+'</span>'+
         (current&&mensualitesUnlocked
           ? '<button class="move-btn" type="button" data-move="'+c.id+':'+target+'">'+label+'</button>' : '')+
         '</div></div>';
@@ -6024,7 +6245,7 @@ function projectionHTML(){
   var charges=chargesInMonth(y,m);
   var excluded=function(c){ return !!(state.projectionExclusions||{})[overrideKey(c.id,y,m)]; };
   var totalCharges=charges.filter(function(c){return !excluded(c);})
-    .reduce(function(sum,c){return sum+Math.abs(c.amount);},0);
+    .reduce(function(sum,c){return sum+chargeAmountInMonth(c,y,m);},0);
   var totalEnvelopes=state.envelopes.filter(function(e){return accountById(e.accountId);})
     .reduce(function(sum,e){return sum+(e.monthly||0);},0);
   var totalOneOffs=oneOffsInMonth(y,m).reduce(function(sum,o){return sum+o.amount;},0);
@@ -6098,7 +6319,7 @@ function projectionHTML(){
         '<span class="when" style="display:block">Le '+fmtDateLong(d)+' · '+esc(accountName(c.accountId))+
         (c.endDate?' · dernière mensualité le '+fmtDateLong(parseISO(c.endDate)):'')+
         (ex?' · retirée de la projection':'')+'</span></span></label>'+
-        '<span class="amt num">−'+fmt(Math.abs(c.amount))+'</span></div>';
+        '<span class="amt num">−'+fmt(chargeAmountInMonth(c,y,m))+'</span></div>';
     });
     h+='</section>';
   }else{
@@ -6122,9 +6343,16 @@ function projectionHTML(){
 }
 
 /* ---------- Écran Charges ---------- */
-function itemCard(title, detail, amountLabel, editAttr, id){
-  return '<section class="card item"><div><div class="t">'+esc(title)+'</div>'+
-    '<div class="d">'+detail+'</div></div>'+
+function chargeTag(c){
+  if(c.adjustable===true) return ' <span class="tag flexible">Ajustable</span>';
+  if(c.adjustable===false) return ' <span class="tag oblig">Obligatoire</span>';
+  return ' <span class="tag todefine">Obligatoire ou ajustable ?</span>';
+}
+function itemCard(title, detail, amountLabel, editAttr, id, tagHtml){
+  return '<section class="card item">'+
+    '<button type="button" class="item-main" data-edit="'+editAttr+':'+id+
+    '" aria-label="Modifier '+esc(title)+'"><span class="t">'+esc(title)+(tagHtml||'')+'</span>'+
+    '<span class="d">'+detail+'</span></button>'+
     '<div class="right"><div class="amt num">'+amountLabel+'</div>'+
     '<div class="acts"><button class="icon-btn" type="button" data-edit="'+editAttr+':'+id+'">Modifier</button>'+
     '<button class="icon-btn" type="button" data-del="'+editAttr+':'+id+'" aria-label="Supprimer '+esc(title)+'">Supprimer</button></div></div></section>';
@@ -6138,10 +6366,11 @@ function viewCharges(){
 
   h+='<section class="budget-section tint-sky" style="margin-top:6px">'+
      '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Tes charges'+
-     '<span class="section-kind">Saisie</span></h3>';
+     '<span class="section-kind">Saisie</span></h3>'+
+     '<p class="section-help">Touche une charge pour la modifier et dire si elle est obligatoire ou ajustable.</p>';
   if(state.charges.length){
     var totalCharges=chargesInMonth(viewYear,viewMonth).reduce(function(sum,c){
-      return sum+Math.abs(c.amount); },0);
+      return sum+chargeAmountInMonth(c,viewYear,viewMonth); },0);
     h+='<div class="grid cols2">';
     state.charges.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(c){
       var last=parseISO(c.endDate), first=parseISO(c.startDate);
@@ -6154,8 +6383,12 @@ function viewCharges(){
           : "";
       h+=itemCard(c.name,"Le "+c.day+" de chaque mois · "+esc(accountName(c.accountId))+
         (c.startDate?" · première mensualité le "+fmtDateLong(first):"")+
-        (c.endDate?" · dernière mensualité le "+fmtDateLong(last):"")+status,
-        "−"+fmt(Math.abs(c.amount)),"charge",c.id);
+        (c.endDate?" · arrêt après le "+fmtDateLong(last)+" (dernière mensualité)":"")+
+        (chargePendingInMonth(c,today0().getFullYear(),today0().getMonth())
+          ?" · encore à venir ce mois-ci":"")+status+
+        (planReductionFor(c,chargeDateInMonth(c,viewYear,viewMonth),state.recoveryPlans||[])>0
+          ?" · plan de redressement ce mois-ci":""),
+        "−"+fmt(Math.abs(c.amount)),"charge",c.id,chargeTag(c));
     });
     h+='</div><p class="sub" style="margin:12px 0 10px">Total en '+monthLabel(viewYear,viewMonth)+
        ' : <strong class="num">'+fmt(totalCharges)+'</strong></p>';
@@ -6335,6 +6568,7 @@ function viewProjets(){
      fmt(provTotal)+' / mois. Chaque euro n\'est compté qu\'une fois : '+
      'les anniversaires ci-dessous sont déjà dans le « vraiment libre » et le solde projeté, '+
      'ne les rajoute pas en projet.</p></section>';
+  h+=recoveryPlansHTML();
   h+='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>'+
      'Déjà pris en compte en '+monthLabel(y,m)+' — anniversaires et fêtes'+
      '<span class="section-kind">Lecture · Famille</span></h3>';
@@ -6482,17 +6716,33 @@ var FORMS={
       o.startDate=d.startDate||""; o.endDate=d.endDate||"";
       if(o.startDate && o.endDate && o.endDate<o.startDate){ toast("Le dernier versement doit être après le premier."); return false; } }},
   charge:{title:"Charge datée",collection:"charges",
-    fields:function(o){ return field("Nom",textIn("name",o.name,"Ex. Électricité, alarme, crédit…"))+
+    fields:function(o){ var _t=today0();
+      var _cur=_t.getFullYear()+"-"+String(_t.getMonth()+1).padStart(2,"0");
+      return field("Nom",textIn("name",o.name,"Ex. Électricité, alarme, crédit…"))+
       '<div class="row2">'+field("Montant (€)",moneyIn("amount",o.amount))+
       field("Jour du mois",dayIn("day",o.day||1))+'</div>'+
       field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+
+      field("Obligatoire ou ajustable ?",'<select name="adjustable">'+
+        '<option value=""'+(o.adjustable!==true&&o.adjustable!==false?" selected":"")+'>À définir</option>'+
+        '<option value="obligatoire"'+(o.adjustable===false?" selected":"")+'>Obligatoire (télé, crédit, loyer…)</option>'+
+        '<option value="ajustable"'+(o.adjustable===true?" selected":"")+'>Ajustable (livret A, épargne…)</option>'+
+        '</select>')+
+      '<label class="checkline"><input type="checkbox" name="pendingThisMonth" value="1"'+
+        (o.pendingMonth===_cur?" checked":"")+
+        '> Encore à venir ce mois-ci (programmé à la banque, pas encore débité)</label>'+
       '<div class="row2">'+field("Première mensualité (optionnel)",'<input type="date" name="startDate" value="'+esc(o.startDate||"")+'">')+
-      field("Dernière mensualité (optionnel)",'<input type="date" name="endDate" value="'+esc(o.endDate||"")+'">')+'</div>'+
-      '<p class="free-note">Dépense à durée limitée ? Indique sa dernière mensualité, par exemple le 2 février pour la télévision : elle sera déduite en février, puis elle disparaîtra en mars et en avril. Sans date de fin, la charge revient chaque mois. Jour 31 un mois court ? Nora prélèvera le dernier jour du mois.</p>'; },
+      field("Date d'arrêt — dernière mensualité incluse (optionnel)",'<input type="date" name="endDate" value="'+esc(o.endDate||"")+'">')+'</div>'+
+      '<p class="free-note">Nora ne proposera de réduire que les charges ajustables, jamais les obligatoires. '+
+      'Tu as arrêté un virement mais celui de ce mois-ci est déjà à venir à la banque ? Coche la case : '+
+      'il reste déduit ce mois-ci. Date d\'arrêt : déduit jusqu\'à cette date incluse, plus après — '+
+      'arrêt après janvier = janvier déduit, février non.</p>'; },
     apply:function(o,d){ o.name=d.name.trim()||"Charge"; o.amount=Math.abs(parseAmt(d.amount));
       o.day=Math.min(31,Math.max(1,parseInt(d.day,10)||1)); o.accountId=d.accountId;
+      o.adjustable=d.adjustable==="ajustable"?true:d.adjustable==="obligatoire"?false:null;
+      var _t=today0(), _cur=_t.getFullYear()+"-"+String(_t.getMonth()+1).padStart(2,"0");
+      o.pendingMonth=d.pendingThisMonth?_cur:(o.pendingMonth===_cur?"":o.pendingMonth||"");
       o.startDate=d.startDate||""; o.endDate=d.endDate||"";
-      if(o.startDate && o.endDate && o.endDate<o.startDate){ toast("La dernière mensualité doit être après la première."); return false; } }},
+      if(o.startDate && o.endDate && o.endDate<o.startDate){ toast("La date d'arrêt doit être après la première mensualité."); return false; } }},
   envelope:{title:"Enveloppe mensuelle",collection:"envelopes",
     fields:function(o){ return field("Nom",textIn("name",o.name,"Ex. Courses, essence…"))+
       '<div class="row2">'+field("Budget estimé (€ / mois)",moneyIn("monthly",o.monthly))+
@@ -6606,6 +6856,90 @@ function confirmErase(fromSettings){
       state=emptyData(); save(); currentTab="reglages"; renderEco();
       toast("Données effacées. À toi de jouer, avec tes vrais chiffres.");
     }, true);
+}
+
+/* Ajuster puis valider une proposition de redressement : montant et
+   durée modifiables, effet recalculé en direct, rien sans validation. */
+function openRecoveryModal(prop){
+  var def=prop.def;
+  var plan=JSON.parse(JSON.stringify(prop.plan));
+  var monthsOpts=[1,2,3,4,5,6].map(function(n){
+    return '<option value="'+n+'"'+(plan.months===n?" selected":"")+'>'+
+      n+(n>1?" mois":" mois")+'</option>'; }).join("");
+  var fields='<p class="free-note">'+esc(def.account.name)+' : '+fmt(def.low.balance)+
+    ' le '+fmtDate(def.low.date)+
+    (def.income?' avant le salaire du '+fmtDate(def.income.date):'')+'.</p><div style="height:12px"></div>';
+  if(plan.type==="reduction"){
+    fields+=field("Réduction chaque mois (€)",
+      '<input type="text" inputmode="decimal" id="rec-amount" value="'+
+      String(plan.amount).replace(".",",")+'" autocomplete="off">')+
+      field("Pendant combien de mois ?",'<select id="rec-months">'+monthsOpts+'</select>')+
+      '<p class="free-note">Première mensualité réduite : '+
+      fmtDateLong(parseISO(plan.startDate))+'.</p>';
+  }else{
+    fields+=field("Montant du virement (€)",
+      '<input type="text" inputmode="decimal" id="rec-amount" value="'+
+      String(plan.amount).replace(".",",")+'" autocomplete="off">')+
+      field("Depuis quel compte ?",'<select id="rec-source">'+
+        state.accounts.filter(function(a){return a.id!==def.account.id;})
+          .map(function(a){ return '<option value="'+a.id+'"'+
+            (a.id===plan.fromAccountId?" selected":"")+'>'+esc(a.name)+'</option>'; })
+          .join("")+'</select>')+
+      '<div class="row2">'+field("Date du virement",
+        '<input type="date" id="rec-date" min="'+isoDate(addDays(today0(),1))+
+        '" value="'+esc(plan.date)+'">')+
+      field("Échelonné sur",'<select id="rec-months">'+monthsOpts+'</select>')+'</div>'+
+      '<p class="free-note">1 mois = un seul virement. Plus : le même montant chaque mois.</p>';
+  }
+  fields+='<p class="free-note" id="rec-preview" style="margin-top:12px"></p>'+
+    '<div class="acts"><button class="btn ghost" type="button" id="rec-cancel">Annuler</button>'+
+    '<button class="btn primary" type="button" id="rec-ok">Valider le plan</button></div>';
+  openModal('<h3>Redresser — '+esc(prop.title)+'</h3>'+fields);
+  function readPlan(){
+    plan.amount=Math.abs(parseAmt($("#rec-amount").value));
+    plan.months=parseInt($("#rec-months").value,10)||1;
+    if(plan.type==="reduction" && prop.charge)
+      plan.amount=Math.min(plan.amount,Math.abs(prop.charge.amount));
+    if(plan.type==="transfer"){
+      plan.fromAccountId=$("#rec-source").value;
+      var d=parseISO($("#rec-date").value);
+      plan.date=isoDate(d&&d>today0()?d:addDays(today0(),1));
+    }
+    return plan;
+  }
+  function refresh(){
+    readPlan();
+    var txt="Avant le salaire"+(def.income?" du "+fmtDate(def.income.date):"")+
+      ", sur « "+esc(def.account.name)+" » : "+fmt(def.targetBalance)+
+      " → <strong>"+fmt(recoveryEffect(def,plan))+"</strong>.";
+    if(plan.type==="reduction" && prop.charge)
+      txt+="<br>« "+esc(prop.charge.name)+" » passerait de "+
+        fmt(Math.abs(prop.charge.amount))+" à "+
+        fmt(Math.max(0,Math.abs(prop.charge.amount)-plan.amount))+" / mois.";
+    if(plan.type==="transfer"){
+      var horizon=Math.max(0,Math.round((def.target-today0())/86400000));
+      var srcBase=simulate(horizon,state.scenario,plan.fromAccountId).end;
+      txt+="<br>Sur « "+esc(accountName(plan.fromAccountId))+" » : "+
+        fmt(srcBase)+" → <strong>"+
+        fmt(recoveryEffect(def,plan,plan.fromAccountId))+"</strong>.";
+    }
+    $("#rec-preview").innerHTML=txt;
+  }
+  ["#rec-amount","#rec-months","#rec-source","#rec-date"].forEach(function(sel){
+    var el=$(sel);
+    if(el){ el.addEventListener("input",refresh); el.addEventListener("change",refresh); }
+  });
+  refresh();
+  $("#rec-cancel").addEventListener("click",closeModal);
+  $("#rec-ok").addEventListener("click",function(){
+    readPlan();
+    if(!(plan.amount>0)){ toast("Indique un montant supérieur à 0."); return; }
+    plan.id=uid(); plan.createdAt=Date.now();
+    if(!Array.isArray(state.recoveryPlans)) state.recoveryPlans=[];
+    state.recoveryPlans.push(plan);
+    closeModal(); save(); renderEco();
+    toast("Plan enregistré. Suivi dans Projets.");
+  });
 }
 
 /* ---------- Rendu + événements ---------- */
@@ -6870,6 +7204,31 @@ function bind(){
         "Supprimer", function(){
           state[def.collection]=state[def.collection].filter(function(x){return x.id!==p[1];});
           save(); renderEco(); toast("Supprimé.");
+        }, true);
+    });
+  });
+
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-recovery]"),function(b){
+    b.addEventListener("click",function(){
+      var prop=recoveryProposals[b.getAttribute("data-recovery")];
+      if(prop) openRecoveryModal(prop);
+    });
+  });
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-goto-tab]"),function(b){
+    b.addEventListener("click",function(){
+      currentTab=b.getAttribute("data-goto-tab"); renderEco(); window.scrollTo(0,0);
+    });
+  });
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-del-plan]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-del-plan");
+      var pl=(state.recoveryPlans||[]).filter(function(x){return x.id===id;})[0];
+      if(!pl) return;
+      confirmModal("Arrêter ce plan ?",
+        esc(planLabel(pl))+". Les mois à venir repartiront sans lui.",
+        "Arrêter le plan", function(){
+          state.recoveryPlans=state.recoveryPlans.filter(function(x){return x.id!==id;});
+          save(); renderEco(); toast("Plan arrêté.");
         }, true);
     });
   });
