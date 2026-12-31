@@ -2008,11 +2008,11 @@ var TOURS = {
   budget: [
     ["Bienvenue dans ton Budget", "C'est l'ancien Éconora, intégré à Nora. Aucune connexion à ta banque, aucune IA, rien n'est envoyé : tes chiffres restent sur cet appareil. Au premier lancement, les montants sont des exemples fictifs étiquetés, pour découvrir tranquillement."],
     ["Étape 1 : tes soldes, au même endroit que la carte", "Dans l'onglet Soldes, recopie pour chaque compte le solde affiché par ta banque. Juste en dessous, pour ta carte à débit différé, recopie les deux prélèvements que ta banque te montre déjà : le prochain en un montant, et celui d'après opération par opération si tu le connais déjà (sinon, décoche-le). C'est tout ce que Nora te demandera à chaque visite."],
-    ["Étape 2 : le « vraiment libre »", "L'aperçu du Budget affiche ce qu'il te reste vraiment : tes soldes, moins les charges à venir avant le prochain revenu, moins la carte différée déjà dépensée. Ton salaire à venir n'est pas compté : il n'est pas encore arrivé."],
+    ["Étape 2 : le « vraiment libre »", "L'aperçu du Budget affiche ce qu'il te reste vraiment aujourd’hui : tes soldes, moins les charges à venir avant le prochain revenu, moins la carte différée déjà dépensée. Ton salaire à venir n'est pas compté : il n'est pas encore arrivé. Quand tu regardes un mois à venir, Nora enchaîne les mois : vraiment libre reporté du mois précédent, plus le salaire du mois, moins les sorties du mois."],
     ["La carte à débit différé : deux prélèvements", "Exemple le 31 décembre, prélèvement le 4 : tu connais déjà le prélèvement du 4 janvier, et peut-être déjà quelques opérations du 4 février — saisis-les une par ligne (27 €, puis 23 €…), Nora additionne et le total fait ton en-cours du 4 février, sans limite d'opérations. Les deux montants connus sont déduits tout de suite du « vraiment libre », car l'argent est déjà dépensé ; dans le solde projeté à une date, la chute n'arrive qu'aux jours de prélèvement. Après le 4 janvier, le total de février devient le prochain prélèvement, et tu pourras cocher celui de mars quand ta banque le montrera."],
     ["Solde projeté à une date", "Dans l'Aperçu et dans Charges, choisis un jour du mois affiché, par exemple le 15 janvier : Nora te montre le solde après les prélèvements et revenus jusqu'à ce jour-là, compte par compte. Plus de graphique ni de boutons prudent/moyen/haut."],
     ["Charges : lecture ou saisie", "Chaque bloc de Charges dit s'il est en lecture ou en saisie : projection et mensualités en lecture, dépenses ponctuelles, revenus, charges datées et enveloppes en saisie ; la carte y est en lecture et réglages, ses montants se saisissent dans Soldes. Les anniversaires viennent des informations Famille ; Noël se saisit dans le bloc Anniversaires et fêtes, tout en bas de Charges."],
-    ["Voir un mois en particulier", "Les flèches et le menu déroulant des mois affichent le mois que tu veux. Dans l’Aperçu, la carte « Fin du mois » se recalcule : solde projeté en fin de mois, salaires de chaque mois traversé comptés à leur date (fin février inclut les salaires de janvier et de février). Le « vraiment libre », lui, reste celui d’aujourd’hui. Tu peux cocher ou décocher une charge dans la projection du mois pour simuler, sans toucher au mois en cours."],
+    ["Voir un mois en particulier", "Les flèches et le menu déroulant des mois affichent le mois que tu veux. L’enchaînement est mois par mois : ton solde saisi ne sert qu’au point de départ, aujourd’hui. Ensuite, chaque mois repart du vraiment libre de fin du mois précédent, ajoute le salaire de ce mois, retire les sorties de ce mois — dont le seul prélèvement carte de ce mois : celui du 4 janvier est déduit en janvier, il ne réapparaît pas en février, où seul celui du 4 février est retiré. Le résultat de fin février devient le vraiment libre reporté sur mars, avant le salaire de mars. Tu peux cocher ou décocher une charge dans la projection du mois pour simuler, sans toucher au mois en cours."],
     ["Sauvegarder tout l'utilisateur", "L'export n'est plus dans le Budget : sur l'accueil, touche ton nom, puis « Exporter tout mon utilisateur ». Sur l'autre appareil, « J'ai déjà un compte » à la première ouverture, ou « Récupérer un utilisateur existant » dans ta page utilisateur."]
   ]
 };
@@ -5323,11 +5323,14 @@ function ensureProjectionDate(){
   return parseISO(projectionDateISO);
 }
 
-/* Résumé du mois affiché : c'est LUI qui change quand on change de mois.
-   Solde projeté en fin de mois, cumulatif depuis aujourd'hui : chaque
-   salaire/revenu récurrent des mois traversés est compté à sa date
-   (simulate/datedFlows), donc fin février inclut les salaires de
-   janvier ET de février. Détail du mois affiché ligne par ligne. */
+/* Résumé du mois affiché : enchaînement mois par mois, comme un report.
+   Le solde saisi ne sert qu'au point de départ, aujourd'hui. Ensuite
+   chaque mois repart du « vraiment libre » de fin du mois précédent,
+   ajoute le salaire de CE mois, retire les sorties de CE mois — dont
+   le seul prélèvement carte de ce mois (celui de janvier est déduit
+   en janvier, il ne réapparaît pas en février) — et le résultat
+   devient le vraiment libre reporté sur le mois suivant. Le calcul
+   reste celui de simulate/datedFlows, présenté en report de mois. */
 function incomesInMonth(y,m){
   var t=today0();
   return state.incomes.filter(function(inc){
@@ -5345,9 +5348,11 @@ function monthSummaryHTML(){
   var monthStart=new Date(y,m,1),monthEnd=new Date(y,m+1,0);
   monthStart.setHours(0,0,0,0);monthEnd.setHours(0,0,0,0);
   var label=monthLabel(y,m);
-  var h='<section class="budget-section tint-sky" aria-label="Solde projeté en fin de '+label+'">'+
+  var prevLabel=monthLabel(m===0?y-1:y,m===0?11:m-1);
+  var nextLabel=monthLabel(m===11?y+1:y,m===11?0:m+1);
+  var h='<section class="budget-section tint-sky" aria-label="Vraiment libre en fin de '+label+'">'+
     '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>'+
-    'Fin '+label+' — solde projeté<span class="section-kind">Lecture · projection</span></h3>';
+    'Fin '+label+' — vraiment libre reporté<span class="section-kind">Lecture · enchaînement des mois</span></h3>';
   if(monthEnd<t){
     return h+'<p class="section-help">Ce mois est passé : à partir des soldes saisis aujourd’hui, '+
       'Nora ne peut pas reconstruire honnêtement le solde de fin '+label+'. '+
@@ -5355,14 +5360,16 @@ function monthSummaryHTML(){
   }
   var horizonEnd=Math.round((monthEnd-t)/86400000);
   var simEnd=simulate(horizonEnd,sc,null);
-  var startBalance,startLabel;
+  var startBalance,startLabel,startWhen;
   if(monthStart>t){
     var dayBefore=addDays(monthStart,-1);
     startBalance=simulate(Math.round((dayBefore-t)/86400000),sc,null).end;
-    startLabel='Solde projeté au '+fmtDateLong(dayBefore)+' (début du mois)';
+    startLabel='Vraiment libre reporté de '+prevLabel;
+    startWhen='fin '+prevLabel+' · avant le salaire de '+label;
   }else{
     startBalance=state.accounts.reduce(function(s,a){return s+(a.balance||0);},0);
-    startLabel='Soldes saisis aujourd’hui ('+fmtDateLong(t)+')';
+    startLabel='Soldes saisis aujourd’hui — point de départ';
+    startWhen=fmtDateLong(t)+' · ensuite, chaque mois repart du vraiment libre du mois précédent';
   }
   var flows=datedFlows(horizonEnd,sc,null);
   var inMonth=function(f){return f.date>=monthStart&&f.date<=monthEnd;};
@@ -5372,47 +5379,61 @@ function monthSummaryHTML(){
   var incCounted=incList.filter(function(x){return !x.already;})
     .reduce(function(s,x){return s+x.amount;},0);
   var chargesOut=-sumKind("charge"),cardOut=-sumKind("card"),oneOffOut=-sumKind("oneoff");
-  var cardEstimated=flows.some(function(f){return inMonth(f)&&f.kind==="card"&&/estimation/.test(f.label);});
+  var cardFlows=flows.filter(function(f){return inMonth(f)&&f.kind==="card";});
+  var cardEstimated=cardFlows.some(function(f){return /estimation/.test(f.label);});
+  var cardDates=cardFlows.map(function(f){return fmtDateLong(f.date);})
+    .filter(function(v,i,a){return a.indexOf(v)===i;}).join(' et du ');
   var smoothed=0,d=monthStart>t?monthStart:addDays(t,1);
   while(d<=monthEnd){smoothed+=dailySmoothed(d,null);d=addDays(d,1);}
-  /* Salaires comptés depuis aujourd'hui jusqu'à fin du mois affiché */
-  var cumIncomes=flows.filter(function(f){return f.kind==="income";});
-  var cumTotal=cumIncomes.reduce(function(s,f){return s+f.amount;},0);
+  /* Point bas du seul mois affiché, pas depuis aujourd'hui. */
+  var monthLow=null;
+  simEnd.points.forEach(function(p){
+    if(p.date>=monthStart&&p.date<=monthEnd&&(!monthLow||p.balance<monthLow.balance)) monthLow=p;
+  });
   h+='<p class="projected num'+(simEnd.end<0?' neg':'')+'" style="font-size:clamp(36px,9vw,50px);font-weight:800;line-height:1.05;margin:2px 0 4px">'+fmt(simEnd.end)+'</p>'+
-     '<p class="free-note">Au '+fmtDateLong(monthEnd)+', tous comptes, après les salaires, charges, '+
-     'prélèvements de carte, dépenses ponctuelles, enveloppes et provisions d’ici là.</p>';
-  if(cumIncomes.length){
-    h+='<p class="free-note" style="margin-top:8px"><strong>Salaires et revenus comptés depuis aujourd’hui '+
-       'jusqu’à fin '+label+' : '+cumIncomes.length+(cumIncomes.length>1?' versements':' versement')+
-       ', +'+fmt(cumTotal)+'.</strong> Chaque mois traversé ajoute son salaire à sa date.</p>';
-  }else if(!state.incomes.length){
+     '<p class="free-note">Au '+fmtDateLong(monthEnd)+', tous comptes. C’est ce montant qui sera '+
+     'reporté au début de '+nextLabel+', avant le salaire de '+nextLabel+'.</p>';
+  if(monthStart>t){
+    h+='<p class="free-note" style="margin-top:8px"><strong>Enchaînement :</strong> on repart du '+
+       'vraiment libre de fin '+prevLabel+' ('+fmt(startBalance)+'), on ajoute le salaire de '+label+
+       ', on retire les sorties de '+label+'. Ton solde saisi ne sert qu’au point de départ, '+
+       'aujourd’hui : il n’est pas réutilisé ici. Le prélèvement carte de '+prevLabel+' a été '+
+       'déduit en '+prevLabel+' : il n’apparaît plus et n’est pas redéduit en '+label+
+       (cardOut>0?' — seule la carte prélevée le '+cardDates+' est retirée ci-dessous.':'.')+'</p>';
+  }
+  if(!state.incomes.length){
     h+='<p class="free-note" style="margin-top:8px"><strong>Aucun salaire ni revenu récurrent n’est renseigné</strong> '+
        'dans Charges : changer de mois ne peut donc ajouter aucun salaire. Ajoute ton salaire dans '+
        'Charges → Revenus récurrents, et il sera compté chaque mois.</p>';
   }
   h+='<div class="breakdown" style="margin-top:12px" aria-label="Détail de '+label+'">'+
-     '<div class="flow-row"><div>'+startLabel+'</div><div class="amt num">'+fmt(startBalance)+'</div></div>';
+     '<div class="flow-row"><div>'+startLabel+
+     '<div class="when">'+startWhen+'</div></div><div class="amt num">'+fmt(startBalance)+'</div></div>';
   if(incList.length){
     incList.forEach(function(x){
       h+='<div class="flow-row"><div>'+esc(x.inc.name)+
          '<div class="when">'+fmtDateLong(x.date)+' · '+esc(accountName(x.inc.accountId))+
-         (x.already?' · déjà reçu, déjà dans ton solde':' · compté ce mois-ci')+'</div></div>'+
-         '<div class="amt num in">'+(x.already?'':' +')+fmt(x.amount)+'</div></div>';
+         (x.already?' · déjà reçu, déjà dans ton solde saisi'
+                   :' · ajouté au vraiment libre reporté')+'</div></div>'+
+         (x.already
+           ? '<div class="amt num" style="color:var(--soft)">déjà compté</div>'
+           : '<div class="amt num in">+'+fmt(x.amount)+'</div>')+'</div>';
     });
   }else{
     h+='<div class="flow-row"><div>Salaires et revenus de '+label+'</div>'+
        '<div class="amt num">+'+fmt(0)+'</div></div>';
   }
   if(chargesOut>0)h+='<div class="flow-row"><div>Charges de '+label+'</div><div class="amt num out">−'+fmt(chargesOut)+'</div></div>';
-  if(cardOut>0)h+='<div class="flow-row"><div>Carte différée prélevée en '+label+
-    (cardEstimated?'<div class="when">dont une estimation d’après tes montants connus, en attendant le vrai prélèvement</div>':'')+
-    '</div><div class="amt num out">−'+fmt(cardOut)+'</div></div>';
+  if(cardOut>0)h+='<div class="flow-row"><div>Carte différée — prélèvement du '+cardDates+
+    '<div class="when">le seul prélèvement carte déduit en '+label+
+    (cardEstimated?' · estimation d’après tes montants connus, en attendant le vrai prélèvement':'')+
+    '</div></div><div class="amt num out">−'+fmt(cardOut)+'</div></div>';
   if(oneOffOut>0)h+='<div class="flow-row"><div>Dépenses ponctuelles / à venir</div><div class="amt num out">−'+fmt(oneOffOut)+'</div></div>';
   if(smoothed>0.5)h+='<div class="flow-row"><div>Enveloppes et provisions du mois</div><div class="amt num out">−'+fmt(smoothed)+'</div></div>';
-  h+='<div class="flow-row total"><div>Solde projeté fin '+label+'</div>'+
+  h+='<div class="flow-row total"><div>Vraiment libre fin '+label+' — reporté sur '+nextLabel+'</div>'+
      '<div class="amt num'+(simEnd.end<0?' out':'')+'">'+fmt(simEnd.end)+'</div></div></div>'+
-     '<p class="free-note" style="margin-top:10px">Point bas d’ici fin '+label+' : <strong class="num">'+
-     fmt(simEnd.low.balance)+'</strong> le '+fmtDateLong(simEnd.low.date)+'.</p></section>';
+     (monthLow?'<p class="free-note" style="margin-top:10px">Point bas en '+label+' : <strong class="num">'+
+     fmt(monthLow.balance)+'</strong> le '+fmtDateLong(monthLow.date)+'.</p>':'')+'</section>';
   return h;
 }
 function dateProjectionHTML(){
@@ -5424,7 +5445,9 @@ function dateProjectionHTML(){
     '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Solde projeté à une date'+
     '<span class="section-kind">Lecture · projection</span></h3>'+
     '<p class="section-help">Choisis un jour dans '+monthLabel(viewYear,viewMonth)+
-    ' : Nora additionne les revenus et retire les prélèvements, charges, dépenses ponctuelles, carte différée, enveloppes et provisions jusqu’à ce jour-là, inclus.</p>';
+    ' : Nora suit l’enchaînement des mois — vraiment libre reporté, salaire de chaque mois '+
+    'ajouté à sa date, sorties et prélèvement carte de chaque mois retirés à leur date — '+
+    'jusqu’à ce jour-là, inclus. Un prélèvement carte n’est retiré qu’une fois, dans son mois.</p>';
   if(monthEnd<t){
     h+='<p class="free-note">Ce mois est passé : à partir des soldes saisis aujourd’hui, Nora ne peut pas reconstruire honnêtement le solde d’un jour passé. '+
        'Choisis le mois en cours ou un mois à venir.</p>'+
@@ -5823,12 +5846,12 @@ function viewAccueil(){
   var upcoming=upcomingAll.slice(0,8);
   var h='<h2 class="screen">Aperçu</h2><p class="sub">Aujourd’hui : <strong>'+fmtDateLong(today0())+'</strong>. '+
     'Revenus comptés au montant '+sc+' déjà renseigné dans Charges. '+
-    'Change de mois avec les flèches : la carte « Fin du mois » ci-dessous se recalcule, salaires compris.</p>'+monthNavHTML();
+    'Change de mois avec les flèches : chaque mois repart du vraiment libre reporté du mois '+
+    'précédent, puis ajoute son salaire et retire ses sorties.</p>'+monthNavHTML();
   h+=monthSummaryHTML();
+  if(isCurrentViewMonth()){
   h+='<section class="card" style="margin-top:18px" aria-label="Montant vraiment libre aujourd’hui">'+
      '<p class="free-label">Vraiment libre aujourd’hui, tous comptes</p>'+
-     (isCurrentViewMonth()?'':'<p class="free-note">Ce montant-ci est celui d’aujourd’hui : il ne change pas '+
-       'avec le mois affiché. C’est la carte « Fin '+monthLabel(viewYear,viewMonth)+' » ci-dessus qui bouge, salaires compris.</p>')+
      '<p class="free-amount num'+(libre.amount<0?" neg":"")+'">'+fmt(libre.amount)+'</p>'+
      '<div class="ribbon-line" style="margin:4px 0 10px"></div>';
   if(libre.nextIncome){
@@ -5872,6 +5895,16 @@ function viewAccueil(){
   }
   h+='</section>';
 
+  }else{
+    /* Mois à venir consulté : le détail du vraiment libre d'aujourd'hui
+       (avec le prélèvement carte du mois en cours) n'a rien à faire ici,
+       il faisait croire que ce prélèvement était redéduit le mois suivant.
+       On ne garde qu'un rappel en une ligne, sans détail. */
+    h+='<p class="free-note" style="margin-top:14px">Vraiment libre aujourd’hui : <strong class="num">'+
+       fmt(libre.amount)+'</strong> — reviens au mois en cours pour son détail. '+
+       'Pour '+monthLabel(viewYear,viewMonth)+', c’est la carte ci-dessus qui compte : '+
+       'report du mois précédent, puis salaire du mois.</p>';
+  }
   h+=dateProjectionHTML();
   h+=giftRemindersHTML();
   if(alerts.length){
@@ -5889,14 +5922,16 @@ function viewAccueil(){
        '). Point bas global : <span class="num">'+fmt(sim.low.balance)+'</span> le '+fmtDate(sim.low.date)+'.</div>';
   }
 
-  h+='<h3 class="section"><span class="dot" style="background:var(--mint)"></span>Tes comptes</h3><div class="grid cols3">';
+  h+='<h3 class="section"><span class="dot" style="background:var(--mint)"></span>Tes comptes'+
+     (isCurrentViewMonth()?'':' aujourd’hui — soldes saisis, point de départ')+
+     '</h3><div class="grid cols3">';
   state.accounts.forEach(function(a){
     var card=activeCards(a.id)[0];
     h+='<section class="card tint-'+(a.tint||"mint")+' account-card"><div>'+
        '<div class="name">'+esc(a.name)+'</div>'+
        '<div class="meta">'+esc([a.bank,a.type].filter(Boolean).join(" · "))+'</div>'+
        '<div class="meta">'+ageLabel(a.updatedAt)+' · seuil '+fmt(a.threshold||0)+'</div>'+
-       (card?'<div class="meta">Carte différée : <strong class="num">'+fmt(card.current)+
+       (card&&isCurrentViewMonth()?'<div class="meta">Carte différée : <strong class="num">'+fmt(card.current)+
          '</strong> le '+fmtDate(cardDebitDate(card))+
          (card.secondEnabled
            ? '<br>puis <strong class="num">'+fmt(cardSecondAmount(card))+'</strong> le '+
@@ -6145,14 +6180,26 @@ function projectionHTML(){
   var _me2=new Date(y,m+1,0);_me2.setHours(0,0,0,0);
   if(_me2>=today0()){
     var _endBal=simulate(Math.round((_me2-today0())/86400000),sc,null).end;
-    h+='<div class="flow-row total" style="font-weight:800"><div>Solde projeté fin '+monthLabel(y,m)+
-       '<div class="when">depuis tes soldes d’aujourd’hui, salaires de chaque mois traversé compris, '+
-       'carte différée incluse (hors simulation des cases décochées ci-dessous)</div></div>'+
+    var _ms2=new Date(y,m,1);_ms2.setHours(0,0,0,0);
+    var _prevLabel=monthLabel(m===0?y-1:y,m===0?11:m-1);
+    var _openBal=_ms2>today0()
+      ? simulate(Math.round((addDays(_ms2,-1)-today0())/86400000),sc,null).end
+      : state.accounts.reduce(function(s,a){return s+(a.balance||0);},0);
+    h+='<div class="flow-row total" style="font-weight:800"><div>Vraiment libre fin '+monthLabel(y,m)+
+       '<div class="when">'+(_ms2>today0()
+         ? 'vraiment libre reporté de '+_prevLabel+' ('+fmt(_openBal)+') + salaire de '+
+           monthLabel(y,m)+' − sorties de '+monthLabel(y,m)+
+           ', prélèvement carte de '+monthLabel(y,m)+' inclus ; celui de '+_prevLabel+
+           ' a été déduit en '+_prevLabel+', pas redéduit ici'
+         : 'soldes saisis aujourd’hui ('+fmt(_openBal)+', point de départ) + revenus du mois '+
+           '− sorties du mois, prélèvement carte du mois inclus')+
+       ' (hors simulation des cases décochées ci-dessous)</div></div>'+
        '<div class="amt num'+(_endBal<0?' out':' in')+'">'+fmt(_endBal)+'</div></div>';
   }
   h+='<p class="free-note" style="margin-top:8px">Le résultat du mois compare seulement les revenus et sorties de '+
-     monthLabel(y,m)+', hors soldes de départ et hors prélèvement de carte différée ; le solde de fin de mois, lui, '+
-     'part de tes soldes d’aujourd’hui et compte chaque salaire des mois traversés. Les anniversaires viennent des '+
+     monthLabel(y,m)+', hors montant reporté et hors prélèvement de carte différée ; le vraiment libre de fin de mois, lui, '+
+     'repart du vraiment libre reporté du mois précédent, ajoute le salaire du mois et retire ses sorties, '+
+     'carte du mois incluse. Ton solde saisi ne sert qu’au point de départ, aujourd’hui. Les anniversaires viennent des '+
      'informations Famille et des fêtes saisies plus bas dans Charges ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
   h+='</section>';
   if(charges.length){
