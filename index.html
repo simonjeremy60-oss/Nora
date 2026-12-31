@@ -546,6 +546,14 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 .eco .legend b{color:var(--ink)}
 .eco .deferred{margin-top:14px;padding-top:14px;border-top:1px dashed var(--border)}
 .eco .deferred h4{margin:0 0 4px;font-size:16px}
+.eco .debit-box{background:var(--surface-alt);border-radius:14px;padding:14px;margin-top:12px}
+.eco .debit-box.off{opacity:.62}
+.eco .debit-box h5{margin:0 0 3px;font-size:16px;display:flex;align-items:center;gap:9px}
+.eco .debit-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:800;flex:none}
+.eco .debit-box .free-note{font-size:14px}
+.eco .debit-box label.field{margin:10px 0 0}
+.eco .deferred .checkline{margin-top:8px;cursor:pointer}
+.eco .deferred .checkline input{width:24px;height:24px;flex:none}
 .eco .breakdown{margin-top:12px;background:var(--surface-alt);border-radius:14px;padding:6px 14px}
 .eco .breakdown .flow-row.total{font-weight:800}
 .eco .modal-back{position:fixed;inset:0;background:rgba(22,26,32,.5);z-index:80;display:flex;align-items:flex-end;justify-content:center}
@@ -1975,11 +1983,11 @@ var TOURS = {
   ],
   budget: [
     ["Bienvenue dans ton Budget", "C'est l'ancien Éconora, intégré à Nora. Aucune connexion à ta banque, aucune IA, rien n'est envoyé : tes chiffres restent sur cet appareil. Au premier lancement, les montants sont des exemples fictifs étiquetés, pour découvrir tranquillement."],
-    ["Étape 1 : tes soldes, deux valeurs par compte", "Dans l'onglet Soldes, recopie pour chaque compte le solde affiché par ta banque, et le montant déjà dépensé sur ta carte à débit différé. C'est tout ce que Nora te demandera à chaque visite."],
+    ["Étape 1 : tes soldes, au même endroit que la carte", "Dans l'onglet Soldes, recopie pour chaque compte le solde affiché par ta banque. Juste en dessous, pour ta carte à débit différé, recopie les deux prélèvements que ta banque te montre déjà : le prochain, et celui d'après si tu le connais déjà (sinon, décoche-le). C'est tout ce que Nora te demandera à chaque visite."],
     ["Étape 2 : le « vraiment libre »", "L'aperçu du Budget affiche ce qu'il te reste vraiment : tes soldes, moins les charges à venir avant le prochain revenu, moins la carte différée déjà dépensée. Ton salaire à venir n'est pas compté : il n'est pas encore arrivé."],
-    ["La carte à débit différé, sans double comptage", "Tes achats du mois sont déduits tout de suite du « vraiment libre », car l'argent est déjà dépensé. Dans le solde projeté à une date, la chute n'arrive qu'au jour du prélèvement, début du mois suivant. Après le prélèvement, le compteur repart à zéro."],
+    ["La carte à débit différé : deux prélèvements", "Exemple le 31 décembre, prélèvement le 4 : tu connais déjà le prélèvement du 4 janvier, et peut-être déjà quelques opérations du 4 février. Les deux montants connus sont déduits tout de suite du « vraiment libre », car l'argent est déjà dépensé ; dans le solde projeté à une date, la chute n'arrive qu'aux jours de prélèvement. Après le 4 janvier, le montant de février devient le prochain prélèvement, et tu pourras cocher celui de mars quand ta banque le montrera."],
     ["Solde projeté à une date", "Dans l'Aperçu et dans Charges, choisis un jour du mois affiché, par exemple le 15 janvier : Nora te montre le solde après les prélèvements et revenus jusqu'à ce jour-là, compte par compte. Plus de graphique ni de boutons prudent/moyen/haut."],
-    ["Charges : lecture ou saisie", "Chaque bloc de Charges dit s'il est en lecture ou en saisie : projection et mensualités en lecture, dépenses ponctuelles, revenus, charges datées, enveloppes et carte en saisie. Les anniversaires viennent des informations Famille ; Noël se saisit dans le bloc Anniversaires et fêtes, tout en bas de Charges."],
+    ["Charges : lecture ou saisie", "Chaque bloc de Charges dit s'il est en lecture ou en saisie : projection et mensualités en lecture, dépenses ponctuelles, revenus, charges datées et enveloppes en saisie ; la carte y est en lecture et réglages, ses montants se saisissent dans Soldes. Les anniversaires viennent des informations Famille ; Noël se saisit dans le bloc Anniversaires et fêtes, tout en bas de Charges."],
     ["Voir un mois en particulier", "Les flèches et le menu déroulant des mois affichent le mois que tu veux, avec sa projection complète. Tu peux cocher ou décocher une charge dans la projection du mois pour simuler, sans toucher au mois en cours."],
     ["Sauvegarder tout l'utilisateur", "L'export n'est plus dans le Budget : sur l'accueil, touche ton nom, puis « Exporter tout mon utilisateur ». Sur l'autre appareil, « J'ai déjà un compte » à la première ouverture, ou « Récupérer un utilisateur existant » dans ta page utilisateur."]
   ]
@@ -4969,8 +4977,8 @@ function exampleData(){
   var inMonths=function(n){ var d=today0(); d.setMonth(d.getMonth()+n); return isoDate(d); };
   var a1=uid(), a2=uid(), a3=uid();
   var t0=today0();
-  var nextDebit=new Date(t0.getFullYear(),t0.getMonth()+1,1);
-  var lastDebit=new Date(t0.getFullYear(),t0.getMonth(),1);
+  var nextDebit=new Date(t0.getFullYear(),t0.getMonth()+1,4);
+  var lastDebit=new Date(t0.getFullYear(),t0.getMonth(),4);
   return {
     version:1, example:true, scenario:"prudent",
     accounts:[
@@ -5005,8 +5013,9 @@ function exampleData(){
       {id:uid(),name:"Changer de voiture (exemple)",accountId:a1,cost:12000,saved:2000,targetDate:inMonths(24)}
     ],
     cards:[
-      {id:uid(),name:"Carte à débit différé (exemple)",accountId:a1,current:420,estimate:650,
-       debitDay:1,nextDebitDate:isoDate(nextDebit),lastDebitAmount:580,lastDebitDate:isoDate(lastDebit),
+      {id:uid(),name:"Carte à débit différé (exemple)",accountId:a1,current:420,
+       secondEnabled:true,secondAmount:85,
+       debitDay:4,nextDebitDate:isoDate(nextDebit),lastDebitAmount:580,lastDebitDate:isoDate(lastDebit),
        updatedAt:now-day}
     ],
     oneOffs:[
@@ -5075,7 +5084,9 @@ function normalize(){
   state.cards.forEach(function(c){
     if(!c.name) c.name="Carte à débit différé";
     c.current=Math.abs(+c.current||0);
-    c.estimate=Math.abs(+c.estimate||0);
+    c.secondAmount=Math.abs(+c.secondAmount||0);
+    c.secondEnabled=c.secondEnabled===undefined ? c.secondAmount>0 : !!c.secondEnabled;
+    delete c.estimate;
     c.debitDay=Math.min(31,Math.max(1,parseInt(c.debitDay,10)||1));
     if(!parseISO(c.nextDebitDate)) c.nextDebitDate=isoDate(computeNextDebitDate(c.debitDay));
   });
@@ -5197,27 +5208,43 @@ function addMonthsClamped(date,n,day){
 }
 function computeNextDebitDate(debitDay){
   var t=today0();
-  return addMonthsClamped(new Date(t.getFullYear(),t.getMonth(),1),1,debitDay||1);
+  var candidate=addMonthsClamped(new Date(t.getFullYear(),t.getMonth(),1),0,debitDay||1);
+  return candidate>t ? candidate : addMonthsClamped(candidate,1,debitDay||1);
 }
 function cardDebitDate(card){ return parseISO(card.nextDebitDate)||computeNextDebitDate(card.debitDay); }
-function cardProjected(card){ return Math.max(card.current||0, card.estimate||0); }
+function cardSecondDate(card){
+  var first=cardDebitDate(card);
+  return addMonthsClamped(first,1,card.debitDay||first.getDate());
+}
+function cardSecondAmount(card){ return card.secondEnabled?Math.abs(+card.secondAmount||0):0; }
+function cardKnownTotal(card){ return (card.current||0)+cardSecondAmount(card); }
+/* Pour les mois pas encore connus, la projection estime le prélèvement
+   d'après le plus gros montant déjà connu. Cette estimation n'est jamais
+   déduite du « vraiment libre » : cet argent n'est pas encore dépensé. */
+function cardRecurringEstimate(card){
+  return Math.max(card.current||0, cardSecondAmount(card));
+}
 function activeCards(accountId){
   return (state.cards||[]).filter(function(c){
     return accountById(c.accountId) && (!accountId || c.accountId===accountId);
   });
 }
-/* Après la date de prélèvement : on garde l'historique du dernier
-   prélèvement et le montant en cours repart à zéro pour le nouveau mois. */
+/* Après un prélèvement : le montant suivant déjà connu (ex. février)
+   devient le prochain prélèvement, et le nouveau suivant repart décoché,
+   en attente que la banque le montre. Si Nora n'a pas été ouverte depuis
+   plus d'un mois, on avance mois par mois pour garder le bon historique. */
 function processCardRollovers(){
   var changed=false, t=today0();
   (state.cards||[]).forEach(function(c){
-    var d=cardDebitDate(c);
-    if(d<t){
+    var d=cardDebitDate(c), guard=0, moved=false;
+    while(d<t && guard++<24){
       if((c.current||0)>0){ c.lastDebitAmount=c.current; c.lastDebitDate=isoDate(d); }
-      c.current=0;
-      while(d<t) d=addMonthsClamped(d,1,c.debitDay||d.getDate());
-      c.nextDebitDate=isoDate(d); changed=true;
+      c.current=cardSecondAmount(c);
+      c.secondAmount=0; c.secondEnabled=false;
+      d=addMonthsClamped(d,1,c.debitDay||d.getDate());
+      moved=true;
     }
+    if(moved){ c.nextDebitDate=isoDate(d); changed=true; }
   });
   return changed;
 }
@@ -5438,19 +5465,26 @@ function datedFlows(horizonDays, scenario, accountId){
     });
   });
   activeCards(accountId).forEach(function(card){
-    var first=cardDebitDate(card), endDate=addDays(today0(),horizonDays);
-    var projected=cardProjected(card);
-    if(projected>0 && first>today0() && first<=endDate){
-      flows.push({date:first,
-        label:"Prélèvement carte différée"+((card.estimate||0)>(card.current||0)?" (estimé)":""),
-        amount:-projected,accountId:card.accountId,kind:"card"});
+    var first=cardDebitDate(card), second=cardSecondDate(card);
+    var endDate=addDays(today0(),horizonDays);
+    if((card.current||0)>0 && first>today0() && first<=endDate){
+      flows.push({date:first,label:"Carte différée — prélèvement déjà connu",
+        amount:-card.current,accountId:card.accountId,kind:"card"});
     }
-    /* Mois suivants : seule l'estimation (si renseignée) est reconduite. */
-    if((card.estimate||0)>0){
-      var d=addMonthsClamped(first,1,card.debitDay||first.getDate());
+    if(cardSecondAmount(card)>0 && second>today0() && second<=endDate){
+      flows.push({date:second,label:"Carte différée — prélèvement suivant déjà connu",
+        amount:-cardSecondAmount(card),accountId:card.accountId,kind:"card"});
+    }
+    /* Mois pas encore connus : estimation d'après les montants connus.
+       Si le prélèvement suivant est décoché (pas encore d'info), c'est lui
+       qui est estimé ; s'il est coché, l'estimation commence le mois d'après. */
+    var recurring=cardRecurringEstimate(card);
+    if(recurring>0){
+      var d=card.secondEnabled ? addMonthsClamped(second,1,card.debitDay||second.getDate()) : second;
       while(d<=endDate){
-        if(d>today0()) flows.push({date:d,label:"Prélèvement carte différée (estimé)",
-          amount:-card.estimate,accountId:card.accountId,kind:"card"});
+        if(d>today0()) flows.push({date:d,
+          label:"Carte différée (estimation d'après tes montants connus)",
+          amount:-recurring,accountId:card.accountId,kind:"card"});
         d=addMonthsClamped(d,1,card.debitDay||d.getDate());
       }
     }
@@ -5526,16 +5560,25 @@ function vraimentLibre(scenario){
     return f.kind==="income" && isoDate(f.date)===isoDate(nextIncome.date);
   }).reduce(function(s,f){return s+f.amount;},0) : 0;
   var cards=activeCards(null);
-  var cardCurrent=cards.reduce(function(s,c){return s+(c.current||0);},0);
-  var cardExtra=cards.reduce(function(s,c){return s+Math.max(0,(c.estimate||0)-(c.current||0));},0);
-  var cardDates=cards.filter(function(c){return cardProjected(c)>0;})
+  /* Les deux prélèvements connus sont déjà dépensés : déduits dès
+     maintenant, même si le second tombe après le prochain salaire. */
+  var cardFirst=cards.reduce(function(s,c){return s+(c.current||0);},0);
+  var cardSecond=cards.reduce(function(s,c){return s+cardSecondAmount(c);},0);
+  var cardKnown=cardFirst+cardSecond;
+  var firstDates=cards.filter(function(c){return (c.current||0)>0;})
     .map(function(c){return cardDebitDate(c);}).sort(function(a,b){return a-b;});
-  return {amount:total-out-oneOffOut-adjustedOut-cardCurrent,total:total,outBefore:out,oneOffOut:oneOffOut,adjustedOut:adjustedOut,
+  var secondDates=cards.filter(function(c){return cardSecondAmount(c)>0;})
+    .map(function(c){return cardSecondDate(c);}).sort(function(a,b){return a-b;});
+  var unknownCards=cards.filter(function(c){return !c.secondEnabled && (c.current||0)>0;});
+  var unknownDates=unknownCards.map(function(c){return cardSecondDate(c);})
+    .sort(function(a,b){return a-b;});
+  return {amount:total-out-oneOffOut-adjustedOut-cardKnown,total:total,outBefore:out,oneOffOut:oneOffOut,adjustedOut:adjustedOut,
           nextIncome:nextIncome,incomeAt:incomeAt,
-          cardCurrent:cardCurrent,cardExtra:cardExtra,
-          cardProjected:cardCurrent+cardExtra,
-          nextCardDebit:cardDates.length?cardDates[0]:null,
-          beforeIncome:total-out-oneOffOut-adjustedOut-cardCurrent};
+          cardFirst:cardFirst,cardSecond:cardSecond,cardKnown:cardKnown,
+          nextCardDebit:firstDates.length?firstDates[0]:null,
+          secondCardDebit:secondDates.length?secondDates[0]:null,
+          unknownCardDebit:unknownDates.length?unknownDates[0]:null,
+          beforeIncome:total-out-oneOffOut-adjustedOut-cardKnown};
 }
 function accountAlerts(scenario){
   var alerts=[];
@@ -5639,7 +5682,7 @@ function viewAccueil(){
     h+='<p class="free-note">Soldes saisis ('+fmt(libre.total)+') moins les sorties prévues sur 30 jours ('+
        fmt(libre.outBefore)+'). Aucun revenu récurrent n\'est encore renseigné.</p>';
   }
-  if(libre.cardCurrent>0||libre.oneOffOut>0||libre.adjustedOut>0){
+  if(libre.cardKnown>0||libre.oneOffOut>0||libre.adjustedOut>0){
     h+='<div class="breakdown" aria-label="Détail du montant vraiment libre">'+
       '<div class="flow-row"><div>Soldes saisis</div><div class="amt num">'+fmt(libre.total)+'</div></div>'+
       '<div class="flow-row"><div>Sorties prévues '+(libre.nextIncome?"avant le prochain revenu":"sur 30 jours")+
@@ -5649,19 +5692,25 @@ function viewAccueil(){
       (libre.adjustedOut>0?'<div class="flow-row"><div>Mensualités ajustées : pas encore débitées '+
         '<span class="tag adj">ajustement du jour</span></div>'+
         '<div class="amt num out">−'+fmt(libre.adjustedOut)+'</div></div>':'')+
-      (libre.cardCurrent>0?'<div class="flow-row"><div>Carte différée déjà dépensée'+
-        (libre.nextCardDebit?'<div class="when">prélevée le '+fmtDate(libre.nextCardDebit)+'</div>':"")+
-        '</div><div class="amt num out">−'+fmt(libre.cardCurrent)+'</div></div>':'')+
+      (libre.cardFirst>0?'<div class="flow-row"><div>Carte différée — prélèvement du '+
+        (libre.nextCardDebit?fmtDateLong(libre.nextCardDebit):"prochain prélèvement")+
+        '<div class="when">déjà dépensé, pas encore prélevé</div></div>'+
+        '<div class="amt num out">−'+fmt(libre.cardFirst)+'</div></div>':'')+
+      (libre.cardSecond>0?'<div class="flow-row"><div>Carte différée — prélèvement suivant du '+
+        (libre.secondCardDebit?fmtDateLong(libre.secondCardDebit):"mois suivant")+
+        '<div class="when">déjà dépensé, pas encore prélevé</div></div>'+
+        '<div class="amt num out">−'+fmt(libre.cardSecond)+'</div></div>':'')+
       '<div class="flow-row total"><div>Vraiment libre</div><div class="amt num">'+fmt(libre.amount)+'</div></div></div>'+
-      (libre.cardCurrent>0?'<p class="free-note" style="margin-top:10px">La carte est déduite <strong>dès maintenant</strong> car '+
-      'l\'argent est déjà dépensé, même si le prélèvement arrive début du mois prochain et que ton salaire '+
-      'tombe avant. Dans le <strong>solde projeté à une date</strong>, la chute n\'arrive qu\'au jour du prélèvement : '+
-      'elle n\'est donc pas comptée deux fois.</p>':'');
+      (libre.cardKnown>0?'<p class="free-note" style="margin-top:10px">Les prélèvements connus de la carte sont déduits '+
+      '<strong>dès maintenant</strong> car l\'argent est déjà dépensé, même si les prélèvements arrivent plus tard '+
+      'et que ton salaire tombe avant. Dans le <strong>solde projeté à une date</strong>, la chute n\'arrive qu\'aux '+
+      'jours de prélèvement : rien n\'est compté deux fois. Les montants se mettent à jour dans <strong>Soldes</strong>, '+
+      'au même endroit que ton solde.</p>':'');
   }
-  if(libre.cardExtra>0){
-    h+='<p class="free-note" style="margin-top:8px">Estimation du mois complet : prélèvement carte prévu à '+
-      '<strong class="num">'+fmt(libre.cardProjected)+'</strong>, dont <strong class="num">'+fmt(libre.cardExtra)+
-      '</strong> pas encore dépensés — non déduits ci-dessus, mais comptés dans le solde projeté à une date.</p>';
+  if(libre.unknownCardDebit){
+    h+='<p class="free-note" style="margin-top:8px">Prélèvement carte du <strong>'+fmtDateLong(libre.unknownCardDebit)+
+      '</strong> : pas encore connu (décoché dans Soldes), donc rien n\'est déduit pour lui ci-dessus. '+
+      'Dans le solde projeté à une date, Nora l\'estime d\'après ton prélèvement déjà connu, en attendant que ta banque te le montre.</p>';
   }
   h+='</section>';
 
@@ -5689,8 +5738,13 @@ function viewAccueil(){
        '<div class="name">'+esc(a.name)+'</div>'+
        '<div class="meta">'+esc([a.bank,a.type].filter(Boolean).join(" · "))+'</div>'+
        '<div class="meta">'+ageLabel(a.updatedAt)+' · seuil '+fmt(a.threshold||0)+'</div>'+
-       (card?'<div class="meta">Carte différée en cours : <strong class="num">'+fmt(card.current)+
-         '</strong> → prélèvement le '+fmtDate(cardDebitDate(card))+'</div>':"")+'</div>'+
+       (card?'<div class="meta">Carte différée : <strong class="num">'+fmt(card.current)+
+         '</strong> le '+fmtDate(cardDebitDate(card))+
+         (card.secondEnabled
+           ? '<br>puis <strong class="num">'+fmt(cardSecondAmount(card))+'</strong> le '+
+             fmtDate(cardSecondDate(card))+' (déjà connu)'
+           : '<br>prélèvement du '+fmtDate(cardSecondDate(card))+' : pas encore connu')+
+         '</div>':"")+'</div>'+
        '<div class="bal num'+(a.balance<0?" neg":"")+'">'+fmt(a.balance)+'</div></section>';
   });
   h+='</div><div style="height:14px"></div>'+
@@ -5724,8 +5778,9 @@ function emptyState(){
 /* ---------- Écran Soldes ---------- */
 function viewSoldes(){
   if(!state.accounts.length) return emptyState();
-  var h='<h2 class="screen">Soldes</h2><p class="sub">Recopie le solde affiché par ta banque pour chaque compte, '+
-    'et le montant déjà dépensé sur ta carte à débit différé. La date de saisie est enregistrée automatiquement.</p><div class="grid cols2">';
+  var h='<h2 class="screen">Soldes</h2><p class="sub">Recopie le solde affiché par ta banque pour chaque compte. '+
+    'Juste en dessous, au même endroit, recopie les prélèvements de ta carte à débit différé que ta banque te montre déjà : '+
+    'le prochain, et celui d\'après si tu le connais déjà. La date de saisie est enregistrée automatiquement.</p><div class="grid cols2">';
   state.accounts.forEach(function(a){
     var card=activeCards(a.id)[0];
     h+='<section class="card tint-'+(a.tint||"mint")+'">'+
@@ -5735,32 +5790,48 @@ function viewSoldes(){
        '<p class="free-note" style="margin-top:8px">Seuil de sécurité : '+fmt(a.threshold||0)+'</p>';
     if(card){
       var lastD=parseISO(card.lastDebitDate);
-      h+='<div class="deferred"><h4>Carte à débit différé</h4>'+
-        ((card.current||0)>0
-          ? '<p class="free-note">Déjà dépensé, pas encore prélevé : déduit du « vraiment libre » dès maintenant, '+
-            'et le solde projeté chutera le '+fmtDate(cardDebitDate(card))+'.</p>'
-          : '<p class="free-note"><strong>Nouveau mois ?</strong> Saisis le montant déjà dépensé sur ta carte '+
-            '(visible dans ton appli bancaire) pour repartir à jour.</p>')+
-        '<div style="height:10px"></div>'+
-        '<label class="field"><span>Déjà dépensé ce mois-ci (€)</span>'+
+      var firstD=cardDebitDate(card), secondD=cardSecondDate(card);
+      h+='<div class="deferred"><h4>Carte à débit différé — les deux prochains prélèvements</h4>'+
+        '<p class="free-note">Ta banque te montre déjà ces montants : recopie-les ici, au même endroit que ton solde. '+
+        'Ils grossissent au fil de tes dépenses, mets-les à jour à chaque visite. Les deux sont déjà dépensés : '+
+        'Nora les déduit dès maintenant du « vraiment libre », et le solde projeté chutera aux jours de prélèvement.</p>'+
+        '<div class="debit-box"><h5><span class="debit-num" aria-hidden="true">1</span>Prélèvement du '+fmtDateLong(firstD)+'</h5>'+
+        '<p class="free-note">Le prochain prélèvement, déjà dépensé et pas encore prélevé.</p>'+
+        '<label class="field"><span>Montant du prélèvement du '+fmtDate(firstD)+' (€)</span>'+
         '<input type="text" inputmode="decimal" autocomplete="off" data-card-current="'+card.id+'" value="'+
-          String(card.current||0).replace(".",",")+'" aria-label="Montant déjà dépensé sur la carte différée de '+esc(a.name)+'"></label>'+
-        '<div class="row2"><label class="field"><span>Jour de prélèvement (mois suivant)</span>'+
-        '<input type="number" inputmode="numeric" min="1" max="31" data-card-day="'+card.id+'" value="'+card.debitDay+'"></label>'+
-        '<label class="field"><span>Estimation du mois complet (€, optionnel)</span>'+
-        '<input type="text" inputmode="decimal" autocomplete="off" data-card-estimate="'+card.id+'" value="'+
-          (card.estimate?String(card.estimate).replace(".",","):"")+'" placeholder="Ex. 650" aria-label="Estimation du mois complet de la carte différée"></label></div>'+
-        '<p class="free-note">Prochain prélèvement : <strong>'+fmtDateLong(cardDebitDate(card))+'</strong> · '+
-        'montant prévu <strong class="num">'+fmt(cardProjected(card))+'</strong>'+
-        ((card.estimate||0)>(card.current||0)
-          ? ' (estimation, dont '+fmt(card.estimate-card.current)+' pas encore dépensés)' : '')+
+          String(card.current||0).replace(".",",")+'" aria-label="Montant du prélèvement carte du '+fmtDateLong(firstD)+'"></label></div>'+
+        '<label class="checkline"><input type="checkbox" data-card-second-enabled="'+card.id+'"'+
+          (card.secondEnabled?" checked":"")+'> Je connais déjà le prélèvement suivant</label>'+
+        '<div class="debit-box'+(card.secondEnabled?"":" off")+'" data-card-second-box="'+card.id+'">'+
+        '<h5><span class="debit-num" aria-hidden="true">2</span>Prélèvement du '+fmtDateLong(secondD)+'</h5>'+
+        '<p class="free-note">Les opérations déjà passées qui seront prélevées ce jour-là. '+
+        'Pas encore d\'info de ta banque pour cette date ? Laisse la case décochée : rien ne sera déduit pour ce prélèvement, '+
+        'et tu cocheras quand ta banque commencera à le montrer.</p>'+
+        '<label class="field"><span>Montant déjà connu du prélèvement du '+fmtDate(secondD)+' (€)</span>'+
+        '<input type="text" inputmode="decimal" autocomplete="off" data-card-second="'+card.id+'" value="'+
+          (card.secondAmount?String(card.secondAmount).replace(".",","):"")+'" placeholder="Ex. 85"'+
+          (card.secondEnabled?"":" disabled")+
+          ' aria-label="Montant déjà connu du prélèvement carte du '+fmtDateLong(secondD)+'"></label></div>'+
+        '<p class="free-note" style="margin-top:12px">Total déjà dépensé sur la carte : '+
+        '<strong class="num" data-card-total="'+card.id+'" data-first-label="'+fmtDate(firstD)+
+        '" data-second-label="'+fmtDate(secondD)+'">'+fmt(cardKnownTotal(card))+'</strong> '+
+        '<span data-card-total-detail="'+card.id+'">'+
+        (card.secondEnabled
+          ? '('+fmt(card.current||0)+' le '+fmtDate(firstD)+' + '+fmt(cardSecondAmount(card))+' le '+fmtDate(secondD)+')'
+          : '(prélèvement du '+fmtDate(secondD)+' pas encore connu)')+'</span>'+
         (card.lastDebitAmount&&lastD
-          ? '<br>Dernier prélèvement : <span class="num">'+fmt(card.lastDebitAmount)+'</span> le '+fmtDateLong(lastD) : '')+
-        '</p></div>';
+          ? '<br>Dernier prélèvement passé : <span class="num">'+fmt(card.lastDebitAmount)+'</span> le '+fmtDateLong(lastD) : '')+
+        '</p>'+
+        '<div style="height:10px"></div>'+
+        '<label class="field" style="margin:0"><span>Jour de prélèvement chaque mois</span>'+
+        '<input type="number" inputmode="numeric" min="1" max="31" data-card-day="'+card.id+'" value="'+card.debitDay+'"></label>'+
+        '<p class="free-note" style="margin-top:6px">Si tu changes ce jour, les dates des deux prélèvements ci-dessus '+
+        'se recalculeront à l\'enregistrement.</p></div>';
     }else{
       h+='<div class="deferred"><h4>Carte à débit différé</h4>'+
-        '<p class="free-note">Tes achats du mois sont prélevés en une fois début du mois suivant ? '+
-        'Ajoute ta carte pour que le « vraiment libre » tienne compte de ce que tu as déjà dépensé.</p>'+
+        '<p class="free-note">Tes achats sont prélevés en une fois le mois suivant ? '+
+        'Ajoute ta carte : tu saisiras ici, au même endroit que ton solde, le prochain prélèvement '+
+        'et celui d\'après quand ta banque te le montrera.</p>'+
         '<div style="height:10px"></div>'+
         '<button class="btn block" type="button" data-add-card="'+a.id+'">+ Ajouter une carte à débit différé</button></div>';
     }
@@ -5768,8 +5839,8 @@ function viewSoldes(){
   });
   h+='</div><div style="height:16px"></div>'+
      '<button class="btn primary block" id="save-balances" type="button">Enregistrer les soldes et la carte différée</button>'+
-     '<p class="sub" style="margin-top:12px">Astuce : saisis tes soldes à chaque passage dans ton Budget, '+
-     'la projection reste ainsi au plus près de la réalité.</p>';
+     '<p class="sub" style="margin-top:12px">Astuce : à chaque passage, mets à jour ton solde et les deux prélèvements '+
+     'de la carte, la projection reste ainsi au plus près de la réalité.</p>';
   return h;
 }
 
@@ -5952,27 +6023,33 @@ function viewCharges(){
   h+='</div><div style="height:12px"></div><button class="btn block" data-add="envelope" type="button">+ Ajouter une enveloppe (courses, essence…)</button></section>';
 
   h+='<section class="budget-section tint-rose"><h3 class="section"><span class="dot" style="background:var(--rose)"></span>Carte à débit différée'+
-     '<span class="section-kind">Saisie</span></h3>'+
-     '<p class="section-help">À saisir dans Soldes chaque mois : ce que tu as déjà dépensé mais pas encore prélevé. Ici, tu règles la carte elle-même.</p>';
+     '<span class="section-kind">Lecture · réglages</span></h3>'+
+     '<p class="section-help">Les montants ne se saisissent pas ici : ils se recopient dans <strong>Soldes</strong>, au même endroit '+
+     'que ton solde — le prochain prélèvement, et celui d\'après si ta banque te le montre déjà. Ici, tu règles seulement '+
+     'la carte elle-même (compte prélevé, jour de prélèvement).</p>';
   var cards=activeCards(null);
   if(cards.length){
     h+='<div class="grid cols2">';
     cards.forEach(function(c){
       var lastD=parseISO(c.lastDebitDate);
       h+=itemCard(c.name,
-        "Déjà dépensé ce mois-ci : "+fmt(c.current)+" · "+esc(accountName(c.accountId))+
-        "<br>Prélèvement le "+fmtDateLong(cardDebitDate(c))+" (jour "+c.debitDay+" du mois suivant)"+
-        (c.estimate?"<br>Estimation du mois complet : "+fmt(c.estimate):"")+
-        (c.lastDebitAmount&&lastD?"<br>Dernier prélèvement : "+fmt(c.lastDebitAmount)+" le "+fmtDateLong(lastD):""),
-        "−"+fmt(cardProjected(c)),"card",c.id);
+        "1 · Prélèvement du "+fmtDateLong(cardDebitDate(c))+" : "+fmt(c.current||0)+" · "+esc(accountName(c.accountId))+
+        (c.secondEnabled
+          ? "<br>2 · Prélèvement suivant du "+fmtDateLong(cardSecondDate(c))+" : "+fmt(cardSecondAmount(c))+" déjà connus"
+          : "<br>2 · Prélèvement suivant du "+fmtDateLong(cardSecondDate(c))+
+            " : pas encore connu (décoché dans Soldes), estimé dans la projection d'après le prélèvement connu")+
+        "<br>Total déjà dépensé sur la carte : "+fmt(cardKnownTotal(c))+
+        (c.lastDebitAmount&&lastD?"<br>Dernier prélèvement passé : "+fmt(c.lastDebitAmount)+" le "+fmtDateLong(lastD):""),
+        "−"+fmt(cardKnownTotal(c)),"card",c.id);
     });
-    h+='</div><p class="sub" style="margin-top:10px">Le montant en cours est déduit dès maintenant du '+
-       '« vraiment libre », et le solde projeté chute au jour du prélèvement. '+
+    h+='</div><p class="sub" style="margin-top:10px">Les deux prélèvements connus sont déduits dès maintenant du '+
+       '« vraiment libre », et le solde projeté chute aux jours de prélèvement. '+
        'Si tes enveloppes courses/essence sont payées par cette carte, baisse-les d\'autant : '+
        'sinon ces dépenses seraient comptées deux fois (enveloppe + prélèvement carte).</p>';
   }else{
-    h+='<section class="card empty"><p>Aucune carte à débit différé. Si tes achats du mois sont prélevés '+
-       'en une fois début du mois suivant, ajoute-la pour ne plus avoir un train de retard sur ton solde.</p></section>';
+    h+='<section class="card empty"><p>Aucune carte à débit différé. Si tes achats sont prélevés '+
+       'en une fois le mois suivant, ajoute-la pour ne plus avoir un train de retard sur ton solde : '+
+       'après l\'ajout, Nora t\'emmènera dans Soldes saisir les deux prélèvements.</p></section>';
   }
   if(state.accounts.some(function(a){return !activeCards(a.id).length;})){
     h+='<div style="height:12px"></div><button class="btn block" data-add="card" type="button">+ Ajouter une carte à débit différé</button>';
@@ -6207,16 +6284,18 @@ var FORMS={
   card:{title:"Carte à débit différé",collection:"cards",
     fields:function(o){ return field("Nom",textIn("name",o.name||"Carte à débit différé","Ex. Carte à débit différé"))+
       field("Compte prélevé",'<select name="accountId">'+cardAccountOptions(o.accountId)+'</select>')+
-      '<div class="row2">'+field("Déjà dépensé ce mois-ci (€)",moneyIn("current",o.current||0))+
-      field("Estimation du mois complet (€, optionnel)",moneyIn("estimate",o.estimate||""))+'</div>'+
-      '<div class="row2">'+field("Jour de prélèvement (mois suivant)",dayIn("debitDay",o.debitDay||1))+
+      '<div class="row2">'+field("Jour de prélèvement chaque mois",dayIn("debitDay",o.debitDay||4))+
       field("Date du prochain prélèvement",'<input type="date" name="nextDebitDate" value="'+
         esc(o.nextDebitDate||isoDate(computeNextDebitDate(o.debitDay||1)))+'">')+'</div>'+
-      '<p class="free-note">Le montant déjà dépensé est déduit dès maintenant du « vraiment libre » ; '+
-      'le solde projeté ne chutera qu\'au jour du prélèvement. Après cette date, le montant en cours '+
-      'repartira à zéro pour le nouveau mois et le dernier prélèvement restera affiché.</p>'; },
+      '<p class="free-note">Les montants ne se saisissent pas ici : ils se recopient dans <strong>Soldes</strong>, '+
+      'au même endroit que ton solde, où tu verras les deux prochains prélèvements — le prochain, et celui d\'après '+
+      'à cocher quand ta banque commencera à le montrer. Ici, tu règles seulement le compte et le jour de prélèvement. '+
+      'Après chaque prélèvement, le montant suivant déjà connu devient le prochain, et le nouveau suivant repart décoché.</p>'; },
     apply:function(o,d){ o.name=d.name.trim()||"Carte à débit différé"; o.accountId=d.accountId;
-      o.current=Math.abs(parseAmt(d.current)); o.estimate=Math.abs(parseAmt(d.estimate));
+      if(o.current==null) o.current=0;
+      if(o.secondAmount==null) o.secondAmount=0;
+      if(o.secondEnabled==null) o.secondEnabled=false;
+      delete o.estimate;
       o.debitDay=Math.min(31,Math.max(1,parseInt(d.debitDay,10)||1));
       var nd=parseISO(d.nextDebitDate);
       if(nd && nd<today0()){ toast("Choisis une date de prélèvement à venir."); return false; }
@@ -6259,6 +6338,7 @@ function openForm(kind, existing, preset){
   formModal((existing?"Modifier — ":"Ajouter — ")+def.title, def.fields(obj), function(data){
     if(def.apply(obj,data)===false) return false;
     if(!existing) state[def.collection].push(obj);
+    if(kind==="card" && !existing) currentTab="soldes";
     if(state.example && kind!=="account"){ /* on garde l'étiquette exemple tant que non effacé */ }
     toast(existing?"Modification enregistrée.":"Ajouté au Budget.");
   });
@@ -6296,6 +6376,41 @@ function bind(){
   var ee=$("#empty-example"); if(ee) ee.addEventListener("click",function(){
     state=exampleData(); save(); renderEco(); toast("Exemple fictif rechargé."); });
 
+  function refreshCardTotal(id){
+    var cur=budgetRoot().querySelector('[data-card-current="'+id+'"]');
+    var sec=budgetRoot().querySelector('[data-card-second="'+id+'"]');
+    var box=budgetRoot().querySelector('[data-card-second-enabled="'+id+'"]');
+    var tot=budgetRoot().querySelector('[data-card-total="'+id+'"]');
+    if(!cur||!tot) return;
+    var firstAmt=Math.abs(parseAmt(cur.value));
+    var secondAmt=box&&box.checked&&sec?Math.abs(parseAmt(sec.value)):0;
+    tot.textContent=fmt(firstAmt+secondAmt);
+    var detail=budgetRoot().querySelector('[data-card-total-detail="'+id+'"]');
+    if(detail){
+      detail.textContent=box&&box.checked
+        ? "("+fmt(firstAmt)+" le "+tot.getAttribute("data-first-label")+" + "+
+          fmt(secondAmt)+" le "+tot.getAttribute("data-second-label")+")"
+        : "(prélèvement du "+tot.getAttribute("data-second-label")+" pas encore connu)";
+    }
+  }
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-card-second-enabled]"),function(box){
+    box.addEventListener("change",function(){
+      var id=box.getAttribute("data-card-second-enabled");
+      var wrap=budgetRoot().querySelector('[data-card-second-box="'+id+'"]');
+      var inp=budgetRoot().querySelector('[data-card-second="'+id+'"]');
+      if(wrap) wrap.classList.toggle("off",!box.checked);
+      if(inp){ inp.disabled=!box.checked; if(box.checked) inp.focus(); }
+      refreshCardTotal(id);
+    });
+  });
+  Array.prototype.forEach.call(
+    budgetRoot().querySelectorAll("[data-card-current],[data-card-second]"),function(inp){
+    inp.addEventListener("input",function(){
+      refreshCardTotal(inp.getAttribute("data-card-current")||
+        inp.getAttribute("data-card-second"));
+    });
+  });
+
   var sb=$("#save-balances");
   if(sb) sb.addEventListener("click",function(){
     Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-balance]"),function(inp){
@@ -6307,10 +6422,13 @@ function bind(){
       var card=(state.cards||[]).filter(function(c){return c.id===id;})[0];
       if(!card) return;
       var dayInp=budgetRoot().querySelector('[data-card-day="'+id+'"]');
-      var estInp=budgetRoot().querySelector('[data-card-estimate="'+id+'"]');
+      var secondInp=budgetRoot().querySelector('[data-card-second="'+id+'"]');
+      var secondBox=budgetRoot().querySelector('[data-card-second-enabled="'+id+'"]');
       var newDay=dayInp?Math.min(31,Math.max(1,parseInt(dayInp.value,10)||1)):card.debitDay;
       card.current=Math.abs(parseAmt(inp.value));
-      card.estimate=estInp?Math.abs(parseAmt(estInp.value)):card.estimate;
+      card.secondEnabled=secondBox?!!secondBox.checked:false;
+      if(secondInp) card.secondAmount=Math.abs(parseAmt(secondInp.value));
+      delete card.estimate;
       if(newDay!==card.debitDay || cardDebitDate(card)<today0()){
         card.debitDay=newDay;
         card.nextDebitDate=isoDate(computeNextDebitDate(newDay));
