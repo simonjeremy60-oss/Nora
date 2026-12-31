@@ -794,6 +794,7 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .sync-panel{margin-top:14px;background:var(--accent-soft);border-radius:16px;padding:16px;line-height:1.5}
 .sync-panel h3{margin:0 0 6px;font-size:17px}
 .sync-panel .sync-status{font-weight:700}
+.err-code{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:700;background:var(--surface);border-radius:999px;padding:2px 10px;margin-right:8px;vertical-align:1px;white-space:nowrap}
 .sync-form{display:grid;gap:12px;margin-top:14px}
 @media(min-width:640px){.sync-form.two{grid-template-columns:1fr 1fr}.sync-form .full{grid-column:1/-1}}
 .sync-seg{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -1864,9 +1865,9 @@ function randomFamilyId(){
 function firebaseError(data, fallback){
   var code = data && data.error && (data.error.message || data.error.status) || "";
   var messages = {
-    "EMAIL_EXISTS": "Un compte existe déjà avec cet e-mail : choisis « J’ai déjà un compte » et connecte-toi.",
+    "EMAIL_EXISTS": "Un compte existe déjà avec cet e-mail : connecte-toi.",
     "INVALID_LOGIN_CREDENTIALS": "E-mail ou mot de passe incorrect.",
-    "EMAIL_NOT_FOUND": "Aucun compte avec cet e-mail : choisis « Créer mon compte ».",
+    "EMAIL_NOT_FOUND": "Aucun compte avec cet e-mail : crée ton compte.",
     "INVALID_PASSWORD": "Mot de passe incorrect.",
     "WEAK_PASSWORD": "Mot de passe trop court : 8 caractères minimum.",
     "INVALID_EMAIL": "Cette adresse e-mail ne semble pas valide.",
@@ -1874,7 +1875,7 @@ function firebaseError(data, fallback){
     "USER_DISABLED": "Ce compte a été désactivé."
   };
   var key = String(code).split(" :")[0].trim();
-  var err = new Error(messages[key] || fallback || "Firebase n’a pas répondu comme prévu.");
+  var err = new Error(messages[key] || fallback || "Le serveur n’a pas répondu comme prévu.");
   err.code = key;
   return err;
 }
@@ -1900,7 +1901,7 @@ function refreshSyncToken(){
     body:"grant_type=refresh_token&refresh_token=" + encodeURIComponent(syncSession.refreshToken)
   }).then(function(res){
     return res.json().catch(function(){ return {}; }).then(function(data){
-      if (!res.ok) throw firebaseError(data, "Session expirée : reconnecte-toi à ton compte.");
+      if (!res.ok) throw firebaseError(data, "Session expirée : reconnecte-toi.");
       syncSession.idToken = data.id_token;
       syncSession.refreshToken = data.refresh_token || syncSession.refreshToken;
       syncSession.expiresAt = Date.now() + (parseInt(data.expires_in, 10) || 3600) * 1000;
@@ -1925,10 +1926,10 @@ function firestoreRequest(method, path, body, query){
     return res.json().catch(function(){ return {}; }).then(function(data){
       if (!res.ok){
         if (res.status === 401 || res.status === 403){
-          var err = new Error("Accès refusé par Firestore : vérifie que les règles de sécurité sont bien publiées.");
+          var err = new Error("Accès refusé par le serveur.");
           err.code = "PERMISSION_DENIED"; throw err;
         }
-        throw firebaseError(data, "Firestore n’a pas répondu comme prévu.");
+        throw firebaseError(data, "Le serveur n’a pas répondu comme prévu.");
       }
       return data;
     });
@@ -2118,7 +2119,7 @@ function syncStatusInfo(){
   if (syncUi.pendingRemote || syncUi.pendingFamily)
     return { cls:"warn", label:"Deux versions à départager" };
   if (syncUi.decryptFailed)
-    return { cls:"err", label:"Compte connecté · données du serveur illisibles avec ce mot de passe" };
+    return { cls:"err", label:"Compte connecté · Erreur N-201" };
   if (syncUi.needsFamilyCode)
     return { cls:"warn", label:"Compte synchronisé · famille à relier" };
   if (!syncSession) return { cls:"", label:"Synchronisation non activée" };
@@ -2127,7 +2128,7 @@ function syncStatusInfo(){
   if (syncUi.status === "offline")
     return { cls:"warn", label:"Hors ligne · modifications gardées sur cet appareil" };
   if (syncUi.status === "error")
-    return { cls:"err", label:syncUi.message || "Synchronisation en échec" };
+    return { cls:"err", label:syncUi.message || "Erreur N-104 — Synchronisation en échec" };
   return { cls:"ok", label:"Synchronisé" + last };
 }
 function updateSyncDom(){
@@ -2145,6 +2146,41 @@ function setSyncStatus(status, message){
   syncUi.status = status;
   if (message) syncUi.message = message;
   updateSyncDom();
+}
+/* Codes d'erreur de synchronisation : l'écran ne montre que le code
+   et une phrase courte, le détail est ici pour Muse.
+   N-101 hors ligne. N-102 accès refusé par Firestore (règles de
+   sécurité non publiées ou session invalide). N-103 session expirée.
+   N-104 échec inattendu (serveur, réseau ou réponse illisible).
+   N-201 compte et mot de passe acceptés, mais la copie du serveur a
+   été chiffrée avec un autre mot de passe (par exemple avant une
+   réinitialisation par e-mail) : illisible, se reconnecter ne change
+   rien, données locales intactes, sortie = renvoyer depuis l'appareil
+   à jour. N-202 le code famille ne déchiffre pas les données partagées.
+   N-301 e-mail ou mot de passe incorrect. N-302 compte déjà existant.
+   N-303 aucun compte avec cet e-mail. N-304 mot de passe trop court.
+   N-305 e-mail invalide. N-306 trop d'essais. N-307 compte désactivé.
+   N-308 mot de passe de confirmation du renvoi incorrect. */
+function syncErrorText(code, message){ return "Erreur " + code + " — " + message; }
+function syncErrorHtml(extraClass){
+  if (!syncUi.error) return "";
+  var m = /^Erreur (N-\d+) — ([\s\S]*)$/.exec(syncUi.error);
+  var inner = m ? '<span class="err-code">Erreur '+esc(m[1])+'</span>'+esc(m[2])
+                : esc(syncUi.error);
+  return '<p class="pin-error'+(extraClass ? " "+extraClass : "")+'" role="alert">'+inner+'</p>';
+}
+function syncErrorFromErr(err, fallbackMessage){
+  var codes = {
+    "PERMISSION_DENIED":"N-102", "TOKEN_EXPIRED":"N-103",
+    "INVALID_REFRESH_TOKEN":"N-103", "USER_NOT_FOUND":"N-103",
+    "INVALID_LOGIN_CREDENTIALS":"N-301", "INVALID_PASSWORD":"N-301",
+    "EMAIL_EXISTS":"N-302", "EMAIL_NOT_FOUND":"N-303",
+    "WEAK_PASSWORD":"N-304", "INVALID_EMAIL":"N-305",
+    "TOO_MANY_ATTEMPTS_TRY_LATER":"N-306", "USER_DISABLED":"N-307",
+    "RESEND_PASSWORD_MISMATCH":"N-308"
+  };
+  var code = err && codes[err.code] ? codes[err.code] : "N-104";
+  return syncErrorText(code, (err && err.message) || fallbackMessage || "Synchronisation en échec.");
 }
 function syncBarHtml(){
   var info = syncStatusInfo();
@@ -2184,9 +2220,8 @@ function syncAuthFormHtml(){
         : "Se connecter et synchroniser")+'</button></div>'
     + (!signup
       ? '<div class="full"><button type="button" class="link-btn" data-action="sync-forgot">Mot de passe oublié</button></div>'
-      : '<p class="small dim full">Aucun e-mail de confirmation ne sera envoyé : le compte est créé '
-        + 'dès que tes données partent. Garde bien ce mot de passe, c’est lui qui déchiffre tes données '
-        + 'sur tes autres appareils. Un e-mail n’arrive que si tu demandes « Mot de passe oublié ».</p>')
+      : '<p class="small dim full">Garde bien ce mot de passe : il déchiffre tes données '
+        + 'sur tes autres appareils.</p>')
     + '</form>';
 }
 function syncPanelHtml(){
@@ -2194,58 +2229,35 @@ function syncPanelHtml(){
   var html = '<div class="sync-panel" aria-label="Synchronisation entre appareils">'
     + '<h3>'+icon("refresh",18)+' Synchronisation</h3>'
     + '<p class="sync-status" data-sync-status>'+esc(info.label)+'</p>';
-  if (syncUi.error) html += '<p class="pin-error" role="alert">'+esc(syncUi.error)+'</p>';
+  html += syncErrorHtml();
   if (syncUi.notice) html += '<p class="notice" role="status">✅ '+esc(syncUi.notice)+'</p>';
   if (!syncSession){
-    html += '<p class="small dim" style="margin-top:6px">Connecte ton compte : tes données actuelles partent '
-      + 'chiffrées depuis cet appareil, sans ressaisie, puis iPad et téléphone restent à jour tout seuls.</p>'
+    html += '<p class="small dim" style="margin-top:6px">Connecte ton compte : iPad et téléphone restent à jour tout seuls.</p>'
       + syncAuthFormHtml();
   } else {
-    var owner = getUser(syncSession.ownerUserId);
-    html += '<p class="small dim" style="margin-top:6px">Compte '+esc(syncSession.email || "")
-      + (owner ? ' · Budget de '+esc(owner.name) : '')
-      + ' · données chiffrées sur cet appareil avant l’envoi.</p>';
-    if (syncUi.decryptFailed){
-      html += '<p style="margin-top:12px;font-weight:650">Ton compte existe bien et ce mot de passe est accepté, '
-        + 'mais les données déjà sur le serveur ont été chiffrées avec un autre mot de passe '
-        + '(par exemple avant une réinitialisation par e-mail). Elles ne peuvent donc pas être relues '
-        + 'avec le mot de passe actuel, et se déconnecter/reconnecter ne changera rien.</p>'
-        + '<p class="small dim" style="margin-top:6px">Aucun e-mail de confirmation n’est envoyé à la création '
-        + 'du compte : un e-mail n’arrive que pour réinitialiser le mot de passe. '
-        + 'Tes données de cet appareil sont toujours là, intactes.</p>';
-      if (state.onboarded){
-        if (!syncUi.confirmResend){
-          html += '<p class="small dim" style="margin-top:6px">Si cet appareil contient tes données à jour '
-            + '(par exemple ton iPad), renvoie-les : elles remplaceront la copie illisible du serveur, '
-            + 'chiffrées avec ton mot de passe actuel, sans ressaisie.</p>'
-            + '<div class="account-actions"><button type="button" class="btn-primary" data-action="sync-resend-ask">'
-            + 'Renvoyer les données de cet appareil</button></div>';
-        } else {
-          html += '<form class="sync-form" id="sync-resend-form">'
-            + '<p class="small dim full">Confirme ton mot de passe actuel du compte : les données de cet appareil '
-            + 'remplaceront celles du serveur. À faire depuis l’appareil à jour. '
-            + 'Le code famille pourra ensuite changer si la famille doit être recréée.</p>'
-            + '<label class="flabel"><span>Mot de passe actuel</span>'
-            + passwordFieldHtml("sync-resend-password", "current-password", "",
-                "Mot de passe actuel du compte")
-            + '</label>'
-            + '<div class="account-actions">'
-            + '<button type="submit" class="btn-primary" '+(syncUi.busy?"disabled":"")+'>'
-            + (syncUi.busy ? "Envoi en cours…" : "Confirmer l’envoi")+'</button>'
-            + '<button type="button" class="btn-soft" data-action="sync-resend-cancel">Annuler</button>'
-            + '</div></form>';
-        }
+    html += '<p class="small dim" style="margin-top:6px">Compte '+esc(syncSession.email || "")+'</p>';
+    if (syncUi.decryptFailed && state.onboarded){
+      if (!syncUi.confirmResend){
+        html += '<div class="account-actions"><button type="button" class="btn-primary" data-action="sync-resend-ask">'
+          + 'Renvoyer les données de cet appareil</button></div>';
       } else {
-        html += '<p class="small dim" style="margin-top:6px">Cet appareil ne contient pas encore tes données : '
-          + 'ouvre Nora sur l’appareil qui les contient (par exemple ton iPad), connecte-toi avec ce même '
-          + 'mot de passe, puis touche « Renvoyer les données de cet appareil » dans Synchronisation. '
-          + 'Ensuite, cet appareil-ci les récupérera tout seul.</p>';
+        html += '<form class="sync-form" id="sync-resend-form">'
+          + '<p class="small dim full">Confirme ton mot de passe : les données de cet appareil '
+          + 'remplaceront celles du serveur.</p>'
+          + '<label class="flabel"><span>Mot de passe actuel</span>'
+          + passwordFieldHtml("sync-resend-password", "current-password", "",
+              "Mot de passe actuel du compte")
+          + '</label>'
+          + '<div class="account-actions">'
+          + '<button type="submit" class="btn-primary" '+(syncUi.busy?"disabled":"")+'>'
+          + (syncUi.busy ? "Envoi en cours…" : "Confirmer l’envoi")+'</button>'
+          + '<button type="button" class="btn-soft" data-action="sync-resend-cancel">Annuler</button>'
+          + '</div></form>';
       }
     }
     if (syncUi.pendingRemote){
       var remote = syncUi.pendingRemote;
-      html += '<p style="margin-top:12px;font-weight:650">Cet appareil et ton compte ont chacun leur version. '
-        + 'Choisis celle à garder : l’autre version de cet appareil reste dans la sauvegarde par fichier si tu l’exportes avant.</p>'
+      html += '<p style="margin-top:12px;font-weight:650">Deux versions existent : choisis celle à garder.</p>'
         + '<div class="sync-choice">'
         + '<button type="button" data-action="sync-use-remote">Récupérer la version du compte'
         + '<small>'+esc(remote.payload.savedAt ? importDateLabel(remote.payload.savedAt) : "Date inconnue")
@@ -2254,8 +2266,7 @@ function syncPanelHtml(){
         + '<small>Elle remplacera celle du compte, sans ressaisie</small></button></div>';
     }
     if (syncUi.pendingFamily){
-      html += '<p style="margin-top:12px;font-weight:650">Les données partagées de la famille diffèrent '
-        + 'entre cet appareil et le serveur. Choisis la version à garder pour toute la famille.</p>'
+      html += '<p style="margin-top:12px;font-weight:650">Les données famille diffèrent : choisis la version à garder.</p>'
         + '<div class="sync-choice">'
         + '<button type="button" data-action="sync-use-family">Récupérer la famille du serveur'
         + '<small>Menus, Courses et informations famille du serveur</small></button>'
@@ -2265,8 +2276,7 @@ function syncPanelHtml(){
     if (syncUi.needsFamilyCode && !syncUi.decryptFailed){
       html += '<p style="margin-top:14px;font-weight:650">Relier la famille'
         + (currentFamily().name ? ' '+esc(currentFamily().name) : '')+'</p>'
-        + '<p class="small dim">Première fois pour la famille : crée-la ici. '
-        + 'Si elle existe déjà sur un autre appareil, entre son code famille.</p>'
+        + '<p class="small dim">Crée-la ici, ou entre le code famille d’un autre appareil.</p>'
         + '<div class="account-actions"><button type="button" class="btn-primary" data-action="sync-create-family">'
         + 'Créer la famille'+(currentFamily().name ? ' '+esc(currentFamily().name) : '')+'</button></div>'
         + '<form class="sync-form" id="family-code-form">'
@@ -2277,7 +2287,7 @@ function syncPanelHtml(){
     } else if (!syncUi.decryptFailed && syncSession.familyId && syncSession.familyKeyB64){
       html += '<p class="small dim" style="margin-top:14px">Code famille'
         + (currentFamily().name ? ' '+esc(currentFamily().name) : '')
-        + ' — à donner à Vanessa pour relier son compte à la même famille :</p>'
+        + ' — à donner à Vanessa :</p>'
         + '<p class="family-code">'+esc(familyCodeFromSession())+'</p>';
     }
     html += '<div class="account-actions">'
@@ -2410,7 +2420,7 @@ function syncFamily(){
         .catch(function(err){
           if (err && err.name === "OperationError"){
             syncUi.needsFamilyCode = true;
-            syncUi.error = "Le code famille ne permet pas de lire les données partagées : vérifie-le sur l’appareil déjà relié.";
+            syncUi.error = syncErrorText("N-202", "Code famille incorrect : vérifie-le sur l’appareil déjà relié.");
             return false;
           }
           throw err;
@@ -2426,11 +2436,10 @@ function syncFamily(){
 function markDecryptFailed(){
   syncUi.decryptFailed = true;
   syncUi.confirmResend = false;
-  syncUi.error = "Impossible de lire les données chiffrées du compte avec ce mot de passe : "
-    + "elles ont été chiffrées avec un autre mot de passe, par exemple avant une réinitialisation. "
-    + (state.onboarded
-      ? "Tes données de cet appareil sont intactes : renvoie-les ci-dessous si cet appareil est à jour."
-      : "Ouvre Nora sur l’appareil qui contient tes données à jour pour les renvoyer avec ce mot de passe.");
+  syncUi.error = syncErrorText("N-201",
+    "Données du serveur illisibles avec ce mot de passe. " + (state.onboarded
+      ? "Tes données ici sont intactes : renvoie-les ci-dessous."
+      : "Ouvre Nora sur l’appareil à jour pour renvoyer ses données."));
   setSyncStatus("error", syncUi.error);
 }
 function resendLocalData(password){
@@ -2440,8 +2449,11 @@ function resendLocalData(password){
   return authPost("accounts:signInWithPassword",
       { email:syncSession.email, password:password, returnSecureToken:true })
     .then(function(auth){
-      if (auth.localId !== syncSession.uid)
-        throw new Error("Ce mot de passe ne correspond pas à ce compte.");
+      if (auth.localId !== syncSession.uid){
+        var mismatch = new Error("Mot de passe incorrect.");
+        mismatch.code = "RESEND_PASSWORD_MISMATCH";
+        throw mismatch;
+      }
       syncSession.idToken = auth.idToken;
       syncSession.refreshToken = auth.refreshToken;
       syncSession.expiresAt = Date.now() + (parseInt(auth.expiresIn, 10) || 3600) * 1000;
@@ -2490,8 +2502,7 @@ function resendLocalData(password){
               syncUi.decryptFailed = false;
               syncUi.confirmResend = false;
               syncUi.busy = false;
-              syncUi.notice = "Données de cet appareil renvoyées, chiffrées avec ton mot de passe actuel. "
-                + "Tes autres appareils les récupéreront avec ce même mot de passe.";
+              syncUi.notice = "Données renvoyées. Tes autres appareils les récupéreront avec ce mot de passe.";
               render();
               return syncNow();
             });
@@ -2503,8 +2514,8 @@ function resendLocalData(password){
       syncUi.busy = false;
       var offline = !navigator.onLine || (err && err.name === "TypeError");
       syncUi.error = offline
-        ? "Pas de connexion internet : réessaie quand l’appareil est en ligne. Tes données restent sur cet appareil."
-        : (err && err.message) || "Envoi impossible pour le moment.";
+        ? syncErrorText("N-101", "Pas de connexion internet : réessaie une fois en ligne. Tes données restent ici.")
+        : syncErrorFromErr(err, "Envoi impossible pour le moment.");
       render();
       return false;
     });
@@ -2541,7 +2552,7 @@ function syncNow(){
       }
       var offline = !navigator.onLine || (err && err.name === "TypeError");
       setSyncStatus(offline ? "offline" : "error",
-        offline ? null : "Impossible de relire la version du compte.");
+        offline ? null : syncErrorText("N-104", "Impossible de relire la version du compte."));
       return false;
     });
   }
@@ -2650,7 +2661,7 @@ function syncNow(){
     var offline = !navigator.onLine || (err && err.name === "TypeError");
     if (offline) setSyncStatus("offline");
     else {
-      syncUi.error = err && err.message ? err.message : "Synchronisation en échec.";
+      syncUi.error = syncErrorFromErr(err, "Synchronisation en échec.");
       setSyncStatus("error", syncUi.error);
     }
     updateSyncDom();
@@ -2707,7 +2718,7 @@ function connectWithPassword(email, password, isSignup, options){
             syncSession = baseSession;
             saveSyncSession();
             syncUi.busy = false;
-            syncUi.notice = "Compte relié : tes données de cet appareil ont été envoyées chiffrées, sans ressaisie.";
+            syncUi.notice = "Compte relié : tes données sont envoyées.";
             return syncNow().then(function(){ render(); return true; });
           });
         }
@@ -2779,8 +2790,8 @@ function connectWithPassword(email, password, isSignup, options){
         return false;
       }
       syncUi.error = offline
-        ? "Pas de connexion internet : réessaie quand l’appareil est en ligne. Tes données restent sur cet appareil."
-        : (err && err.message) || "Connexion impossible pour le moment.";
+        ? syncErrorText("N-101", "Pas de connexion internet : réessaie une fois en ligne. Tes données restent ici.")
+        : syncErrorFromErr(err, "Connexion impossible pour le moment.");
       setSyncStatus(offline ? "offline" : "error", syncUi.error);
       render();
       return false;
@@ -2793,7 +2804,7 @@ function finalizePendingAuth(ownerId){
   session.ownerUserId = ownerId;
   syncSession = session;
   saveSyncSession();
-  syncUi.notice = "Compte relié : tes données partent chiffrées depuis cet appareil.";
+  syncUi.notice = "Compte relié : tes données partent depuis cet appareil.";
   return syncNow().then(function(){ render(); return true; });
 }
 function disconnectSync(){
@@ -2804,7 +2815,7 @@ function disconnectSync(){
   syncUi.decryptFailed = false;
   syncUi.confirmResend = false;
   syncUi.error = null;
-  syncUi.notice = "Compte déconnecté de cet appareil. Tes données restent ici ; reconnecte-toi pour reprendre la synchronisation.";
+  syncUi.notice = "Compte déconnecté. Tes données restent sur cet appareil.";
   saveSyncSession();
   setSyncStatus("disconnected");
   render();
@@ -3073,7 +3084,7 @@ function viewWelcome(){
         + 'value="'+esc(syncUi.email)+'" placeholder="Ton e-mail" aria-label="Adresse e-mail du compte">'
         + passwordFieldHtml("welcome-password", "current-password",
             "Ton mot de passe", "Mot de passe du compte")
-        + (syncUi.error ? '<p class="pin-error center" role="alert">'+esc(syncUi.error)+'</p>' : '')
+        + syncErrorHtml("center")
         + '<button type="submit" class="btn-primary" '+(syncUi.busy?"disabled":"")+'>'
         + (syncUi.busy ? "Connexion en cours…" : "Se connecter et récupérer mes données")+'</button>'
         + '<button type="button" class="link-btn center" data-action="sync-forgot">Mot de passe oublié</button>'
@@ -3117,7 +3128,7 @@ function viewWelcome(){
     + '</form>'
     + '<p class="onboard-note">Ensuite, tu choisiras les modules de ton accueil.'
     + (!adding && !completing
-      ? ' Aucun e-mail de confirmation ne sera envoyé : garde bien ton mot de passe, il déchiffre tes données.'
+      ? ' Garde bien ton mot de passe : il déchiffre tes données.'
       : '')
     + '</p></div>';
   return html;
@@ -5243,7 +5254,7 @@ function viewSettings(){
   /* Synchronisation Firebase : compte, état et code famille. */
   html += '<section class="set-section" aria-label="Synchronisation entre tes appareils">'
     + '<h2>'+icon("refresh",20)+' Synchronisation entre tes appareils</h2>'
-    + '<p class="sub">iPad et téléphone à jour tout seuls, données chiffrées sur l’appareil avant l’envoi.</p>'
+    + '<p class="sub">iPad et téléphone à jour tout seuls.</p>'
     + syncPanelHtml()
     + '</section>';
 
@@ -5390,13 +5401,12 @@ app.addEventListener("click", function(e){
     syncUi.email = resetEmail; syncUi.error = null;
     authPost("accounts:sendOobCode", {requestType:"PASSWORD_RESET", email:resetEmail})
       .then(function(){
-        syncUi.notice = "E-mail de réinitialisation envoyé à " + resetEmail + " : ouvre-le, choisis ton nouveau "
-          + "mot de passe, puis reviens ici te connecter avec. Nora te proposera alors de renvoyer les données "
-          + "de l’appareil à jour (par exemple ton iPad), chiffrées avec ce nouveau mot de passe, sans perte.";
+        syncUi.notice = "E-mail de réinitialisation envoyé à " + resetEmail
+          + ". Choisis ton nouveau mot de passe, puis reconnecte-toi ici.";
         render();
       })
       .catch(function(err){
-        syncUi.error = err && err.message ? err.message : "Envoi impossible pour le moment.";
+        syncUi.error = syncErrorFromErr(err, "Envoi impossible pour le moment.");
         render();
       });
   }
