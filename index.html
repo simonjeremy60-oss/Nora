@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Nora</title>
 <meta name="description" content="Nora, l'application de la maison : histoires, comptines, documents, menus, courses, budget et ingénierie.">
@@ -34,7 +34,10 @@
   }
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
+body,button,a,label,select,input,textarea{touch-action:pan-x pan-y}
+input[type="range"]{touch-action:pan-y}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 body{
   margin:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
@@ -658,7 +661,7 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .cal-link-main{flex:1;min-width:180px}
 .cal-link-url{display:block;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
 .eng-table.fab{font-size:14px}
-.eco .month-nav{flex-wrap:nowrap}.eco .month-nav button{flex:none}.eco .month-nav .m-today{font-size:13px;padding:6px 10px}.eco .month-select{flex:1;min-width:0;min-height:48px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:17px;font-weight:700;text-transform:capitalize;padding:8px 36px 8px 16px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.eco .month-nav{flex-wrap:nowrap;gap:8px}.eco .month-nav button{flex:none;min-width:44px;padding:6px 10px}.eco .month-nav .m-today{font-size:13px;padding:6px 8px}.eco .month-select{flex:1;min-width:0;min-height:48px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:16px;font-weight:700;text-transform:capitalize;padding:8px 30px 8px 12px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 .eco .proj-check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
 .eco .proj-check input{width:24px;height:24px;accent-color:var(--accent);margin:0;flex:none}
 .eco .mensu-row.excluded{opacity:.5}
@@ -723,7 +726,7 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .eco .date-projection{margin-top:18px}
 .eco .date-projection .big-date{font-size:20px;font-weight:750;text-transform:capitalize}
 .eco .date-projection .projected{font-size:clamp(36px,9vw,50px);font-weight:800;line-height:1.05;margin:8px 0}
-.eco .date-projection .projected.neg{color:var(--alert-ink)}
+.eco .date-projection .projected.neg,.eco .projected.neg{color:var(--alert-ink)}
 .eco .account-projections{display:grid;gap:10px;margin-top:14px}
 @media(min-width:760px){.eco .account-projections{grid-template-columns:repeat(3,1fr)}}
 .eco .account-projection{background:var(--surface-alt);border-radius:14px;padding:13px 15px}
@@ -744,6 +747,11 @@ textarea.field{font:inherit;color:inherit;width:100%}
 <div id="tour-root"></div>
 <script>
 "use strict";
+/* Pas de zoom, nulle part : double-tap et pincement désactivés
+   (les appuis rapides restent des appuis, ex. flèches de mois). */
+document.addEventListener("gesturestart",function(e){e.preventDefault();},{passive:false});
+document.addEventListener("gesturechange",function(e){e.preventDefault();},{passive:false});
+document.addEventListener("dblclick",function(e){e.preventDefault();},{passive:false});
 /* ============================================================
    Nora — application autonome plein écran (adresse propre + écran d'accueil)
    Aucun appel réseau, aucune donnée réelle : exemples fictifs,
@@ -2004,7 +2012,7 @@ var TOURS = {
     ["La carte à débit différé : deux prélèvements", "Exemple le 31 décembre, prélèvement le 4 : tu connais déjà le prélèvement du 4 janvier, et peut-être déjà quelques opérations du 4 février — saisis-les une par ligne (27 €, puis 23 €…), Nora additionne et le total fait ton en-cours du 4 février, sans limite d'opérations. Les deux montants connus sont déduits tout de suite du « vraiment libre », car l'argent est déjà dépensé ; dans le solde projeté à une date, la chute n'arrive qu'aux jours de prélèvement. Après le 4 janvier, le total de février devient le prochain prélèvement, et tu pourras cocher celui de mars quand ta banque le montrera."],
     ["Solde projeté à une date", "Dans l'Aperçu et dans Charges, choisis un jour du mois affiché, par exemple le 15 janvier : Nora te montre le solde après les prélèvements et revenus jusqu'à ce jour-là, compte par compte. Plus de graphique ni de boutons prudent/moyen/haut."],
     ["Charges : lecture ou saisie", "Chaque bloc de Charges dit s'il est en lecture ou en saisie : projection et mensualités en lecture, dépenses ponctuelles, revenus, charges datées et enveloppes en saisie ; la carte y est en lecture et réglages, ses montants se saisissent dans Soldes. Les anniversaires viennent des informations Famille ; Noël se saisit dans le bloc Anniversaires et fêtes, tout en bas de Charges."],
-    ["Voir un mois en particulier", "Les flèches et le menu déroulant des mois affichent le mois que tu veux, avec sa projection complète. Tu peux cocher ou décocher une charge dans la projection du mois pour simuler, sans toucher au mois en cours."],
+    ["Voir un mois en particulier", "Les flèches et le menu déroulant des mois affichent le mois que tu veux. Dans l’Aperçu, la carte « Fin du mois » se recalcule : solde projeté en fin de mois, salaires de chaque mois traversé comptés à leur date (fin février inclut les salaires de janvier et de février). Le « vraiment libre », lui, reste celui d’aujourd’hui. Tu peux cocher ou décocher une charge dans la projection du mois pour simuler, sans toucher au mois en cours."],
     ["Sauvegarder tout l'utilisateur", "L'export n'est plus dans le Budget : sur l'accueil, touche ton nom, puis « Exporter tout mon utilisateur ». Sur l'autre appareil, « J'ai déjà un compte » à la première ouverture, ou « Récupérer un utilisateur existant » dans ta page utilisateur."]
   ]
 };
@@ -5302,7 +5310,10 @@ function defaultProjectionDateISO(){
   var start=new Date(viewYear,viewMonth,1), end=new Date(viewYear,viewMonth+1,0), t=today0();
   start.setHours(0,0,0,0); end.setHours(0,0,0,0);
   if(end<t) return isoDate(end);
-  if(start>t) return isoDate(start);
+  /* Mois à venir : on arrive en fin de mois, salaire du mois inclus,
+     pour voir tout de suite ce que le changement de mois change.
+     Un jour précis reste choisissable dans le champ date. */
+  if(start>t) return isoDate(end);
   return isoDate(t);
 }
 function ensureProjectionDate(){
@@ -5310,6 +5321,99 @@ function ensureProjectionDate(){
   if(!d || d.getFullYear()!==viewYear || d.getMonth()!==viewMonth)
     projectionDateISO=defaultProjectionDateISO();
   return parseISO(projectionDateISO);
+}
+
+/* Résumé du mois affiché : c'est LUI qui change quand on change de mois.
+   Solde projeté en fin de mois, cumulatif depuis aujourd'hui : chaque
+   salaire/revenu récurrent des mois traversés est compté à sa date
+   (simulate/datedFlows), donc fin février inclut les salaires de
+   janvier ET de février. Détail du mois affiché ligne par ligne. */
+function incomesInMonth(y,m){
+  var t=today0();
+  return state.incomes.filter(function(inc){
+    if(!accountById(inc.accountId)) return false;
+    var d=new Date(y,m,clampDay(y,m,inc.day)); d.setHours(0,0,0,0);
+    var limit=parseISO(inc.endDate);
+    return !limit || d<=limit;
+  }).map(function(inc){
+    var d=new Date(y,m,clampDay(y,m,inc.day)); d.setHours(0,0,0,0);
+    return {inc:inc,date:d,amount:incomeAmount(inc,state.scenario),already:d<=t};
+  }).sort(function(a,b){return a.date-b.date;});
+}
+function monthSummaryHTML(){
+  var y=viewYear,m=viewMonth,sc=state.scenario,t=today0();
+  var monthStart=new Date(y,m,1),monthEnd=new Date(y,m+1,0);
+  monthStart.setHours(0,0,0,0);monthEnd.setHours(0,0,0,0);
+  var label=monthLabel(y,m);
+  var h='<section class="budget-section tint-sky" aria-label="Solde projeté en fin de '+label+'">'+
+    '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>'+
+    'Fin '+label+' — solde projeté<span class="section-kind">Lecture · projection</span></h3>';
+  if(monthEnd<t){
+    return h+'<p class="section-help">Ce mois est passé : à partir des soldes saisis aujourd’hui, '+
+      'Nora ne peut pas reconstruire honnêtement le solde de fin '+label+'. '+
+      'Choisis le mois en cours ou un mois à venir avec les flèches.</p></section>';
+  }
+  var horizonEnd=Math.round((monthEnd-t)/86400000);
+  var simEnd=simulate(horizonEnd,sc,null);
+  var startBalance,startLabel;
+  if(monthStart>t){
+    var dayBefore=addDays(monthStart,-1);
+    startBalance=simulate(Math.round((dayBefore-t)/86400000),sc,null).end;
+    startLabel='Solde projeté au '+fmtDateLong(dayBefore)+' (début du mois)';
+  }else{
+    startBalance=state.accounts.reduce(function(s,a){return s+(a.balance||0);},0);
+    startLabel='Soldes saisis aujourd’hui ('+fmtDateLong(t)+')';
+  }
+  var flows=datedFlows(horizonEnd,sc,null);
+  var inMonth=function(f){return f.date>=monthStart&&f.date<=monthEnd;};
+  var sumKind=function(kind){return flows.filter(function(f){return inMonth(f)&&f.kind===kind;})
+    .reduce(function(s,f){return s+f.amount;},0);};
+  var incList=incomesInMonth(y,m);
+  var incCounted=incList.filter(function(x){return !x.already;})
+    .reduce(function(s,x){return s+x.amount;},0);
+  var chargesOut=-sumKind("charge"),cardOut=-sumKind("card"),oneOffOut=-sumKind("oneoff");
+  var cardEstimated=flows.some(function(f){return inMonth(f)&&f.kind==="card"&&/estimation/.test(f.label);});
+  var smoothed=0,d=monthStart>t?monthStart:addDays(t,1);
+  while(d<=monthEnd){smoothed+=dailySmoothed(d,null);d=addDays(d,1);}
+  /* Salaires comptés depuis aujourd'hui jusqu'à fin du mois affiché */
+  var cumIncomes=flows.filter(function(f){return f.kind==="income";});
+  var cumTotal=cumIncomes.reduce(function(s,f){return s+f.amount;},0);
+  h+='<p class="projected num'+(simEnd.end<0?' neg':'')+'" style="font-size:clamp(36px,9vw,50px);font-weight:800;line-height:1.05;margin:2px 0 4px">'+fmt(simEnd.end)+'</p>'+
+     '<p class="free-note">Au '+fmtDateLong(monthEnd)+', tous comptes, après les salaires, charges, '+
+     'prélèvements de carte, dépenses ponctuelles, enveloppes et provisions d’ici là.</p>';
+  if(cumIncomes.length){
+    h+='<p class="free-note" style="margin-top:8px"><strong>Salaires et revenus comptés depuis aujourd’hui '+
+       'jusqu’à fin '+label+' : '+cumIncomes.length+(cumIncomes.length>1?' versements':' versement')+
+       ', +'+fmt(cumTotal)+'.</strong> Chaque mois traversé ajoute son salaire à sa date.</p>';
+  }else if(!state.incomes.length){
+    h+='<p class="free-note" style="margin-top:8px"><strong>Aucun salaire ni revenu récurrent n’est renseigné</strong> '+
+       'dans Charges : changer de mois ne peut donc ajouter aucun salaire. Ajoute ton salaire dans '+
+       'Charges → Revenus récurrents, et il sera compté chaque mois.</p>';
+  }
+  h+='<div class="breakdown" style="margin-top:12px" aria-label="Détail de '+label+'">'+
+     '<div class="flow-row"><div>'+startLabel+'</div><div class="amt num">'+fmt(startBalance)+'</div></div>';
+  if(incList.length){
+    incList.forEach(function(x){
+      h+='<div class="flow-row"><div>'+esc(x.inc.name)+
+         '<div class="when">'+fmtDateLong(x.date)+' · '+esc(accountName(x.inc.accountId))+
+         (x.already?' · déjà reçu, déjà dans ton solde':' · compté ce mois-ci')+'</div></div>'+
+         '<div class="amt num in">'+(x.already?'':' +')+fmt(x.amount)+'</div></div>';
+    });
+  }else{
+    h+='<div class="flow-row"><div>Salaires et revenus de '+label+'</div>'+
+       '<div class="amt num">+'+fmt(0)+'</div></div>';
+  }
+  if(chargesOut>0)h+='<div class="flow-row"><div>Charges de '+label+'</div><div class="amt num out">−'+fmt(chargesOut)+'</div></div>';
+  if(cardOut>0)h+='<div class="flow-row"><div>Carte différée prélevée en '+label+
+    (cardEstimated?'<div class="when">dont une estimation d’après tes montants connus, en attendant le vrai prélèvement</div>':'')+
+    '</div><div class="amt num out">−'+fmt(cardOut)+'</div></div>';
+  if(oneOffOut>0)h+='<div class="flow-row"><div>Dépenses ponctuelles / à venir</div><div class="amt num out">−'+fmt(oneOffOut)+'</div></div>';
+  if(smoothed>0.5)h+='<div class="flow-row"><div>Enveloppes et provisions du mois</div><div class="amt num out">−'+fmt(smoothed)+'</div></div>';
+  h+='<div class="flow-row total"><div>Solde projeté fin '+label+'</div>'+
+     '<div class="amt num'+(simEnd.end<0?' out':'')+'">'+fmt(simEnd.end)+'</div></div></div>'+
+     '<p class="free-note" style="margin-top:10px">Point bas d’ici fin '+label+' : <strong class="num">'+
+     fmt(simEnd.low.balance)+'</strong> le '+fmtDateLong(simEnd.low.date)+'.</p></section>';
+  return h;
 }
 function dateProjectionHTML(){
   var selected=ensureProjectionDate(), t=today0();
@@ -5712,11 +5816,19 @@ function viewAccueil(){
   if(!state.accounts.length) return emptyState();
   var sc=state.scenario, libre=vraimentLibre(sc), alerts=accountAlerts(sc);
   var sim=simulate(60,sc,null);
-  var upcoming=datedFlows(31,sc,null).slice(0,6);
+  var _ms=new Date(viewYear,viewMonth,1),_me=new Date(viewYear,viewMonth+1,0);
+  _ms.setHours(0,0,0,0);_me.setHours(0,0,0,0);
+  var _hz=Math.max(0,Math.round((_me-today0())/86400000));
+  var upcomingAll=datedFlows(_hz,sc,null).filter(function(f){return f.date>=_ms&&f.date<=_me;});
+  var upcoming=upcomingAll.slice(0,8);
   var h='<h2 class="screen">Aperçu</h2><p class="sub">Aujourd’hui : <strong>'+fmtDateLong(today0())+'</strong>. '+
-    'Revenus comptés au montant '+sc+' déjà renseigné dans Charges.</p>'+monthNavHTML();
-  h+='<section class="card" aria-label="Montant vraiment libre">'+
-     '<p class="free-label">Vraiment libre, tous comptes</p>'+
+    'Revenus comptés au montant '+sc+' déjà renseigné dans Charges. '+
+    'Change de mois avec les flèches : la carte « Fin du mois » ci-dessous se recalcule, salaires compris.</p>'+monthNavHTML();
+  h+=monthSummaryHTML();
+  h+='<section class="card" style="margin-top:18px" aria-label="Montant vraiment libre aujourd’hui">'+
+     '<p class="free-label">Vraiment libre aujourd’hui, tous comptes</p>'+
+     (isCurrentViewMonth()?'':'<p class="free-note">Ce montant-ci est celui d’aujourd’hui : il ne change pas '+
+       'avec le mois affiché. C’est la carte « Fin '+monthLabel(viewYear,viewMonth)+' » ci-dessus qui bouge, salaires compris.</p>')+
      '<p class="free-amount num'+(libre.amount<0?" neg":"")+'">'+fmt(libre.amount)+'</p>'+
      '<div class="ribbon-line" style="margin:4px 0 10px"></div>';
   if(libre.nextIncome){
@@ -5799,11 +5911,14 @@ function viewAccueil(){
      '<button class="btn primary block" id="go-soldes" type="button">Mettre à jour mes soldes</button>';
   h+=ponctuellesHTML();
 
-  h+='<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Prochains flux datés</h3>';
+  h+='<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Flux datés de '+monthLabel(viewYear,viewMonth)+'</h3>';
   if(upcoming.length){
-    h+='<section class="card">'+upcoming.map(flowRow).join("")+'</section>';
+    h+='<section class="card">'+upcoming.map(flowRow).join("")+
+       (upcomingAll.length>upcoming.length?'<p class="free-note" style="margin-top:8px">… et '+
+         (upcomingAll.length-upcoming.length)+' autre(s) mouvement(s) daté(s) ce mois-ci, déjà comptés dans le solde de fin de mois.</p>':'')+
+       '</section>';
   }else{
-    h+='<section class="card empty"><p>Aucun flux daté dans les 31 prochains jours.</p></section>';
+    h+='<section class="card empty"><p>Aucun flux daté à venir en '+monthLabel(viewYear,viewMonth)+'.</p></section>';
   }
   return h;
 }
@@ -5999,7 +6114,16 @@ function projectionHTML(){
     '<span class="section-kind">Lecture · simulation</span></h3>'+
     '<p class="section-help">Lecture seule, sauf les cases à cocher plus bas pour simuler l’absence d’une charge. Rien n’est modifié dans tes vraies charges.</p>';
   h+='<section class="card" aria-label="Projection du mois choisi">';
-  h+='<div class="flow-row"><div>Revenus attendus (scénario '+sc+')</div>'+
+  var incList=incomesInMonth(y,m);
+  if(incList.length){
+    incList.forEach(function(x){
+      h+='<div class="flow-row"><div>'+esc(x.inc.name)+
+         '<div class="when">Salaire / revenu du '+fmtDateLong(x.date)+' · '+esc(accountName(x.inc.accountId))+
+         (x.already?' · déjà reçu, déjà dans ton solde':' · compté dans ce mois')+'</div></div>'+
+         '<div class="amt num in">'+(x.already?'':' +')+fmt(x.amount)+'</div></div>';
+    });
+  }
+  h+='<div class="flow-row"><div>Revenus attendus de '+monthLabel(y,m)+' (scénario '+sc+')</div>'+
      '<div class="amt num in">+'+fmt(totalIncomes)+'</div></div>';
   h+='<div class="flow-row"><div>Charges du mois cochées ci-dessous</div>'+
      '<div class="amt num out">−'+fmt(totalCharges)+'</div></div>';
@@ -6016,11 +6140,20 @@ function projectionHTML(){
        (x.ev.budget?' · provision '+fmt(eventMonthly(x.ev))+' / mois pendant '+eventLead(x.ev)+' mois':' · sans budget cadeau')+
        '</div></div><div class="amt num out">−'+fmt(x.ev.budget||0)+'</div></div>';
   });
-  h+='<div class="flow-row total" style="font-weight:800"><div>Solde projeté du mois</div>'+
+  h+='<div class="flow-row total" style="font-weight:800"><div>Résultat du mois (revenus − sorties ci-dessus)</div>'+
      '<div class="amt num'+(net<0?' out':' in')+'">'+fmtSigned(net)+'</div></div>';
-  h+='<p class="free-note" style="margin-top:8px">Estimation du mois entier, hors soldes de départ '+
-     'et hors prélèvement de carte différée. Les anniversaires viennent des informations Famille '+
-     'et des fêtes saisies plus bas dans Charges ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
+  var _me2=new Date(y,m+1,0);_me2.setHours(0,0,0,0);
+  if(_me2>=today0()){
+    var _endBal=simulate(Math.round((_me2-today0())/86400000),sc,null).end;
+    h+='<div class="flow-row total" style="font-weight:800"><div>Solde projeté fin '+monthLabel(y,m)+
+       '<div class="when">depuis tes soldes d’aujourd’hui, salaires de chaque mois traversé compris, '+
+       'carte différée incluse (hors simulation des cases décochées ci-dessous)</div></div>'+
+       '<div class="amt num'+(_endBal<0?' out':' in')+'">'+fmt(_endBal)+'</div></div>';
+  }
+  h+='<p class="free-note" style="margin-top:8px">Le résultat du mois compare seulement les revenus et sorties de '+
+     monthLabel(y,m)+', hors soldes de départ et hors prélèvement de carte différée ; le solde de fin de mois, lui, '+
+     'part de tes soldes d’aujourd’hui et compte chaque salaire des mois traversés. Les anniversaires viennent des '+
+     'informations Famille et des fêtes saisies plus bas dans Charges ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
   h+='</section>';
   if(charges.length){
     h+='<section class="card" style="margin-top:12px" aria-label="Charges de la projection">'+
