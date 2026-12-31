@@ -554,6 +554,22 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 .eco .debit-box label.field{margin:10px 0 0}
 .eco .deferred .checkline{margin-top:8px;cursor:pointer}
 .eco .deferred .checkline input{width:24px;height:24px;flex:none}
+/* Deuxième prélèvement : les petites opérations déjà passées, une par ligne,
+   sans limite ; Nora additionne et le total fait le prélèvement. */
+.eco .ops-list{display:grid;gap:8px;margin-top:12px}
+.eco .op-row{display:grid;grid-template-columns:1fr 118px 44px;gap:8px;align-items:center}
+@media(max-width:479px){.eco .op-row{grid-template-columns:1fr 96px 40px;gap:6px}}
+.eco .op-row input{min-height:48px}
+.eco .op-row input[data-op-amount]{text-align:right;font-weight:700}
+.eco .op-del{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;
+  background:var(--surface);color:var(--dim);font-size:16px;font-weight:700}
+@media(max-width:479px){.eco .op-del{width:40px}}
+.eco .op-del:disabled{opacity:.45}
+.eco .ops-add{margin-top:10px}
+.eco .ops-total{margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  border-top:1px dashed var(--border);padding-top:10px;font-weight:650}
+.eco .ops-total .ops-count{color:var(--soft);font-weight:550;font-size:14px}
+.eco .ops-total strong{font-size:20px;font-weight:800;white-space:nowrap}
 .eco .breakdown{margin-top:12px;background:var(--surface-alt);border-radius:14px;padding:6px 14px}
 .eco .breakdown .flow-row.total{font-weight:800}
 .eco .modal-back{position:fixed;inset:0;background:rgba(22,26,32,.5);z-index:80;display:flex;align-items:flex-end;justify-content:center}
@@ -1983,9 +1999,9 @@ var TOURS = {
   ],
   budget: [
     ["Bienvenue dans ton Budget", "C'est l'ancien Éconora, intégré à Nora. Aucune connexion à ta banque, aucune IA, rien n'est envoyé : tes chiffres restent sur cet appareil. Au premier lancement, les montants sont des exemples fictifs étiquetés, pour découvrir tranquillement."],
-    ["Étape 1 : tes soldes, au même endroit que la carte", "Dans l'onglet Soldes, recopie pour chaque compte le solde affiché par ta banque. Juste en dessous, pour ta carte à débit différé, recopie les deux prélèvements que ta banque te montre déjà : le prochain, et celui d'après si tu le connais déjà (sinon, décoche-le). C'est tout ce que Nora te demandera à chaque visite."],
+    ["Étape 1 : tes soldes, au même endroit que la carte", "Dans l'onglet Soldes, recopie pour chaque compte le solde affiché par ta banque. Juste en dessous, pour ta carte à débit différé, recopie les deux prélèvements que ta banque te montre déjà : le prochain en un montant, et celui d'après opération par opération si tu le connais déjà (sinon, décoche-le). C'est tout ce que Nora te demandera à chaque visite."],
     ["Étape 2 : le « vraiment libre »", "L'aperçu du Budget affiche ce qu'il te reste vraiment : tes soldes, moins les charges à venir avant le prochain revenu, moins la carte différée déjà dépensée. Ton salaire à venir n'est pas compté : il n'est pas encore arrivé."],
-    ["La carte à débit différé : deux prélèvements", "Exemple le 31 décembre, prélèvement le 4 : tu connais déjà le prélèvement du 4 janvier, et peut-être déjà quelques opérations du 4 février. Les deux montants connus sont déduits tout de suite du « vraiment libre », car l'argent est déjà dépensé ; dans le solde projeté à une date, la chute n'arrive qu'aux jours de prélèvement. Après le 4 janvier, le montant de février devient le prochain prélèvement, et tu pourras cocher celui de mars quand ta banque le montrera."],
+    ["La carte à débit différé : deux prélèvements", "Exemple le 31 décembre, prélèvement le 4 : tu connais déjà le prélèvement du 4 janvier, et peut-être déjà quelques opérations du 4 février — saisis-les une par ligne (27 €, puis 23 €…), Nora additionne et le total fait ton en-cours du 4 février, sans limite d'opérations. Les deux montants connus sont déduits tout de suite du « vraiment libre », car l'argent est déjà dépensé ; dans le solde projeté à une date, la chute n'arrive qu'aux jours de prélèvement. Après le 4 janvier, le total de février devient le prochain prélèvement, et tu pourras cocher celui de mars quand ta banque le montrera."],
     ["Solde projeté à une date", "Dans l'Aperçu et dans Charges, choisis un jour du mois affiché, par exemple le 15 janvier : Nora te montre le solde après les prélèvements et revenus jusqu'à ce jour-là, compte par compte. Plus de graphique ni de boutons prudent/moyen/haut."],
     ["Charges : lecture ou saisie", "Chaque bloc de Charges dit s'il est en lecture ou en saisie : projection et mensualités en lecture, dépenses ponctuelles, revenus, charges datées et enveloppes en saisie ; la carte y est en lecture et réglages, ses montants se saisissent dans Soldes. Les anniversaires viennent des informations Famille ; Noël se saisit dans le bloc Anniversaires et fêtes, tout en bas de Charges."],
     ["Voir un mois en particulier", "Les flèches et le menu déroulant des mois affichent le mois que tu veux, avec sa projection complète. Tu peux cocher ou décocher une charge dans la projection du mois pour simuler, sans toucher au mois en cours."],
@@ -4945,6 +4961,7 @@ function uid(){ return "id"+Math.random().toString(36).slice(2,9)+Date.now().toS
 var eur = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 var eurC = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});
 function fmt(n){ return eur.format(Math.round(n)); }
+function fmtC(n){ return eurC.format(Math.round((+n||0)*100)/100); }
 function fmtSigned(n){ return (n>0?"+":"")+fmt(n); }
 function parseAmt(v){ if(typeof v==="number") return v;
   var n = parseFloat(String(v||"").replace(/\s/g,"").replace(",",".")); return isNaN(n)?0:n; }
@@ -5015,6 +5032,8 @@ function exampleData(){
     cards:[
       {id:uid(),name:"Carte à débit différé (exemple)",accountId:a1,current:420,
        secondEnabled:true,secondAmount:85,
+       secondOps:[{id:uid(),label:"Courses (exemple)",amount:27},
+                  {id:uid(),label:"Essence (exemple)",amount:58}],
        debitDay:4,nextDebitDate:isoDate(nextDebit),lastDebitAmount:580,lastDebitDate:isoDate(lastDebit),
        updatedAt:now-day}
     ],
@@ -5085,6 +5104,19 @@ function normalize(){
     if(!c.name) c.name="Carte à débit différé";
     c.current=Math.abs(+c.current||0);
     c.secondAmount=Math.abs(+c.secondAmount||0);
+    /* Deuxième prélèvement en détail : les petites opérations déjà passées
+       (secondOps), sans limite. Anciennes données avec un seul montant :
+       il devient une première opération, rien n'est perdu. Le total des
+       opérations fait foi et réaligne secondAmount. */
+    if(!Array.isArray(c.secondOps)) c.secondOps=[];
+    c.secondOps=c.secondOps.map(function(o){
+      return {id:(o&&o.id)||uid(),label:String((o&&o.label)||"").slice(0,80),
+        amount:Math.round(Math.abs(+(o&&o.amount)||0)*100)/100};
+    }).filter(function(o){return o.amount>0;});
+    if(!c.secondOps.length && c.secondAmount>0)
+      c.secondOps=[{id:uid(),label:"",amount:c.secondAmount}];
+    if(c.secondOps.length)
+      c.secondAmount=Math.round(c.secondOps.reduce(function(s,o){return s+o.amount;},0)*100)/100;
     c.secondEnabled=c.secondEnabled===undefined ? c.secondAmount>0 : !!c.secondEnabled;
     delete c.estimate;
     c.debitDay=Math.min(31,Math.max(1,parseInt(c.debitDay,10)||1));
@@ -5216,7 +5248,21 @@ function cardSecondDate(card){
   var first=cardDebitDate(card);
   return addMonthsClamped(first,1,card.debitDay||first.getDate());
 }
-function cardSecondAmount(card){ return card.secondEnabled?Math.abs(+card.secondAmount||0):0; }
+function cardSecondOps(card){ return Array.isArray(card.secondOps)?card.secondOps:[]; }
+function cardSecondOpsTotal(card){
+  return Math.round(cardSecondOps(card).reduce(function(s,o){
+    return s+Math.abs(+o.amount||0); },0)*100)/100;
+}
+/* Le deuxième prélèvement est la somme des petites opérations saisies ;
+   secondAmount n'en est que le total recopié (compatibilité). */
+function cardSecondAmount(card){
+  if(!card.secondEnabled) return 0;
+  var ops=cardSecondOps(card);
+  return ops.length?cardSecondOpsTotal(card):Math.abs(+card.secondAmount||0);
+}
+function secondOpsCountLabel(n){
+  return n===0?"aucune opération":n===1?"1 opération":n+" opérations";
+}
 function cardKnownTotal(card){ return (card.current||0)+cardSecondAmount(card); }
 /* Pour les mois pas encore connus, la projection estime le prélèvement
    d'après le plus gros montant déjà connu. Cette estimation n'est jamais
@@ -5240,7 +5286,7 @@ function processCardRollovers(){
     while(d<t && guard++<24){
       if((c.current||0)>0){ c.lastDebitAmount=c.current; c.lastDebitDate=isoDate(d); }
       c.current=cardSecondAmount(c);
-      c.secondAmount=0; c.secondEnabled=false;
+      c.secondAmount=0; c.secondOps=[]; c.secondEnabled=false;
       d=addMonthsClamped(d,1,c.debitDay||d.getDate());
       moved=true;
     }
@@ -5742,7 +5788,9 @@ function viewAccueil(){
          '</strong> le '+fmtDate(cardDebitDate(card))+
          (card.secondEnabled
            ? '<br>puis <strong class="num">'+fmt(cardSecondAmount(card))+'</strong> le '+
-             fmtDate(cardSecondDate(card))+' (déjà connu)'
+             fmtDate(cardSecondDate(card))+' (déjà connu'+
+             (cardSecondOps(card).length
+               ? ', '+secondOpsCountLabel(cardSecondOps(card).length) : '')+')'
            : '<br>prélèvement du '+fmtDate(cardSecondDate(card))+' : pas encore connu')+
          '</div>':"")+'</div>'+
        '<div class="bal num'+(a.balance<0?" neg":"")+'">'+fmt(a.balance)+'</div></section>';
@@ -5775,12 +5823,28 @@ function emptyState(){
     '<button class="btn" id="empty-example" type="button">Recharger l\'exemple fictif</button></section>';
 }
 
+/* Une ligne d'opération du deuxième prélèvement : libellé facultatif,
+   montant, suppression. Réutilisée à l'affichage et à l'ajout en direct. */
+function secondOpRowHTML(op, disabled, secondD){
+  var dis=disabled?" disabled":"";
+  return '<div class="op-row" data-op-row>'+
+    '<input type="text" autocomplete="off" data-op-label placeholder="Libellé (facultatif)" value="'+
+      esc(op&&op.label||"")+'"'+dis+' aria-label="Libellé de l\'opération du prélèvement du '+
+      fmtDateLong(secondD)+'">'+
+    '<input type="text" inputmode="decimal" autocomplete="off" data-op-amount placeholder="0" value="'+
+      (op&&op.amount?String(op.amount).replace(".",","):"")+'"'+dis+
+      ' aria-label="Montant de l\'opération en euros, prélèvement du '+fmtDateLong(secondD)+'">'+
+    '<button type="button" class="op-del" data-op-del'+dis+
+      ' aria-label="Supprimer cette opération">✕</button></div>';
+}
+
 /* ---------- Écran Soldes ---------- */
 function viewSoldes(){
   if(!state.accounts.length) return emptyState();
   var h='<h2 class="screen">Soldes</h2><p class="sub">Recopie le solde affiché par ta banque pour chaque compte. '+
     'Juste en dessous, au même endroit, recopie les prélèvements de ta carte à débit différé que ta banque te montre déjà : '+
-    'le prochain, et celui d\'après si tu le connais déjà. La date de saisie est enregistrée automatiquement.</p><div class="grid cols2">';
+    'le prochain en un montant, et celui d\'après opération par opération si tu le connais déjà. '+
+    'La date de saisie est enregistrée automatiquement.</p><div class="grid cols2">';
   state.accounts.forEach(function(a){
     var card=activeCards(a.id)[0];
     h+='<section class="card tint-'+(a.tint||"mint")+'">'+
@@ -5804,14 +5868,25 @@ function viewSoldes(){
           (card.secondEnabled?" checked":"")+'> Je connais déjà le prélèvement suivant</label>'+
         '<div class="debit-box'+(card.secondEnabled?"":" off")+'" data-card-second-box="'+card.id+'">'+
         '<h5><span class="debit-num" aria-hidden="true">2</span>Prélèvement du '+fmtDateLong(secondD)+'</h5>'+
-        '<p class="free-note">Les opérations déjà passées qui seront prélevées ce jour-là. '+
+        '<p class="free-note">Saisis chaque petite opération déjà passée qui sera prélevée ce jour-là, '+
+        'une par ligne : Nora les additionne, et le total fait ton en-cours du '+fmtDate(secondD)+
+        ' (ex. 27 € + 23 € = 50 €). Pas de limite d\'opérations, ajoute-en au fil des jours. '+
         'Pas encore d\'info de ta banque pour cette date ? Laisse la case décochée : rien ne sera déduit pour ce prélèvement, '+
         'et tu cocheras quand ta banque commencera à le montrer.</p>'+
-        '<label class="field"><span>Montant déjà connu du prélèvement du '+fmtDate(secondD)+' (€)</span>'+
-        '<input type="text" inputmode="decimal" autocomplete="off" data-card-second="'+card.id+'" value="'+
-          (card.secondAmount?String(card.secondAmount).replace(".",","):"")+'" placeholder="Ex. 85"'+
-          (card.secondEnabled?"":" disabled")+
-          ' aria-label="Montant déjà connu du prélèvement carte du '+fmtDateLong(secondD)+'"></label></div>'+
+        '<div class="ops-list" data-card-ops="'+card.id+'">'+
+          (cardSecondOps(card).length
+            ? cardSecondOps(card).map(function(op){
+                return secondOpRowHTML(op,!card.secondEnabled,secondD); }).join("")
+            : secondOpRowHTML(null,!card.secondEnabled,secondD))+
+        '</div>'+
+        '<button type="button" class="btn small block ops-add" data-add-op="'+card.id+'"'+
+          (card.secondEnabled?"":" disabled")+'>+ Ajouter une opération</button>'+
+        '<p class="ops-total"><span>Total déjà connu le '+fmtDate(secondD)+
+          ' <span class="ops-count" data-ops-count="'+card.id+'">('+
+          secondOpsCountLabel(cardSecondOps(card).length)+')</span></span>'+
+          '<strong class="num" data-ops-total="'+card.id+'">'+
+          fmtC(cardSecondOps(card).length?cardSecondOpsTotal(card):card.secondAmount||0)+
+          '</strong></p></div>'+
         '<p class="free-note" style="margin-top:12px">Total déjà dépensé sur la carte : '+
         '<strong class="num" data-card-total="'+card.id+'" data-first-label="'+fmtDate(firstD)+
         '" data-second-label="'+fmtDate(secondD)+'">'+fmt(cardKnownTotal(card))+'</strong> '+
@@ -6035,7 +6110,12 @@ function viewCharges(){
       h+=itemCard(c.name,
         "1 · Prélèvement du "+fmtDateLong(cardDebitDate(c))+" : "+fmt(c.current||0)+" · "+esc(accountName(c.accountId))+
         (c.secondEnabled
-          ? "<br>2 · Prélèvement suivant du "+fmtDateLong(cardSecondDate(c))+" : "+fmt(cardSecondAmount(c))+" déjà connus"
+          ? "<br>2 · Prélèvement suivant du "+fmtDateLong(cardSecondDate(c))+" : "+fmt(cardSecondAmount(c))+" déjà connus"+
+            (cardSecondOps(c).length
+              ? "<br>Opérations déjà connues ("+secondOpsCountLabel(cardSecondOps(c).length)+") : "+
+                cardSecondOps(c).map(function(o){
+                  return (o.label?esc(o.label)+" ":"")+fmtC(o.amount); }).join(" · ")
+              : "")
           : "<br>2 · Prélèvement suivant du "+fmtDateLong(cardSecondDate(c))+
             " : pas encore connu (décoché dans Soldes), estimé dans la projection d'après le prélèvement connu")+
         "<br>Total déjà dépensé sur la carte : "+fmt(cardKnownTotal(c))+
@@ -6288,12 +6368,14 @@ var FORMS={
       field("Date du prochain prélèvement",'<input type="date" name="nextDebitDate" value="'+
         esc(o.nextDebitDate||isoDate(computeNextDebitDate(o.debitDay||1)))+'">')+'</div>'+
       '<p class="free-note">Les montants ne se saisissent pas ici : ils se recopient dans <strong>Soldes</strong>, '+
-      'au même endroit que ton solde, où tu verras les deux prochains prélèvements — le prochain, et celui d\'après '+
-      'à cocher quand ta banque commencera à le montrer. Ici, tu règles seulement le compte et le jour de prélèvement. '+
-      'Après chaque prélèvement, le montant suivant déjà connu devient le prochain, et le nouveau suivant repart décoché.</p>'; },
+      'au même endroit que ton solde, où tu verras les deux prochains prélèvements — le prochain en un montant, '+
+      'et celui d\'après à saisir opération par opération quand ta banque commencera à le montrer. '+
+      'Ici, tu règles seulement le compte et le jour de prélèvement. '+
+      'Après chaque prélèvement, le total suivant déjà connu devient le prochain, et le nouveau suivant repart décoché.</p>'; },
     apply:function(o,d){ o.name=d.name.trim()||"Carte à débit différé"; o.accountId=d.accountId;
       if(o.current==null) o.current=0;
       if(o.secondAmount==null) o.secondAmount=0;
+      if(!Array.isArray(o.secondOps)) o.secondOps=[];
       if(o.secondEnabled==null) o.secondEnabled=false;
       delete o.estimate;
       o.debitDay=Math.min(31,Math.max(1,parseInt(d.debitDay,10)||1));
@@ -6376,38 +6458,101 @@ function bind(){
   var ee=$("#empty-example"); if(ee) ee.addEventListener("click",function(){
     state=exampleData(); save(); renderEco(); toast("Exemple fictif rechargé."); });
 
+  /* Opérations du deuxième prélèvement, lues dans la page (avant
+     enregistrement) : le total se recalcule à chaque frappe, sans
+     re-rendre l'écran, pour ne pas perdre les autres saisies. */
+  function opsFromDOM(id){
+    var list=budgetRoot().querySelector('[data-card-ops="'+id+'"]');
+    if(!list) return [];
+    return Array.prototype.map.call(list.querySelectorAll("[data-op-row]"),function(row){
+      var label=row.querySelector("[data-op-label]");
+      var amount=row.querySelector("[data-op-amount]");
+      return {label:label?label.value.trim().slice(0,80):"",
+        amount:Math.round(Math.abs(parseAmt(amount?amount.value:""))*100)/100};
+    }).filter(function(o){return o.amount>0;});
+  }
   function refreshCardTotal(id){
     var cur=budgetRoot().querySelector('[data-card-current="'+id+'"]');
-    var sec=budgetRoot().querySelector('[data-card-second="'+id+'"]');
     var box=budgetRoot().querySelector('[data-card-second-enabled="'+id+'"]');
     var tot=budgetRoot().querySelector('[data-card-total="'+id+'"]');
+    var ops=opsFromDOM(id);
+    var opsTotal=Math.round(ops.reduce(function(s,o){return s+o.amount;},0)*100)/100;
+    var opsTotEl=budgetRoot().querySelector('[data-ops-total="'+id+'"]');
+    if(opsTotEl) opsTotEl.textContent=fmtC(opsTotal);
+    var opsCountEl=budgetRoot().querySelector('[data-ops-count="'+id+'"]');
+    if(opsCountEl) opsCountEl.textContent="("+secondOpsCountLabel(ops.length)+")";
     if(!cur||!tot) return;
     var firstAmt=Math.abs(parseAmt(cur.value));
-    var secondAmt=box&&box.checked&&sec?Math.abs(parseAmt(sec.value)):0;
+    var secondAmt=box&&box.checked?opsTotal:0;
     tot.textContent=fmt(firstAmt+secondAmt);
     var detail=budgetRoot().querySelector('[data-card-total-detail="'+id+'"]');
     if(detail){
       detail.textContent=box&&box.checked
         ? "("+fmt(firstAmt)+" le "+tot.getAttribute("data-first-label")+" + "+
-          fmt(secondAmt)+" le "+tot.getAttribute("data-second-label")+")"
+          fmt(secondAmt)+" le "+tot.getAttribute("data-second-label")+
+          (ops.length?" en "+secondOpsCountLabel(ops.length):"")+")"
         : "(prélèvement du "+tot.getAttribute("data-second-label")+" pas encore connu)";
     }
   }
+  function bindOpRow(row,id){
+    var amount=row.querySelector("[data-op-amount]");
+    if(amount){
+      amount.addEventListener("input",function(){ refreshCardTotal(id); });
+      amount.addEventListener("keydown",function(ev){
+        if(ev.key==="Enter"){ ev.preventDefault(); addOpRow(id); }
+      });
+    }
+    var del=row.querySelector("[data-op-del]");
+    if(del) del.addEventListener("click",function(){
+      var list=budgetRoot().querySelector('[data-card-ops="'+id+'"]');
+      if(list&&list.querySelectorAll("[data-op-row]").length>1) row.remove();
+      else Array.prototype.forEach.call(row.querySelectorAll("input"),function(i){ i.value=""; });
+      refreshCardTotal(id);
+    });
+  }
+  function addOpRow(id){
+    var list=budgetRoot().querySelector('[data-card-ops="'+id+'"]');
+    if(!list) return;
+    var card=(state.cards||[]).filter(function(c){return c.id===id;})[0];
+    list.insertAdjacentHTML("beforeend",
+      secondOpRowHTML(null,false,card?cardSecondDate(card):today0()));
+    var rows=list.querySelectorAll("[data-op-row]");
+    var row=rows[rows.length-1];
+    bindOpRow(row,id);
+    refreshCardTotal(id);
+    var amount=row.querySelector("[data-op-amount]");
+    if(amount) amount.focus();
+  }
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-card-ops]"),function(list){
+    var id=list.getAttribute("data-card-ops");
+    Array.prototype.forEach.call(list.querySelectorAll("[data-op-row]"),function(row){
+      bindOpRow(row,id);
+    });
+  });
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-add-op]"),function(btn){
+    btn.addEventListener("click",function(){ addOpRow(btn.getAttribute("data-add-op")); });
+  });
   Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-card-second-enabled]"),function(box){
     box.addEventListener("change",function(){
       var id=box.getAttribute("data-card-second-enabled");
       var wrap=budgetRoot().querySelector('[data-card-second-box="'+id+'"]');
-      var inp=budgetRoot().querySelector('[data-card-second="'+id+'"]');
-      if(wrap) wrap.classList.toggle("off",!box.checked);
-      if(inp){ inp.disabled=!box.checked; if(box.checked) inp.focus(); }
+      if(wrap){
+        wrap.classList.toggle("off",!box.checked);
+        Array.prototype.forEach.call(wrap.querySelectorAll("input,button"),function(el){
+          el.disabled=!box.checked;
+        });
+        if(box.checked){
+          var first=wrap.querySelector("[data-op-amount]");
+          if(first) first.focus();
+        }
+      }
       refreshCardTotal(id);
     });
   });
   Array.prototype.forEach.call(
-    budgetRoot().querySelectorAll("[data-card-current],[data-card-second]"),function(inp){
+    budgetRoot().querySelectorAll("[data-card-current]"),function(inp){
     inp.addEventListener("input",function(){
-      refreshCardTotal(inp.getAttribute("data-card-current")||
-        inp.getAttribute("data-card-second"));
+      refreshCardTotal(inp.getAttribute("data-card-current"));
     });
   });
 
@@ -6422,12 +6567,15 @@ function bind(){
       var card=(state.cards||[]).filter(function(c){return c.id===id;})[0];
       if(!card) return;
       var dayInp=budgetRoot().querySelector('[data-card-day="'+id+'"]');
-      var secondInp=budgetRoot().querySelector('[data-card-second="'+id+'"]');
       var secondBox=budgetRoot().querySelector('[data-card-second-enabled="'+id+'"]');
       var newDay=dayInp?Math.min(31,Math.max(1,parseInt(dayInp.value,10)||1)):card.debitDay;
       card.current=Math.abs(parseAmt(inp.value));
       card.secondEnabled=secondBox?!!secondBox.checked:false;
-      if(secondInp) card.secondAmount=Math.abs(parseAmt(secondInp.value));
+      /* Les opérations saisies font le deuxième prélèvement ; décoché,
+         elles sont conservées mais rien n'est déduit. */
+      card.secondOps=opsFromDOM(id).map(function(o){
+        return {id:uid(),label:o.label,amount:o.amount}; });
+      card.secondAmount=cardSecondOpsTotal(card);
       delete card.estimate;
       if(newDay!==card.debitDay || cardDebitDate(card)<today0()){
         card.debitDay=newDay;
