@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01i">
+<meta name="nora-build" content="2027-01-01j">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -22,7 +22,7 @@
      « Mettre à jour », rien n'est rechargé sans toucher le bouton.
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01i";
+  var BUILD = "2027-01-01j";
   var interacted = false, checking = false, lastCheck = 0;
   ["pointerdown","keydown","input"].forEach(function(ev){
     document.addEventListener(ev, function(){ interacted = true; }, true);
@@ -2766,6 +2766,46 @@ function seedState(){
 function memberNameKey(name){
   return userNameKey(name);
 }
+/* Nom de famille d'une fiche (champ lastName) : c'est lui qui
+   distingue les homonymes. Affiché avec le prénom partout dans
+   Contact, cherchable dans la recherche, et l'identité unique
+   d'une fiche est prénom + nom de famille. Les anciennes fiches
+   sans nom de famille restent valables telles quelles. */
+function memberLastName(member){
+  return member && typeof member.lastName === "string"
+    ? member.lastName.trim().replace(/\s+/g, " ") : "";
+}
+/* Prénom seul : si le prénom saisi contient déjà le nom de famille
+   en fin (« Élodie Marchois » + Marchois), on ne l'affiche pas deux
+   fois et le champ Prénom du formulaire ne montre que le prénom. */
+function memberFirstName(name, lastName){
+  var clean = String(name || "").trim().replace(/\s+/g, " ");
+  var lastKey = memberNameKey(lastName || "");
+  if (!clean || !lastKey) return clean;
+  var words = clean.split(" ");
+  for (var n = 1; n < words.length; n++){
+    if (memberNameKey(words.slice(words.length - n).join(" ")) === lastKey)
+      return words.slice(0, words.length - n).join(" ");
+  }
+  return clean;
+}
+function memberDisplayName(member){
+  var name = member && member.name ? String(member.name).trim() : "";
+  var last = memberLastName(member);
+  if (!last) return name;
+  var first = memberFirstName(name, last);
+  return first ? first + " " + last : last;
+}
+/* Identité unique : prénom + nom de famille, accents et casse
+   ignorés. « Laure » + X et « Laure » + Y sont deux fiches ;
+   « Élodie Marchois » + Marchois vaut « Élodie » + Marchois. */
+function memberIdentityKey(name, lastName){
+  return memberNameKey(memberFirstName(name, lastName))
+    + "|" + memberNameKey(lastName || "");
+}
+function memberIdentityOf(member){
+  return memberIdentityKey(member && member.name, memberLastName(member));
+}
 /* Budget cadeau en fourchette min–max. La provision du Budget est
    calculée sur le maximum (prudent, et affiché comme tel partout).
    L'ancien montant unique (giftBudget, ou budget des anciennes infos)
@@ -2807,6 +2847,7 @@ function cleanFamilyMember(m, familyId, container){
     id: m.id == null ? container.nextId++ : m.id,
     familyId: familyId || m.familyId || "famille-principale",
     name: name.slice(0, 60),
+    lastName: txt(m.lastName || m.last_name).trim().replace(/\s+/g, " ").slice(0, 60),
     birthDate: /^\d{4}-\d{2}-\d{2}$/.test(m.birthDate || "") ? m.birthDate : "",
     birthDayMonth: /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(m.birthDayMonth || "")
       ? m.birthDayMonth : "",
@@ -2828,10 +2869,16 @@ function cleanFamilyMember(m, familyId, container){
     giftBudget: range.max
   };
 }
-function findMemberFor(s, familyId, name, birthDate){
+function findMemberFor(s, familyId, name, birthDate, lastName){
   var found = null;
+  var wanted = lastName ? memberIdentityKey(name, lastName) : null;
   (s.familyMembers || []).forEach(function(m){
-    if (m.familyId === familyId && memberNameKey(m.name) === memberNameKey(name)
+    if (m.familyId !== familyId) return;
+    var samePerson = wanted
+      ? memberIdentityOf(m) === wanted
+      : memberNameKey(m.name) === memberNameKey(name)
+        || memberNameKey(memberDisplayName(m)) === memberNameKey(name);
+    if (samePerson
         && (birthDate == null || (m.birthDate || "") === (birthDate || "")))
       found = m;
   });
@@ -2909,7 +2956,7 @@ function repairJeremyHomonym(s){
         || misplacedChildren.length > 0
         || (me && me.seedKey === "jeremy-laure");
       if (!confused) return;
-      other = { id: s.nextId++, familyId: familyId, name: "Jérémy.C",
+      other = { id: s.nextId++, familyId: familyId, name: "Jérémy.C", lastName: "",
         birthDate: "", birthDayMonth: "", circle: "famille",
         partnerId: laure.id, parentIds: [], seedKey: "jeremy-laure",
         relation: "Mari de " + laure.name, passions: "", giftIdeas: "",
@@ -3045,7 +3092,7 @@ function repairHomonymFiches(s){
        ses infos manquantes à Matthew étant reprises. */
     function mergeInto(canonical, duplicate){
       if (!canonical || !duplicate || canonical === duplicate) return;
-      ["birthDate","birthDayMonth","relation","passions","giftIdeas",
+      ["lastName","birthDate","birthDayMonth","relation","passions","giftIdeas",
        "sizes","dislikedFoods"].forEach(function(f){
         if (!canonical[f] && duplicate[f]) canonical[f] = duplicate[f];
       });
@@ -3140,7 +3187,7 @@ function repairHomonymFiches(s){
     }
     renames.forEach(function(r){
       var m = bySeed(r[0]);
-      if (m && nameIs(m, r[1])) m.name = r[2];
+      if (m && nameIs(m, r[1]) && !memberLastName(m)) m.name = r[2];
     });
     /* Couples : posés s'ils manquent, ou si le conjoint actuel est
        l'homonyme confondu ; jamais contre un choix fait à la main. */
@@ -3259,7 +3306,7 @@ function migrateFamilyBirthdays(s){
       if (extra && (existing.notes || "").indexOf(extra) === -1)
         existing.notes = (existing.notes ? existing.notes + "\n" : "") + extra;
     } else {
-      s.familyMembers.push({ id: s.nextId++, familyId: f.familyId, name: name,
+      s.familyMembers.push({ id: s.nextId++, familyId: f.familyId, name: name, lastName: "",
         birthDate: f.date || "", birthDayMonth: "", circle: "famille",
         partnerId: null, parentIds: [], seedKey: "",
         relation: "", passions: "", giftIdeas: "", interests: [],
@@ -3309,6 +3356,10 @@ function migrateFamilyBirthdays(s){
    Deux homonymes de clés différentes restent deux personnes :
    le prénom seul ne fusionne jamais une fiche qui porte déjà
    la clé d'une autre personne.
+   Le champ "lastName" porte le nom de famille : il complète une
+   fiche existante du même prénom quand elle n'en a pas encore
+   (sans ambiguïté entre homonymes), et deux fiches du même prénom
+   avec des noms de famille différents restent deux personnes.
    Le champ "group" (ou "circle") vaut "amis" pour créer la fiche
    dans l'onglet Amis, "famille" pour l'onglet Famille ; absent, une
    fiche existante reste dans son onglet. Les "notes" (ou "note")
@@ -3357,6 +3408,12 @@ function importFamilyFiches(list){
       existing = memberNameKey(m.notes);
     });
   }
+  function defLastName(def){
+    var v = def.lastName != null ? def.lastName
+      : def.last_name != null ? def.last_name : def.nomDeFamille;
+    return typeof v === "string"
+      ? v.trim().replace(/\s+/g, " ").slice(0, 60) : "";
+  }
   function contextOf(m){
     return memberNameKey((m.relation || "") + " " + (m.notes || ""));
   }
@@ -3368,14 +3425,17 @@ function importFamilyFiches(list){
     });
     if (found) return found;
     var names = [def.name].concat(def.aliases || []).map(memberNameKey);
+    var last = defLastName(def);
+    var candidates = [];
     inFamily.forEach(function(m){
-      if (found || claimed[m.id]) return;
+      if (claimed[m.id]) return;
       /* Homonymes : une fiche qui porte déjà la clé d'une autre
          personne n'est jamais prise pour celle-ci sous prétexte
          qu'elles partagent le même prénom. C'est ce qui avait
          confondu le Jérémy de Laure avec Jeremy. */
       if (def.key && m.seedKey && canonSeed(m.seedKey) !== canonSeed(def.key)) return;
-      if (names.indexOf(memberNameKey(m.name)) === -1) return;
+      if (names.indexOf(memberNameKey(m.name)) === -1
+          && names.indexOf(memberNameKey(memberDisplayName(m))) === -1) return;
       var context = contextOf(m);
       if ((def.avoidIfContains || []).some(function(w){
         return context.indexOf(memberNameKey(w)) !== -1;
@@ -3384,9 +3444,22 @@ function importFamilyFiches(list){
           && !def.matchIfContains.some(function(w){
             return context.indexOf(memberNameKey(w)) !== -1;
           })) return;
-      found = m;
+      candidates.push(m);
     });
-    return found;
+    if (!candidates.length) return null;
+    if (!last) return candidates[0];
+    /* Prénom + nom de famille : la fiche déjà identifiée ainsi est
+       complétée. À défaut, une fiche du même prénom encore sans nom
+       de famille le reçoit, seulement si elle est la seule possible
+       (les homonymes portant déjà un autre nom sont d'autres
+       personnes) ; sinon une fiche distincte est créée. */
+    var wanted = memberIdentityKey(def.name, last);
+    var exact = candidates.filter(function(m){
+      return memberIdentityOf(m) === wanted;
+    })[0];
+    if (exact) return exact;
+    var noLast = candidates.filter(function(m){ return !memberLastName(m); });
+    return noLast.length === 1 ? noLast[0] : null;
   }
   var defs = list.filter(function(d){
     return d && typeof d.name === "string" && d.name.trim();
@@ -3405,6 +3478,7 @@ function importFamilyFiches(list){
     if (!m){
       m = { id: state.nextId++, familyId: fam.id,
         name: String(def.name).trim().replace(/\s+/g, " ").slice(0, 60),
+        lastName: "",
         birthDate: "", birthDayMonth: "", circle: "famille",
         partnerId: null, parentIds: [], seedKey: "", relation: "",
         passions: "", giftIdeas: "", interests: [], sizes: "",
@@ -3418,6 +3492,18 @@ function importFamilyFiches(list){
     if (def.key){
       m.seedKey = String(def.key).slice(0, 40);
       byKey[def.key] = m;
+    }
+    var importedLast = defLastName(def);
+    if (importedLast){
+      if (!memberLastName(m)) m.lastName = importedLast;
+      else if (memberNameKey(memberLastName(m)) !== memberNameKey(importedLast)){
+        var noteLast = "Autre nom de famille noté à l’import : " + importedLast + " (à vérifier).";
+        if ((m.notes || "").indexOf(noteLast) === -1)
+          m.notes = (m.notes ? m.notes + "\n" : "") + noteLast;
+      }
+      /* « Élodie Marchois » + lastName Marchois : le prénom redevient
+         Élodie, l'affichage prénom + nom reste le même. */
+      m.name = memberFirstName(m.name, importedLast);
     }
     var group = groupOf(def);
     if (group) m.circle = group;
@@ -5991,7 +6077,7 @@ var TOURS = {
     ["Tout vider et les habituels", "« Tout vider », sous le champ d'ajout, retire toute la liste d'un coup, après confirmation, sans toucher à tes habituels. En bas, « Habituels » garde les produits que tu rachètes souvent : Un produit y entre après trois achats cochés dans le caddie, à des jours différents : Nora estime alors sa fréquence, chaque semaine, une fois par mois, et propose le rachat quand l'échéance approche, ici et sur l'accueil. Les ingrédients des recettes ne comptent jamais. Tu peux aussi rentrer un habituel toi-même avec ta propre fréquence, chaque semaine, chaque mois, tous les deux mois : elle prime sur l'estimation et se modifie sur la ligne du produit. « Ajouter » remet le produit dans la liste, la croix le retire."]
   ],
   contact: [
-    ["Toutes les fiches au même endroit", "Famille d'un côté, Amis de l'autre, avec les onglets en haut. Chaque fiche garde l'anniversaire, le lien avec vous, les passions, les idées cadeaux, les tailles et les aliments détestés. Touche une fiche pour l'ouvrir, et les noms en pastilles pour passer d'une personne à l'autre : parents, enfants, frères et sœurs."],
+    ["Toutes les fiches au même endroit", "Famille d'un côté, Amis de l'autre, avec les onglets en haut. Chaque fiche garde le prénom, le nom de famille — affiché avec le prénom, il distingue les homonymes et la recherche le trouve —, l'anniversaire, le lien avec vous, les passions, les idées cadeaux, les tailles et les aliments détestés. Touche une fiche pour l'ouvrir, et les noms en pastilles pour passer d'une personne à l'autre : parents, enfants, frères et sœurs."],
     ["Ce que les autres modules en font", "Les rappels d'anniversaire arrivent sur l'accueil. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée dans la fiche sont provisionnés et listés : sans fourchette, aucun montant là-bas. Les aliments détestés de la famille sont évités dans les idées de Menus. Tu peux aussi importer des fiches préparées avec Muse, en bas de la liste."]
   ],
   ingenierie: [
@@ -8265,7 +8351,9 @@ function linkedMembers(ids){
 function childrenOf(member){
   return currentFamilyMembers()
     .filter(function(m){ return (m.parentIds || []).indexOf(member.id) !== -1; })
-    .sort(function(a, b){ return a.name.localeCompare(b.name, "fr"); });
+    .sort(function(a, b){
+      return memberDisplayName(a).localeCompare(memberDisplayName(b), "fr");
+    });
 }
 /* Frères et sœurs : même parent. Par alliance : enfant du conjoint
    d'un parent (Stéphane, Cindy et Lauriane pour Jeremy). */
@@ -8285,7 +8373,9 @@ function siblingsOf(member){
     });
     if (byAlliance) step.push(m);
   });
-  var byName = function(a, b){ return a.name.localeCompare(b.name, "fr"); };
+  var byName = function(a, b){
+    return memberDisplayName(a).localeCompare(memberDisplayName(b), "fr");
+  };
   return { full:full.sort(byName), step:step.sort(byName) };
 }
 function memberLinkRow(label, list){
@@ -8293,8 +8383,8 @@ function memberLinkRow(label, list){
   return '<div class="member-row"><dt>' + esc(label) + '</dt><dd>'
     + '<span class="member-links">' + list.map(function(m){
         return '<button type="button" class="member-link-btn" data-action="member-jump"'
-          + ' data-id="' + m.id + '" aria-label="Ouvrir la fiche de ' + esc(m.name) + '">'
-          + esc(m.name) + '</button>';
+          + ' data-id="' + m.id + '" aria-label="Ouvrir la fiche de ' + esc(memberDisplayName(m)) + '">'
+          + esc(memberDisplayName(m)) + '</button>';
       }).join("") + '</span></dd></div>';
 }
 function memberTint(member){
@@ -8312,7 +8402,7 @@ function sortedMembers(circle){
       if (na && nb && na - nb !== 0) return na - nb;
       if (na && !nb) return -1;
       if (!na && nb) return 1;
-      return a.name.localeCompare(b.name, "fr");
+      return memberDisplayName(a).localeCompare(memberDisplayName(b), "fr");
     });
 }
 /* Anniversaires du moment : aujourd'hui ou dans les semaines à
@@ -8343,7 +8433,7 @@ function familyReminders(){
         detail += " · passions : " + m.passions.replace(/\s*\n\s*/g, ", ");
     }
     out.push({ days:days, kind:"anniversaire",
-               title:"Anniversaire de " + m.name, detail:detail });
+               title:"Anniversaire de " + memberDisplayName(m), detail:detail });
   });
   currentFamilyInfos().forEach(function(f){
     if (f.date && f.type !== "naissance" && f.type !== "anniversaire"){
@@ -8391,10 +8481,12 @@ function memberCardHtml(member){
   var meta = [];
   if (member.relation) meta.push(member.relation);
   meta.push(memberBirthLabel(member));
-  var searchText = normalizeSearch([member.name, member.relation || "",
-    partner ? partner.name : ""]
-    .concat(parents.map(function(p){ return p.name; }))
-    .concat(children.map(function(c){ return c.name; })).join(" "));
+  var displayName = memberDisplayName(member);
+  var searchText = normalizeSearch([member.name, memberLastName(member),
+    displayName, member.relation || "",
+    partner ? memberDisplayName(partner) : ""]
+    .concat(parents.map(function(p){ return memberDisplayName(p); }))
+    .concat(children.map(function(c){ return memberDisplayName(c); })).join(" "));
   var q = normalizeSearch(familyUi.query).trim();
   var html = '<article class="card member-card" id="member-card-' + member.id
     + '" data-member-card data-member-search="'
@@ -8402,10 +8494,10 @@ function memberCardHtml(member){
     + (q && searchText.indexOf(q) === -1 ? ' style="display:none"' : '') + '>'
     + '<button type="button" class="member-head" data-action="member-open" data-id="' + member.id + '"'
     + ' aria-expanded="' + open + '" aria-label="' + (open ? "Fermer" : "Ouvrir")
-    + ' la fiche de ' + esc(member.name) + '">'
+    + ' la fiche de ' + esc(displayName) + '">'
     + '<span class="member-avatar" style="background:' + esc(memberTint(member)) + '" aria-hidden="true">'
     + esc(member.name.charAt(0).toUpperCase()) + '</span>'
-    + '<span class="member-head-main"><span class="member-name">' + esc(member.name) + '</span>'
+    + '<span class="member-head-main"><span class="member-name">' + esc(displayName) + '</span>'
     + '<span class="member-meta">' + esc(meta.join(" · ")) + '</span>'
     + '</span><span class="member-chev" aria-hidden="true">' + (open ? "⌄" : "›") + '</span></button>';
   if (parts)
@@ -8415,7 +8507,7 @@ function memberCardHtml(member){
   if (!open){
     if (children.length)
       html += '<p class="member-hint">Enfants : '
-        + esc(children.map(function(c){ return c.name; }).join(", ")) + '</p>';
+        + esc(children.map(function(c){ return memberDisplayName(c); }).join(", ")) + '</p>';
     if (member.passions)
       html += '<p class="member-hint">Passions : ' + esc(member.passions) + '</p>';
     if (member.giftIdeas)
@@ -8462,13 +8554,13 @@ function memberCardHtml(member){
               + '<button type="button" class="interest-remove" data-action="interest-remove"'
               + ' data-id="' + member.id + '" data-index="' + idx + '"'
               + ' aria-label="Retirer le point d’intérêt ' + esc(item)
-              + ' de la fiche de ' + esc(member.name) + '">×</button></li>';
+              + ' de la fiche de ' + esc(displayName) + '">×</button></li>';
           }).join("") + '</ul>'
         : '<p class="small dim">Rien pour le moment : ajoute ce qui l’intéresse, un point à la fois.</p>')
     + '<form class="interest-add" id="member-interest-form" data-id="' + member.id + '">'
     + '<input class="field" id="member-interest-input" autocomplete="off" maxlength="120"'
     + ' placeholder="Ex. Lego, PSG, dinosaures…"'
-    + ' aria-label="Nouveau point d’intérêt pour ' + esc(member.name) + '">'
+    + ' aria-label="Nouveau point d’intérêt pour ' + esc(displayName) + '">'
     + '<button type="submit" class="btn-soft">' + icon("plus", 16) + ' Ajouter</button>'
     + '</form></div>';
   if (familyUi.confirmDeleteMemberId === member.id){
@@ -8479,19 +8571,19 @@ function memberCardHtml(member){
   } else {
     html += '<div class="member-acts">'
       + '<button type="button" class="btn-soft" data-action="member-edit" data-id="' + member.id + '"'
-      + ' aria-label="Modifier la fiche de ' + esc(member.name) + '">Modifier la fiche</button>'
+      + ' aria-label="Modifier la fiche de ' + esc(displayName) + '">Modifier la fiche</button>'
       + '<button type="button" class="btn-soft" data-action="member-add-child" data-id="' + member.id + '"'
-      + ' aria-label="Ajouter un enfant à ' + esc(member.name) + '">'
+      + ' aria-label="Ajouter un enfant à ' + esc(displayName) + '">'
       + icon("plus", 16) + ' Ajouter un enfant</button>'
       + '<button type="button" class="trash-btn" data-action="member-delete-ask" data-id="' + member.id + '"'
-      + ' aria-label="Supprimer la fiche de ' + esc(member.name) + '">' + icon("trash", 18) + '</button>'
+      + ' aria-label="Supprimer la fiche de ' + esc(displayName) + '">' + icon("trash", 18) + '</button>'
       + '</div>';
   }
   html += '</article>';
   return html;
 }
 function memberFormHtml(editing){
-  var m = editing || { name:"", relation:"", birthDate:"", birthDayMonth:"",
+  var m = editing || { name:"", lastName:"", relation:"", birthDate:"", birthDayMonth:"",
                        giftBudget:0, passions:"", giftIdeas:"", interests:[],
                        sizes:"", dislikedFoods:"", notes:"",
                        circle:familyUi.draftCircle || familyUi.tab,
@@ -8502,31 +8594,40 @@ function memberFormHtml(editing){
   var dmValue = dm ? dm[2] + "/" + dm[1] : "";
   var others = currentFamilyMembers()
     .filter(function(x){ return !editing || x.id !== editing.id; })
-    .sort(function(a, b){ return a.name.localeCompare(b.name, "fr"); });
+    .sort(function(a, b){
+      return memberDisplayName(a).localeCompare(memberDisplayName(b), "fr");
+    });
   function peopleOptions(selectedId, emptyLabel){
     return '<option value="">' + esc(emptyLabel) + '</option>'
       + others.map(function(x){
           return '<option value="' + x.id + '"'
             + (selectedId != null && x.id === selectedId ? " selected" : "") + '>'
-            + esc(x.name + (x.relation ? " — " + x.relation : "")
+            + esc(memberDisplayName(x) + (x.relation ? " — " + x.relation : "")
               + (memberCircle(x) === "amis" ? " (ami)" : "")) + '</option>';
         }).join("");
   }
   var parentIds = m.parentIds || [];
   return '<form class="card family-form" id="family-member-form" aria-label="'
-    + (editing ? "Modifier la fiche de " + esc(m.name)
+    + (editing ? "Modifier la fiche de " + esc(memberDisplayName(m))
        : circle === "amis" ? "Ajouter un ami" : "Ajouter un membre de la famille") + '">'
-    + '<h3>' + (editing ? "Fiche de " + esc(m.name)
+    + '<h3>' + (editing ? "Fiche de " + esc(memberDisplayName(m))
        : circle === "amis" ? "Nouvel ami" : "Nouveau membre") + '</h3>'
     + '<div class="family-grid">'
     + '<label class="flabel"><span>Prénom</span>'
-    + '<input class="field" id="member-name" autocomplete="off" maxlength="60" placeholder="Ex. Cléa"'
-    + ' value="' + esc(m.name) + '" aria-label="Prénom"></label>'
+    + '<input class="field" id="member-name" autocomplete="given-name" maxlength="60" placeholder="Ex. Cléa"'
+    + ' value="' + esc(memberFirstName(m.name, m.lastName)) + '" aria-label="Prénom"></label>'
+    + '<label class="flabel"><span>Nom de famille</span>'
+    + '<input class="field" id="member-lastname" autocomplete="family-name" maxlength="60" placeholder="Ex. Simon"'
+    + ' value="' + esc(memberLastName(m)) + '" aria-label="Nom de famille"></label></div>'
+    + '<p class="small dim">Le nom de famille s’affiche avec le prénom et distingue les homonymes : '
+    + 'deux fiches du même prénom restent séparées si le nom de famille diffère, '
+    + 'et la recherche trouve aussi par nom de famille.</p>'
+    + '<div class="family-grid">'
     + '<label class="flabel"><span>Fiche dans</span>'
     + '<select class="field" id="member-circle" aria-label="Fiche dans Famille ou Amis">'
     + '<option value="famille"' + (circle === "famille" ? " selected" : "") + '>Famille</option>'
     + '<option value="amis"' + (circle === "amis" ? " selected" : "") + '>Amis</option>'
-    + '</select></label></div>'
+    + '</select></label>'
     + '<label class="flabel"><span>Lien</span>'
     + '<input class="field" id="member-relation" list="member-relations" autocomplete="off" maxlength="60"'
     + ' placeholder="Ex. Fille, Papy, Ami, Fils d\'amis…" value="' + esc(m.relation) + '"'
@@ -8535,7 +8636,7 @@ function memberFormHtml(editing){
        "Frère","Sœur","Beau-frère","Belle-sœur","Oncle","Tante","Neveu","Nièce",
        "Filleul","Filleule","Ami","Amie","Fils d'amis","Fille d'amis","Chat"]
         .map(function(r){ return '<option value="' + esc(r) + '"></option>'; }).join("")
-    + '</datalist></label>'
+    + '</datalist></label></div>'
     + '<div class="family-grid">'
     + '<label class="flabel"><span>Date de naissance</span>'
     + '<input class="field" id="member-birthdate" type="date" value="' + esc(m.birthDate) + '"'
@@ -8673,16 +8774,18 @@ function familySectionHtml(inContactModule){
   if (members.length){
     var q = normalizeSearch(familyUi.query).trim();
     var shownCount = q ? members.filter(function(m){
-      return normalizeSearch(m.name + " " + (m.relation || "")).indexOf(q) !== -1
+      return normalizeSearch(memberDisplayName(m) + " " + memberLastName(m)
+          + " " + (m.relation || "")).indexOf(q) !== -1
         || memberCardHtml(m).indexOf('style="display:none"') === -1;
     }).length : members.length;
     html += '<div class="family-search">' + icon("search", 20)
       + '<input data-bind="family-query" value="' + esc(familyUi.query) + '" autocomplete="off"'
       + ' enterkeyhint="search" aria-label="Chercher '
-      + (tab === "amis" ? "un ami" : "un membre de la famille") + ' par son nom"'
+      + (tab === "amis" ? "un ami" : "un membre de la famille")
+      + ' par prénom ou nom de famille"'
       + ' placeholder="' + (tab === "amis"
-          ? "Chercher un ami ou un enfant…"
-          : "Chercher un membre : Cléa, Lou, Papy…") + '">'
+          ? "Chercher par prénom ou nom de famille…"
+          : "Chercher : prénom, nom de famille, Papy…") + '">'
       + '<button type="button" class="family-search-clear" data-action="family-search-clear"'
       + ' aria-label="Effacer la recherche"' + (familyUi.query ? '' : ' hidden') + '>×</button></div>';
     html += '<div class="member-grid">'
@@ -8715,7 +8818,7 @@ function familySectionHtml(inContactModule){
         + '<h3>Importer des fiches</h3>'
         + '<p class="small dim">Colle le texte des fiches préparé avec Muse dans la conversation, '
         + 'puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, '
-        + 'jamais doublées, leurs notes sont ajoutées sans doublon, '
+        + 'jamais doublées, leurs noms de famille et notes sont ajoutés sans doublon, '
         + 'et les dates déjà saisies sont gardées.</p>'
         + '<label class="flabel"><span>Texte des fiches</span>'
         + '<textarea class="field" id="family-import-text" rows="6" autocomplete="off"'
@@ -8759,7 +8862,7 @@ function familySectionHtml(inContactModule){
     html += '<p class="dim" style="margin-top:10px">Rien d’autre pour le moment : '
       + 'une habitude de la semaine, une naissance à noter…</p>';
   }
-  var people = currentFamilyMembers().map(function(m){ return m.name; })
+  var people = currentFamilyMembers().map(function(m){ return memberDisplayName(m); })
     .concat(state.users.map(function(u){ return u.name; })).concat(["Famille"]);
   people = people.filter(function(n, i){ return people.indexOf(n) === i; });
   var infoTypes = ["gout","habitude","naissance","info"];
@@ -8828,9 +8931,9 @@ function familyBirthdaysForBudget(){
     if (!parts) return;
     var r = giftRangeOf(m);
     if (!r.max) return; /* pas de fourchette : rien dans le Budget */
-    seen[memberNameKey(m.name) + "|" + parts.month + "|" + parts.day] = true;
+    seen[memberIdentityOf(m) + "|" + parts.month + "|" + parts.day] = true;
     out.push({ id: "famille-membre-" + m.id, memberId: m.id,
-      name: "Anniversaire de " + m.name,
+      name: "Anniversaire de " + memberDisplayName(m),
       day: parts.day, month: parts.month,
       budget: r.max, budgetMin: r.min, budgetMax: r.max, leadMonths: 3 });
   });
@@ -10560,7 +10663,7 @@ app.addEventListener("click", function(e){
     if (familyUi.openMemberId === delMemberId) familyUi.openMemberId = null;
     familyUi.confirmDeleteMemberId = null;
     familyUi.notice = delMember
-      ? "Fiche de " + delMember.name + " supprimée." : "Fiche supprimée.";
+      ? "Fiche de " + memberDisplayName(delMember) + " supprimée." : "Fiche supprimée.";
     familyUi.error = null;
     saveState(); render();
   }
@@ -11226,6 +11329,8 @@ app.addEventListener("submit", function(e){
       return ((document.getElementById(id) || {}).value || "").trim();
     }
     var mName = memberField("member-name").replace(/\s+/g, " ");
+    var mLastName = memberField("member-lastname").replace(/\s+/g, " ");
+    var mDisplayName = memberDisplayName({ name:mName, lastName:mLastName });
     var mCircle = memberField("member-circle") === "amis" ? "amis" : "famille";
     var mBirth = (document.getElementById("member-birthdate") || {}).value || "";
     var mDmRaw = memberField("member-birthday-dm");
@@ -11260,15 +11365,21 @@ app.addEventListener("submit", function(e){
       familyUi.error = "Écris d’abord le prénom, par exemple Cléa.";
       render(); return;
     }
+    /* Fiche unique par prénom + nom de famille : avec un nom de
+       famille, seule la même identité bloque, un homonyme portant
+       un autre nom crée sa propre fiche. Sans nom de famille,
+       l'ancien garde-fou prénom + anniversaire reste. */
     var duplicateMember = currentFamilyMembers().some(function(m){
-      return m.id !== familyUi.editingMemberId
-        && memberCircle(m) === mCircle
-        && memberNameKey(m.name) === memberNameKey(mName)
+      if (m.id === familyUi.editingMemberId || memberCircle(m) !== mCircle)
+        return false;
+      if (mLastName)
+        return memberIdentityOf(m) === memberIdentityKey(mName, mLastName);
+      return memberNameKey(m.name) === memberNameKey(mName)
         && (m.birthDate || "") === mBirth
         && (m.birthDayMonth || "") === mBirthDayMonth;
     });
     if (duplicateMember){
-      familyUi.error = "Il y a déjà une fiche pour " + mName + " dans "
+      familyUi.error = "Il y a déjà une fiche pour " + mDisplayName + " dans "
         + (mCircle === "amis" ? "les Amis" : "la Famille")
         + (mBirth || mBirthDayMonth ? " avec cet anniversaire" : "")
         + " : modifie-la plutôt que d’en créer une deuxième, pour ne pas compter l’anniversaire deux fois."
@@ -11289,6 +11400,7 @@ app.addEventListener("submit", function(e){
     }
     var oldPartnerId = savedMember.partnerId != null ? savedMember.partnerId : null;
     savedMember.name = mName;
+    savedMember.lastName = mLastName;
     savedMember.circle = mCircle;
     savedMember.relation = memberField("member-relation");
     savedMember.birthDate = mBirth;
@@ -11323,7 +11435,7 @@ app.addEventListener("submit", function(e){
     familyUi.editingMemberId = null;
     familyUi.draftCircle = null; familyUi.draftParents = null;
     familyUi.error = null;
-    familyUi.notice = "Fiche de " + mName + " enregistrée"
+    familyUi.notice = "Fiche de " + mDisplayName + " enregistrée"
       + (mCircle === "amis" ? " dans les Amis." : " dans la Famille.")
       + (mRangeSwapped
         ? " Fourchette remise dans l’ordre : " + giftRangeLabel({min:mBudgetMin, max:mBudgetMax})
