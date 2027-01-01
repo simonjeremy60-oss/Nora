@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-01u">
+<meta name="nora-build" content="2027-01-01v">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -12351,7 +12351,7 @@ function countCheckHTML(kind,id,name){
    Ce qui reste important mais long vit ici, derrière une petite
    pastille « i » cliquable, à côté du titre de la section. */
 var INFO_TEXTS={
-  potentiel:{t:"Potentiel d’économie",b:"C’est le solde projeté la veille de ton prochain revenu récurrent (ton salaire), avant qu’il tombe : l’argent non utilisé en fin de mois, prêt à être mis de côté.\nIl tient compte des charges, enveloppes, projets et anniversaires cochés, et des prélèvements carte déjà connus. Un prélèvement carte pas encore connu n’est pas compté, et celui qui tombe après le salaire n’est pas retiré de ce montant.\nDécoche une charge dans Charges : le potentiel bouge tout de suite."},
+  potentiel:{t:"Potentiel d’économie",b:"C’est le solde projeté la veille de ton salaire, avant qu’il tombe : l’argent non utilisé en fin de mois, prêt à être mis de côté. C’est le même chiffre que « Combien sur le compte à une date ? » visé sur cette veille.\nUn petit revenu en début de mois (allocations…) ne change pas ce repère : seul le salaire compte, ton revenu récurrent nommé « salaire », ou à défaut le plus gros.\nIl tient compte des charges, enveloppes, projets et anniversaires cochés, et des prélèvements carte déjà connus. Un prélèvement carte pas encore connu n’est pas compté, et celui qui tombe après le salaire n’est pas retiré de ce montant.\nDécoche une charge dans Charges : le potentiel bouge tout de suite."},
   dateProjection:{t:"Combien sur le compte à une date ?",b:"Le gros chiffre est ce que la banque afficherait ce soir-là, après les mouvements jusqu’à ce jour inclus : avant le salaire, il n’est pas compté ; le prélèvement carte ne sort que le jour dit.\nLe solde ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions — jamais une baisse chaque jour.\nCarte à débit différé : seuls les prélèvements que tu connais sont comptés. Un mois pas encore connu n’est jamais estimé : il est affiché « pas encore connu : pas compté »."},
   charges:{t:"Tes charges",b:"Touche une charge pour la modifier et dire si elle est obligatoire ou ajustable. Coche ou décoche la case sous chaque charge : décochée, elle n’est plus comptée, elle ne sort pas du compte, et le solde à une date bouge tout de suite."},
   enveloppes:{t:"Enveloppes mensuelles estimées",b:"Courses, essence… Choisis une date de prélèvement pour chaque enveloppe (Modifier), comme une dépense ponctuelle : le montant entier sort ce jour-là, chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie.\nSans date, l’enveloppe est comptée en une fois pour le mois. Décoche une enveloppe pour ne plus la compter."},
@@ -12383,19 +12383,59 @@ function bindInfoButtons(){
     });
   });
 }
-/* Potentiel d’économie : le solde projeté la veille du prochain
-   revenu récurrent (le salaire), avant qu’il tombe. Positif, c’est
-   l’argent non utilisé en fin de mois, prêt à être économisé.
+/* Le salaire, repère de fin de mois : ce n'est pas le premier revenu
+   récurrent venu dans le mois. Un petit revenu du 5 (allocations…)
+   passait avant le salaire du 25 : le potentiel d'économie visait
+   alors la veille du 5 (508 €) au lieu de la veille du salaire, et
+   ne pouvait pas égaler le solde affiché ce jour-là (2 508 €).
+   Le salaire est le revenu récurrent du compte ouvert nommé
+   « salaire » (ou paie/traitement), le plus tardif dans le mois
+   s'il y en a plusieurs ; à défaut de nom, le plus gros revenu
+   récurrent du compte. Tous les repères « avant salaire »
+   (potentiel d'économie, bouton de date, projection du mois)
+   visent ce même revenu, pour dire le même chiffre. */
+function salaireCandidates(){
+  var list=state.incomes.filter(inActiveWindow);
+  if(!list.length) return [];
+  var named=list.filter(function(inc){
+    var n=(inc.name||"").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g,"");
+    return /salaire|paie|traitement/.test(n);
+  });
+  if(named.length)
+    return named.slice().sort(function(a,b){
+      return ((b.day||0)-(a.day||0)) ||
+        (incomeAmount(b,state.scenario)-incomeAmount(a,state.scenario));
+    });
+  return list.slice().sort(function(a,b){
+    return (incomeAmount(b,state.scenario)-incomeAmount(a,state.scenario)) ||
+      ((b.day||0)-(a.day||0));
+  });
+}
+/* Prochaine arrivée du salaire dans des flux datés (après la date
+   donnée, ou à partir d'aujourd'hui). Si le salaire visé n'arrive
+   plus (dernier versement passé), on retombe sur le candidat
+   suivant plutôt que de perdre le repère. */
+function nextSalaireFlow(flows, after){
+  var cands=salaireCandidates();
+  for(var c=0;c<cands.length;c++){
+    for(var i=0;i<flows.length;i++){
+      if(flows[i].kind==="income" && flows[i].sourceId===cands[c].id &&
+         (!after || flows[i].date>after)) return flows[i];
+    }
+  }
+  return null;
+}
+/* Potentiel d’économie : le solde projeté la veille du salaire,
+   avant qu’il tombe. Positif, c’est l’argent non utilisé en fin
+   de mois, prêt à être économisé.
    Même calcul que « Combien sur le compte à une date ? » visé sur
    cette veille : charges, carte connue, enveloppes, projets et
    anniversaires cochés déjà retirés, salaire pas encore compté.
    Décocher une charge le fait bouger tout de suite. */
 function savingsPotentialHTML(){
   var t=today0(), flows=datedFlows(92,state.scenario,activeAccountId());
-  var nextIncome=null;
-  for(var i=0;i<flows.length;i++){
-    if(flows[i].kind==="income"){ nextIncome=flows[i]; break; }
-  }
+  var nextIncome=nextSalaireFlow(flows,null);
   var h='<section class="budget-section tint-mint" aria-label="Potentiel d’économie">'+
     '<h3 class="section"><span class="dot" style="background:var(--mint)"></span>'+
     'Potentiel d’économie'+infoBtn("potentiel")+'</h3>';
@@ -12410,9 +12450,9 @@ function savingsPotentialHTML(){
   h+='<p class="potentiel-amount num'+(positif?"":" zero")+'">'+
      fmt(positif?solde:0)+'</p>'+
      '<p class="free-note">'+(positif
-       ? 'Solde projeté le '+fmtDateLong(veille)+', veille du revenu du '+
+       ? 'Solde projeté le '+fmtDateLong(veille)+', veille du salaire du '+
          fmtDateLong(nextIncome.date)+' : prêt à mettre de côté.'
-       : 'Solde projeté le '+fmtDateLong(veille)+', veille du revenu du '+
+       : 'Solde projeté le '+fmtDateLong(veille)+', veille du salaire du '+
          fmtDateLong(nextIncome.date)+' : <strong class="num">'+fmt(solde)+
          '</strong>. Rien à mettre de côté ce mois-ci.')+'</p>';
   return h+'</section>';
@@ -12948,12 +12988,21 @@ var projectionDateISO=isoDate(today0());
    « combien fin du mois, salaire suivant inclus » mais « combien
    restera-t-il la veille du prochain salaire, avant qu'il tombe ».
    Tous les gros chiffres de projection visent cette veille. */
-function firstIncomeInMonth(y,m){
+/* Le salaire de ce mois (voir salaireCandidates), pas le premier
+   revenu du mois : un petit revenu du 5 ne doit pas faire viser
+   sa veille à la place de celle du salaire. */
+function salaireInMonth(y,m){
   var list=incomesInMonth(y,m).filter(function(x){ return x.date>today0(); });
-  return list.length?list[0]:null;
+  var cands=salaireCandidates();
+  for(var c=0;c<cands.length;c++){
+    for(var i=0;i<list.length;i++){
+      if(list[i].inc.id===cands[c].id) return list[i];
+    }
+  }
+  return null;
 }
 function veilleSalaireInMonth(y,m){
-  var inc=firstIncomeInMonth(y,m);
+  var inc=salaireInMonth(y,m);
   if(!inc) return null;
   var veille=addDays(inc.date,-1), start=new Date(y,m,1);
   start.setHours(0,0,0,0);
@@ -13014,8 +13063,11 @@ function dateProjectionHTML(){
   var selected=ensureProjectionDate(), t=today0();
   var horizon=Math.round((selected-t)/86400000);
   var flowsWide=datedFlows(horizon+70,state.scenario,activeAccountId());
-  var nextIncome=flowsWide.filter(function(f){
-    return f.kind==="income" && f.date>selected; })[0]||null;
+  /* Le repère « Avant salaire » vise le salaire (voir
+     salaireCandidates), pas le premier revenu après la date
+     choisie : sinon, avant le 5, le bouton visait la veille d'un
+     petit revenu de début de mois en l'appelant salaire. */
+  var nextIncome=nextSalaireFlow(flowsWide,selected);
   var veille=nextIncome?addDays(nextIncome.date,-1):null;
   var sim=projectBalance(horizon,state.scenario,activeAccountId());
   var jumps=[{date:t,label:'Aujourd’hui'}];
