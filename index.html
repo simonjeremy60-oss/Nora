@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01a">
+<meta name="nora-build" content="2027-01-01b">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -22,7 +22,7 @@
      « Mettre à jour », rien n'est rechargé sans toucher le bouton.
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01a";
+  var BUILD = "2027-01-01b";
   var interacted = false, checking = false, lastCheck = 0;
   ["pointerdown","keydown","input"].forEach(function(ev){
     document.addEventListener(ev, function(){ interacted = true; }, true);
@@ -464,16 +464,36 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 .habits h2{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:650}
 .habits h2 .icon{color:var(--accent)}
 .habits .h-sub{margin-top:4px;color:var(--dim);font-size:14px;line-height:1.45}
-.habit-grid{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
-.habit-chip{display:inline-flex;align-items:stretch;max-width:100%;background:var(--surface);border-radius:999px;box-shadow:var(--shadow);overflow:hidden}
-.habit-chip.in-list{background:var(--accent-soft)}
-.habit-add{display:inline-flex;align-items:center;gap:7px;padding:9px 6px 9px 16px;font-weight:550;text-align:left;min-height:44px;min-width:0}
-.habit-add .icon{color:var(--accent)}
-.habit-add .h-name{overflow-wrap:anywhere}
-.habit-add .h-cat{font-size:12px;font-weight:500;color:var(--dim);white-space:nowrap}
-.habit-remove{display:flex;align-items:center;justify-content:center;width:38px;flex:none;color:var(--dim);border-left:1px solid var(--border)}
+.habit-list{margin-top:14px;display:grid;gap:10px}
+.habit-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px}
+.habit-row.in-list{background:var(--accent-soft)}
+.habit-main{flex:1;min-width:190px}
+.habit-main .h-name{display:block;font-weight:650;overflow-wrap:anywhere}
+.habit-main .h-cat{font-size:12px;font-weight:550;color:var(--dim)}
+.habit-main .h-detail{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--dim)}
+.habit-main .h-due{font-weight:650;color:var(--accent)}
+.habit-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.habit-put{display:inline-flex;align-items:center;gap:5px;background:var(--accent-soft);color:var(--accent);
+  border-radius:999px;padding:8px 14px;font-weight:650;min-height:40px}
+.habit-row.in-list .habit-put{background:var(--surface)}
+select.habit-freq{border:1px solid var(--border);background:var(--surface);border-radius:999px;
+  padding:8px 30px 8px 12px;font-size:14px;font-weight:550;min-height:40px;max-width:100%;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+.habit-remove{display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;
+  color:var(--dim);border-radius:999px}
 .habits-empty{margin-top:14px;color:var(--dim);font-size:14px;line-height:1.45}
-.habit-form{margin-top:16px}
+.habits-learning{margin-top:18px}
+.habits-learning h3{font-size:14px;font-weight:650;color:var(--dim)}
+.habits-learning ul{margin-top:6px;display:grid;gap:2px}
+.habits-learning li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);padding:4px 0}
+.habits-learning .l-name{font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.habits-learning .l-detail{flex:1;min-width:120px}
+.habit-form{margin-top:16px;flex-wrap:wrap}
+.habit-form input{flex:1 1 200px}
+.habit-form select{flex:1 1 200px}
 
 /* ---------- Budget ---------- */
 .lock-wrap{max-width:384px;margin:0 auto;text-align:center}
@@ -1812,16 +1832,48 @@ function categorize(name){
   return "Divers";
 }
 
-/* ---------- Courses : produits habituels ----------
-   Nora apprend en silence : chaque article ajouté à la main et chaque
-   article coché dans le caddie comptent pour un. À partir de trois,
-   le produit devient un habituel et apparaît en bas des Courses :
-   un toucher le remet dans la liste, dans son rayon. On peut aussi
-   ajouter un habituel soi-même (manual), et retirer un habituel à
-   tout moment : son compteur repart alors de zéro, il ne réapparaît
-   que s'il redevient fréquent. Les ingrédients déposés par les Menus
-   ne comptent pas à l'envoi, seulement quand ils sont cochés. */
-var HABIT_THRESHOLD = 3;
+/* ---------- Courses : produits habituels, fréquence estimée ou définie ----------
+   Un produit devient habituel quand il a été ACHETÉ (coché dans le
+   caddie) au moins trois fois, à des jours différents. Seuls les
+   articles ajoutés à la main comptent : les ingrédients déposés par
+   les Menus (recettes) ne comptent jamais, même cochés — un plat
+   refait souvent ne doit pas transformer ses ingrédients en
+   habituels. Ajouter un article à la liste sans l'acheter ne compte
+   pas non plus.
+   Fréquence : à partir de trois achats, Nora estime le rythme
+   (médiane des intervalles entre achats) seulement s'il est régulier
+   — chaque semaine, toutes les deux semaines, une fois par mois…
+   Si les intervalles partent dans tous les sens, le produit reste
+   habituel mais Nora ne prétend pas connaître son rythme et ne le
+   propose pas d'elle-même.
+   Jeremy peut aussi rentrer un habituel avec une fréquence définie
+   par lui (chaque semaine, chaque mois, tous les deux mois…) : cette
+   fréquence prime sur l'estimation, elle est modifiable à tout
+   moment sur la ligne du produit, et Nora propose le rachat à ce
+   rythme-là, compté depuis le dernier achat coché (ou depuis le jour
+   où la fréquence a été définie si le produit n'a pas encore été
+   coché). Repasser sur « Estimée par Nora » rend la main à
+   l'apprentissage.
+   La proposition arrive quelques jours avant l'échéance estimée
+   (pour tomber sur les courses de la semaine), sur l'accueil et en
+   haut des Courses, jamais si le produit est déjà dans la liste, et
+   « J'en ai encore » la repousse de sept jours. */
+var HABIT_THRESHOLD = 3;      /* achats cochés, jours différents */
+var FREQ_OPTIONS = [
+  { days: 0,  label: "Fréquence estimée par Nora" },
+  { days: 7,  label: "Chaque semaine" },
+  { days: 14, label: "Toutes les 2 semaines" },
+  { days: 21, label: "Toutes les 3 semaines" },
+  { days: 30, label: "Chaque mois" },
+  { days: 60, label: "Tous les 2 mois" },
+  { days: 90, label: "Tous les 3 mois" }
+];
+function validFreqDays(v){
+  var n = parseInt(v, 10) || 0;
+  for (var i = 1; i < FREQ_OPTIONS.length; i++)
+    if (FREQ_OPTIONS[i].days === n) return n;
+  return null;
+}
 function shoppingKey(name){
   return String(name || "").toLowerCase()
     .replace(/œ/g, "oe").replace(/æ/g, "ae")
@@ -1836,13 +1888,17 @@ function cleanShoppingHabits(list, container){
     if (!key) return;
     var count = Math.min(9999, Math.max(0, parseInt(h.count, 10) || 0));
     var lastAt = typeof h.lastAt === "string" && !isNaN(new Date(h.lastAt)) ? h.lastAt : null;
-    /* Dates d'achat réel (article coché dans le caddie) : c'est ce
-       rythme-là qui alimente les suggestions d'achat de l'accueil. */
+    /* Dates d'achat réel (article coché dans le caddie, hors recettes) :
+       c'est ce rythme-là qui alimente l'estimation de fréquence. */
     var buys = (Array.isArray(h.buys) ? h.buys : [])
       .filter(function(b){ return typeof b === "string" && !isNaN(new Date(b)); })
       .sort().slice(-24);
     var snoozeUntil = typeof h.snoozeUntil === "string" && !isNaN(new Date(h.snoozeUntil))
       ? h.snoozeUntil : null;
+    /* Fréquence définie par Jeremy, si elle existe : elle prime. */
+    var freqDays = validFreqDays(h.freqDays);
+    var freqSetAt = typeof h.freqSetAt === "string" && !isNaN(new Date(h.freqSetAt))
+      ? h.freqSetAt : null;
     if (byKey[key]){
       var ex = byKey[key];
       ex.count = Math.max(ex.count, count);
@@ -1852,6 +1908,10 @@ function cleanShoppingHabits(list, container){
       ex.buys.sort(); ex.buys = ex.buys.slice(-24);
       if (snoozeUntil && (!ex.snoozeUntil || snoozeUntil > ex.snoozeUntil))
         ex.snoozeUntil = snoozeUntil;
+      /* Deux appareils, deux fréquences : la plus récemment définie gagne. */
+      if (freqDays && (!ex.freqDays || (freqSetAt || "") > (ex.freqSetAt || ""))){
+        ex.freqDays = freqDays; ex.freqSetAt = freqSetAt;
+      }
       return;
     }
     var entry = {
@@ -1859,7 +1919,8 @@ function cleanShoppingHabits(list, container){
       name: String(h.name).trim().replace(/\s+/g, " ").slice(0, 120),
       category: CATEGORY_ORDER.indexOf(h.category) !== -1 ? h.category : categorize(h.name),
       count: count, manual: !!h.manual, lastAt: lastAt,
-      buys: buys, snoozeUntil: snoozeUntil
+      buys: buys, snoozeUntil: snoozeUntil,
+      freqDays: freqDays, freqSetAt: freqSetAt
     };
     byKey[key] = entry; out.push(entry);
   });
@@ -1872,93 +1933,221 @@ function findHabit(name){
   });
   return found;
 }
-function recordShoppingUse(name, category, bought){
+/* Jours d'achat distincts (minuit local), du plus ancien au plus récent.
+   Cocher, décocher, recocher le même jour ne fait qu'un seul achat. */
+function habitBuyDays(h){
+  var days = [];
+  (h.buys || []).forEach(function(b){
+    var d = new Date(b); if (isNaN(d)) return;
+    d.setHours(0, 0, 0, 0);
+    if (days.indexOf(d.getTime()) === -1) days.push(d.getTime());
+  });
+  return days.sort(function(a, b){ return a - b; });
+}
+function habitBuyCount(h){ return habitBuyDays(h).length; }
+function isVisibleHabit(h){
+  return !!h.manual || !!validFreqDays(h.freqDays)
+    || habitBuyCount(h) >= HABIT_THRESHOLD;
+}
+/* Achat coché dans le caddie, article hors recette uniquement
+   (l'appelant vérifie item.source). Renvoie true si ce jour d'achat
+   est nouveau, pour pouvoir l'annuler si l'article est décoché. */
+function recordShoppingPurchase(name, category){
   if (!Array.isArray(state.shoppingHabits)) state.shoppingHabits = [];
   var habit = findHabit(name);
   if (!habit){
     habit = { id: state.nextId++,
       name: String(name).trim().replace(/\s+/g, " ").slice(0, 120),
       category: CATEGORY_ORDER.indexOf(category) !== -1 ? category : categorize(name),
-      count: 0, manual: false, lastAt: null, buys: [], snoozeUntil: null };
+      count: 0, manual: false, lastAt: null, buys: [], snoozeUntil: null,
+      freqDays: null, freqSetAt: null };
     state.shoppingHabits.push(habit);
   }
-  habit.count = Math.min(9999, (habit.count || 0) + 1);
+  var now = new Date(), today = new Date(now); today.setHours(0, 0, 0, 0);
+  var isNewDay = habitBuyDays(habit).indexOf(today.getTime()) === -1;
   if (CATEGORY_ORDER.indexOf(category) !== -1) habit.category = category;
-  habit.lastAt = new Date().toISOString();
-  /* Coché dans le caddie = acheté : on garde la date, c'est le
-     rythme d'achat réel (papier toilette, sopalin, lait…). */
-  if (bought){
-    if (!Array.isArray(habit.buys)) habit.buys = [];
+  habit.lastAt = now.toISOString();
+  if (!Array.isArray(habit.buys)) habit.buys = [];
+  if (isNewDay){
     habit.buys.push(habit.lastAt);
     habit.buys = habit.buys.slice(-24);
-    habit.snoozeUntil = null;
+    habit.count = habitBuyCount(habit);
   }
-  return habit;
+  habit.snoozeUntil = null;
+  return isNewDay;
 }
-/* Suggestions d'achat : un habituel bientôt à racheter, d'après le
-   rythme entre ses achats cochés dans le caddie. Deux achats au
-   moins donnent un rythme (médiane des intervalles) ; pour un
-   produit maison/hygiène acheté une seule fois, Nora propose de
-   vérifier le stock au bout d'environ un mois, sans prétendre
-   connaître le rythme. Jamais de suggestion pour un produit déjà
-   dans la liste, ni pendant un « J'en ai encore » (7 jours). */
+/* Décoché juste après : l'achat du jour est annulé, sauf si un autre
+   article du même produit reste coché dans le caddie. */
+function cancelShoppingPurchase(name){
+  var habit = findHabit(name);
+  if (!habit || !Array.isArray(habit.buys)) return;
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  habit.buys = habit.buys.filter(function(b){
+    var d = new Date(b); if (isNaN(d)) return false;
+    d.setHours(0, 0, 0, 0);
+    return d.getTime() !== today.getTime();
+  });
+  habit.count = habitBuyCount(habit);
+}
+function rhythmLabel(days, defined){
+  function close(target, tol){ return defined ? days === target
+    : Math.abs(days - target) <= tol; }
+  if (close(7, 1))  return defined ? "chaque semaine" : "chaque semaine environ";
+  if (close(14, 1)) return defined ? "toutes les 2 semaines" : "toutes les 2 semaines environ";
+  if (close(21, 2)) return defined ? "toutes les 3 semaines" : "toutes les 3 semaines environ";
+  if (close(30, 3)) return defined ? "chaque mois" : "une fois par mois environ";
+  if (close(60, 5)) return defined ? "tous les 2 mois" : "tous les 2 mois environ";
+  if (close(90, 6)) return defined ? "tous les 3 mois" : "tous les 3 mois environ";
+  return "tous les " + days + " jours" + (defined ? "" : " environ");
+}
+/* Estimation complète d'un habituel : rythme retenu (défini par Jeremy
+   ou estimé depuis les achats réguliers), dernier achat, échéance. */
+function habitEstimate(h){
+  var days = habitBuyDays(h);
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var est = { buys: days.length, rhythm: null, defined: false,
+              regular: false, since: null, dueIn: null, anchor: null };
+  if (days.length){
+    est.anchor = days[days.length - 1];
+    est.since = Math.round((today.getTime() - est.anchor) / 86400000);
+  }
+  var defined = validFreqDays(h.freqDays);
+  if (defined){
+    est.rhythm = defined; est.defined = true; est.regular = true;
+    if (!est.anchor){
+      /* Pas encore acheté depuis la définition : l'échéance part du
+         jour où Jeremy a défini la fréquence. */
+      var set = h.freqSetAt ? new Date(h.freqSetAt) : null;
+      if (!set || isNaN(set)) set = today;
+      set.setHours(0, 0, 0, 0);
+      est.anchor = set.getTime();
+      est.since = Math.round((today.getTime() - est.anchor) / 86400000);
+    }
+  } else if (days.length >= HABIT_THRESHOLD){
+    var gaps = [];
+    for (var i = 1; i < days.length; i++)
+      gaps.push(Math.round((days[i] - days[i - 1]) / 86400000));
+    gaps = gaps.slice(-6);           /* le rythme récent, pas celui d'il y a un an */
+    var sorted = gaps.slice().sort(function(a, b){ return a - b; });
+    var mid = Math.floor(sorted.length / 2);
+    var median = sorted.length % 2 ? sorted[mid]
+      : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+    if (median >= 2 && median <= 120){
+      var tol = Math.max(3, Math.round(median * 0.4));
+      var closeGaps = gaps.filter(function(g){
+        return Math.abs(g - median) <= tol;
+      }).length;
+      /* Régulier : la plupart des intervalles tournent autour de la
+         médiane. Un oubli d'une semaine ne casse pas le rythme,
+         des achats au hasard, si. */
+      if (closeGaps >= Math.ceil(gaps.length * 0.6)){
+        est.rhythm = median; est.regular = true;
+      }
+    }
+  }
+  if (est.rhythm && est.anchor !== null)
+    est.dueIn = est.rhythm - est.since;
+  return est;
+}
+function habitDueDateLabel(est){
+  var d = new Date(); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + est.dueIn);
+  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+}
+function lastBuyLabel(est){
+  if (!est.buys) return "pas encore acheté";
+  if (est.since === 0) return "acheté aujourd'hui";
+  if (est.since === 1) return "dernier achat hier";
+  return "dernier achat il y a " + est.since + " jours";
+}
+/* La ligne de fréquence sous chaque habituel : d'où vient le rythme,
+   quand remonte le dernier achat, quand Nora proposera le rachat. */
+function habitDetail(h){
+  var est = habitEstimate(h);
+  if (est.rhythm){
+    var head = rhythmLabel(est.rhythm, est.defined);
+    head = head.charAt(0).toUpperCase() + head.slice(1)
+      + (est.defined ? ", défini par toi" : ", estimé sur " + est.buys + " achats");
+    var due;
+    if (est.dueIn <= 0) due = "à racheter maintenant";
+    else if (!est.buys) due = "première proposition vers le " + habitDueDateLabel(est);
+    else if (est.dueIn === 1) due = "prochain achat estimé demain";
+    else due = "prochain achat estimé vers le " + habitDueDateLabel(est);
+    return head + " · " + lastBuyLabel(est) + " · " + due;
+  }
+  if (est.buys >= HABIT_THRESHOLD)
+    return "Acheté " + est.buys + " fois, rythme irrégulier : "
+      + "Nora ne le propose pas d'elle-même · " + lastBuyLabel(est);
+  var missing = HABIT_THRESHOLD - est.buys;
+  return "Fréquence pas encore estimée : " + est.buys + " achat"
+    + (est.buys > 1 ? "s" : "") + " coché" + (est.buys > 1 ? "s" : "")
+    + ", encore " + missing + " pour que Nora reconnaisse le rythme";
+}
+/* Suggestions d'achat : l'échéance estimée ou définie approche.
+   Proposition quelques jours avant (2 jours pour un rythme hebdo,
+   jusqu'à 5 pour un rythme mensuel ou plus), pour tomber sur les
+   courses de la semaine ; passé un long retard, l'habitude est
+   considérée abandonnée et Nora cesse de proposer. */
 function shoppingSuggestions(){
-  var today = new Date(); today.setHours(0,0,0,0);
   var inList = {};
   (state.shopping || []).forEach(function(i){ inList[shoppingKey(i.name)] = true; });
   var out = [];
   visibleHabits().forEach(function(h){
     if (inList[shoppingKey(h.name)]) return;
     if (h.snoozeUntil && new Date(h.snoozeUntil) > new Date()) return;
-    var days = [];
-    (h.buys || []).forEach(function(b){
-      var d = new Date(b); if (isNaN(d)) return;
-      d.setHours(0,0,0,0);
-      var t = d.getTime();
-      if (days.indexOf(t) === -1) days.push(t);
-    });
-    days.sort(function(a, b){ return a - b; });
-    if (!days.length) return;
-    var last = days[days.length - 1];
-    var since = Math.round((today.getTime() - last) / 86400000);
-    var rhythm = null;
-    if (days.length >= 2){
-      var gaps = [];
-      for (var i = 1; i < days.length; i++)
-        gaps.push(Math.round((days[i] - days[i-1]) / 86400000));
-      gaps.sort(function(a, b){ return a - b; });
-      rhythm = gaps[Math.floor(gaps.length / 2)];
-      if (rhythm < 3 || rhythm > 120) return;
-    } else if (h.category === "Maison et hygiène"){
-      rhythm = 30;
-    } else return;
-    var dueIn = rhythm - since;
-    if (dueIn > 3) return;              /* pas encore le moment */
-    if (dueIn < -45) return;            /* trop vieux : habitude abandonnée */
-    out.push({ habit: h, since: since, rhythm: days.length >= 2 ? rhythm : null,
-               dueIn: dueIn });
+    var est = habitEstimate(h);
+    if (!est.rhythm || est.dueIn === null) return;
+    var lead = est.rhythm <= 10 ? 2 : est.rhythm <= 21 ? 3 : 5;
+    var overdueLimit = Math.min(60, Math.max(14, Math.round(est.rhythm * 1.5)));
+    if (est.dueIn > lead || est.dueIn < -overdueLimit) return;
+    out.push({ habit: h, since: est.since, rhythm: est.rhythm,
+               defined: est.defined, buys: est.buys, dueIn: est.dueIn });
   });
   return out.sort(function(a, b){ return a.dueIn - b.dueIn; }).slice(0, 4);
 }
 function suggestionDetail(s){
-  var last = s.since === 0 ? "acheté aujourd'hui"
+  var head = rhythmLabel(s.rhythm, s.defined);
+  head = head.charAt(0).toUpperCase() + head.slice(1)
+    + (s.defined ? ", défini par toi" : "");
+  var last = !s.buys ? "pas encore acheté"
+    : s.since === 0 ? "acheté aujourd'hui"
     : s.since === 1 ? "dernier achat hier"
     : "dernier achat il y a " + s.since + " jours";
-  if (!s.rhythm) return last + " · vérifie le stock";
-  var every = s.rhythm % 7 === 0 && s.rhythm >= 14
-    ? "toutes les " + (s.rhythm / 7) + " semaines"
-    : "tous les " + s.rhythm + " jours environ";
-  return "Acheté " + every + " · " + last;
+  return head + " · " + last + (s.dueIn < 0 ? " · à racheter" : "");
 }
 function visibleHabits(){
   return (state.shoppingHabits || [])
-    .filter(function(h){ return h.manual || (h.count || 0) >= HABIT_THRESHOLD; })
+    .filter(isVisibleHabit)
     .slice().sort(function(a, b){
-      if ((b.count || 0) !== (a.count || 0)) return (b.count || 0) - (a.count || 0);
-      var la = a.lastAt || "", lb = b.lastAt || "";
-      if (la !== lb) return la < lb ? 1 : -1;
+      var ea = habitEstimate(a), eb = habitEstimate(b);
+      var da = ea.dueIn === null ? 9999 : ea.dueIn;
+      var db = eb.dueIn === null ? 9999 : eb.dueIn;
+      if (da !== db) return da - db;          /* les plus urgents d'abord */
+      if (eb.buys !== ea.buys) return eb.buys - ea.buys;
       return a.name.localeCompare(b.name, "fr");
     });
+}
+/* Produits achetés une ou deux fois : pas encore habituels, Nora
+   observe. Affichés pour que l'apprentissage soit visible, avec la
+   possibilité de les oublier. */
+function learningHabits(){
+  return (state.shoppingHabits || [])
+    .filter(function(h){
+      var n = habitBuyCount(h);
+      return !isVisibleHabit(h) && n >= 1 && n < HABIT_THRESHOLD;
+    })
+    .slice().sort(function(a, b){
+      return habitBuyCount(b) - habitBuyCount(a)
+        || a.name.localeCompare(b.name, "fr");
+    });
+}
+function freqOptionsHtml(currentDays){
+  return FREQ_OPTIONS.map(function(o){
+    var sel = (o.days || null) === (validFreqDays(currentDays) || null)
+      || (o.days === 0 && !validFreqDays(currentDays));
+    return '<option value="' + o.days + '"' + (sel ? " selected" : "") + '>'
+      + esc(o.label) + '</option>';
+  }).join("");
 }
 
 /* ---------- État local (sur l'appareil uniquement) ---------- */
@@ -4312,7 +4501,7 @@ var player = null; /* {story, playing, elapsed, shuffle, finished, timer} */
 var docUi = { filename:null, preview:null, docType:"Fiche de paie", person:"Vanessa",
               format:"PDF compressé", customDest:null, done:null, error:null };
 var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null, tab:"semaine", selectedDay:null, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0 };
-var courseUi = { draft:"", habitDraft:"", error:null, notice:null, noticeAt:"top",
+var courseUi = { draft:"", habitDraft:"", habitFreq:null, error:null, notice:null, noticeAt:"top",
                  confirmClear:false, returnToMenus:false };
 var budgetUi = { pin:"", unlocked:false, error:null };
 var pinUi = { targetId: screen === "code" ? currentUserId : null, entered:"", error:null,
@@ -4694,7 +4883,7 @@ var TOURS = {
     ["Ajouter directement", "Écris l'article dans le champ sous le titre et valide : pas d'écran en plus. Nora le range toute seule dans le bon rayon, et tu peux corriger le rayon avec le petit menu à droite."],
     ["Rangée par rayon", "Légumes, crémerie, boissons, maison… la liste suit l'ordre du magasin. Les ingrédients venus des Menus affichent le plat pour lequel ils servent."],
     ["Cocher au fur et à mesure", "En magasin, coche ce que tu mets dans le caddie : l'article descend tout en bas, dans « Dans le caddie », barré. À la fin, « Courses terminées, vider » fait le ménage."],
-    ["Tout vider et les habituels", "« Tout vider », sous le champ d'ajout, retire toute la liste d'un coup, après confirmation, sans toucher à tes habituels. En bas, « Habituels » garde les produits que tu rachètes souvent : Nora les apprend quand tu ajoutes et coches un article plusieurs fois, tu peux en ajouter toi-même, et un toucher remet le produit dans la liste, dans son rayon. La croix retire un habituel."]
+    ["Tout vider et les habituels", "« Tout vider », sous le champ d'ajout, retire toute la liste d'un coup, après confirmation, sans toucher à tes habituels. En bas, « Habituels » garde les produits que tu rachètes souvent : Un produit y entre après trois achats cochés dans le caddie, à des jours différents : Nora estime alors sa fréquence, chaque semaine, une fois par mois, et propose le rachat quand l'échéance approche, ici et sur l'accueil. Les ingrédients des recettes ne comptent jamais. Tu peux aussi rentrer un habituel toi-même avec ta propre fréquence, chaque semaine, chaque mois, tous les deux mois : elle prime sur l'estimation et se modifie sur la ligne du produit. « Ajouter » remet le produit dans la liste, la croix le retire."]
   ],
   ingenierie: [
     ["Trois ensembles repliables", "Assemblage (couples de serrage, filetages métriques), Procédés de fabrication (usinage, tolérances) et Calculateurs. Touche un ensemble, puis une fiche : le tableau ne s'affiche que lorsque tu le demandes."],
@@ -6468,42 +6657,71 @@ function viewCourses(){
     inCart.forEach(function(item){ html += shoppingRow(item); });
     html += '</ul></section>';
   }
-  /* Habituels : les produits rachetés souvent, appris ou ajoutés à la
-     main. Un toucher remet le produit dans la liste, dans son rayon ;
-     la croix le retire des habituels. */
+  /* Habituels : fréquence estimée depuis les achats cochés (hors
+     recettes), ou définie par Jeremy. Chaque ligne montre le rythme
+     retenu et la prochaine échéance ; le menu à droite permet de
+     définir ou modifier la fréquence, « Ajouter » remet le produit
+     dans la liste, la croix le retire des habituels. */
+  var learning = learningHabits();
   html += '<section class="habits" aria-label="Produits habituels">'
     + '<h2>'+icon("repeat",20)+' Habituels</h2>'
-    + '<p class="h-sub">Touche un produit pour le remettre dans la liste, rangé dans son rayon. '
-    + 'Nora apprend ceux que tu ajoutes et coches souvent ; tu peux aussi en ajouter toi-même '
-    + 'ci-dessous. La croix retire un produit des habituels. '
-    + 'Quand un habituel arrive bientôt à racheter d\'après le rythme de tes achats cochés '
-    + 'dans le caddie (papier toilette, sopalin…), Nora le suggère ici et sur l\'accueil.</p>';
+    + '<p class="h-sub">Un produit devient habituel après trois achats cochés dans le caddie, '
+    + 'à des jours différents. Nora estime alors sa fréquence — chaque semaine, une fois par '
+    + 'mois… — et propose le rachat quand l\'échéance approche, ici et sur l\'accueil. '
+    + 'Les ingrédients des recettes ne comptent jamais. Tu peux aussi rentrer un habituel '
+    + 'toi-même, avec ta propre fréquence si tu la connais : elle prime sur l\'estimation '
+    + 'et reste modifiable sur la ligne du produit.</p>';
   if (courseUi.notice && courseUi.noticeAt === "habits")
     html += '<p class="notice" role="status">'+esc(courseUi.notice)+'</p>';
   if (habits.length > 0){
-    html += '<div class="habit-grid">';
+    html += '<div class="habit-list">';
     habits.forEach(function(h){
       var inList = !!inListKeys[shoppingKey(h.name)];
-      html += '<span class="habit-chip'+(inList ? ' in-list' : '')+'">'
-        + '<button type="button" class="habit-add" data-action="habit-add" data-id="'+h.id+'" '
-        +   'aria-label="'+esc(inList ? h.name+' est déjà dans la liste'
-                                     : 'Remettre '+h.name+' dans la liste, rayon '+h.category)+'">'
-        +   icon(inList ? "check" : "plus", 16)
-        +   '<span class="h-name">'+esc(h.name)+'</span>'
-        +   '<span class="h-cat">'+esc(h.category)+'</span></button>'
-        + '<button type="button" class="habit-remove" data-action="habit-remove" data-id="'+h.id+'" '
-        +   'aria-label="Retirer '+esc(h.name)+' des habituels" title="Retirer des habituels">'
-        +   icon("x", 16)+'</button></span>';
+      var est = habitEstimate(h);
+      var dueSoon = est.rhythm && est.dueIn !== null && est.dueIn <= 5 && !inList;
+      html += '<div class="habit-row'+(inList ? ' in-list' : '')+'">'
+        + '<span class="habit-main">'
+        +   '<span class="h-name">'+esc(h.name)+' <span class="h-cat">· '+esc(h.category)+'</span></span>'
+        +   '<span class="h-detail'+(dueSoon ? ' h-due' : '')+'">'+esc(habitDetail(h))+'</span>'
+        + '</span>'
+        + '<span class="habit-actions">'
+        +   '<button type="button" class="habit-put" data-action="habit-add" data-id="'+h.id+'" '
+        +     'aria-label="'+esc(inList ? h.name+' est déjà dans la liste'
+                                       : 'Remettre '+h.name+' dans la liste, rayon '+h.category)+'">'
+        +     icon(inList ? "check" : "plus", 15)+(inList ? ' Dans la liste' : ' Ajouter')+'</button>'
+        +   '<select class="habit-freq" data-bind="habit-freq" data-id="'+h.id+'" '
+        +     'aria-label="Fréquence de rachat de '+esc(h.name)+'">'
+        +     freqOptionsHtml(h.freqDays)+'</select>'
+        +   '<button type="button" class="habit-remove" data-action="habit-remove" data-id="'+h.id+'" '
+        +     'aria-label="Retirer '+esc(h.name)+' des habituels" title="Retirer des habituels">'
+        +     icon("x", 16)+'</button>'
+        + '</span></div>';
     });
     html += '</div>';
   } else {
-    html += '<p class="habits-empty">Rien ici pour le moment : ajoute un produit que tu rachètes '
-      + 'souvent ci-dessous, ou laisse Nora apprendre, un article ajouté et coché plusieurs fois '
-      + 'apparaîtra ici tout seul.</p>';
+    html += '<p class="habits-empty">Rien ici pour le moment : coche un produit acheté trois fois '
+      + 'et il deviendra habituel tout seul, ou rentre-le ci-dessous, avec sa fréquence '
+      + 'si tu la connais déjà.</p>';
+  }
+  if (learning.length > 0){
+    html += '<div class="habits-learning"><h3>Nora observe encore</h3><ul>';
+    learning.forEach(function(h){
+      var n = habitBuyCount(h);
+      html += '<li><span class="l-name">'+esc(h.name)+'</span>'
+        + '<span class="l-detail">'+n+' achat'+(n > 1 ? 's' : '')+' coché'+(n > 1 ? 's' : '')
+        + ' sur '+HABIT_THRESHOLD+' pour devenir habituel</span>'
+        + '<button type="button" class="habit-remove" data-action="habit-remove" data-id="'+h.id+'" '
+        +   'aria-label="Oublier '+esc(h.name)+'" title="Oublier ce produit">'
+        +   icon("x", 15)+'</button></li>';
+    });
+    html += '</ul></div>';
   }
   html += '<form class="add-form habit-form" id="habit-add-form">'
     + '<input data-bind="habit-draft" value="'+esc(courseUi.habitDraft)+'" enterkeyhint="done" autocomplete="off"'
-    +   ' aria-label="Ajouter un produit habituel" placeholder="Ajouter un habituel : lait, sopalin…">'
+    +   ' aria-label="Ajouter un produit habituel" placeholder="Ajouter un habituel : papier toilette, lait…">'
+    + '<select class="habit-freq" data-bind="habit-freq-draft" '
+    +   'aria-label="Fréquence du nouvel habituel, ou laisser Nora estimer">'
+    +   freqOptionsHtml(courseUi.habitFreq)+'</select>'
     + '<button type="submit" class="btn-soft" aria-label="Ajouter aux habituels">Ajouter</button></form>'
     + '</section></div>';
   return html;
@@ -8653,10 +8871,47 @@ app.addEventListener("change", function(e){
     var item = findItem(Number(el.getAttribute("data-id")));
     if (item){
       item.checked = el.checked;
-      /* Coché = acheté : Nora apprend le produit habituel et la
-         date d'achat, pour suggérer le prochain rachat à temps. */
-      if (el.checked) recordShoppingUse(item.name, item.category, true);
+      /* Coché = acheté : Nora retient la date pour estimer la
+         fréquence. Les ingrédients des recettes (item.source) ne
+         comptent jamais, même cochés. Décocher annule l'achat du
+         jour si c'est ce cochage-là qui l'avait créé. */
+      if (!item.source){
+        if (el.checked){
+          item.habitCounted = recordShoppingPurchase(item.name, item.category);
+        } else if (item.habitCounted){
+          var key = shoppingKey(item.name);
+          var stillChecked = state.shopping.some(function(i){
+            return i !== item && i.checked && !i.source
+              && shoppingKey(i.name) === key;
+          });
+          if (!stillChecked) cancelShoppingPurchase(item.name);
+          item.habitCounted = false;
+        }
+      }
       courseUi.confirmClear = false;
+      saveState(); render();
+    }
+  }
+  else if (bind === "habit-freq-draft"){
+    courseUi.habitFreq = validFreqDays(el.value);
+  }
+  else if (bind === "habit-freq"){
+    var freqId = Number(el.getAttribute("data-id"));
+    var freqHabit = null;
+    (state.shoppingHabits || []).forEach(function(h){
+      if (h.id === freqId) freqHabit = h;
+    });
+    if (freqHabit){
+      var newFreq = validFreqDays(el.value);
+      freqHabit.freqDays = newFreq;
+      freqHabit.freqSetAt = newFreq ? new Date().toISOString() : null;
+      if (newFreq) freqHabit.manual = true;
+      freqHabit.snoozeUntil = null;
+      courseUi.error = null; courseUi.noticeAt = "habits";
+      courseUi.notice = newFreq
+        ? freqHabit.name + " : fréquence définie, " + rhythmLabel(newFreq, true)
+          + ". Nora proposera le rachat à ce rythme, compté depuis le dernier achat coché."
+        : freqHabit.name + " : Nora estime à nouveau la fréquence depuis tes achats cochés.";
       saveState(); render();
     }
   }
@@ -9120,20 +9375,34 @@ app.addEventListener("submit", function(e){
     var habitLabel = habitName.charAt(0).toUpperCase() + habitName.slice(1);
     if (!Array.isArray(state.shoppingHabits)) state.shoppingHabits = [];
     var existingHabit = findHabit(habitLabel);
-    var wasVisible = !!existingHabit
-      && (existingHabit.manual || (existingHabit.count || 0) >= HABIT_THRESHOLD);
+    var wasVisible = !!existingHabit && isVisibleHabit(existingHabit);
+    /* Fréquence définie par Jeremy dans le formulaire, si choisie :
+       elle prime sur l'estimation et reste modifiable ensuite. */
+    var chosenFreq = validFreqDays(courseUi.habitFreq);
     if (existingHabit){
       existingHabit.manual = true;
       existingHabit.lastAt = new Date().toISOString();
+      if (chosenFreq){
+        existingHabit.freqDays = chosenFreq;
+        existingHabit.freqSetAt = new Date().toISOString();
+        existingHabit.snoozeUntil = null;
+      }
     } else {
       state.shoppingHabits.push({ id: state.nextId++, name: habitLabel,
         category: categorize(habitLabel), count: 0, manual: true,
-        lastAt: new Date().toISOString(), buys: [], snoozeUntil: null });
+        lastAt: new Date().toISOString(), buys: [], snoozeUntil: null,
+        freqDays: chosenFreq,
+        freqSetAt: chosenFreq ? new Date().toISOString() : null });
     }
-    courseUi.habitDraft = ""; courseUi.error = null; courseUi.noticeAt = "habits";
-    courseUi.notice = wasVisible
-      ? habitLabel + " est déjà dans tes habituels."
-      : habitLabel + " ajouté aux habituels : touche-le pour le mettre dans la liste.";
+    courseUi.habitDraft = ""; courseUi.habitFreq = null;
+    courseUi.error = null; courseUi.noticeAt = "habits";
+    courseUi.notice = chosenFreq
+      ? habitLabel + " : habituel " + rhythmLabel(chosenFreq, true)
+        + ", défini par toi. Nora proposera le rachat à ce rythme."
+      : wasVisible
+        ? habitLabel + " est déjà dans tes habituels."
+        : habitLabel + " ajouté aux habituels : Nora estimera sa fréquence "
+          + "après trois achats cochés, ou définis-la sur sa ligne.";
     saveState(); render();
     var habitInput = app.querySelector('[data-bind="habit-draft"]');
     if (habitInput) habitInput.focus();
@@ -9151,8 +9420,8 @@ app.addEventListener("submit", function(e){
   var labelCategory = categorize(label);
   state.shopping.push({ id: state.nextId++, name: label,
     category: labelCategory, source: null, checked: false });
-  /* Ajouté à la main : Nora apprend le produit habituel. */
-  recordShoppingUse(label, labelCategory);
+  /* Ajouter à la liste ne compte pas : seul l'achat coché dans le
+     caddie fait apprendre la fréquence à Nora. */
   courseUi.draft = ""; courseUi.error = null;
   courseUi.notice = null; courseUi.confirmClear = false;
   saveState(); render();
