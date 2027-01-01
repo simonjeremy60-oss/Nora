@@ -187,6 +187,7 @@ h2.section{margin-top:30px;font-size:17px;font-weight:650}
 .lib-grid button{overflow:hidden;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);text-align:left;padding:0}
 .lib-grid .lib-title{display:block;padding:12px 12px 2px;font-size:14px;font-weight:550;line-height:1.35}
 .lib-grid .lib-dur{display:block;padding:0 12px 12px;font-size:12px;color:var(--dim)}
+.lib-heading{margin-top:24px;font-size:15px;font-weight:650;color:var(--dim)}
 
 /* Lecteur */
 .back-btn{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:6px 14px 6px 8px;font-weight:550;box-shadow:var(--shadow)}
@@ -922,52 +923,92 @@ function noraLogo(){
 }
 document.getElementById("logo-home").innerHTML = noraLogo();
 
-/* ---------- Histoires : pack d'exemple du prototype ---------- */
+/* ---------- Histoires : 8 lieux x 5 actions, Cléa et Lou ensemble ---------- */
+/* Les cinq derniers lieux ne servent qu'aux anciennes histoires de la
+   bibliothèque : ils ne sont pas proposés dans le choix lieu + action. */
 var PLACES = [
-  {id:"plage",  label:"à la plage",    short:"plage",    icon:"waves",    sky:["#7ec8e3","#dff3fb"], ground:"#f2d492"},
-  {id:"foret",  label:"dans la forêt", short:"forêt",    icon:"tree",     sky:["#9fd3ae","#e6f5e9"], ground:"#5d9464"},
-  {id:"neige",  label:"à la montagne", short:"montagne", icon:"mountain", sky:["#a8c8ec","#eef6ff"], ground:"#ffffff"},
-  {id:"jardin", label:"dans le jardin",short:"jardin",   icon:"flower",   sky:["#f6c6d8","#fdf0f5"], ground:"#8fce7a"},
-  {id:"bateau", label:"sur un bateau", short:"bateau",   icon:"ship",     sky:["#6fb3d8","#e0f2fa"], ground:"#2f7fc4"},
-  {id:"chateau",label:"au château",    short:"château",  icon:"castle",   sky:["#c3b2e8","#f1ecfb"], ground:"#9a8fc7"},
-  {id:"ferme",  label:"à la ferme",    short:"ferme",    icon:"tractor",  sky:["#f9d976","#fff6da"], ground:"#a8c686"},
-  {id:"lune",   label:"sur la Lune",   short:"Lune",     icon:"rocket",   sky:["#2b3350","#5a648f"], ground:"#c9cede"},
-  {id:"train",  label:"dans le train", short:"train",    icon:"train",    sky:["#f2b8c6","#fdeef2"], ground:"#8a93a6"},
-  {id:"cabane", label:"dans la cabane",short:"cabane",   icon:"tent",     sky:["#f7c59f","#fdf1e3"], ground:"#7a9e6e"},
-  {id:"riviere",label:"au bord de la rivière",short:"rivière",icon:"waves", sky:["#a8d8ea","#eaf7fb"], ground:"#7fb069"},
-  {id:"marche", label:"au marché du village",short:"marché", icon:"store",    sky:["#f9d976","#fff6da"], ground:"#e0a458"},
-  {id:"village",label:"au village",    short:"village",  icon:"home",     sky:["#b8cdea","#f2f7ff"], ground:"#ffffff"}
+  {id:"plage",   label:"à la plage",          short:"plage",    icon:"waves",    sky:["#7ec8e3","#dff3fb"], ground:"#f2d492"},
+  {id:"foret",   label:"dans la forêt",       short:"forêt",    icon:"tree",     sky:["#9fd3ae","#e6f5e9"], ground:"#5d9464"},
+  {id:"montagne",label:"à la montagne",       short:"montagne", icon:"mountain", sky:["#a8c8ec","#eef6ff"], ground:"#ffffff"},
+  {id:"jardin",  label:"dans le jardin",      short:"jardin",   icon:"flower",   sky:["#f6c6d8","#fdf0f5"], ground:"#8fce7a"},
+  {id:"ferme",   label:"à la ferme",          short:"ferme",    icon:"tractor",  sky:["#f9d976","#fff6da"], ground:"#a8c686"},
+  {id:"lune",    label:"sur la Lune",         short:"Lune",     icon:"rocket",   sky:["#2b3350","#5a648f"], ground:"#c9cede"},
+  {id:"cabane",  label:"dans la cabane",      short:"cabane",   icon:"tent",     sky:["#f7c59f","#fdf1e3"], ground:"#7a9e6e"},
+  {id:"village", label:"au village",          short:"village",  icon:"home",     sky:["#b8cdea","#f2f7ff"], ground:"#b7d39a"},
+  {id:"bateau",  label:"sur un bateau",       short:"bateau",   icon:"ship",     sky:["#6fb3d8","#e0f2fa"], ground:"#2f7fc4"},
+  {id:"chateau", label:"au château",          short:"château",  icon:"castle",   sky:["#c3b2e8","#f1ecfb"], ground:"#9a8fc7"},
+  {id:"train",   label:"dans le train",       short:"train",    icon:"train",    sky:["#f2b8c6","#fdeef2"], ground:"#8a93a6"},
+  {id:"riviere", label:"au bord de la rivière",short:"rivière", icon:"waves",    sky:["#a8d8ea","#eaf7fb"], ground:"#7fb069"},
+  {id:"marche",  label:"au marché du village",short:"marché",   icon:"store",    sky:["#f9d976","#fff6da"], ground:"#e0a458"}
 ];
+var COMBO_PLACES = ["plage","foret","montagne","jardin","ferme","lune","cabane","village"].map(function(id){
+  return PLACES.filter(function(p){ return p.id === id; })[0];
+});
 var ADVENTURES = [
-  {id:"tresor",     label:"chercher un trésor",        title:function(h,p){return h+" et le trésor "+p;}},
-  {id:"chat",       label:"retrouver Oslo le chat",    title:function(h,p){return h+" retrouvent Oslo "+p;}},
-  {id:"etoile",     label:"suivre une étoile",         title:function(h,p){return h+" et l'étoile "+p;}},
-  {id:"ami",        label:"se faire un nouvel ami",    title:function(h,p){return h+" et le nouvel ami "+p;}},
-  {id:"pique-nique",label:"préparer un pique-nique",   title:function(h,p){return "Le grand pique-nique de "+h+" "+p;}}
+  {id:"tresor",     label:"chercher un trésor"},
+  {id:"oslo",       label:"retrouver Oslo le chat"},
+  {id:"etoile",     label:"suivre une étoile"},
+  {id:"ami",        label:"se faire un nouvel ami"},
+  {id:"pique-nique",label:"préparer un pique-nique"}
 ];
-/* Premier pack audio : 12 histoires pour Cléa et Lou, voix douce
-   dans le dossier audio/. Jamais la voix robotisée de l'appareil. */
+/* Fichiers MP3 hébergés à côté de la page, dans le dossier audio/ :
+   voix douce enregistrée, jamais la voix robotisée de l'appareil. */
 var STORY_AUDIO = {
-  "petite-lune":"audio/audio-01-petite-lune.mp3",
-  "foret-lucioles":"audio/audio-02-foret-lucioles.mp3",
   "plage-coquillage":"audio/audio-03-plage-coquillage.mp3",
+  "plage-oslo":"audio/audio-plage-oslo.mp3",
+  "plage-etoile":"audio/audio-plage-etoile.mp3",
+  "plage-ami":"audio/audio-plage-ami.mp3",
+  "plage-pique-nique":"audio/audio-plage-pique-nique.mp3",
+  "foret-tresor":"audio/audio-foret-tresor.mp3",
+  "foret-oslo":"audio/audio-foret-oslo.mp3",
+  "foret-lucioles":"audio/audio-02-foret-lucioles.mp3",
+  "foret-ami":"audio/audio-foret-ami.mp3",
+  "foret-pique-nique":"audio/audio-foret-pique-nique.mp3",
+  "montagne-tresor":"audio/audio-montagne-tresor.mp3",
+  "montagne-oslo":"audio/audio-montagne-oslo.mp3",
+  "montagne-etoile":"audio/audio-montagne-etoile.mp3",
   "risoul-neige":"audio/audio-04-montagne-neige.mp3",
+  "montagne-pique-nique":"audio/audio-montagne-pique-nique.mp3",
+  "jardin-tresor":"audio/audio-jardin-tresor.mp3",
+  "jardin-oslo":"audio/audio-jardin-oslo.mp3",
+  "jardin-etoile":"audio/audio-jardin-etoile.mp3",
+  "jardin-ami":"audio/audio-jardin-ami.mp3",
   "jardin-merindol":"audio/audio-05-jardin-olivier.mp3",
-  "train-nuit":"audio/audio-06-train-de-nuit.mp3",
-  "cabane-etoiles":"audio/audio-07-cabane-etoiles.mp3",
+  "ferme-tresor":"audio/audio-ferme-tresor.mp3",
+  "ferme-oslo":"audio/audio-ferme-oslo.mp3",
+  "ferme-etoile":"audio/audio-ferme-etoile.mp3",
+  "ferme-ami":"audio/audio-ferme-ami.mp3",
+  "ferme-pique-nique":"audio/audio-ferme-pique-nique.mp3",
+  "lune-tresor":"audio/audio-lune-tresor.mp3",
+  "lune-oslo":"audio/audio-lune-oslo.mp3",
+  "petite-lune":"audio/audio-01-petite-lune.mp3",
+  "lune-ami":"audio/audio-lune-ami.mp3",
+  "lune-pique-nique":"audio/audio-lune-pique-nique.mp3",
+  "cabane-tresor":"audio/audio-cabane-tresor.mp3",
+  "cabane-oslo":"audio/audio-cabane-oslo.mp3",
+  "cabane-etoile":"audio/audio-cabane-etoile.mp3",
+  "cabane-ami":"audio/audio-cabane-ami.mp3",
+  "cabane-pique-nique":"audio/audio-cabane-pique-nique.mp3",
+  "village-tresor":"audio/audio-village-tresor.mp3",
+  "village-oslo":"audio/audio-village-oslo.mp3",
+  "village-etoile":"audio/audio-village-etoile.mp3",
+  "neige-village":"audio/audio-12-neige-village.mp3",
+  "village-pique-nique":"audio/audio-village-pique-nique.mp3",
+  "bateau-phare":"audio/audio-11-phare.mp3",
   "chateau-dragon":"audio/audio-08-chateau-dragon.mp3",
+  "train-nuit":"audio/audio-06-train-de-nuit.mp3",
   "riviere":"audio/audio-09-riviere.mp3",
   "marche-village":"audio/audio-10-marche-village.mp3",
-  "bateau-phare":"audio/audio-11-phare.mp3",
-  "neige-village":"audio/audio-12-neige-village.mp3"
+  "cabane-etoiles":"audio/audio-07-cabane-etoiles.mp3"
 };
-function makeStory(id, title, placeId, theme, paragraphs){
+function makeStory(id, title, placeId, theme, paragraphs, combo, durationSec){
   var place = PLACES.filter(function(p){ return p.id === placeId; })[0] || PLACES[0];
   var words = paragraphs.join(" ").split(/\s+/).length;
-  return { id:id, title:title, place:place, theme:theme, paragraphs:paragraphs, audio:STORY_AUDIO[id] || "",
-           durationSec: Math.max(150, Math.round(words / 1.9)) };
+  return { id:id, title:title, place:place, theme:theme, paragraphs:paragraphs,
+           audio:STORY_AUDIO[id] || "", combo:!!combo,
+           durationSec: durationSec || Math.max(90, Math.round(words / 2.8)) };
 }
-var PACK = [
+var FIRST_PACK = [
 makeStory("petite-lune","Cléa, Lou et la petite Lune de Mérindol","lune","etoile",[
 "Ce soir-là, à Mérindol, le ciel était tout bleu foncé, comme une couverture douce posée sur le village. Cléa regardait par la fenêtre de la chambre, et Lou, déjà en pyjama, serrait son doudou contre elle. Là-haut, la Lune brillait, ronde et dorée, juste au-dessus des toits.",
 "Elle est petite, ce soir, a dit Lou. On dirait qu'elle nous regarde. Cléa a souri : c'est la petite Lune de Mérindol, elle veille sur les enfants qui vont dormir. Et Oslo, le chat, assis sur le rebord de la fenêtre, a levé le nez vers elle, comme s'il lui disait bonsoir lui aussi.",
@@ -976,7 +1017,7 @@ makeStory("petite-lune","Cléa, Lou et la petite Lune de Mérindol","lune","etoi
 "Puis la Lune est remontée lentement dans le ciel, en laissant derrière elle un chemin de lumière argentée. Elle a pris sa place au-dessus de Mérindol, ronde et tranquille, pour veiller sur la maison, sur le jardin, et sur Oslo qui dormait déjà, roulé en boule.",
 "Cléa a murmuré : bonne nuit, petite Lune. Lou a ajouté, dans un bâillement : à demain. Et la Lune a continué de briller doucement, pendant que les deux sœurs s'endormaient. Bonne nuit, Cléa. Bonne nuit, Lou."
 ]),
-makeStory("foret-lucioles","Cléa, Lou et les lucioles de la forêt","foret","etoile",[
+makeStory("foret-lucioles","Cléa, Lou et la forêt qui chuchotait","foret","etoile",[
 "Ce soir-là, la forêt derrière la maison sentait bon la mousse et les pins. Cléa tenait la lampe torche bien droite, et Lou marchait juste derrière elle, en tenant le bord de son manteau. Papa leur avait dit : vous pouvez aller jusqu'au grand chêne, pas plus loin. Alors elles avançaient doucement, en écoutant les feuilles craquer sous leurs chaussures.",
 "Près du grand chêne, quelque chose a clignoté entre les fougères. Une petite lumière verte, puis une autre, puis dix, puis cent ! C'étaient les lucioles qui se réveillaient. Elles montaient lentement dans l'air tiède, comme des étoiles qui auraient décidé de descendre se promener dans la forêt.",
 "Lou a tendu la main, très doucement, et une luciole est venue se poser sur son doigt. Elle clignotait en silence, comme si elle disait bonsoir en morse. Cléa a éteint la lampe torche, et d'un coup, toute la clairière s'est mise à briller. On aurait dit que la forêt avait allumé ses propres lampes pour la nuit.",
@@ -984,7 +1025,7 @@ makeStory("foret-lucioles","Cléa, Lou et les lucioles de la forêt","foret","et
 "Alors les deux sœurs se sont assises sur la souche, Oslo entre elles, et elles ont regardé le ballet des lucioles. Certaines montaient jusqu'aux branches, d'autres dessinaient des ronds autour de leurs têtes. Lou a bâillé un grand coup, et Cléa a senti ses yeux devenir lourds, lourds, comme deux petites pierres chaudes.",
 "Le chemin de lumières les a raccompagnées jusqu'au bord de la forêt, puis les lucioles se sont éteintes une à une, comme on souffle des bougies. À la maison, Maman les attendait avec un verre d'eau. Cléa a murmuré : la forêt nous a dit bonne nuit. Et Lou, déjà à moitié endormie, a ajouté : et Oslo aussi. Bonne nuit, Cléa. Bonne nuit, Lou."
 ]),
-makeStory("plage-coquillage","Le coquillage qui chantait la mer","plage","tresor",[
+makeStory("plage-coquillage","Cléa, Lou et le coquillage qui chantait","plage","tresor",[
 "Sur la plage, le sable était encore chaud du soleil de la journée. Cléa cherchait des coquillages blancs, et Lou cherchait des coquillages roses, et Oslo, qui n'était pas venu, cherchait probablement un endroit frais pour dormir à la maison.",
 "Soudain, Lou s'est arrêtée. Là, à moitié enfoui dans le sable mouillé, il y avait un coquillage énorme, rayé de violet et de crème, plus gros que sa main. Quand elle l'a porté à son oreille, elle n'a pas entendu le bruit habituel de la mer. Elle a entendu une vraie chanson, douce et lente, chantée par des voix très lointaines.",
 "Cléa a écouté à son tour. La chanson racontait un bateau qui rentrait au port, des mouettes qui tournaient dans le ciel orange, et des marins qui pensaient à leur maison. C'était une chanson pour rentrer chez soi. Les deux sœurs se sont assises sur le sable, le coquillage entre elles, et elles ont écouté jusqu'au bout, sans dire un mot.",
@@ -992,7 +1033,7 @@ makeStory("plage-coquillage","Le coquillage qui chantait la mer","plage","tresor
 "Sur le chemin du retour, Lou tenait son petit coquillage contre son oreille. Il ne chantait pas, mais il gardait le bruit des vagues, ce qui était déjà très bien. Le soleil touchait l'horizon, le ciel devenait rose et violet, exactement comme les rayures du grand coquillage.",
 "Le soir, dans leur chambre, les deux coquillages étaient posés sur la table de nuit. Avant de s'endormir, Cléa a chuchoté : tu crois qu'il chante encore, là-bas ? Lou a répondu, les yeux déjà fermés : oui, mais tout doucement, pour ne pas réveiller les poissons. Bonne nuit, Cléa. Bonne nuit, Lou."
 ]),
-makeStory("risoul-neige","La première neige à Risoul","neige","ami",[
+makeStory("risoul-neige","Cléa, Lou et la neige qui chantait à Risoul","montagne","ami",[
 "À Risoul, la neige était tombée toute la nuit, sans faire de bruit, comme elle sait si bien le faire. Au matin, tout était blanc : les toits, les sapins, les voitures, et même la balançoire. Cléa a mis ses bottes à l'envers tellement elle était pressée, et Lou a enfilé ses moufles avant son manteau, ce qui a beaucoup fait rire Papa.",
 "Dehors, la neige crissait sous les pas : cric, crac, cric. Les deux sœurs ont fait un bonhomme de neige avec une carotte pour le nez et des cailloux pour les boutons. Lou lui a prêté son écharpe rouge, et Cléa lui a dessiné un grand sourire avec un bâton. Il avait l'air très content d'être là.",
 "Un petit garçon qui passait avec sa luge s'est arrêté pour admirer le bonhomme. Il s'appelait Nino, et il connaissait la meilleure pente du village. Cléa et Lou ont descendu la pente sur la luge, l'une derrière l'autre, en criant de joie, puis elles sont remontées en tirant la luge, les joues toutes roses et le nez tout froid.",
@@ -1000,7 +1041,7 @@ makeStory("risoul-neige","La première neige à Risoul","neige","ami",[
 "Le soir, après le bain bien chaud, Cléa et Lou ont regardé la neige tomber dans la lumière du réverbère. Chaque flocon brillait un instant avant de se poser. Lou a demandé : tu crois que le bonhomme de neige dort, lui aussi ? Cléa a répondu : oui, debout, avec son écharpe, et il rêve de luge.",
 "Alors les deux sœurs se sont glissées sous la couette, bien au chaud, pendant que dehors la neige continuait son travail silencieux. Bonne nuit, bonhomme de neige. Bonne nuit, Cléa. Bonne nuit, Lou."
 ]),
-makeStory("jardin-merindol","Le jardin secret de Mérindol","jardin","pique-nique",[
+makeStory("jardin-merindol","Cléa, Lou et le vieil olivier du jardin","jardin","pique-nique",[
 "Dans le jardin, aux Garrigues, il y a un endroit que Cléa et Lou appellent le jardin secret. Ce n'est pas vraiment secret, puisque tout le monde le connaît, mais sous le grand olivier, entre les lavandes et les cailloux chauds, on se sent comme dans une cabane sans murs.",
 "Ce jour-là, elles avaient décidé d'y faire un pique-nique. Cléa portait la nappe à carreaux, Lou portait les fraises, et Oslo les suivait en espérant qu'un morceau de jambon tomberait par terre. Il a eu de la chance : un petit morceau est tombé, tout seul, comme par magie.",
 "Après le repas, les abeilles tournaient autour des lavandes en bourdonnant leur chanson de travail. Un lézard vert est venu se chauffer sur un caillou, immobile comme une statue, puis il a filé d'un coup dans l'herbe. Lou a compté les cigales : une, deux, trois... et puis elle a perdu le compte, parce qu'elles chantaient toutes en même temps.",
@@ -1056,7 +1097,7 @@ makeStory("bateau-phare","Le phare qui veillait sur les bateaux","bateau","ami",
 "Quand le ciel est devenu tout rose, Papi a fait demi-tour. La Mouette a retrouvé sa place au port, et le phare continuait de tourner, fidèle au poste. Avant de descendre, Lou lui a fait un petit signe de la main : bonne nuit, gardien. Cléa a ajouté : merci de veiller sur les bateaux.",
 "Le soir, dans leur lit, les deux sœurs ont imaginé le rayon de lumière qui tournait sur la mer sombre, encore et encore, pendant qu'elles dormaient. C'était rassurant de savoir que quelqu'un veillait. Bonne nuit, phare. Bonne nuit, Cléa. Bonne nuit, Lou."
 ]),
-makeStory("neige-village","La neige sur le village","village","ami",[
+makeStory("neige-village","Cléa, Lou et la neige au village","village","ami",[
 "Un matin, Cléa a ouvert les volets et a poussé un cri de joie : pendant la nuit, la neige était tombée sur le village. Les toits étaient tout blancs, la place était toute blanche, et même l'olivier du jardin portait un petit chapeau de neige. Lou est arrivée en courant, en chaussettes, pour voir ça de ses propres yeux.",
 "Dehors, tout était silencieux, comme si le village dormait encore sous une couverture blanche. Les pas des deux sœurs crissaient dans la neige fraîche : cric, crac, cric. Oslo a mis une patte dehors, a secoué la patte très vite, et est rentré se coucher près du radiateur. La neige, très peu pour lui.",
 "Sur la place, les enfants du village construisaient un bonhomme de neige géant, avec une carotte pour le nez et des cailloux pour les yeux. Cléa a roulé la boule du ventre, Lou a décoré le bonhomme avec des branches pour les bras, et quelqu'un lui a prêté un bonnet rouge. Il avait l'air très fier, au milieu de la place toute blanche.",
@@ -1065,6 +1106,268 @@ makeStory("neige-village","La neige sur le village","village","ami",[
 "Le soir, le village brillait sous la Lune, tout blanc et tout calme. Cléa a murmuré : la neige a mis le village en pyjama. Lou, déjà à moitié endormie, a ajouté : bonne nuit, bonhomme de neige. Bonne nuit, Cléa. Bonne nuit, Lou."
 ])
 ];
+
+/* Six histoires du premier pack font partie des 40 combinaisons.
+   Les six autres restent dans la bibliothèque, hors combinaisons. */
+var EXISTING_COMBO_DURATIONS = {"plage-coquillage": 113, "foret-lucioles": 115, "risoul-neige": 116, "jardin-merindol": 122, "petite-lune": 127, "neige-village": 112};
+FIRST_PACK.forEach(function(story){
+  if (Object.prototype.hasOwnProperty.call(EXISTING_COMBO_DURATIONS, story.id)){
+    story.combo = true;
+    story.durationSec = EXISTING_COMBO_DURATIONS[story.id];
+  }
+});
+
+/* 34 nouvelles histoires : une par combinaison restante, avec le texte
+   affichable correspondant à l'enregistrement. */
+var NEW_STORIES = [
+makeStory("plage-oslo","Cléa, Lou et Oslo perdu sur la plage","plage","oslo",[
+"Ce matin-là, Cléa et Lou sont arrivées sur la grande plage avec leur parasol rayé, leurs seaux et Oslo, le chat de la famille, bien installé dans son panier à l'ombre. Le sable était encore frais sous leurs pieds, les vagues faisaient un bruit doux en roulant sur le rivage, et l'air sentait le sel et la crème solaire. Les filles ont construit un château avec des tours, un pont et un fossé que la mer remplissait à chaque vague.",
+"Quand Cléa s'est retournée pour montrer son château à Oslo, le panier était vide. Il ne restait que de petites empreintes de pattes dans le sable, qui partaient vers les dunes. « Oslo ! Oslo ! » ont appelé Cléa et Lou sans effacer les traces. Elles ont suivi les empreintes entre les coquillages, les galets lisses et les touffes d'herbe qui piquent un peu les chevilles.",
+"Les traces ont tourné près d'une barque retournée, puis elles ont disparu là où le sable était mouillé. Lou a alors entendu un tout petit miaulement, presque couvert par le bruit des vagues. Derrière un gros rocher couvert d'algues vertes, Oslo était assis, les pattes pleines de sable, en train de regarder un crabe qui marchait de travers. Il avait suivi le crabe sans se rendre compte qu'il s'éloignait du parasol.",
+"Cléa s'est agenouillée sans courir, Lou a tendu la main, et Oslo est venu se frotter contre elles en ronronnant. Elles l'ont porté jusqu'au parasol, lui ont donné de l'eau fraîche dans sa gamelle et ont secoué le sable de son pelage avec une serviette douce. Le crabe, lui, a continué son chemin vers la mer, tranquillement.",
+"Le soir, de retour à la maison, Oslo dormait déjà dans son panier, fatigué par sa grande aventure sur la plage. Cléa et Lou, les joues encore chaudes du soleil, se sont glissées dans leurs lits en écoutant, au loin, le murmure imaginaire des vagues. Elles ont fermé les yeux doucement, rassurées, pendant qu'Oslo ronronnait tout bas à côté d'elles."
+],true,104),
+makeStory("plage-etoile","Cléa, Lou et l'étoile au-dessus de la plage","plage","etoile",[
+"Un soir d'été, Cléa et Lou sont restées un peu plus tard sur la plage, quand le soleil descendait lentement vers la mer et que le sable gardait encore la chaleur de la journée. Oslo, le chat de la famille, était couché sur leur serviette, la queue enroulée autour de ses pattes. Le ciel devenait rose, puis orange, et les vagues brillaient comme si quelqu'un avait versé des paillettes sur l'eau.",
+"Soudain, Lou a levé le doigt : « Regarde, Cléa, la première étoile ! » Une petite étoile tremblait juste au-dessus de l'horizon, là où la mer touche le ciel. Les deux sœurs ont décidé de la suivre en marchant le long du rivage, les pieds dans l'eau tiède qui venait chatouiller leurs chevilles. À chaque pas, l'étoile semblait avancer avec elles, comme si elle voulait leur montrer le chemin.",
+"Elles ont dépassé les parasols fermés, les barques endormies sur le sable et le phare qui commençait à cligner au loin. Oslo les suivait en trottinant, s'arrêtant parfois pour secouer une patte mouillée. Plus le ciel devenait bleu foncé, plus d'autres étoiles apparaissaient, mais Cléa et Lou gardaient les yeux sur la première, la plus courageuse, celle qui était arrivée avant toutes les autres.",
+"Au bout de la plage, près des rochers, l'étoile s'est reflétée dans une petite flaque laissée par la marée. On aurait dit qu'il y avait une étoile dans le ciel et une étoile dans l'eau, juste pour elles. Lou a fait un vœu tout doucement, Cléa aussi, et Oslo a bâillé comme s'il faisait le sien en silence.",
+"Puis il a fallu rentrer, en marchant lentement dans le sable frais, guidées par la lumière du phare et par leur étoile. À la maison, Cléa et Lou se sont couchées les cheveux encore pleins d'air marin, Oslo roulé en boule au pied du lit. Avant de s'endormir, elles ont regardé une dernière fois par la fenêtre : l'étoile était toujours là, et elle veillait sur leur nuit."
+],true,102),
+makeStory("plage-ami","Cléa, Lou et la nouvelle amie de la plage","plage","ami",[
+"Sur la plage, ce jour-là, le vent faisait voler le sable en petits tourbillons et les vagues arrivaient en rangées blanches jusqu'au bord de l'eau. Cléa et Lou creusaient un grand trou pour y faire une piscine, pendant qu'Oslo, le chat de la famille, dormait à l'ombre du parasol. Mais la mer remplissait leur trou plus vite qu'elles ne creusaient, et elles riaient à chaque vague qui débordait.",
+"Un peu plus loin, une petite fille toute seule essayait de faire tenir un château de sable trop sec, qui s'écroulait à chaque fois. Elle s'appelait Maya, elle était en vacances avec ses parents, et elle regardait le trou de Cléa et Lou avec envie. Lou lui a fait signe : « Viens, on a besoin d'aide, la mer gagne ! » Maya a pris son seau rouge et s'est assise à côté d'elles, les genoux dans le sable mouillé.",
+"À trois, elles ont creusé un canal pour guider l'eau, bâti des murs de sable tassé et planté des coquillages tout autour comme une décoration. Maya savait faire des tours parfaites avec son seau, Cléa trouvait les plus beaux coquillages, et Lou creusait plus vite que les vagues. Quand Oslo s'est réveillé, il est venu inspecter le château, a reniflé Maya, puis s'est frotté contre sa jambe : c'était officiel, elle faisait partie de l'équipe.",
+"L'après-midi a passé entre baignades dans l'eau claire, courses le long du rivage et goûter partagé sur la serviette, les mains pleines de sable et de sucre. Avant de partir, Maya a offert à chacune un coquillage en spirale, et elles se sont promis de se retrouver le lendemain, au même endroit de la plage.",
+"Le soir, Cléa et Lou se sont endormies en pensant à leur château, à Maya et au bruit des vagues. Oslo ronronnait près d'elles, et dans leur tête, la plage sentait encore le sel, le soleil et le début d'une belle amitié."
+],true,100),
+makeStory("plage-pique-nique","Le pique-nique de Cléa et Lou sur la plage","plage","pique-nique",[
+"Aujourd'hui, pas de table ni de chaises : Cléa et Lou déjeunent sur la plage ! Elles ont étendu une grande serviette sur le sable, juste assez loin des vagues pour ne pas être éclaboussées, et Oslo, le chat de la famille, s'est installé au milieu comme s'il était l'invité d'honneur. Dans le panier, il y a des sandwichs, des tomates cerises, des morceaux de melon bien frais et une gourde d'eau glacée.",
+"Mais un pique-nique sur la plage, c'est une aventure : le vent soulève un coin de la serviette, le sable se glisse partout, même dans les sandwichs, et les mouettes tournent au-dessus d'elles en criant, en espérant une miette. Cléa pose les chaussures aux quatre coins de la serviette pour la tenir, Lou surveille les mouettes, et Oslo surveille... le jambon, avec des yeux très intéressés.",
+"Elles mangent lentement, les pieds dans le sable chaud, en regardant les bateaux glisser au loin et les vagues rouler jusqu'au rivage. Le melon est sucré et plein de jus, les tomates éclatent sous les dents, et tout a un petit goût de sel à cause de l'air de la mer. Une mouette plus courageuse que les autres se pose tout près, penche la tête, puis repart quand Oslo lève une patte, très fier de protéger le pique-nique.",
+"Après le déjeuner, il reste juste la place pour un petit morceau de gâteau, partagé en trois parts presque égales. Puis Cléa et Lou rangent chaque papier dans le panier pour laisser la plage propre, secouent la serviette face au vent et vont se tremper les pieds dans l'eau fraîche avant de rentrer.",
+"Le soir, à la maison, elles racontent le pique-nique, les mouettes voleuses et Oslo le gardien du jambon. Puis les yeux se ferment tout seuls, le ventre plein et la tête pleine de soleil, pendant qu'Oslo s'endort en ronronnant, comme après un vrai festin au bord de la mer."
+],true,99),
+makeStory("foret-tresor","Cléa, Lou et le trésor de la forêt","foret","tresor",[
+"Derrière la maison de Mérindol, le sentier monte entre les pins et les chênes verts, et c'est là que Cléa et Lou ont trouvé une carte coincée sous une pierre. Une croix rouge était marquée au bout du chemin, près du grand arbre tordu. Oslo, le chat de la famille, a reniflé la carte, puis il est parti devant, la queue haute, comme s'il connaissait déjà le chemin du trésor.",
+"La forêt sentait la résine et la terre chaude. Les filles ont suivi les indices de la carte : d'abord le rocher en forme de tortue, puis le ruisseau presque sec où chantent les grenouilles, puis la clairière où le soleil traverse les branches en rayons dorés. Lou comptait les pas à voix haute, Cléa vérifiait la carte à chaque croisement, et Oslo s'arrêtait de temps en temps pour écouter un oiseau ou poursuivre un papillon.",
+"Près du grand arbre tordu, la croix rouge correspondait à un vieux tronc creux, tapissé de mousse douce. Cléa a glissé la main dedans et a touché une petite boîte en métal, fermée par un couvercle rouillé. Lou retenait son souffle, Oslo aussi, les oreilles dressées vers la boîte mystérieuse.",
+"À l'intérieur, il n'y avait ni or ni bijoux, mais un trésor bien plus joli : des galets peints en couleurs, une plume de geai bleue, des graines de pin, et un mot qui disait : « Pour les exploratrices courageuses, ajoutez votre trésor et refermez la boîte. » Alors Cléa a ajouté un coquillage rapporté de la plage, Lou un joli caillou en forme de cœur, et elles ont remis la boîte dans le tronc pour les prochains explorateurs.",
+"En redescendant le sentier, le soleil baissait entre les arbres et la forêt devenait toute dorée et tranquille. Le soir, dans leur lit, Cléa et Lou ont fermé les yeux en pensant au tronc creux et à son secret, pendant qu'Oslo dormait près d'elles, fatigué d'avoir guidé les exploratrices de Mérindol."
+],true,105),
+makeStory("foret-oslo","Cléa, Lou et Oslo perdu dans la forêt","foret","oslo",[
+"Ce jour-là, Cléa et Lou se promenaient dans la forêt au-dessus de Mérindol, là où les pins font une ombre fraîche et où le sol est couvert d'aiguilles qui craquent sous les chaussures. Oslo, le chat de la famille, les suivait en trottinant, s'arrêtant pour renifler les troncs et regarder les écureuils grimper. Tout allait bien, jusqu'au moment où un gros papillon orange est passé devant son nez.",
+"Oslo a bondi après le papillon, entre les buissons de romarin et les jeunes chênes, et en quelques secondes, il avait disparu. Cléa et Lou ont appelé : « Oslo ! Oslo ! » Mais la forêt répondait seulement avec le chant des oiseaux et le bruit du vent dans les branches. Les filles se sont arrêtées, le cœur qui battait fort, et elles ont décidé de chercher calmement, sans courir dans tous les sens.",
+"Elles sont revenues sur leurs pas jusqu'au grand pin où Oslo avait gratté le sol, puis elles ont suivi les petites traces dans la poussière du sentier. Lou écoutait de toutes ses oreilles, Cléa regardait derrière chaque buisson. Soudain, un miaulement tout petit est venu d'en haut : Oslo était perché sur une branche basse d'un chêne, les pattes accrochées à l'écorce, incapable de redescendre tout seul. Le papillon, lui, était déjà loin.",
+"Cléa s'est placée sous la branche, Lou a parlé doucement à Oslo pour le rassurer, et le chat a fini par se laisser glisser dans les bras de Cléa, tout tremblant. Elles l'ont câliné longtemps, lui ont donné à boire dans le creux de la main, puis elles sont rentrées par le sentier, Oslo bien serré contre elles, sans le lâcher une seconde.",
+"Le soir, à la maison, Oslo dormait profondément, épuisé par son aventure dans les arbres. Cléa et Lou se sont endormies en écoutant le vent léger dans les pins de Mérindol, heureuses d'avoir retrouvé leur chat, et bien décidées à le surveiller de plus près la prochaine fois."
+],true,99),
+makeStory("foret-ami","Cléa, Lou et le nouvel ami de la forêt","foret","ami",[
+"Dans la forêt de Mérindol, Cléa et Lou avaient un endroit secret : une clairière entourée de pins, où la mousse faisait un tapis tout doux et où l'on entendait les oiseaux chanter dès le matin. Ce jour-là, en arrivant avec Oslo, le chat de la famille, elles ont découvert que quelqu'un était déjà là : un petit garçon assis sur une souche, avec un bâton à la main et l'air un peu triste.",
+"Il s'appelait Nino, il venait d'emménager dans le village avec sa famille, et il ne connaissait encore personne. Il était venu dans la forêt pour chercher des pommes de pin, mais il s'était un peu perdu entre les sentiers qui se ressemblent tous. Lou lui a montré le chemin du retour, Cléa lui a proposé de rester jouer avec elles, et Oslo est venu se frotter contre ses jambes, comme pour dire : « Bienvenue. »",
+"À trois, la clairière est devenue un royaume : les souches étaient des trônes, les branches tombées des épées de chevaliers, et les pommes de pin des trésors à ramasser avant l'hiver. Nino savait siffler comme un merle, et un vrai merle lui a répondu depuis un chêne, ce qui a fait éclater de rire Cléa et Lou. Ils ont construit une cabane de branches appuyées contre un tronc, juste assez grande pour eux trois et pour Oslo, qui s'y est installé comme un roi.",
+"Quand le soleil a commencé à descendre entre les arbres, les filles ont raccompagné Nino jusqu'au bord du village, en lui montrant les repères du sentier : le rocher tortue, le grand pin penché, le ruisseau. Ils se sont promis de se retrouver dans la clairière le lendemain, avec un goûter à partager.",
+"Le soir, Cléa et Lou se sont endormies en pensant à leur cabane et à leur nouvel ami. Dehors, la forêt de Mérindol bruissait doucement dans la nuit, Oslo ronronnait près du lit, et les filles savaient que la clairière serait encore plus belle à trois."
+],true,101),
+makeStory("foret-pique-nique","Le pique-nique de Cléa et Lou dans la forêt","foret","pique-nique",[
+"Aujourd'hui, Cléa et Lou pique-niquent dans la forêt de Mérindol, sous les grands pins à l'ombre fraîche. Elles ont choisi une clairière où la mousse est douce comme un matelas, étendu leur nappe à carreaux, et Oslo, le chat de la famille, s'est assis au bord, très digne, en attendant qu'on lui propose quelque chose. Dans le panier, il y a du pain croustillant, du fromage, des œufs durs, des cerises et une bouteille de sirop bien fraîche.",
+"La forêt, elle aussi, semble invitée au pique-nique : les oiseaux chantent au-dessus de leurs têtes, un écureuil descend d'un tronc pour les observer, et une file de fourmis traverse la nappe en portant des miettes plus grosses qu'elles. Lou déplace doucement les miettes plus loin pour nourrir les fourmis sans les écraser, Cléa coupe le fromage en petits morceaux, et Oslo reçoit son bout de jambon, qu'il mange lentement, les yeux mi-clos de plaisir.",
+"Elles mangent en écoutant le vent dans les aiguilles de pin, qui fait un bruit de mer lointaine. Les cerises sont sucrées, le pain croque sous les dents, et le sirop frais fait du bien après la montée du sentier. De temps en temps, une pomme de pin tombe près de la nappe avec un petit bruit sec, et tout le monde sursaute en riant, même Oslo, qui fait semblant de ne pas avoir eu peur.",
+"Après le repas, Cléa et Lou s'allongent sur la nappe pour regarder les branches bouger tout là-haut, dans le ciel bleu. Elles rangent ensuite chaque papier et chaque épluchure dans le panier, car la forêt doit rester propre pour les animaux qui y habitent. Oslo, le ventre plein, bâille un grand coup avant de reprendre le sentier derrière elles.",
+"Le soir, à la maison, les filles s'endorment avec l'odeur des pins encore dans les cheveux. Oslo dort déjà, roulé en boule, et dans leur tête, les oiseaux de Mérindol chantent encore tout doucement pour leur souhaiter bonne nuit."
+],true,103),
+makeStory("montagne-tresor","Cléa, Lou et le trésor de la montagne","montagne","tresor",[
+"À Risoul, la montagne se dresse derrière les chalets, avec ses sapins pointus et ses alpages verts. Ce matin-là, Cléa et Lou ont trouvé, glissée dans leur chaussure de marche, une carte au trésor. Trois indices y étaient écrits : le torrent qui chante, la marmotte qui siffle, et le rocher en forme de maison. Oslo, le chat de la famille, a décidé de venir aussi, bien au chaud dans le sac à dos entrouvert.",
+"Le sentier montait entre les mélèzes, dans l'air frais qui sentait la résine. Premier indice : le torrent, qui dévalait entre les pierres. Les filles ont trempé leurs doigts dans l'eau, si froide qu'elles ont poussé des petits cris en riant. Deuxième indice : plus haut, sur un rocher ensoleillé, une marmotte s'est dressée sur ses pattes arrière et a sifflé très fort.",
+"Le troisième indice les a menées au rocher en forme de maison, avec un toit pointu et une ouverture sombre comme une porte. Au pied du rocher, sous un tas de pierres plates, Cléa a découvert une petite boîte en bois fermée par une ficelle. Lou a défait le nœud avec des doigts tremblants d'impatience, et Oslo a passé la tête hors du sac pour ne rien manquer.",
+"Dans la boîte, il y avait un trésor de montagne : un cristal qui brillait au soleil, une plume d'aigle, des edelweiss dessinés sur une carte postale ancienne, et un mot : « Bravo, exploratrices de Risoul, ajoutez votre trésor et refermez la boîte. » Cléa a ajouté un caillou brillant trouvé près du torrent, Lou une petite pomme de pin parfaite, et elles ont tout remis en place pour les prochains chasseurs de trésor.",
+"Le soir, redescendues au chalet, les jambes fatiguées et les joues rouges du grand air, Cléa et Lou se sont endormies en regardant les sommets devenir roses dans la lumière du couchant. Oslo ronronnait contre elles, et la montagne de Risoul veillait, immense et tranquille, sur leur nuit."
+],true,106),
+makeStory("montagne-oslo","Cléa, Lou et Oslo perdu dans la montagne","montagne","oslo",[
+"À Risoul, Cléa et Lou aimaient se promener sur le sentier qui part du chalet et monte entre les sapins jusqu'au petit lac de montagne. Ce jour-là, Oslo, le chat de la famille, trottinait derrière elles, très fier, la queue en l'air, en reniflant les fleurs des alpages. Mais près du lac, une marmotte a traversé le sentier en courant, et Oslo, qui n'avait jamais vu de marmotte, est parti à sa poursuite entre les rochers.",
+"En quelques secondes, il avait disparu derrière les gros blocs de pierre. Cléa et Lou ont appelé : « Oslo ! Oslo ! » Leur voix résonnait dans la montagne, mais seul le vent répondait, en faisant chanter les sapins. Le cœur serré, les filles se sont arrêtées pour réfléchir : courir partout ne servirait à rien, il fallait chercher calmement, endroit par endroit, en écoutant bien.",
+"Elles ont commencé par le bord du lac, où l'eau claire reflétait les sommets, puis les rochers chauds au soleil, puis le petit bois de mélèzes. Lou a alors entendu un miaulement faible, presque perdu dans le bruit du torrent. Derrière un gros rocher, coincé entre deux pierres où il s'était réfugié en poursuivant la marmotte, Oslo tremblait, les pattes pleines de poussière, sans oser ressortir.",
+"Cléa s'est agenouillée et lui a parlé doucement, Lou a tendu un petit bout de fromage de son goûter, et Oslo est sorti lentement, pas à pas, jusqu'à se blottir dans leurs bras en ronronnant très fort. Elles l'ont porté tout le chemin du retour, en descendant le sentier entre les sapins, pendant que le soleil baissait sur les sommets de Risoul.",
+"Le soir, au chalet, Oslo dormait profondément près du feu, épuisé par sa rencontre avec la marmotte. Cléa et Lou se sont endormies à leur tour, rassurées, en écoutant le silence de la montagne et le ronronnement tranquille de leur chat retrouvé."
+],true,101),
+makeStory("montagne-etoile","Cléa, Lou et l'étoile au-dessus de Risoul","montagne","etoile",[
+"Un soir à Risoul, Cléa et Lou sont sorties sur la terrasse du chalet avec une couverture sur les épaules et Oslo, le chat de la famille, serré entre elles deux. La montagne devenait toute bleue dans le crépuscule, les sapins se découpaient en noir sur le ciel, et l'air frais sentait la résine et l'herbe des alpages. Tout était silencieux, sauf un torrent lointain qui chantait doucement dans la vallée.",
+"Soudain, Lou a pointé le doigt vers le sommet : « Regarde, Cléa, une étoile, juste au-dessus de la pointe ! » La première étoile de la nuit brillait exactement au-dessus du plus haut sommet, comme si la montagne la portait sur sa tête. Les deux sœurs ont décidé de la suivre en marchant sur le petit chemin derrière le chalet, Oslo trottinant à côté d'elles.",
+"À chaque pas, l'étoile semblait se déplacer un peu, glissant d'un sommet à l'autre, au-dessus des télésièges endormis et des chalets dont les fenêtres s'allumaient une à une. Plus le ciel devenait noir, plus les étoiles apparaissaient par centaines, car en montagne, loin des lumières des villes, on voit le ciel comme nulle part ailleurs. Mais Cléa et Lou gardaient les yeux sur la première, leur étoile, celle qui les avait guidées depuis la terrasse.",
+"Au bout du chemin, près d'un gros rocher encore tiède du soleil de la journée, elles se sont assises toutes les deux, Oslo roulé contre elles, pour regarder l'étoile se refléter dans le petit lac en contrebas. On aurait dit qu'il y en avait une dans le ciel et une dans l'eau. Chacune a fait un vœu en silence, puis elles sont rentrées lentement, guidées par la lumière des fenêtres du chalet.",
+"Dans leur lit, bien au chaud sous la couette, Cléa et Lou ont fermé les yeux en pensant à leur étoile accrochée au sommet de Risoul. Oslo ronronnait tout bas, la montagne dormait sous les étoiles, et les filles se sont endormies paisiblement, la tête pleine de ciel."
+],true,103),
+makeStory("montagne-pique-nique","Le pique-nique de Cléa et Lou à Risoul","montagne","pique-nique",[
+"Ce matin-là, Cléa et Lou montaient le petit chemin de Risoul, main dans la main, derrière Papa et Maman. Les sapins sentaient bon la résine, les pierres roulaient doucement sous leurs chaussures, et très loin, les sommets blancs brillaient comme du sucre. Lou regardait les nuages passer entre les cimes. Cléa, elle, portait fièrement le panier du pique-nique, qui sentait le pain tiède et les abricots.",
+"En haut d'une prairie fleurie, elles choisirent l'endroit parfait : une herbe douce, un grand sapin pour l'ombre, et juste en face, toute la montagne. Maman étendit la couverture à carreaux rouges. Papa posa la gourde d'eau fraîche, les sandwichs au fromage, les tomates cerises qui roulaient partout, et un petit gâteau aux pommes encore parfumé. Cléa compta les serviettes, Lou disposa les gobelets en une belle rangée.",
+"Pendant le repas, une marmotte sortit le museau derrière un rocher. Elle les regarda, immobile, puis siffla un petit coup et disparut dans son terrier. Les deux sœurs éclatèrent de rire, la bouche pleine de miettes. Un papillon orange se posa sur le panier, une abeille tourna autour des abricots, et le vent de la montagne fit danser les herbes hautes comme des vagues vertes.",
+"Après le gâteau, Cléa et Lou s'allongèrent sur la couverture pour écouter la montagne. On entendait le ruisseau en contrebas, le cri lointain d'un oiseau, et le souffle régulier du vent dans les sapins. Lou montra un nuage en forme de chat. « On dirait Oslo qui dort », murmura Cléa. Oslo, leur chat resté à Mérindol, dormait sûrement sur le canapé, en attendant leur retour.",
+"Le soir venu, de retour à la maison, après le bain et le pyjama, Cléa et Lou se glissèrent dans leurs lits, les joues encore rosées par l'air pur. Oslo vint se rouler en boule entre elles, ronronnant doucement. Dehors, la nuit tombait sur Mérindol. Les deux sœurs fermèrent les yeux en pensant aux sommets, à la marmotte et au goût des abricots, et elles s'endormirent, paisibles, le sourire aux lèvres."
+],true,116),
+makeStory("jardin-tresor","Le trésor du jardin de Mérindol","jardin","tresor",[
+"Un samedi après-midi, Cléa trouva une feuille de papier glissée sous le pot de fleurs de la terrasse, à Mérindol. Dessus, un dessin mystérieux : le grand olivier du jardin, une croix rouge, et des pas de chat tout autour. « C'est une carte au trésor ! » s'écria Lou en battant des mains. Oslo, leur chat, passa la queue haute, l'air de dire qu'il savait quelque chose.",
+"Les deux sœurs suivirent la carte pas à pas. D'abord, contourner le potager où poussaient les tomates et les courgettes. Ensuite, passer entre les lavandes qui sentaient si bon que les abeilles y dansaient. Puis, longer le petit mur de pierres chaudes où les lézards se chauffaient au soleil. Lou comptait les pas à voix haute, Cléa tenait la carte bien droite, comme une vraie exploratrice.",
+"Arrivées sous le grand olivier, elles regardèrent partout : entre les racines tordues, derrière le tronc rugueux, dans l'herbe haute parsemée de pâquerettes. C'est Oslo qui miaula doucement près d'une pierre plate. Cléa la souleva avec précaution, et Lou creusa la terre meuble avec sa petite pelle de jardin. Soudain, la pelle tinta contre quelque chose de dur : une boîte en métal, toute poussiéreuse.",
+"À l'intérieur, pas d'or ni de diamants, mais mieux encore : de vieilles billes colorées, un coquillage en spirale, une plume bleue, et un mot plié en quatre. « Pour Cléa et Lou, exploratrices du jardin », lut Cléa. Les deux sœurs se partagèrent le trésor, moitié billes pour chacune, et Oslo reçut une caresse de remerciement, car sans lui, elles chercheraient encore.",
+"Le soir, après le dîner, la boîte au trésor trouva sa place sur l'étagère de leur chambre, entre les livres d'histoires. Cléa et Lou, en pyjama, regardèrent une dernière fois par la fenêtre : le jardin de Mérindol dormait sous les étoiles, l'olivier veillait en silence. Oslo se blottit contre elles, ronronnant. Et les deux exploratrices s'endormirent doucement, en rêvant déjà à leur prochaine aventure."
+],true,109),
+makeStory("jardin-oslo","Où est passé Oslo dans le jardin","jardin","oslo",[
+"Ce soir-là, à Mérindol, l'heure de la gamelle approchait, mais Oslo, le chat de la famille, n'était nulle part. D'habitude, il arrivait en courant dès qu'on secouait le paquet de croquettes. Cléa secoua, Lou appela : « Oslo ! Oslo ! » Rien. Juste le vent dans les oliviers et le chant des grillons qui commençait dans le jardin.",
+"« Il est sûrement dehors, dit Cléa. On va le retrouver toutes les deux. » Les sœurs enfilèrent leurs sandales et partirent explorer le jardin, main dans la main. D'abord le potager : entre les rangées de tomates, aucune queue de chat. Puis le coin des lavandes : seulement des abeilles fatiguées qui rentraient chez elles. Lou souleva les grandes feuilles de courgette, Cléa regarda sous le banc de la terrasse. Toujours rien.",
+"Elles cherchèrent ensuite près du cabanon, là où Oslo aimait se cacher pour surveiller les oiseaux. Derrière les pots de fleurs, sous la brouette retournée, dans le tas de bois bien rangé contre le mur : personne. Le soleil descendait derrière les collines, le ciel devenait rose et orange, et les ombres s'allongeaient sur l'herbe. Lou commença à s'inquiéter un petit peu. « Et s'il était parti très loin ? »",
+"Cléa la serra contre elle. « Oslo connaît le jardin par cœur, il va revenir. Écoute bien. » Les deux sœurs se turent, immobiles près du grand olivier. Alors, dans le silence du soir, elles entendirent un tout petit bruit : un ronronnement, là-haut, dans les branches ! Oslo dormait en boule sur une grosse branche, bien caché entre les feuilles argentées, un œil à peine ouvert.",
+"« Tu nous as fait peur, petit coquin ! » rit Lou en tendant les bras. Oslo descendit tranquillement, s'étira, puis trotta vers la maison, la queue haute, comme si de rien n'était. Après la gamelle, le bain et le pyjama, Cléa et Lou se couchèrent, rassurées. Oslo vint se blottir entre elles, ronronnant fort. Dehors, le jardin dormait sous les étoiles, et les deux sœurs s'endormirent paisiblement, leur chat tout contre elles."
+],true,110),
+makeStory("jardin-etoile","Cléa et Lou suivent une étoile dans le jardin","jardin","etoile",[
+"Un soir d'été à Mérindol, Cléa et Lou étaient assises sur la terrasse, en pyjama, un verre de lait à la main. Le ciel devenait bleu foncé, les grillons chantaient dans l'herbe, et les premières étoiles s'allumaient une à une au-dessus des collines. Soudain, Lou pointa le doigt : « Regarde, celle-là ! Elle brille plus fort que les autres, juste au-dessus du jardin ! »",
+"« On dirait qu'elle nous appelle, murmura Cléa. Si on la suivait ? » Les deux sœurs descendirent dans le jardin, pieds nus dans l'herbe encore tiède, Oslo le chat trottant derrière elles, la queue en point d'interrogation. L'étoile semblait posée au bout du chemin, entre les lavandes parfumées. À chaque pas, elle reculait un petit peu, comme si elle jouait à cache-cache avec elles.",
+"Elles traversèrent le potager endormi, où les tomates rondes luisaient doucement dans la pénombre. Elles longèrent le mur de pierres, encore chaud du soleil de la journée. L'étoile brillait maintenant au-dessus du grand olivier, et ses branches dessinaient des ombres douces sur l'herbe. Des lucioles s'allumaient autour d'elles, minuscules étoiles tombées dans le jardin, et Lou riait en essayant de les suivre des yeux.",
+"Arrivées au fond du jardin, près de la haie de lauriers, les sœurs levèrent la tête ensemble. L'étoile était là, très haut, très loin, mais sa lumière tombait juste sur elles, comme un projecteur de théâtre. « On ne peut pas l'attraper, dit Cléa, mais elle nous a fait traverser tout le jardin. » Lou fit un vœu en secret, très fort, les yeux fermés, pendant qu'Oslo se frottait contre leurs jambes.",
+"Maman les appela depuis la terrasse : il était l'heure de dormir. Cléa et Lou rentrèrent main dans la main, Oslo entre elles, en regardant une dernière fois leur étoile. Dans leur chambre, la fenêtre entrouverte laissait entrer l'air doux de la nuit et le chant des grillons. Les deux sœurs s'endormirent paisiblement, sous le regard bienveillant de l'étoile du jardin."
+],true,109),
+makeStory("jardin-ami","Un nouvel ami dans le jardin","jardin","ami",[
+"Ce mercredi après-midi, Cléa et Lou jouaient dans le jardin de Mérindol, à construire une cabane avec des coussins sous le grand olivier. Oslo, leur chat, surveillait les travaux depuis le mur de pierres, l'air très sérieux. Soudain, un petit bruit vint de la haie de lauriers : « Coucou ! Je peux jouer avec vous ? » Un garçon de leur âge, casquette à l'envers, passait la tête entre les feuilles.",
+"C'était le petit-fils de la voisine, venu passer les vacances à côté. Il s'appelait Noah, et il ne connaissait encore personne dans le hameau. Lou lui fit une grande place dans la cabane, Cléa lui prêta son coussin préféré. Oslo descendit du mur pour renifler le nouveau venu, puis, satisfait, se roula en boule à côté de lui, ce qui était un très bon signe.",
+"Les trois enfants inventèrent un jeu formidable : la cabane devenait un bateau, le jardin un océan, et l'olivier une île au trésor. Ils naviguèrent entre les lavandes, évitèrent les récifs du potager, et accostèrent près du cabanon pour chercher de l'eau fraîche et des biscuits. Noah connaissait plein de chansons de pirates, Cléa dessinait la carte, et Lou tenait la barre en criant « Terre en vue ! »",
+"Quand le soleil commença à descendre derrière les collines, la voisine appela Noah pour le dîner. « Demain, on continue le voyage ? » demanda-t-il, plein d'espoir. « Demain, promis ! » répondirent les sœurs en chœur. Elles le raccompagnèrent jusqu'à la haie, et Oslo les suivit, la queue haute, comme pour dire au revoir à son nouvel ami lui aussi.",
+"Le soir, dans leur chambre, Cléa et Lou racontèrent leur journée à Oslo, blotti entre elles sur le lit. Dehors, le jardin de Mérindol s'endormait sous les premières étoiles, la cabane de coussins encore debout sous l'olivier. « C'est bien, un nouvel ami », murmura Lou en bâillant. Et les deux sœurs s'endormirent doucement, en rêvant de pirates, de bateaux et de demain."
+],true,104),
+makeStory("ferme-tresor","Le trésor de la ferme","ferme","tresor",[
+"Ce samedi, Cléa et Lou passaient la journée dans une ferme près de Mérindol, chez des amis de Papa et Maman. Il y avait des poules qui picoraient dans la cour, deux chèvres blanches derrière la clôture, et une grange qui sentait le foin. En arrivant, la fermière leur glissa un papier plié : « Les anciens disaient qu'un trésor est caché quelque part dans la ferme. À vous de le trouver ! »",
+"La carte dessinée au crayon montrait trois indices : le poulailler, le grand chêne, puis la grange. Les sœurs commencèrent par le poulailler, où les poules les regardaient de travers en caquetant. Sous la paille du pondoir, Lou trouva un œuf encore tiède, mais pas de trésor. Cléa nota l'indice suivant : « Là où l'ombre danse à midi », c'était le grand chêne au milieu du pré.",
+"Sous le chêne, les chèvres vinrent les saluer en bêlant doucement. Lou chercha entre les racines, Cléa fit le tour du tronc en comptant ses pas. Rien, sauf des glands et une vieille corde accrochée à une branche, pour se balancer. Elles se balancèrent en riant, avant de se rappeler leur mission : il restait la grange.",
+"Dans la grange sombre et fraîche, des rayons de soleil traversaient les planches et faisaient danser la poussière. Les sœurs fouillèrent les bottes de foin, derrière les sacs de grains, sous le vieux tracteur rouge. C'est Lou qui aperçut, tout au fond, une petite caisse en bois fermée par un loquet rouillé. Cléa l'ouvrit doucement : dedans, des clochettes de chèvres, des cartes postales anciennes, et une médaille gravée d'une étoile.",
+"Le soir, de retour à Mérindol, Cléa et Lou racontèrent leur chasse au trésor à Oslo, leur chat, qui écoutait en ronronnant sur le canapé. La médaille étoilée trouva sa place sur leur étagère, entre les livres. En pyjama, sous la couette, les deux sœurs fermèrent les yeux en pensant aux poules, aux chèvres et à l'odeur du foin, et elles s'endormirent paisiblement, riches de leur trésor."
+],true,105),
+makeStory("ferme-oslo","Oslo se cache à la ferme","ferme","oslo",[
+"Ce week-end, toute la famille passait deux jours dans une ferme près de Mérindol, et Oslo, le chat, était du voyage, bien installé dans sa caisse de transport. Mais dès l'arrivée, curieux comme toujours, il s'échappa entre les jambes de Papa et fila droit vers la cour de la ferme, la queue haute, sans se retourner. « Oslo ! Reviens ! » crièrent Cléa et Lou en courant derrière lui.",
+"La ferme était immense pour un chat : un poulailler plein de poules surprises, un pré avec deux chèvres, une grange ouverte, des tas de foin partout. Les sœurs commencèrent par le poulailler. Les poules caquetaient fort, mais aucun chat parmi elles. « Il a dû passer par là, dit Cléa en montrant des empreintes de pattes dans la poussière. Suivons la piste, comme des détectives. »",
+"Les empreintes traversaient la cour, contournaient l'abreuvoir des chèvres, puis disparaissaient près de la grange. Lou appela doucement : « Oslo, petit chat, où es-tu ? » Un bêlement lui répondit, puis le silence. Dans la grange, les sœurs cherchèrent derrière les bottes de foin, sous le vieux tracteur, dans les sacs de grains. Rien. Le soleil descendait, et Lou serrait fort la main de sa grande sœur.",
+"Soudain, Cléa leva la tête : là-haut, dans le grenier à foin, une queue rayée dépassait d'une botte dorée. Oslo dormait profondément, roulé en boule dans le foin tiède, comme dans le plus douillet des nids. Il ouvrit un œil, bâilla, puis descendit tranquillement l'échelle de bois, très fier de sa cachette. Les deux sœurs le couvrirent de caresses, soulagées.",
+"Le soir, dans la chambre de la ferme, Cléa et Lou se glissèrent sous la couette, Oslo blotti entre elles, ronronnant plus fort que jamais. Dehors, on entendait les chèvres remuer dans le pré et les poules endormies dans leur poulailler. Sous les étoiles de la campagne, les deux sœurs s'endormirent paisiblement, leur chat retrouvé tout contre elles."
+],true,104),
+makeStory("ferme-etoile","Une étoile au-dessus de la ferme","ferme","etoile",[
+"Un soir d'été, Cléa et Lou dormaient dans une ferme près de Mérindol, dans une chambre qui donnait sur le pré des chèvres. Avant de se coucher, elles s'assirent sur le pas de la porte, en pyjama, avec Oslo le chat entre elles. Le ciel de la campagne était immense, sans lampadaires, et les étoiles s'y allumaient par centaines, de plus en plus brillantes.",
+"« Regarde celle-là, dit Lou en pointant le doigt au-dessus de la grange. Elle est plus grosse que les autres, on dirait qu'elle clignote. » Cléa plissa les yeux : l'étoile semblait posée juste sur le toit de tuiles, comme une lanterne accrochée pour la nuit. « Si on la suivait, proposa-t-elle, elle nous montrerait peut-être le chemin des animaux qui dorment. »",
+"Les sœurs enfilèrent leurs chaussures et traversèrent la cour à pas de loup, Oslo trottant derrière elles. L'étoile brillait maintenant au-dessus du poulailler, où les poules dormaient en silence, la tête sous l'aile. Puis elle sembla glisser vers le pré, où les deux chèvres blanches étaient couchées dans l'herbe, leurs clochettes immobiles. Chaque fois que les filles avançaient, l'étoile reculait un peu, toujours au-dessus du toit suivant.",
+"Elles firent ainsi le tour de la ferme endormie : le puits de pierre, le grand chêne noir contre le ciel, les bottes de foin qui sentaient bon le soleil. Des lucioles dansaient près de la clôture, et un hibou hulula doucement depuis la grange. Lou fit un vœu en secret, les yeux fermés très fort, pendant que Cléa tenait sa main et qu'Oslo se frottait contre leurs jambes.",
+"De retour dans la chambre, les deux sœurs se glissèrent sous la couette, Oslo en boule à leurs pieds. Par la fenêtre ouverte, leur étoile veillait toujours au-dessus de la grange, douce et fidèle. On entendait les grillons du pré et, très loin, une chèvre qui rêvait. Cléa et Lou fermèrent les yeux et s'endormirent paisiblement, sous la lumière de leur étoile de la ferme."
+],true,106),
+makeStory("ferme-ami","Un nouvel ami à la ferme","ferme","ami",[
+"Ce samedi, Cléa et Lou visitaient une ferme près de Mérindol, où les poules couraient dans la cour et où deux chèvres blanches attendaient des caresses derrière la clôture. Près de l'abreuvoir, un garçon de leur âge remplissait un seau d'eau, des bottes vertes aux pieds. « Salut, dit-il en souriant. Moi, c'est Hugo, j'habite ici. Vous voulez voir les chevreaux ? »",
+"Hugo connaissait la ferme par cœur. Il montra aux sœurs le poulailler, où une poule rousse couvait ses œufs sans bouger d'une plume. Il leur apprit à tendre la main bien à plat pour donner des grains aux chèvres, sans se faire chatouiller les doigts. Dans la grange, il grimpa sur les bottes de foin comme sur une montagne, et Cléa et Lou le suivirent en riant, la paille plein les cheveux.",
+"L'après-midi passa comme un éclair. Les trois enfants construisirent une cabane en bottes de foin, donnèrent des prénoms à toutes les poules, et firent la course autour du grand chêne du pré. Hugo leur montra son secret : un petit potager rien qu'à lui, avec des fraises cachées sous les feuilles, qu'ils dégustèrent assis dans l'herbe, les doigts tout rouges et sucrés.",
+"Quand Papa et Maman vinrent les chercher, le soleil descendait derrière les collines et les chèvres rentraient à l'étable, leurs clochettes tintant doucement. « Vous reviendrez ? demanda Hugo. La prochaine fois, je vous montrerai les lapins. » « Promis ! » répondirent Cléa et Lou en chœur, en lui faisant de grands signes depuis la voiture, jusqu'à ce que la ferme disparaisse au détour du chemin.",
+"Le soir, à Mérindol, les deux sœurs racontèrent leur journée à Oslo, leur chat, blotti entre elles sur le lit. Elles lui parlèrent des chèvres, des fraises et de leur nouvel ami Hugo. Dehors, la nuit tombait doucement sur le jardin. En pyjama, sous la couette, Cléa et Lou fermèrent les yeux, le sourire aux lèvres, et s'endormirent paisiblement en rêvant de la ferme."
+],true,103),
+makeStory("ferme-pique-nique","Pique-nique à la ferme","ferme","pique-nique",[
+"Ce dimanche, Cléa et Lou avaient une mission très importante : préparer le pique-nique pour une journée à la ferme, près de Mérindol. Lou tartina le pain de confiture d'abricots, Cléa rangea les sandwichs au fromage, les tomates cerises, les œufs durs et une tarte aux pommes encore tiède. Oslo, leur chat, tournait autour du panier, espérant une miette, mais le panier se referma sans lui.",
+"À la ferme, les sœurs choisirent l'endroit parfait pour déjeuner : sous le grand chêne du pré, à l'ombre, avec vue sur les chèvres blanches et le poulailler. Maman étendit la couverture à carreaux, Papa posa la gourde d'eau fraîche. Les poules, très intéressées, s'approchèrent en picorant l'herbe tout près de la couverture, l'œil brillant, au cas où une miette tomberait par hasard.",
+"Le repas fut délicieux, avec le chant des oiseaux dans le chêne et le tintement doux des clochettes des chèvres. Lou donna un bout de croûte à la poule rousse, qui l'emporta fièrement, poursuivie par ses copines. Cléa compta les œufs durs : il en restait un, qu'elles se partagèrent en deux parts parfaitement égales, comme de vraies grandes. Puis vint la tarte aux pommes, le meilleur moment du pique-nique.",
+"Après le déjeuner, les deux sœurs s'allongèrent sur la couverture pour regarder les nuages passer au-dessus de la grange. Une chèvre curieuse passa la tête par-dessus la clôture, comme pour vérifier qu'il ne restait pas un petit bout de tarte pour elle. Le vent sentait le foin et l'herbe chaude, et Lou faillit s'endormir là, la tête sur les genoux de sa sœur.",
+"Le soir, de retour à Mérindol, après le bain et le pyjama, Cléa et Lou se glissèrent dans leurs lits, les joues rosées par le soleil de la ferme. Oslo vint se rouler en boule entre elles, ronronnant doucement, comme s'il avait lui aussi goûté la tarte. Dehors, la nuit tombait sur le jardin. Les deux sœurs fermèrent les yeux et s'endormirent paisiblement, le ventre plein et le cœur content."
+],true,111),
+makeStory("lune-tresor","Le trésor de la Lune","lune","tresor",[
+"Un soir, à Mérindol, Cléa et Lou regardaient la Lune par la fenêtre de leur chambre. Elle était ronde, énorme et dorée, posée juste au-dessus des collines. « On dirait une pièce d'or géante, murmura Lou. Tu crois qu'il y a un trésor caché là-haut ? » Cléa sourit : « On va le découvrir. Ferme les yeux, tiens ma main, et imagine très fort. » Oslo, leur chat, s'installa entre elles, prêt pour le voyage.",
+"Dans leur imagination, les deux sœurs montèrent dans une fusée en carton, avec Oslo comme copilote, casque de passoire sur la tête. La fusée décolla doucement du jardin, passa au-dessus des oliviers, des toits de Mérindol, puis traversa les nuages comme de la barbe à papa. Les étoiles défilaient autour d'elles, et la Lune grandissait, grandissait, jusqu'à remplir tout le ciel.",
+"Elles se posèrent sur le sol gris et poussiéreux de la Lune, où leurs pas laissaient de belles empreintes. Tout était silencieux et lumineux. En suivant des cailloux qui brillaient comme des diamants, Cléa et Lou arrivèrent devant un petit cratère rond. Au fond, quelque chose scintillait : une boîte argentée, couverte de poussière d'étoiles. « Le trésor ! » s'écria Lou en sautant si haut, sans gravité, qu'elle fit un tour complet dans l'air.",
+"Cléa ouvrit la boîte avec précaution. Dedans, pas d'or ni de bijoux, mais un trésor bien plus précieux : des rêves en poudre dorée, un pour chaque nuit, et un mot écrit en lettres de lumière : « Pour Cléa et Lou, qui savent regarder le ciel. » Les sœurs en saupoudrèrent un peu sur Oslo, qui éternua de la poussière d'étoiles, puis refermèrent la boîte pour la rapporter sur Terre.",
+"De retour dans leur chambre, la vraie Lune brillait toujours par la fenêtre, douce et fidèle. Cléa et Lou se glissèrent sous la couette, Oslo ronronnant entre elles. Elles saupoudrèrent en imagination un peu de poudre de rêves sur leurs oreillers, fermèrent les yeux, et s'endormirent paisiblement, gardiennes du trésor de la Lune."
+],true,110),
+makeStory("lune-oslo","Cléa, Lou et Oslo sur la Lune","lune","oslo",[
+"Ce soir-là, dans le jardin de la maison à Mérindol, Cléa et Lou regardaient la Lune ronde monter derrière les collines. Oslo, le chat de la famille, ronronnait entre elles sur la couverture, les pattes bien rangées. Soudain, un petit escalier de lumière descendit du ciel jusqu'à l'herbe, comme un ruban argenté. « On monte juste un petit peu ? » demanda Lou. Cléa prit sa main, et toutes les deux grimpèrent doucement, marche après marche, pendant qu'Oslo les suivait en trottinant.",
+"En haut, la Lune était douce et pâle, couverte d'une poussière fine qui faisait de petits nuages sous leurs chaussures. On y rebondissait lentement, comme dans un rêve, et la Terre brillait au loin, bleue et tranquille. Cléa fit un grand saut joyeux, Lou tourna sur elle-même en riant. Mais quand elles se retournèrent, Oslo avait disparu. Il n'y avait plus que de minuscules empreintes de pattes dans la poussière lunaire.",
+"« Oslo ! » appelèrent les deux sœurs ensemble. Elles suivirent les empreintes qui contournaient un rocher rond, passaient près d'un cratère en forme de bol, puis s'arrêtaient devant une petite grotte claire. À l'intérieur, on entendit un petit « miaou » tout endormi. Oslo s'était installé dans un creux moelleux de poussière, bien au chaud, comme dans un panier. Il avait trouvé l'endroit le plus doux de toute la Lune pour faire sa sieste.",
+"Cléa le prit délicatement dans ses bras et Lou lui gratta le menton. Oslo bâilla, ouvrit un œil, puis se rendormit contre elles, rassuré. Elles redescendirent l'escalier de lumière sans se presser, en regardant Mérindol devenir de plus en plus proche, avec ses fenêtres jaunes et ses rues calmes. Dans le jardin, la couverture les attendait encore.",
+"À la maison, on mit les pyjamas, on se brossa les dents, et Oslo s'allongea au pied du lit. Cléa et Lou fermèrent les yeux en pensant à la poussière douce de la Lune. Dehors, elle veillait sur Mérindol, ronde et paisible, pendant que toute la famille s'endormait."
+],true,115),
+makeStory("lune-ami","Cléa, Lou et leur nouvel ami de la Lune","lune","ami",[
+"Un soir d'été à Mérindol, Cléa et Lou étaient assises dans l'herbe avec Oslo, leur chat, qui chassait les ombres des feuilles. La Lune était si grande et si claire qu'on voyait ses taches rondes, comme des îles sur une mer de lait. Tout à coup, une petite fusée en carton descendit en tournoyant et se posa sans bruit près du pommier. La porte s'ouvrit, et un petit personnage aux oreilles pointues en sortit en tenant une lanterne.",
+"« Bonjour, je m'appelle Lumo, dit-il timidement. Je viens de la Lune, et je cherche des amis pour regarder les étoiles. » Cléa lui sourit et Lou lui tendit la main. Oslo renifla ses chaussures argentées, puis se frotta contre sa jambe : c'était décidé, Lumo était un ami. Il leur raconta la Lune, ses collines silencieuses, ses cratères qui ressemblent à des bols, et le vent qui n'y souffle jamais.",
+"« Chez moi, expliqua Lumo, on rebondit très haut parce qu'on est tout légers. » Alors, dans le jardin, il leur montra son saut de Lune : il s'élança et resta un long moment en l'air, en tournant lentement. Cléa et Lou essayèrent à leur tour, en riant, pendant qu'Oslo bondissait après leurs ombres. Ensuite, Lumo ouvrit sa lanterne : elle contenait un peu de lumière de Lune, douce et fraîche, qui éclaira leurs visages sans éblouir.",
+"Avant de repartir, Lumo offrit à chacune une petite pierre lunaire toute lisse, à garder près du lit. « Quand la Lune brillera, pensez à moi, et moi je penserai à vous depuis là-haut. » Sa fusée en carton remonta doucement vers le ciel, en laissant une traînée d'étincelles qui s'éteignit lentement au-dessus de Mérindol.",
+"Cléa et Lou rentrèrent à la maison, les pierres serrées dans leurs mains, Oslo trottinant devant elles. En pyjama, dans leurs lits, elles regardèrent une dernière fois la Lune par la fenêtre. Là-haut, leur nouvel ami veillait, et cette pensée les endormit tout doucement."
+],true,106),
+makeStory("lune-pique-nique","Le pique-nique de Cléa et Lou sur la Lune","lune","pique-nique",[
+"Ce soir-là, Cléa et Lou avaient préparé un pique-nique très spécial dans la cuisine de la maison, à Mérindol. Dans le panier, elles avaient mis des tartines de confiture, des quartiers de pomme, des biscuits ronds comme des lunes, et une gourde d'eau fraîche. Oslo, le chat de la famille, surveillait tout de près, assis bien droit, en espérant un petit morceau de fromage.",
+"« Ce pique-nique, on le mange sur la Lune ! » décida Cléa. Alors elles sortirent dans le jardin, posèrent la couverture sur l'herbe, et la Lune, qui les avait entendues, fit descendre un grand rayon argenté. Le rayon les souleva doucement, panier, couverture et Oslo compris, et les déposa sur une colline lunaire toute douce, couverte de poussière claire.",
+"Elles étalèrent la couverture sur le sol de la Lune, comme sur une plage silencieuse. Là-haut, il n'y avait ni vent ni bruit, seulement la Terre qui brillait au loin, bleue comme une bille. Lou croqua un biscuit-lune, Cléa but une gorgée d'eau, et Oslo reçut son petit bout de fromage, qu'il mangea lentement en ronronnant. Chaque bouchée semblait plus légère, et quand Lou posa sa gourde, elle rebondit un petit peu avant de se poser.",
+"Elles regardèrent les cratères ronds autour d'elles, qui ressemblaient à des assiettes géantes posées sur la Lune. Cléa inventa un jeu : lancer un quartier de pomme en l'air et le rattraper pendant qu'il descendait tout doucement. Elles rirent beaucoup, mais sans faire de bruit, pour ne pas réveiller le silence de la Lune.",
+"Quand le panier fut vide, le rayon argenté les ramena dans le jardin de Mérindol, où l'herbe sentait bon le soir. À la maison, pyjamas, dents brossées, et Oslo déjà endormi au pied du lit. Cléa et Lou fermèrent les yeux, le ventre plein et le cœur léger, pendant que la Lune veillait sur leur sommeil."
+],true,103),
+makeStory("cabane-tresor","Cléa, Lou et le trésor de la cabane","cabane","tresor",[
+"Au fond du jardin, à Mérindol, la cabane en bois de Cléa et Lou se cachait sous le grand chêne. On y entrait en poussant une petite porte qui grinçait doucement, et à l'intérieur, ça sentait le bois chaud et les livres d'images. Ce soir-là, en rangeant les coussins, Lou trouva quelque chose de bizarre glissé sous la couverture à carreaux : une feuille de papier pliée en quatre, avec un dessin de cabane et une croix rouge juste en dessous.",
+"« C'est une carte au trésor ! » s'écria Cléa. Sur la carte, on voyait le chêne, le chemin de pierres, et trois petits pas dessinés depuis la porte de la cabane. Oslo, le chat de la famille, entra à ce moment-là en miaulant, comme s'il voulait participer à la recherche du trésor. Les deux sœurs prirent la lampe de poche, et l'aventure commença dans la cabane même.",
+"Premier indice : sous la petite table, elles trouvèrent un caillou peint en doré, avec une flèche qui pointait vers le coffre aux jouets. Deuxième indice : dans le coffre, entre les peluches, une plume blanche portait un mot écrit en lettres rondes : « Cherchez là où la cabane regarde le ciel. » Cléa leva les yeux vers la petite fenêtre du toit, celle par laquelle on voyait les étoiles. Lou monta sur le tabouret, tendit la main, et ses doigts touchèrent une boîte en fer cachée sur la poutre.",
+"« Le trésor ! » murmura-t-elle. Elles descendirent la boîte avec précaution et l'ouvrirent ensemble, assises sur la couverture, Oslo ronronnant entre elles. Dedans, pas de pièces d'or, mais quelque chose de bien plus précieux : des coquillages de la plage, une pomme de pin de Risoul, des dessins de Cléa et Lou, et une photo de toute la famille devant la cabane. C'était le trésor des souvenirs, caché là pour être retrouvé un soir comme celui-ci.",
+"Elles ajoutèrent à la boîte le caillou doré et la plume blanche, puis la remirent sur la poutre, bien cachée pour la prochaine fois. La nuit tombait sur Mérindol, les grillons chantaient dans le jardin. Cléa et Lou rentrèrent à la maison, Oslo dans les bras, le cœur plein de leur trésor. Et dans leurs lits, avant de s'endormir, elles se promirent de dessiner une nouvelle carte dès le lendemain."
+],true,125),
+makeStory("cabane-oslo","Cléa, Lou et Oslo perdu près de la cabane","cabane","oslo",[
+"Près de la maison, à Mérindol, il y avait une cabane en bois au fond du jardin, sous le grand chêne. Cléa et Lou l'adoraient : on y gardait les coussins, les livres d'images et une vieille couverture à carreaux. Oslo, le chat de la famille, y faisait souvent sa sieste, roulé en boule dans le coin le plus ensoleillé. Mais ce soir-là, quand les deux sœurs appelèrent Oslo pour rentrer, personne ne répondit.",
+"« Oslo ! Oslo ! » crièrent-elles dans le jardin qui devenait bleu. Elles cherchèrent derrière les pots de fleurs, sous la table, près du portail. Rien. Alors Cléa prit la lampe de poche et Lou serra fort sa main. « Il est sûrement à la cabane », dit Cléa. Elles avancèrent doucement sur le chemin de pierres, en éclairant l'herbe où les grillons chantaient encore.",
+"La porte de la cabane était entrouverte. À l'intérieur, tout était calme : les coussins, les livres, la couverture à carreaux. Mais pas d'Oslo. Lou regarda sous la petite table, Cléa ouvrit le coffre aux jouets. Soudain, elles entendirent un petit bruit de griffes au-dessus de leurs têtes. Oslo était monté sur le toit de la cabane, en passant par la branche basse du chêne, et maintenant il n'osait plus redescendre.",
+"« Ne bouge pas, on arrive », dit Lou doucement. Cléa posa un coussin épais sous le bord du toit et tendit les bras. Oslo avança patte après patte sur les tuiles tièdes, puis sauta dans ses bras en miaulant de soulagement. Il se frotta contre leurs joues, tout content d'être retrouvé, pendant que les premières étoiles apparaissaient au-dessus de Mérindol.",
+"Elles rentrèrent à la maison, Oslo dans les bras, la lampe de poche éteinte. Pyjamas, dents brossées, un dernier câlin au chat qui ronronnait déjà. Dans leurs lits, Cléa et Lou s'endormirent en pensant à la cabane sous le chêne, tranquille dans la nuit, et à Oslo bien au chaud près d'elles."
+],true,102),
+makeStory("cabane-etoile","Cléa et Lou suivent une étoile depuis la cabane","cabane","etoile",[
+"Le soir tombait sur Mérindol, et Cléa et Lou s'étaient installées dans la cabane en bois au fond du jardin, sous le grand chêne. La porte était grande ouverte, les coussins posés par terre, et Oslo, le chat de la famille, dormait roulé sur la couverture à carreaux. Par l'ouverture du toit, que papa avait laissée pour regarder le ciel, on voyait les premières étoiles s'allumer une à une.",
+"Soudain, une étoile plus brillante que les autres se mit à clignoter, comme si elle les appelait. « Elle bouge ! » chuchota Lou. L'étoile descendit lentement, glissa entre les branches du chêne, et vint se poser juste devant la porte de la cabane, en laissant derrière elle un chemin de petite lumière dorée sur l'herbe. Cléa prit Lou par la main : « On la suit, mais doucement, pour ne pas réveiller Oslo. »",
+"Elles sortirent de la cabane sur la pointe des pieds et suivirent l'étoile qui avançait lentement devant elles, à hauteur de leurs yeux. Elle les mena le long du chemin de pierres, contourna le pommier, puis s'arrêta au-dessus du potager où les tomates dormaient. Là, sa lumière fit briller les gouttes d'eau sur les feuilles, comme des centaines de minuscules étoiles posées sur les plantes.",
+"Puis l'étoile remonta un peu et les ramena vers la cabane, en dessinant une grande boucle lumineuse dans l'air du soir. Devant la porte, elle clignota trois fois, comme pour dire merci et bonne nuit, puis s'éleva doucement jusqu'à sa place dans le ciel, au-dessus de Mérindol. Oslo, réveillé, les attendait sur le seuil en bâillant.",
+"Cléa et Lou refermèrent la cabane, rentrèrent à la maison avec Oslo, et mirent leurs pyjamas. Dans leurs lits, elles cherchèrent leur étoile par la fenêtre : elle brillait toujours, fidèle, au-dessus du chêne. Rassurées, les deux sœurs fermèrent les yeux et s'endormirent paisiblement, sous sa douce lumière."
+],true,108),
+makeStory("cabane-ami","Un nouvel ami dans la cabane de Cléa et Lou","cabane","ami",[
+"Au fond du jardin de la maison, à Mérindol, la cabane en bois sous le grand chêne était le royaume de Cléa et Lou. Elles y avaient installé des coussins, une petite table, des livres et la couverture à carreaux où Oslo, le chat de la famille, faisait ses siestes. Ce soir-là, en arrivant à la cabane, elles entendirent un petit bruit derrière les coussins : « Atchoum ! »",
+"Cléa écarta doucement un coussin. Un petit hérisson tout rond les regardait avec des yeux brillants, le museau frétillant. « Bonjour, dit Lou en s'agenouillant. Tu cherches un abri pour la nuit ? » Le hérisson ne répondit pas, mais il avança lentement vers elles, patte après patte, sans peur. Oslo, curieux, s'approcha, renifla ses piquants, puis s'assit à côté de lui comme un vieux copain.",
+"Les deux sœurs préparèrent un coin douillet dans la cabane : un vieux linge plié, une soucoupe d'eau fraîche et quelques morceaux de pomme. Le hérisson mangea tranquillement, en faisant de petits bruits contents, pendant que Cléa lui racontait la cabane, le chêne et le jardin. Lou décida de l'appeler Piquette, et Piquette sembla très fière de son nouveau nom.",
+"Elles lui montrèrent aussi la petite fenêtre de la cabane, par laquelle on voyait le jardin et les lumières de la maison. Quand le ciel devint tout bleu au-dessus de Mérindol, Piquette se roula en boule dans son linge, prête pour la nuit. Cléa et Lou promirent de revenir le lendemain avec d'autres morceaux de pomme. Elles fermèrent doucement la porte de la cabane, en laissant la petite fenêtre entrouverte pour que leur nouvel ami puisse sortir quand il voudrait.",
+"À la maison, pyjamas, dents brossées, et Oslo déjà endormi au pied du lit. Dans le noir, Cléa et Lou pensèrent à Piquette qui dormait dans la cabane sous le chêne, bien à l'abri. Cette pensée douce les accompagna jusqu'au sommeil, et toute la maison devint silencieuse."
+],true,106),
+makeStory("cabane-pique-nique","Le pique-nique de Cléa et Lou dans la cabane","cabane","pique-nique",[
+"Ce soir-là, Cléa et Lou avaient décidé de faire un pique-nique dans la cabane en bois au fond du jardin, à Mérindol, sous le grand chêne. Elles avaient préparé un panier avec des tartines, des tomates cerises, des quartiers de pomme et deux petites bouteilles d'eau. Oslo, le chat de la famille, les suivit sur le chemin de pierres, la queue bien droite, certain qu'il y aurait quelque chose pour lui.",
+"Dans la cabane, elles étalèrent la couverture à carreaux par terre, posèrent les coussins tout autour, et installèrent le panier au milieu, comme sur une vraie table. La lumière du soir entrait par la petite fenêtre et dorait les murs de bois. Lou disposa les tartines en rond, Cléa versa l'eau dans les gobelets, et Oslo reçut son petit morceau de fromage sur une soucoupe, près de la porte.",
+"« C'est le meilleur restaurant de Mérindol », déclara Cléa en croquant une tomate cerise. Elles mangèrent lentement, en écoutant les oiseaux se coucher dans le chêne et les grillons commencer leur chanson dans l'herbe. Lou raconta que la cabane était un bateau, et qu'elles naviguaient sur une mer d'herbe verte, avec Oslo comme capitaine endormi.",
+"Après le repas, elles rangèrent le panier, secouèrent la couverture dehors pour enlever les miettes, et s'allongèrent un moment sur les coussins pour regarder le ciel devenir bleu foncé par la fenêtre de la cabane. Les premières étoiles apparurent au-dessus du jardin, et l'air sentait bon la terre tiède et les feuilles du chêne.",
+"Il était temps de rentrer. Cléa ferma la porte de la cabane, Lou porta le panier vide, et Oslo trottina devant elles jusqu'à la maison. Pyjamas, dents brossées, un dernier câlin au chat. Dans leurs lits, les deux sœurs s'endormirent le ventre plein et le cœur content, en rêvant de leur cabane sous les étoiles."
+],true,100),
+makeStory("village-tresor","Cléa, Lou et le trésor du village","village","tresor",[
+"Un soir de printemps à Mérindol, Cléa et Lou découvrirent une vieille carte glissée dans un livre de la bibliothèque. Elle montrait leur village : la fontaine, la petite place, l'église, les ruelles qui montent entre les maisons de pierre, et une croix rouge près du grand platane. « Un trésor caché dans le village ! » s'écria Lou. Oslo, le chat de la famille, sauta de sa chaise, prêt pour l'aventure.",
+"Elles partirent toutes les deux, la carte à la main, Oslo trottinant devant elles comme un guide. D'abord, la fontaine de la place, où l'eau chantait doucement : la carte disait de compter trois pas depuis le bassin. Puis la ruelle étroite qui sent la lavande, où leurs pas résonnaient entre les murs. Cléa comptait à voix haute, Lou tenait la carte à l'endroit, et Oslo reniflait chaque coin de rue.",
+"Arrivées près du grand platane, au bout du village, elles cherchèrent la croix rouge. Sous les racines de l'arbre, la terre était fraîche et couverte de feuilles. Cléa creusa doucement avec une petite pelle, Lou écartait les feuilles, et Oslo grattait aussi, très sérieux. Soudain, la pelle toucha quelque chose de dur : une petite boîte en métal, toute rouillée, cachée là depuis très longtemps.",
+"À l'intérieur, il n'y avait ni or ni bijoux, mais un trésor encore plus beau : des billes anciennes de toutes les couleurs, une photo jaunie du village autrefois, et un mot écrit par un enfant d'il y a cent ans : « À celui qui trouvera mon trésor, prends soin de Mérindol. » Cléa et Lou se regardèrent, émerveillées. Elles gardèrent une bille chacune et remirent la boîte en place, pour les prochains explorateurs.",
+"En rentrant par les ruelles calmes, sous les fenêtres éclairées, Oslo marchait fièrement devant elles. À la maison, pyjamas, dents brossées, les billes posées près des lits. Cléa et Lou s'endormirent en pensant à leur village, à son platane et à son secret, bien gardé sous les racines."
+],true,109),
+makeStory("village-oslo","Cléa et Lou retrouvent Oslo dans le village","village","oslo",[
+"Ce soir-là, à Mérindol, Oslo n'était pas rentré pour le dîner. Le chat de la famille manquait à l'appel, et sa gamelle restait pleine près de la porte. Cléa et Lou, inquiètes, prirent la lampe de poche et partirent le chercher dans le village, main dans la main, pendant que le ciel devenait doucement bleu au-dessus des toits.",
+"Elles commencèrent par la petite place, près de la fontaine où Oslo aimait boire. « Oslo ! Oslo ! » appelaient-elles en éclairant les bancs et les pots de fleurs. Un voisin leur dit qu'il avait vu un chat filer vers le haut du village, la queue en l'air, juste avant la tombée de la nuit. Puis elles montèrent la ruelle de pierre qui sent la lavande, en regardant sous chaque escalier, derrière chaque portail. Les fenêtres des maisons s'éclairaient une à une, et le village devenait silencieux.",
+"Près de l'église, Lou entendit un petit bruit. « Écoute ! » chuchota-t-elle. Un faible « miaou » venait du vieux lavoir, au bout de la ruelle. Elles avancèrent doucement, la lampe baissée pour ne pas éblouir. Oslo était là, coincé sur le rebord du lavoir, au-dessus de l'eau sombre : il avait voulu attraper un reflet de Lune dans l'eau, et maintenant il n'osait plus bouger.",
+"Cléa posa un pied sur la pierre plate, tendit les bras, et Lou éclaira le chemin. Oslo avança patte après patte sur le rebord glissant, puis sauta dans les bras de Cléa en miaulant très fort, comme pour raconter toute sa mésaventure. Il était mouillé jusqu'aux pattes, mais sain et sauf, et il ronronnait déjà contre elles.",
+"Elles rentrèrent à la maison par les ruelles calmes de Mérindol, Oslo serré contre elles, bien au chaud dans une serviette. Pyjamas, dents brossées, le chat séché et endormi au pied du lit. Cléa et Lou fermèrent les yeux, rassurées, pendant que le village s'endormait aussi, sous la Lune."
+],true,101),
+makeStory("village-etoile","Cléa et Lou suivent une étoile dans le village","village","etoile",[
+"Le soir tombait sur Mérindol, et Cléa et Lou rentraient de chez leurs copains en tenant la main de maman, Oslo, le chat de la famille, trottinant à côté d'elles. Au-dessus des toits du village, une étoile très brillante clignotait, plus fort que toutes les autres. « Elle nous suit ! » dit Lou. Et c'était vrai : quand elles avançaient dans la ruelle, l'étoile avançait aussi, lentement, dans le ciel bleu foncé.",
+"Cléa proposa un jeu : « On la suit, elle va nous montrer le chemin. » L'étoile glissa au-dessus de la fontaine de la place, et son reflet trembla un instant dans l'eau. Puis elle longea les maisons de pierre aux volets fermés, passa au-dessus de l'église, et s'arrêta un moment au-dessus du grand platane, comme pour les attendre. Les deux sœurs marchaient le nez en l'air, émerveillées, pendant qu'Oslo suivait leurs ombres sur les pavés. Tout le village semblait dormir déjà, et seul le bruit doux de leurs pas résonnait entre les maisons.",
+"L'étoile reprit sa route le long de la ruelle qui monte, celle qui sent la lavande le soir. Sa lumière douce éclairait les escaliers de pierre et les pots de géraniums aux fenêtres. À chaque tournant, Cléa et Lou la cherchaient du regard, et à chaque fois, elle était là, fidèle, juste au-dessus du toit suivant, comme une petite lampe accrochée au ciel pour elles.",
+"Enfin, l'étoile s'arrêta au-dessus de leur maison, au bout du village, et clignota trois fois, comme pour dire : « Vous êtes arrivées. » Cléa et Lou lui firent un grand signe de la main. Oslo, lui, miaula une fois, très poliment, avant de courir vers la porte.",
+"À l'intérieur, pyjamas, dents brossées, un dernier regard par la fenêtre : l'étoile brillait toujours au-dessus de Mérindol, gardienne du village endormi. Cléa et Lou se glissèrent dans leurs lits, Oslo roulé au pied du lit, et s'endormirent doucement sous sa lumière tranquille."
+],true,103),
+makeStory("village-pique-nique","Le pique-nique de Cléa et Lou dans le village","village","pique-nique",[
+"Ce soir-là, Cléa et Lou avaient préparé un pique-nique à emporter dans le village de Mérindol. Dans le panier : des sandwichs au fromage, des tomates cerises, des quartiers de pomme, des biscuits et une grande gourde d'eau fraîche. Oslo, le chat de la famille, les suivit dès la porte, certain qu'un pique-nique sans lui n'était pas un vrai pique-nique.",
+"Elles choisirent la petite place, près de la fontaine, où l'eau chantait doucement et où le grand platane faisait une ombre fraîche. Elles étalèrent la couverture sur l'herbe, posèrent le panier au milieu, et disposèrent les sandwichs en rond, comme dans un vrai restaurant. Les maisons de pierre autour de la place semblaient les regarder gentiment, fenêtres ouvertes sur le soir.",
+"Lou croqua son sandwich, Cléa but une grande gorgée d'eau, et Oslo reçut son petit morceau de fromage, qu'il mangea lentement près de la fontaine. Elles partagèrent les tomates cerises une par une, en gardant la plus rouge pour la fin, comme un petit dessert du jardin. Des voisins passèrent en disant bonsoir, un chien vint renifler la couverture, et les cloches de l'église sonnèrent doucement au-dessus des toits de Mérindol. C'était un pique-nique simple, mais tout le village semblait y participer.",
+"Après les biscuits, les deux sœurs s'allongèrent sur la couverture pour regarder le ciel devenir rose, puis bleu, au-dessus du platane. Elles comptèrent les premières étoiles, écoutèrent la fontaine, et Oslo s'endormit entre elles, le ventre plein, en ronronnant tout bas.",
+"Il était temps de rentrer. Elles plièrent la couverture, ramassèrent chaque miette pour laisser la place propre, et reprirent la ruelle de pierre, panier à la main, Oslo trottinant devant. À la maison, pyjamas, dents brossées, le chat déjà endormi. Cléa et Lou fermèrent les yeux, heureuses, pendant que Mérindol s'endormait sous les étoiles."
+],true,101)
+];
+
+/* Bibliothèque : d'abord les 40 combinaisons exactes, dans l'ordre
+   lieu puis action, ensuite les anciennes histoires hors combinaisons. */
+var COMBO_ORDER = ["plage-coquillage", "plage-oslo", "plage-etoile", "plage-ami", "plage-pique-nique", "foret-tresor", "foret-oslo", "foret-lucioles", "foret-ami", "foret-pique-nique", "montagne-tresor", "montagne-oslo", "montagne-etoile", "risoul-neige", "montagne-pique-nique", "jardin-tresor", "jardin-oslo", "jardin-etoile", "jardin-ami", "jardin-merindol", "ferme-tresor", "ferme-oslo", "ferme-etoile", "ferme-ami", "ferme-pique-nique", "lune-tresor", "lune-oslo", "petite-lune", "lune-ami", "lune-pique-nique", "cabane-tresor", "cabane-oslo", "cabane-etoile", "cabane-ami", "cabane-pique-nique", "village-tresor", "village-oslo", "village-etoile", "neige-village", "village-pique-nique"];
+var EXTRA_ORDER = ["bateau-phare", "chateau-dragon", "train-nuit", "riviere", "marche-village", "cabane-etoiles"];
+var ALL_STORIES = FIRST_PACK.concat(NEW_STORIES);
+var PACK = COMBO_ORDER.concat(EXTRA_ORDER).map(function(id){
+  return ALL_STORIES.filter(function(story){ return story.id === id; })[0];
+});
 function fmtTime(sec){
   var m = Math.floor(sec/60), s = Math.floor(sec%60);
   return m + ":" + (s < 10 ? "0" : "") + s;
@@ -2971,7 +3274,7 @@ var screen = !state.onboarded ? "bienvenue"
   : (currentUser().pinHash && currentUser().pinOnOpen) ? "code" : "accueil";
 var app = document.getElementById("app");
 
-var storyUi = { heroChoice:"Cléa et Lou", customName:"", placeId:PLACES[0].id, adventureId:ADVENTURES[0].id };
+var storyUi = { placeId:COMBO_PLACES[0].id, adventureId:ADVENTURES[0].id };
 var player = null; /* {story, playing, elapsed, shuffle, finished, timer} */
 var docUi = { filename:null, preview:null, docType:"Fiche de paie", person:"Vanessa",
               format:"PDF compressé", customDest:null, done:null, error:null };
@@ -3317,7 +3620,7 @@ function finishOnboarding(){
 /* ---------- Bulles d'aide, première entrée dans chaque module ---------- */
 var TOURS = {
   histoires: [
-    ["Choisir l'histoire", "Choisis qui écoute, le lieu et l'aventure : Nora pioche l'histoire qui s'en rapproche le plus dans le pack. Tu peux aussi toucher directement une histoire de la bibliothèque, plus bas."],
+    ["Choisir l'histoire", "Cléa et Lou sont toujours ensemble. Choisis un lieu et une aventure : chaque combinaison a sa propre histoire. Tu peux aussi toucher directement une histoire de la bibliothèque, plus bas."],
     ["Écouter, mettre en pause", "Le gros bouton lecture lance l'histoire en vraie voix douce enregistrée, avec un fond de musique. Pause, retour et avance de 15 secondes sont juste à côté, et le texte peut s'afficher sous le lecteur."],
     ["Enchaîner les histoires", "Le bouton Aléatoire, à côté de lecture/pause : enclenché, Nora enchaîne d'autres histoires toute seule après la première, parfait pour un temps calme. Éteint, une seule histoire, puis le silence."]
   ],
@@ -3647,40 +3950,49 @@ document.addEventListener("keydown", function(e){
 });
 
 /* ---------- Histoires ---------- */
-function chosenHero(){
-  return storyUi.heroChoice === "autre" ? (storyUi.customName.trim() || "Notre héros") : storyUi.heroChoice;
-}
 function chosenStory(){
-  /* Le choix lieu + aventure pioche la vraie histoire du pack qui s'en rapproche le plus. */
-  var best = PACK[0], bestScore = -1;
-  PACK.forEach(function(s){
-    var score = (s.place.id === storyUi.placeId ? 2 : 0) + (s.theme === storyUi.adventureId ? 1 : 0);
-    if (score > bestScore){ bestScore = score; best = s; }
+  /* Correspondance exacte lieu + action, sans histoire de remplacement. */
+  var matches = PACK.filter(function(s){
+    return s.combo && s.place.id === storyUi.placeId && s.theme === storyUi.adventureId;
   });
-  return best;
+  return matches.length === 1 ? matches[0] : null;
+}
+function storyLibraryGrid(items){
+  return '<div class="lib-grid">' + items.map(function(item){
+    var s = item.story;
+    return '<button type="button" data-action="listen-pack" data-index="'+item.index+'" aria-label="Écouter : '+esc(s.title)+'">'
+      + storyCover(s, 56)
+      + '<span class="lib-title">'+esc(s.title)+'</span>'
+      + '<span class="lib-dur">'+fmtTime(s.durationSec)+'</span></button>';
+  }).join("") + '</div>';
 }
 function viewStories(){
   var chosen = chosenStory();
+  var place = COMBO_PLACES.filter(function(p){ return p.id === storyUi.placeId; })[0];
+  var adventure = ADVENTURES.filter(function(a){ return a.id === storyUi.adventureId; })[0];
+  var comboItems = [], extraItems = [];
+  PACK.forEach(function(s, i){
+    (s.combo ? comboItems : extraItems).push({ story:s, index:i });
+  });
   var html = '<div class="narrow">'
     + '<h1 class="page">Histoires</h1>'
-    + '<p class="sub">Comme une boîte à histoires : choisis pour qui, le lieu et l\'aventure, Nora pioche dans le pack et te la raconte en vraie voix douce, avec un fond de musique.</p>'
-    + '<div class="card cover-card">' + storyCover(chosen, 96)
-    +   '<div class="cover-body"><h2 id="chosen-title">'+esc(chosen.title)+'</h2>'
-    +   '<p class="meta-line">'+icon("clock",14)+' Environ '+Math.round(chosen.durationSec/60)+' minutes d\'écoute, voix douce et musique</p>'
-    +   '<button type="button" class="btn-primary listen-btn" data-action="listen-chosen">'+icon("play",22)+' Écouter l\'histoire</button>'
-    +   '</div></div>'
-    + '<h2 class="section">Qui écoute ?</h2><div class="chip-row" role="group" aria-label="Choisir les héros">';
-  ["Cléa et Lou","Cléa","Lou","autre"].forEach(function(h){
-    html += '<button type="button" class="chip" data-action="hero" data-hero="'+esc(h)+'" aria-pressed="'+(storyUi.heroChoice===h)+'">'
-      + (h === "autre" ? "Un autre enfant…" : esc(h)) + '</button>';
-  });
-  html += '</div>';
-  if (storyUi.heroChoice === "autre"){
-    html += '<input class="field" style="margin-top:12px" data-bind="custom-name" value="'+esc(storyUi.customName)
-      + '" aria-label="Prénom de l\'enfant" placeholder="Prénom de l\'enfant" autocomplete="off">';
+    + '<p class="sub">Cléa et Lou sont toujours ensemble. Choisis un lieu et une aventure : '
+    + 'chaque combinaison a sa propre histoire, racontée en vraie voix douce avec un fond de musique.</p>';
+  if (chosen){
+    html += '<div class="card cover-card">' + storyCover(chosen, 96)
+      +   '<div class="cover-body"><h2 id="chosen-title">'+esc(chosen.title)+'</h2>'
+      +   '<p class="meta-line">'+icon("clock",14)+' '+esc(place ? place.label : "")
+      +   ' · '+esc(adventure ? adventure.label : "")+' · '+fmtTime(chosen.durationSec)+'</p>'
+      +   '<button type="button" class="btn-primary listen-btn" data-action="listen-chosen">'+icon("play",22)+' Écouter l\'histoire</button>'
+      +   '</div></div>';
+  } else {
+    html += '<div class="card cover-card"><div class="cover-body">'
+      + '<h2>Cette histoire n\'est pas encore dans la bibliothèque.</h2>'
+      + '<p class="meta-line">Choisis un autre lieu ou une autre aventure.</p>'
+      + '</div></div>';
   }
   html += '<h2 class="section">Où va-t-on ?</h2><div class="place-grid" role="group" aria-label="Choisir le lieu">';
-  PLACES.forEach(function(p){
+  COMBO_PLACES.forEach(function(p){
     html += '<button type="button" data-action="place" data-place="'+p.id+'" aria-pressed="'+(storyUi.placeId===p.id)+'">'
       + icon(p.icon,22) + esc(p.short) + '</button>';
   });
@@ -3691,16 +4003,14 @@ function viewStories(){
   });
   html += '</div>'
     + '<h2 class="section" style="margin-top:40px">La bibliothèque</h2>'
-    + '<p class="small dim" style="margin-top:4px">Premier pack : '+PACK.length+' histoires complètes de Cléa et Lou, '
-    + 'racontées en vraie voix douce enregistrée, avec un fond de musique. Les prochains packs s\'ajouteront sans effacer celui-ci.</p>'
-    + '<div class="lib-grid">';
-  PACK.forEach(function(s, i){
-    html += '<button type="button" data-action="listen-pack" data-index="'+i+'" aria-label="Écouter : '+esc(s.title)+'">'
-      + storyCover(s, 56)
-      + '<span class="lib-title">'+esc(s.title)+'</span>'
-      + '<span class="lib-dur">'+Math.round(s.durationSec/60)+' min</span></button>';
-  });
-  html += '</div></div>';
+    + '<p class="small dim" style="margin-top:4px">'+comboItems.length+' histoires à composer avec un lieu et une aventure, '
+    + 'plus '+extraItems.length+' histoires du premier pack à écouter librement. '
+    + 'Toutes racontent Cléa et Lou, en vraie voix douce enregistrée, avec un fond de musique.</p>'
+    + '<h3 class="lib-heading">Les histoires à composer</h3>'
+    + storyLibraryGrid(comboItems)
+    + '<h3 class="lib-heading">Les autres histoires</h3>'
+    + storyLibraryGrid(extraItems)
+    + '</div>';
   return html;
 }
 
@@ -5731,10 +6041,12 @@ app.addEventListener("click", function(e){
     });
   }
 
-  else if (action === "hero"){ storyUi.heroChoice = btn.getAttribute("data-hero"); render(); }
   else if (action === "place"){ storyUi.placeId = btn.getAttribute("data-place"); render(); }
   else if (action === "adventure"){ storyUi.adventureId = btn.getAttribute("data-adventure"); render(); }
-  else if (action === "listen-chosen"){ startPlayer(chosenStory(), false); }
+  else if (action === "listen-chosen"){
+    var storyToPlay = chosenStory();
+    if (storyToPlay) startPlayer(storyToPlay, false);
+  }
   else if (action === "listen-pack"){
     var s = PACK[Number(btn.getAttribute("data-index"))];
     if (s) startPlayer(s, false);
@@ -6151,12 +6463,7 @@ app.addEventListener("input", function(e){
     engUi.query = el.value; filterEng(); return;
   }
   var bind = el.getAttribute && el.getAttribute("data-bind");
-  if (bind === "custom-name"){
-    storyUi.customName = el.value;
-    var title = document.getElementById("chosen-title");
-    if (title) title.textContent = chosenStory().title;
-  }
-  else if (bind === "doc-dest"){ docUi.customDest = el.value; }
+  if (bind === "doc-dest"){ docUi.customDest = el.value; }
   else if (bind === "course-draft"){ courseUi.draft = el.value; }
   else if (bind === "comptine-query"){
     comptineUi.query = el.value;
