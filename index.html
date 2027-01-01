@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01e">
+<meta name="nora-build" content="2027-01-01f">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -22,7 +22,7 @@
      « Mettre à jour », rien n'est rechargé sans toucher le bouton.
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01e";
+  var BUILD = "2027-01-01f";
   var interacted = false, checking = false, lastCheck = 0;
   ["pointerdown","keydown","input"].forEach(function(ev){
     document.addEventListener(ev, function(){ interacted = true; }, true);
@@ -263,6 +263,10 @@ button.moment-card:active{transform:scale(.99)}
 .cover svg{width:100%;height:auto}
 .cover-card .cover-icon svg,.player-cover .cover-icon svg{width:64px;height:64px}
 .cover .cover-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#23272e}
+/* Jaquette illustrée des 40 combinaisons : elle recouvre le dessin de
+   repli ci-dessous ; si le fichier est absent, elle se retire et le
+   dessin réapparaît, sans trou ni icône d'image cassée. */
+.cover .cover-img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center 35%}
 .cover-body{padding:20px}
 .cover-body h2{font-size:20px;font-weight:650}
 .meta-line{margin-top:4px;display:flex;align-items:center;gap:5px;font-size:14px;color:var(--dim)}
@@ -1640,8 +1644,30 @@ function fmtTime(sec){
   var m = Math.floor(sec/60), s = Math.floor(sec%60);
   return m + ":" + (s < 10 ? "0" : "") + s;
 }
+/* Jaquettes illustrées des 40 combinaisons (8 lieux x 5 actions),
+   hébergées à côté de la page dans le dossier images/, comme les MP3
+   du dossier audio/. Le nom se déduit du lieu et de l'action, pas de
+   l'identifiant de l'histoire : les six histoires du premier pack
+   intégrées aux combinaisons (plage-coquillage, foret-lucioles,
+   risoul-neige, jardin-merindol, petite-lune, neige-village) ont
+   ainsi la jaquette de leur combinaison. Les histoires hors
+   combinaisons n'en ont pas et gardent le dessin de repli. */
+function storyCoverPath(story){
+  if (!story.combo) return "";
+  var placeOk = COMBO_PLACES.filter(function(p){ return p.id === story.place.id; }).length === 1;
+  var actionOk = ADVENTURES.filter(function(a){ return a.id === story.theme; }).length === 1;
+  return placeOk && actionOk
+    ? "images/jaquette-" + story.place.id + "-" + story.theme + ".jpg" : "";
+}
 function storyCover(story, iconSize){
   var gid = "sky-" + story.id.replace(/[^a-z0-9]/gi,"");
+  var jaquette = storyCoverPath(story);
+  /* En bibliothèque (petites vignettes), chargement différé : les 40
+     jaquettes ne partent pas toutes d'un coup à l'ouverture. */
+  var img = jaquette
+    ? '<img class="cover-img" src="'+jaquette+'" alt="" decoding="async" loading="'
+      + (iconSize && iconSize <= 56 ? "lazy" : "eager") + '" onerror="this.remove()">'
+    : "";
   return '<div class="cover" role="img" aria-label="Jaquette : '+esc(story.title)+'">'
     + '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>'
     + '<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'
@@ -1653,7 +1679,8 @@ function storyCover(story, iconSize){
     + '<ellipse cx="230" cy="45" rx="42" ry="14" fill="#ffffff" opacity="0.7"/>'
     + '<path d="M0 225 Q 110 185 220 220 T 400 215 V300 H0 Z" fill="'+story.place.ground+'"/>'
     + '<circle cx="200" cy="150" r="62" fill="#ffffff" opacity="0.35"/></svg>'
-    + '<span class="cover-icon">'+icon(story.place.icon, iconSize || 96, 1.3)+'</span></div>';
+    + '<span class="cover-icon">'+icon(story.place.icon, iconSize || 96, 1.3)+'</span>'
+    + img + '</div>';
 }
 
 /* ---------- Menus : bibliothèque de recettes ---------- */
@@ -5869,8 +5896,10 @@ function startPlayer(story, keepShuffle){
   storyAudio.currentTime = 0;
   try {
     if ("mediaSession" in navigator && window.MediaMetadata){
+      var jaquette = storyCoverPath(story);
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: story.title, artist: "Nora", album: "Histoires pour Cléa et Lou"
+        title: story.title, artist: "Nora", album: "Histoires pour Cléa et Lou",
+        artwork: jaquette ? [{ src: jaquette, type: "image/jpeg" }] : []
       });
       navigator.mediaSession.setActionHandler("play", function(){ playStoryAudio(); });
       navigator.mediaSession.setActionHandler("pause", function(){ storyAudio.pause(); });
