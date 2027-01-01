@@ -255,23 +255,41 @@ button.moment-card:active{transform:scale(.99)}
 
 
 /* ---------- Histoires ---------- */
-.cover-card{margin-top:12px;overflow:hidden}
-/* Jaquette volontairement basse : elle ne doit pas manger l'écran,
-   surtout sur iPad avec la barre Safari encore présente. */
-.cover-card .cover svg{height:min(30dvh,220px)}
-@media(min-width:640px){.cover-card .cover svg{height:min(28dvh,240px)}}
-.cover{position:relative;line-height:0}
-.cover svg{width:100%;height:auto}
+/* Les 40 jaquettes illustrées sont carrées (512 x 512) : le cadre est
+   donc carré lui aussi, partout (choix, bibliothèque, lecteur), pour
+   que l'image entière tienne dans son cadre sans être rognée en
+   bannière. La taille reste compacte pour ne pas manger l'écran. */
+.cover-card{margin-top:12px;overflow:hidden;display:grid;
+  grid-template-columns:clamp(124px,36vw,220px) 1fr;align-items:stretch}
+.cover-card>.cover{grid-row:1/3;width:100%;align-self:start}
+.cover-card-empty{display:block}
+.cover{position:relative;line-height:0;aspect-ratio:1/1;overflow:hidden;background:var(--surface-alt)}
+.cover>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cover-card .cover-icon svg,.player-cover .cover-icon svg{width:64px;height:64px}
 .cover .cover-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#23272e}
 /* Jaquette illustrée des 40 combinaisons : elle recouvre le dessin de
    repli ci-dessous ; si le fichier est absent, elle se retire et le
    dessin réapparaît, sans trou ni icône d'image cassée. */
-.cover .cover-img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center 35%}
-.cover-body{padding:16px}
-.cover-body h2{font-size:20px;font-weight:650}
+.cover .cover-img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+/* Titre et lieu à droite de la jaquette, bouton d'écoute en pleine
+   largeur dessous sur téléphone, à côté sur grand écran : aucun
+   blanc sous l'image, aucun texte écrasé. */
+.cover-body{display:contents}
+.cover-body h2{grid-column:2;align-self:end;padding:14px 16px 0;font-size:20px;font-weight:650;line-height:1.25}
+.cover-body .meta-line{grid-column:2;align-self:start;padding:0 16px 14px}
 .meta-line{margin-top:4px;display:flex;align-items:center;gap:5px;font-size:14px;color:var(--dim)}
-.listen-btn{margin-top:12px;width:100%;padding:11px 24px;font-size:17px}
+.listen-btn{grid-column:1/-1;margin:12px 14px 14px;padding:11px 24px;font-size:17px;white-space:nowrap}
+@media(max-width:639px){
+  .cover-body h2{padding:12px 14px 0;font-size:19px;line-height:1.2}
+  .cover-body .meta-line{padding:0 14px 10px}
+}
+@media(min-width:640px){
+  .cover-card>.cover{grid-row:1/4}
+  .listen-btn{grid-column:2;justify-self:start;margin:4px 16px 16px;padding:11px 28px}
+}
+.cover-card-empty .cover-body{display:block;padding:16px}
+.cover-card-empty .cover-body h2{padding:0}
+.cover-card-empty .cover-body .meta-line{padding:0}
 h2.section{margin-top:20px;font-size:16px;font-weight:650}
 .chip-row{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
 .place-grid{margin-top:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -281,17 +299,29 @@ h2.section{margin-top:20px;font-size:16px;font-weight:650}
 .lib-grid{margin-top:10px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:640px){.lib-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:768px){.lib-grid{grid-template-columns:repeat(4,1fr)}}
-.lib-grid button{overflow:hidden;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);text-align:left;padding:0}
+.lib-grid button{display:block;width:100%;overflow:hidden;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);text-align:left;padding:0}
+.lib-grid .cover{width:100%}
 .lib-grid .lib-title{display:block;padding:12px 12px 2px;font-size:14px;font-weight:550;line-height:1.35}
 .lib-grid .lib-dur{display:block;padding:0 12px 12px;font-size:12px;color:var(--dim)}
 .lib-heading{margin-top:18px;font-size:15px;font-weight:650;color:var(--dim)}
+/* Bibliothèque pliable : repliée à l'ouverture, un toucher sur
+   l'en-tête déplie les 46 jaquettes, un autre les replie. */
+.story-library{margin-top:32px}
+.story-library-head{width:100%;display:flex;align-items:center;gap:12px;background:var(--surface);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;text-align:left;min-height:56px}
+.story-library-head .slh-main{flex:1;min-width:0}
+.story-library-head .slh-title{display:block;font-size:18px;font-weight:700}
+.story-library-head .slh-sub{display:block;margin-top:2px;font-size:14px;color:var(--dim)}
+.story-library-head .slh-chev{flex:none;display:flex;color:var(--accent);transition:transform .18s}
+.story-library-head[aria-expanded="true"] .slh-chev{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.story-library-head .slh-chev{transition:none}}
+.story-library-body{padding-top:6px}
 
 /* Lecteur */
 .back-btn{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:6px 14px 6px 8px;font-weight:550;box-shadow:var(--shadow)}
-.player-card{margin-top:12px;overflow:hidden}
-.player-cover{margin:0 auto}
-.player-cover .cover svg{height:min(30dvh,240px)}
-@media(min-width:640px){.player-cover .cover svg{height:min(28dvh,250px)}}
+.player-card{margin-top:12px;overflow:hidden;padding-top:16px}
+.player-cover{width:min(72vw,290px);margin:0 auto}
+.player-cover .cover{border-radius:18px}
 .player-body{padding:14px 16px}
 @media(min-width:640px){.player-body{padding:16px 20px}}
 .player-body h1{font-size:20px;font-weight:650;line-height:1.3;text-align:center}
@@ -1151,6 +1181,7 @@ var ICONS = {
   fileup:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
   chevleft:'<path d="m15 18-6-6 6-6"/>',
+  chevdown:'<path d="m6 9 6 6 6-6"/>',
   clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   play:'<polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/>',
   pause:'<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
@@ -1702,20 +1733,22 @@ function storyCover(story, iconSize){
   /* En bibliothèque (petites vignettes), chargement différé : les 40
      jaquettes ne partent pas toutes d'un coup à l'ouverture. */
   var img = jaquette
-    ? '<img class="cover-img" src="'+jaquette+'" alt="" decoding="async" loading="'
+    ? '<img class="cover-img" src="'+jaquette+'" alt="" width="512" height="512" decoding="async" loading="'
       + (iconSize && iconSize <= 56 ? "lazy" : "eager") + '" onerror="this.remove()">'
     : "";
+  /* Cadre et dessin de repli carrés, comme les jaquettes 512 x 512 :
+     l'image remplit exactement son cadre, sans rognage. */
   return '<div class="cover" role="img" aria-label="Jaquette : '+esc(story.title)+'">'
-    + '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>'
+    + '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'
     + '<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'
     + '<stop offset="0%" stop-color="'+story.place.sky[0]+'"/>'
     + '<stop offset="100%" stop-color="'+story.place.sky[1]+'"/></linearGradient></defs>'
-    + '<rect width="400" height="300" fill="url(#'+gid+')"/>'
-    + '<circle cx="330" cy="58" r="30" fill="#fff3b0" opacity="0.95"/>'
-    + '<ellipse cx="90" cy="70" rx="55" ry="18" fill="#ffffff" opacity="0.8"/>'
-    + '<ellipse cx="230" cy="45" rx="42" ry="14" fill="#ffffff" opacity="0.7"/>'
-    + '<path d="M0 225 Q 110 185 220 220 T 400 215 V300 H0 Z" fill="'+story.place.ground+'"/>'
-    + '<circle cx="200" cy="150" r="62" fill="#ffffff" opacity="0.35"/></svg>'
+    + '<rect width="400" height="400" fill="url(#'+gid+')"/>'
+    + '<circle cx="330" cy="68" r="30" fill="#fff3b0" opacity="0.95"/>'
+    + '<ellipse cx="90" cy="82" rx="55" ry="18" fill="#ffffff" opacity="0.8"/>'
+    + '<ellipse cx="230" cy="54" rx="42" ry="14" fill="#ffffff" opacity="0.7"/>'
+    + '<path d="M0 315 Q 110 270 220 305 T 400 300 V400 H0 Z" fill="'+story.place.ground+'"/>'
+    + '<circle cx="200" cy="200" r="62" fill="#ffffff" opacity="0.35"/></svg>'
     + '<span class="cover-icon">'+icon(story.place.icon, iconSize || 96, 1.3)+'</span>'
     + img + '</div>';
 }
@@ -4873,7 +4906,7 @@ var screen = !state.onboarded ? "bienvenue"
   : (currentUser().pinHash && currentUser().pinOnOpen) ? "code" : "accueil";
 var app = document.getElementById("app");
 
-var storyUi = { placeId:COMBO_PLACES[0].id, adventureId:ADVENTURES[0].id };
+var storyUi = { placeId:COMBO_PLACES[0].id, adventureId:ADVENTURES[0].id, libraryOpen:false };
 var player = null; /* {story, playing, elapsed, shuffle, finished, timer} */
 var docUi = { filename:null, preview:null, docType:"Fiche de paie", person:"Vanessa",
               format:"PDF compressé", customDest:null, done:null, error:null };
@@ -5236,7 +5269,7 @@ function finishOnboarding(){
 /* ---------- Bulles d'aide, première entrée dans chaque module ---------- */
 var TOURS = {
   histoires: [
-    ["Choisir l'histoire", "Cléa et Lou sont toujours ensemble. Choisis un lieu et une aventure : chaque combinaison a sa propre histoire. Tu peux aussi toucher directement une histoire de la bibliothèque, plus bas."],
+    ["Choisir l'histoire", "Cléa et Lou sont toujours ensemble. Choisis un lieu et une aventure : chaque combinaison a sa propre histoire. Tu peux aussi ouvrir « La bibliothèque », plus bas, et toucher directement une histoire ; un autre toucher sur son en-tête la replie."],
     ["Écouter, mettre en pause", "Le gros bouton lecture lance l'histoire en vraie voix douce enregistrée, avec un fond de musique. Pause, retour et avance de 15 secondes sont juste à côté, et le texte peut s'afficher sous le lecteur."],
     ["Enchaîner les histoires", "Le bouton Aléatoire, à côté de lecture/pause : enclenché, Nora enchaîne d'autres histoires toute seule après la première, parfait pour un temps calme. Éteint, une seule histoire, puis le silence."]
   ],
@@ -5904,7 +5937,7 @@ function viewStories(){
       +   '<button type="button" class="btn-primary listen-btn" data-action="listen-chosen">'+icon("play",22)+' Écouter l\'histoire</button>'
       +   '</div></div>';
   } else {
-    html += '<div class="card cover-card"><div class="cover-body">'
+    html += '<div class="card cover-card cover-card-empty"><div class="cover-body">'
       + '<h2>Cette histoire n\'est pas encore dans la bibliothèque.</h2>'
       + '<p class="meta-line">Choisis un autre lieu ou une autre aventure.</p>'
       + '</div></div>';
@@ -5919,16 +5952,29 @@ function viewStories(){
     html += '<button type="button" class="chip" data-action="adventure" data-adventure="'+a.id+'" aria-pressed="'+(storyUi.adventureId===a.id)+'">'
       + esc(a.label) + '</button>';
   });
+  /* Bibliothèque pliable, repliée à l'ouverture : les jaquettes ne
+     sont rendues (et chargées) que lorsqu'on la déplie. */
+  var libOpen = !!storyUi.libraryOpen;
   html += '</div>'
-    + '<h2 class="section" style="margin-top:40px">La bibliothèque</h2>'
-    + '<p class="small dim" style="margin-top:4px">'+comboItems.length+' histoires à composer avec un lieu et une aventure, '
-    + 'plus '+extraItems.length+' histoires du premier pack à écouter librement. '
-    + 'Toutes racontent Cléa et Lou, en vraie voix douce enregistrée, avec un fond de musique.</p>'
-    + '<h3 class="lib-heading">Les histoires à composer</h3>'
-    + storyLibraryGrid(comboItems)
-    + '<h3 class="lib-heading">Les autres histoires</h3>'
-    + storyLibraryGrid(extraItems)
-    + '</div>';
+    + '<div class="story-library">'
+    + '<button type="button" class="story-library-head" data-action="toggle-story-library"'
+    +   ' aria-expanded="'+libOpen+'" aria-controls="story-library-body">'
+    +   '<span class="slh-main"><span class="slh-title">La bibliothèque</span>'
+    +   '<span class="slh-sub">'+(comboItems.length + extraItems.length)+' histoires · '
+    +   (libOpen ? 'toucher pour replier' : 'toucher pour ouvrir')+'</span></span>'
+    +   '<span class="slh-chev">'+icon("chevdown",26)+'</span></button>';
+  if (libOpen){
+    html += '<div class="story-library-body" id="story-library-body">'
+      + '<p class="small dim" style="margin-top:12px">'+comboItems.length+' histoires à composer avec un lieu et une aventure, '
+      + 'plus '+extraItems.length+' histoires du premier pack à écouter librement. '
+      + 'Toutes racontent Cléa et Lou, en vraie voix douce enregistrée, avec un fond de musique.</p>'
+      + '<h3 class="lib-heading">Les histoires à composer</h3>'
+      + storyLibraryGrid(comboItems)
+      + '<h3 class="lib-heading">Les autres histoires</h3>'
+      + storyLibraryGrid(extraItems)
+      + '</div>';
+  }
+  html += '</div></div>';
   return html;
 }
 
@@ -8906,6 +8952,7 @@ app.addEventListener("click", function(e){
 
   else if (action === "place"){ storyUi.placeId = btn.getAttribute("data-place"); render(); }
   else if (action === "adventure"){ storyUi.adventureId = btn.getAttribute("data-adventure"); render(); }
+  else if (action === "toggle-story-library"){ storyUi.libraryOpen = !storyUi.libraryOpen; render(); }
   else if (action === "listen-chosen"){
     var storyToPlay = chosenStory();
     if (storyToPlay) startPlayer(storyToPlay, false);
