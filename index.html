@@ -1007,6 +1007,16 @@ textarea.field{resize:vertical;min-height:64px}
   font-weight:600;border-top:1px dashed var(--border);margin-top:10px;padding-top:8px}
 .eco .count-check input{width:24px;height:24px;flex:none;accent-color:var(--accent);margin:0}
 .eco .card.not-counted .t{text-decoration:line-through}
+/* Échéancier d'anniversaire proposé (plus de deux mois) : les mois
+   à mettre de côté, en toutes lettres, sans défilement latéral.
+   Décoché par défaut, il ne barre pas le titre : ce n'est pas une
+   charge exclue, c'est une proposition en attente de la case. */
+.eco .birthday-schedule{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.eco .birthday-schedule span{background:var(--surface-alt);border-radius:999px;
+  padding:5px 11px;font-size:14px;font-weight:650;white-space:nowrap}
+.eco .birthday-schedule .sched-title{background:none;padding:5px 2px 5px 0;
+  color:var(--soft);font-weight:700}
+.eco .card.birthday-proposal{border:1.5px dashed var(--border)}
 .eco .free-strip{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
   gap:6px 14px;margin:12px 0 14px;padding:14px 16px}
 .eco .free-strip-label{font-weight:700;color:var(--soft)}
@@ -2631,6 +2641,13 @@ function mergeBudgetData(kept, dup){
       if (p.id != null && planIds[p.id]) return;
       if (p.id != null) planIds[p.id] = true;
       out.recoveryPlans.push(p);
+    });
+  }
+  if (other.birthdayChoices && typeof other.birthdayChoices === "object"){
+    if (!out.birthdayChoices || typeof out.birthdayChoices !== "object")
+      out.birthdayChoices = {};
+    Object.keys(other.birthdayChoices).forEach(function(k){
+      if (!out.birthdayChoices[k]) out.birthdayChoices[k] = other.birthdayChoices[k];
     });
   }
   out.example = false;
@@ -6135,7 +6152,7 @@ var TOURS = {
   ],
   contact: [
     ["Toutes les fiches au même endroit", "Famille d'un côté, Amis de l'autre, avec les onglets en haut. Chaque fiche garde le prénom, le nom de famille — affiché avec le prénom, il distingue les homonymes et la recherche le trouve —, l'anniversaire, le lien avec vous, les passions, les idées cadeaux, les tailles et les aliments détestés. Touche une fiche pour l'ouvrir, et les noms en pastilles pour passer d'une personne à l'autre : parents, enfants, frères et sœurs."],
-    ["Ce que les autres modules en font", "Les rappels d'anniversaire arrivent sur l'accueil. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée dans la fiche sont provisionnés et listés : sans fourchette, aucun montant là-bas. Les aliments détestés de la famille sont évités dans les idées de Menus. Tu peux aussi importer des fiches préparées avec Muse, en bas de la liste."]
+    ["Ce que les autres modules en font", "Les rappels d'anniversaire arrivent sur l'accueil. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée dans la fiche sont listés : sans fourchette, aucun montant là-bas. Anniversaire dans plus de deux mois : échéancier « mettre de côté » proposé décoché, à cocher pour le compter dans le vraiment libre. Anniversaire proche : montant entier le mois de l'anniversaire, sans plan d'épargne. Les aliments détestés de la famille sont évités dans les idées de Menus. Tu peux aussi importer des fiches préparées avec Muse, en bas de la liste."]
   ],
   ingenierie: [
     ["Trois ensembles repliables", "Assemblage (couples de serrage, filetages métriques), Procédés de fabrication (usinage, tolérances) et Calculateurs. Touche un ensemble, puis une fiche : le tableau ne s'affiche que lorsque tu le demandes."],
@@ -6146,7 +6163,7 @@ var TOURS = {
     ["Ton Budget", "Aucune connexion à ta banque : tu saisis tes chiffres, chiffrés avant synchronisation si ton compte est relié."],
     ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là."],
     ["Vraiment libre aujourd’hui", "Ce que tu peux dépenser maintenant, charges et carte déjà engagées déduites."],
-    ["Cocher / décocher les charges", "Dans Charges et Projets, coche ou décoche directement une charge, un anniversaire ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le vraiment libre se recalcule tout de suite. Recoche pour le remettre."],
+    ["Cocher / décocher les charges", "Dans Charges et Projets, coche ou décoche directement une charge ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le vraiment libre se recalcule tout de suite. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité dans le vraiment libre. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
     ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Charges et revenus et Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert."],
     ["Partager le compte commun", "Ouvre le compte commun, puis active l’interrupteur « Partagé avec la famille », juste sous tes comptes. Vanessa le voit alors dans son Budget, dès qu’elle a rejoint la famille Simon avec le code famille, et vous modifiez le même compte, synchronisé et chiffré sur le serveur. Tes comptes personnels restent privés : personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."]
   ]
@@ -8600,7 +8617,7 @@ function memberCardHtml(member){
     + memberRow("Budget cadeau", (function(){
         var r = giftRangeOf(member);
         if (!r.max) return "Non indiqué : aucun montant dans le Budget";
-        return giftRangeLabel(r) + ", provisionné dans le Budget"
+        return giftRangeLabel(r) + ", dans le Budget (échéancier proposé décoché si l'anniversaire est loin, montant entier s'il est proche)"
           + (r.min < r.max ? " sur le maximum (" + giftNumLabel(r.max) + " €)" : "");
       })())
     + memberRow("Infos libres", member.notes)
@@ -8724,7 +8741,9 @@ function memberFormHtml(editing){
     + '<input class="field" id="member-budget-max" type="number" inputmode="decimal" min="0"'
     + ' placeholder="Ex. 80" value="' + (mRange.max ? mRange.max : "") + '"'
     + ' aria-label="Budget cadeau maximum en euros"></label></div>'
-    + '<p class="small dim">Fourchette de prix du cadeau : la provision du Budget est calculée sur le maximum. '
+    + '<p class="small dim">Fourchette de prix du cadeau : le Budget compte sur le maximum. '
+    + 'Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. '
+    + 'Anniversaire proche : montant entier le mois de l’anniversaire. '
     + 'Un seul montant rempli suffit si le prix est fixe.</p>'
     + '<label class="flabel"><span>Passions et centres d’intérêt</span>'
     + '<textarea class="field" id="member-passions" rows="2" maxlength="600"'
@@ -8751,7 +8770,7 @@ function memberFormHtml(editing){
     + '<textarea class="field" id="member-notes" rows="3" maxlength="1200"'
     + ' placeholder="Tout ce que tu veux retrouver plus tard" aria-label="Infos libres">'
     + esc(m.notes) + '</textarea></label>'
-    + '<p class="small dim">L’anniversaire n’entre dans le Budget et les Projets que si la fourchette du budget cadeau est indiquée ici, famille comme amis, provisionnée sur le maximum. '
+    + '<p class="small dim">L’anniversaire n’entre dans le Budget et les Projets que si la fourchette du budget cadeau est indiquée ici, famille comme amis, comptée sur le maximum : échéancier proposé décoché si l’anniversaire est dans plus de deux mois, montant entier s’il est proche. '
     + 'Sans fourchette, il reste visible dans Contact et sur l’accueil, sans aucun montant dans le Budget. Une fois indiquée, la fourchette peut aussi s’ajuster dans le Budget : c’est la même des deux côtés. '
     + 'Les aliments détestés de la famille sont évités dans les idées de Menus.</p>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
@@ -8792,7 +8811,7 @@ function viewContact(){
     + ' et des amis : anniversaires, liens entre vous, passions, '
     + 'idées cadeaux et budget cadeau. Les rappels d’anniversaire '
     + 'arrivent sur l’accueil ; dans le Budget, seuls ceux avec une '
-    + 'fourchette cadeau indiquée sont provisionnés.</p>'
+    + 'fourchette cadeau indiquée y entrent : échéancier proposé décoché si l’anniversaire est loin, montant entier s’il est proche.</p>'
     + familySectionHtml(true)
     + '</div>';
 }
@@ -9072,7 +9091,7 @@ function emptyBudgetData(){
     accounts:[], incomes:[], charges:[], envelopes:[], events:[],
     projects:[], cards:[], oneOffs:[],
     adjustments:{date:"",overrides:{}}, projectionExclusions:{},
-    recoveryPlans:[] };
+    birthdayChoices:{}, recoveryPlans:[] };
 }
 /* Budget affiché pour un utilisateur : ses comptes personnels d'abord,
    puis les comptes partagés de la famille. Le paquet famille fait foi :
@@ -11804,11 +11823,11 @@ function exampleData(){
       {id:uid(),name:"Montant à venir non débité (exemple)",accountId:a2,amount:45,
        date:isoDate(addDays(t0,2)),kind:"avenir"}
     ],
-    adjustments:{date:"",overrides:{}},recoveryPlans:[]
+    adjustments:{date:"",overrides:{}},projectionExclusions:{},birthdayChoices:{},recoveryPlans:[]
   };
 }
 function emptyData(){
-  return {version:1,example:false,scenario:"prudent",activeAccountId:"",accounts:[],incomes:[],charges:[],envelopes:[],events:[],projects:[],cards:[],oneOffs:[],adjustments:{date:"",overrides:{}},projectionExclusions:{},recoveryPlans:[]};
+  return {version:1,example:false,scenario:"prudent",activeAccountId:"",accounts:[],incomes:[],charges:[],envelopes:[],events:[],projects:[],cards:[],oneOffs:[],adjustments:{date:"",overrides:{}},projectionExclusions:{},birthdayChoices:{},recoveryPlans:[]};
 }
 
 /* ---------- État ---------- */
@@ -11817,17 +11836,29 @@ var familyBirthdaysRaw = [];
 var familyEvents = [];
 function allEvents(){ return (state.events || []).concat(familyEvents); }
 /* ---------- Cocher / décocher directement ----------
-   Chaque charge, enveloppe, anniversaire, projet ou dépense
-   ponctuelle a sa case, directement sur sa ligne ou sa carte.
-   Cochée = comptée. Décochée = pas comptée : ça ne sort pas du
-   compte, et tout se recalcule tout de suite (vraiment libre,
-   solde à la date choisie, projections, totaux). Ce n'est pas un
-   mode à part : l'état de la case est enregistré avec la charge
-   (counted), synchronisé comme le reste, compte partagé compris.
+   Chaque charge, enveloppe, fête, projet ou dépense ponctuelle a
+   sa case, directement sur sa ligne ou sa carte. Cochée = comptée.
+   Décochée = pas comptée : ça ne sort pas du compte, et tout se
+   recalcule tout de suite (vraiment libre, solde à la date
+   choisie, projections, totaux). Ce n'est pas un mode à part :
+   l'état de la case est enregistré avec la charge (counted),
+   synchronisé comme le reste, compte partagé compris.
    Recocher la remet dans les comptes.
-   Anniversaires des fiches Contact : événements virtuels sans
-   fiche Budget propre, leur case est gardée dans
-   projectionExclusions, dans le Budget personnel. */
+   Anniversaires (fiches Contact, ou fête saisie dont le nom dit
+   « anniversaire »), règle de Jeremy :
+   - dans plus de deux mois : un échéancier « mettre de côté » est
+     proposé, DÉCOCHÉ par défaut. Rien n'est compté dans le
+     vraiment libre tant qu'il ne coche pas ; coché, la mensualité
+     de l'échéancier y est comptée, chaque mois jusqu'au mois de
+     l'anniversaire inclus, sans montant entier en plus.
+   - dans deux mois ou moins : pas de plan d'épargne, le montant
+     entier est déboursé le mois de l'anniversaire (ce mois-ci si
+     c'est ce mois-ci), compté par défaut, décochable comme le reste.
+   Le choix est gardé par occurrence : l'année suivante repart
+   décochée par défaut si l'anniversaire est loin. Anniversaires
+   des fiches Contact : événements virtuels, choix gardé dans
+   birthdayChoices du Budget personnel ; anniversaire saisi à la
+   main : choix gardé sur l'événement, compte partagé compris. */
 function countKey(kind,id){ return kind+":"+id; }
 function findCountedItem(kind,id){
   var coll={charge:"charges",envelope:"envelopes",event:"events",
@@ -11837,14 +11868,186 @@ function findCountedItem(kind,id){
     found=familyEvents.filter(function(x){return x.id===id;})[0]||null;
   return found;
 }
+function isBirthdayEvent(ev){
+  return !!ev && (ev.budget||0)>0 &&
+    (!!ev.family || /anniversaire/i.test(ev.name||""));
+}
+function birthdayOccurrence(ev){ return ev ? eventNextDate(ev) : null; }
+function birthdayIsFar(ev, occ){
+  occ = occ || birthdayOccurrence(ev);
+  if(!occ) return false;
+  /* Plus de deux mois : strictement après le même jour, deux mois
+     plus tard. Ex. le 1er janvier, un anniversaire le 1er mars est
+     proche (montant entier en mars), le 2 mars est loin
+     (échéancier proposé décoché). */
+  return occ > addMonthsClamped(today0(), 2, today0().getDate());
+}
+function birthdayChoiceRaw(ev){
+  if(!ev) return null;
+  var raw = ev.family
+    ? (state.birthdayChoices || {})[ev.id]
+    : ev.birthdayChoice;
+  if(!raw || typeof raw!=="object") return null;
+  if(raw.mode!=="plan" && raw.mode!=="off") return null;
+  var occ=birthdayOccurrence(ev);
+  if(!occ || raw.occurrence!==isoDate(occ)) return null;
+  if(raw.mode==="plan" &&
+     (!/^\d{4}-\d{2}$/.test(raw.start||"") ||
+      !(parseInt(raw.months,10)>=1))) return null;
+  return raw;
+}
+function setBirthdayChoice(ev, choice){
+  if(ev.family){
+    if(!state.birthdayChoices || typeof state.birthdayChoices!=="object")
+      state.birthdayChoices={};
+    if(choice) state.birthdayChoices[ev.id]=choice;
+    else delete state.birthdayChoices[ev.id];
+  }else{
+    if(choice) ev.birthdayChoice=choice;
+    else delete ev.birthdayChoice;
+    delete ev.counted;
+  }
+  if(state.projectionExclusions)
+    delete state.projectionExclusions[countKey("event",ev.id)];
+}
+/* proposal = loin, échéancier proposé décoché · plan = échéancier
+   coché · full = proche, montant entier le mois de l'anniversaire ·
+   off = décoché par Jeremy · past = date passée, rien à compter. */
+function birthdayMode(ev){
+  if(!isBirthdayEvent(ev)) return null;
+  var occ=birthdayOccurrence(ev);
+  if(!occ || occ<today0()) return "past";
+  var choice=birthdayChoiceRaw(ev);
+  if(choice) return choice.mode;
+  return birthdayIsFar(ev,occ) ? "proposal" : "full";
+}
+function monthIndex(y,m){ return y*12+m; }
+function birthdayPlanInfo(ev){
+  var mode=birthdayMode(ev);
+  if(mode!=="plan" && mode!=="proposal" &&
+     !(mode==="off" && birthdayIsFar(ev))) return null;
+  var occ=birthdayOccurrence(ev), budget=Math.abs(ev.budget||0);
+  var startY, startM, months;
+  if(mode==="plan"){
+    var choice=birthdayChoiceRaw(ev);
+    startY=parseInt(choice.start.slice(0,4),10);
+    startM=parseInt(choice.start.slice(5,7),10)-1;
+    months=parseInt(choice.months,10);
+  }else{
+    var t=today0();
+    startY=t.getFullYear(); startM=t.getMonth();
+    months=Math.max(1, monthIndex(occ.getFullYear(),occ.getMonth())
+      - monthIndex(startY,startM) + 1);
+  }
+  var monthly=Math.round(budget/months*100)/100;
+  var schedule=[];
+  for(var i=0;i<months;i++){
+    var idx=monthIndex(startY,startM)+i;
+    schedule.push({y:Math.floor(idx/12), m:((idx%12)+12)%12,
+      amount:i===months-1
+        ? Math.round((budget-monthly*(months-1))*100)/100
+        : monthly});
+  }
+  return {mode:mode, occurrence:occ, budget:budget, months:months,
+    monthly:monthly, schedule:schedule};
+}
+function birthdayScheduleAmount(info,y,m){
+  if(!info) return 0;
+  var hit=info.schedule.filter(function(s){return s.y===y&&s.m===m;})[0];
+  return hit ? hit.amount : 0;
+}
+/* Montant réellement compté pour cet anniversaire dans un mois :
+   mensualité de l'échéancier coché, ou montant entier le mois de
+   l'anniversaire proche. Proposition décochée et décoché : 0. */
+function birthdayAmountInMonth(ev,y,m){
+  var mode=birthdayMode(ev);
+  if(mode==="plan")
+    return birthdayScheduleAmount(birthdayPlanInfo(ev),y,m);
+  if(mode==="full"){
+    var occ=birthdayOccurrence(ev);
+    return occ && occ.getFullYear()===y && occ.getMonth()===m
+      ? Math.abs(ev.budget||0) : 0;
+  }
+  return 0;
+}
+function birthdayMonthLabel(y,m){
+  return MOIS[m]+" "+y;
+}
+function birthdayStatusText(ev){
+  var mode=birthdayMode(ev), occ=birthdayOccurrence(ev);
+  if(!mode || !occ) return "";
+  var budget=fmt(Math.abs(ev.budget||0));
+  var occMonth=birthdayMonthLabel(occ.getFullYear(),occ.getMonth());
+  var info=birthdayPlanInfo(ev);
+  if(mode==="proposal" && info)
+    return "Anniversaire dans plus de deux mois : échéancier proposé, "+
+      "décoché par défaut — rien n'est compté dans le vraiment libre "+
+      "tant que tu ne coches pas. Mettre de côté "+fmtC(info.monthly)+
+      " / mois pendant "+info.months+" mois pour arriver à "+budget+".";
+  if(mode==="plan" && info)
+    return "Échéancier coché : "+fmtC(info.monthly)+" / mois mis de côté, "+
+      "comptés dans le vraiment libre, jusqu'en "+occMonth+
+      " (dernière mensualité le mois de l'anniversaire, pas de montant entier en plus).";
+  if(mode==="full"){
+    var t=today0();
+    return occ.getFullYear()===t.getFullYear() && occ.getMonth()===t.getMonth()
+      ? "Anniversaire proche : "+budget+" à débourser ce mois-ci, en entier, "+
+        "sans plan d'épargne. Compté dans le vraiment libre."
+      : "Anniversaire proche : "+budget+" à débourser en "+occMonth+
+        ", en entier, sans plan d'épargne.";
+  }
+  if(mode==="off")
+    return birthdayIsFar(ev,occ) && info
+      ? "Décoché : rien n'est compté pour cet anniversaire. Recoche pour "+
+        "mettre de côté "+fmtC(info.monthly)+" / mois pendant "+info.months+" mois."
+      : "Décoché : rien n'est compté pour cet anniversaire. Recoche pour "+
+        "compter "+budget+" en entier en "+occMonth+".";
+  return "";
+}
+function birthdayScheduleHTML(ev){
+  var info=birthdayPlanInfo(ev);
+  if(!info) return "";
+  var title=info.mode==="plan" ? "Échéancier :" : "Échéancier proposé :";
+  return '<div class="birthday-schedule" aria-label="'+title+' '+
+    esc(ev.name)+'"><span class="sched-title">'+title+'</span>'+
+    info.schedule.map(function(s){
+      return '<span>'+birthdayMonthLabel(s.y,s.m)+' · '+fmtC(s.amount)+'</span>';
+    }).join("")+'</div>';
+}
+function eventCardClass(ev){
+  if(isBirthdayEvent(ev) && birthdayMode(ev)==="proposal")
+    return " birthday-proposal";
+  return notCounted("event",ev) ? " not-counted" : "";
+}
 function notCounted(kind,item){
   if(!item) return false;
+  if(kind==="event" && isBirthdayEvent(item)){
+    var mode=birthdayMode(item);
+    return mode==="proposal" || mode==="off" || mode==="past";
+  }
   if(item.counted===false) return true;
   return !!(state.projectionExclusions &&
     state.projectionExclusions[countKey(kind,item.id)]);
 }
 function setCounted(kind,id,counted){
   var item=findCountedItem(kind,id);
+  if(kind==="event" && item && isBirthdayEvent(item)){
+    var occ=birthdayOccurrence(item), mode=birthdayMode(item);
+    if(!occ || mode==="past"){ setBirthdayChoice(item,null); return; }
+    if(counted){
+      if(mode==="proposal" || (mode==="off" && birthdayIsFar(item,occ))){
+        var info=birthdayPlanInfo(item), t=today0();
+        setBirthdayChoice(item,{occurrence:isoDate(occ), mode:"plan",
+          start:t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0"),
+          months:info ? info.months : 1});
+      }else if(mode==="off"){
+        setBirthdayChoice(item,null); /* proche : montant entier compté */
+      }
+    }else if(mode==="plan" || mode==="full"){
+      setBirthdayChoice(item,{occurrence:isoDate(occ), mode:"off"});
+    }
+    return;
+  }
   if(item && !item.family){
     if(counted) delete item.counted; else item.counted=false;
   }else{
@@ -11854,13 +12057,42 @@ function setCounted(kind,id,counted){
   }
 }
 function countCheckHTML(kind,id,name){
-  var off=notCounted(kind,findCountedItem(kind,id)||{id:id});
+  var item=findCountedItem(kind,id)||{id:id};
+  var off=notCounted(kind,item);
+  var label=null, aria="Compter "+name+" dans le Budget";
+  if(kind==="event" && isBirthdayEvent(item)){
+    var mode=birthdayMode(item), occ=birthdayOccurrence(item);
+    var info=birthdayPlanInfo(item);
+    var occMonth=occ ? birthdayMonthLabel(occ.getFullYear(),occ.getMonth()) : "";
+    if(mode==="proposal" && info){
+      label="Coche pour mettre de côté "+fmtC(info.monthly)+" / mois — "+
+        "décoché par défaut, pas compté dans le vraiment libre";
+      aria="Mettre de côté chaque mois pour "+name;
+    }else if(mode==="plan" && info){
+      label="Échéancier coché : "+fmtC(info.monthly)+" / mois comptés "+
+        "dans le vraiment libre — décoche pour ne plus compter";
+      aria="Mettre de côté chaque mois pour "+name;
+    }else if(mode==="full"){
+      var t=today0();
+      label=occ && occ.getFullYear()===t.getFullYear() && occ.getMonth()===t.getMonth()
+        ? "Compté en entier ce mois-ci dans le vraiment libre — décoche pour ne pas le compter"
+        : "Compté en entier en "+occMonth+" — décoche pour ne pas le compter";
+    }else if(mode==="off" && birthdayIsFar(item,occ) && info){
+      label="Décoché : pas compté — coche pour mettre de côté "+
+        fmtC(info.monthly)+" / mois";
+      aria="Mettre de côté chaque mois pour "+name;
+    }else if(mode==="off"){
+      label="Décoché : pas compté — coche pour compter "+
+        fmt(Math.abs(item.budget||0))+" en entier en "+occMonth;
+    }
+  }
+  if(!label) label=off
+    ? "Décoché : pas compté, ça ne sort pas du compte"
+    : "Compté — décoche pour ne plus le compter";
   return '<label class="count-check"><input type="checkbox" data-counted="'+
     esc(countKey(kind,id))+'"'+(off?"":" checked")+
-    ' aria-label="Compter '+esc(name)+' dans le Budget">'+
-    '<span>'+(off
-      ? 'Décoché : pas compté, ça ne sort pas du compte'
-      : 'Compté — décoche pour ne plus le compter')+'</span></label>';
+    ' aria-label="'+esc(aria)+'">'+
+    '<span>'+esc(label)+'</span></label>';
 }
 /* Vraiment libre répété en haut de Charges et de Projets : là où
    Jeremy coche et décoche, il voit le reste libre bouger tout de
@@ -11894,6 +12126,10 @@ function normalize(){
      conservées d'une ouverture à l'autre, comme les charges décochées. */
   if(!state.projectionExclusions || typeof state.projectionExclusions!=="object")
     state.projectionExclusions={};
+  /* Choix des anniversaires des fiches Contact (échéancier coché
+     ou décoché), par occurrence. */
+  if(!state.birthdayChoices || typeof state.birthdayChoices!=="object")
+    state.birthdayChoices={};
   /* Fenêtres par compte : chaque compte a sa fenêtre (Accueil, Charges
      et revenus, Projets, Réglages ne montrent que lui). Migration sans
      perte : les données existantes gardent leur compte ; un élément dont
@@ -11951,6 +12187,31 @@ function normalize(){
     var keep=familyEvents.some(function(ev){return countKey("event",ev.id)===key;});
     if(!keep || state.projectionExclusions[key]!==true)
       delete state.projectionExclusions[key];
+  });
+  /* Anniversaires : choix expirés (occurrence passée, date modifiée
+     dans Contact) retirés — la nouvelle occurrence repart selon la
+     règle, décochée par défaut si elle est loin. Anciennes cases
+     décochées (projectionExclusions / counted:false) converties en
+     choix « décoché » pour l'occurrence en cours, sans perte. */
+  Object.keys(state.birthdayChoices).forEach(function(id){
+    var ev=familyEvents.filter(function(x){return x.id===id;})[0];
+    if(!ev || !birthdayChoiceRaw(ev)) delete state.birthdayChoices[id];
+  });
+  familyEvents.concat(state.events).forEach(function(ev){
+    if(!isBirthdayEvent(ev)) return;
+    if(!ev.family && ev.birthdayChoice && !birthdayChoiceRaw(ev))
+      delete ev.birthdayChoice;
+    var legacyOff = ev.counted===false ||
+      !!(state.projectionExclusions &&
+         state.projectionExclusions[countKey("event",ev.id)]);
+    if(legacyOff && !birthdayChoiceRaw(ev)){
+      var occ=birthdayOccurrence(ev);
+      if(occ && occ>=today0())
+        setBirthdayChoice(ev,{occurrence:isoDate(occ), mode:"off"});
+    }
+    if(ev.counted===false) delete ev.counted;
+    if(state.projectionExclusions)
+      delete state.projectionExclusions[countKey("event",ev.id)];
   });
   /* Fenêtre de provision Calendrier : 3 mois par défaut (migration douce
      des anciens événements étalés sur 12 mois), sauf réglage explicite. */
@@ -12422,13 +12683,49 @@ function chargeChangesInMonth(y,m){
   }).slice().sort(function(a,b){ return parseISO(a.endDate)-parseISO(b.endDate); });
   return {ended:ended};
 }
+/* Lignes anniversaires/fêtes d'un mois regardé : fête le jour dit,
+   anniversaire proche en entier le mois de l'anniversaire,
+   mensualité de l'échéancier coché chaque mois, et — seulement si
+   demandé — mensualité proposée décochée des anniversaires loin.
+   countedAmount = ce qui entre dans les totaux du mois. */
+function eventRowsInMonth(y,m,includeProposal){
+  var rows=[], seen={};
+  calendarEventsInMonth(y,m).forEach(function(x){
+    var ev=x.ev, counted, proposed=0;
+    if(isBirthdayEvent(ev)){
+      counted=birthdayAmountInMonth(ev,y,m);
+      if(birthdayMode(ev)==="proposal" ||
+         (birthdayMode(ev)==="off" && birthdayIsFar(ev)))
+        proposed=birthdayScheduleAmount(birthdayPlanInfo(ev),y,m);
+    }else{
+      counted=notCounted("event",ev)?0:Math.abs(ev.budget||0);
+    }
+    seen[ev.id]=true;
+    rows.push({ev:ev,date:x.date,countedAmount:counted,
+      proposedAmount:proposed,occurrence:true});
+  });
+  allEvents().forEach(function(ev){
+    if(!inActiveWindow(ev) || seen[ev.id] || !isBirthdayEvent(ev)) return;
+    var mode=birthdayMode(ev);
+    if(mode==="plan"){
+      var amt=birthdayAmountInMonth(ev,y,m);
+      if(amt>0) rows.push({ev:ev,date:new Date(y,m,1),
+        countedAmount:amt,proposedAmount:0,occurrence:false});
+    }else if(includeProposal &&
+        (mode==="proposal" || (mode==="off" && birthdayIsFar(ev)))){
+      var pamt=birthdayScheduleAmount(birthdayPlanInfo(ev),y,m);
+      if(pamt>0) rows.push({ev:ev,date:new Date(y,m,1),
+        countedAmount:0,proposedAmount:pamt,occurrence:false});
+    }
+  });
+  return rows.sort(function(a,b){return a.date-b.date;});
+}
 function ponctuellesHTML(){
   var manual=oneOffsInMonth(viewYear,viewMonth);
-  var cal=calendarEventsInMonth(viewYear,viewMonth);
+  var cal=eventRowsInMonth(viewYear,viewMonth,false);
   var total=manual.filter(function(o){return !notCounted("oneoff",o);})
       .reduce(function(s,o){return s+o.amount;},0)+
-    cal.filter(function(x){return !notCounted("event",x.ev);})
-      .reduce(function(s,x){return s+(x.ev.budget||0);},0);
+    cal.reduce(function(s,x){return s+x.countedAmount;},0);
   var h='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
     'Dépenses ponctuelles — '+monthLabel(viewYear,viewMonth)+'</h3>';
   if(manual.length||cal.length){
@@ -12449,17 +12746,37 @@ function ponctuellesHTML(){
         '</div></div></div>';
     });
     cal.forEach(function(x){
-      h+='<div class="mensu-row'+(notCounted("event",x.ev)?' excluded':'')+'"><div>'+
+      var mode=isBirthdayEvent(x.ev)?birthdayMode(x.ev):null;
+      var proposal=mode==="proposal";
+      var detail;
+      if(mode==="plan")
+        detail='mettre de côté ce mois-ci (échéancier coché) · anniversaire le '+
+          fmtDateLong(birthdayOccurrence(x.ev));
+      else if(mode==="full")
+        detail='anniversaire proche · à débourser en entier ce mois-ci, sans plan d\'épargne';
+      else if(proposal)
+        detail='anniversaire dans plus de deux mois · échéancier proposé décoché : '+
+          'pas compté, coche pour mettre de côté dès ce mois-ci';
+      else if(mode==="off")
+        detail='décoché : pas compté';
+      else
+        detail='anniversaire / fête'+
+          (notCounted("event",x.ev)?' · décoché : pas compté, provision arrêtée':'');
+      var shown=proposal ? x.proposedAmount
+        : (mode==="plan" ? x.countedAmount : Math.abs(x.ev.budget||0));
+      h+='<div class="mensu-row'+
+        (notCounted("event",x.ev)&&!proposal?' excluded':'')+'"><div>'+
         '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("event",x.ev.id))+'"'+
         (notCounted("event",x.ev)?'':' checked')+
-        ' aria-label="Compter '+esc(x.ev.name)+' dans le Budget">'+
+        ' aria-label="'+esc(proposal||mode==="plan"
+          ? 'Mettre de côté chaque mois pour '+x.ev.name
+          : 'Compter '+x.ev.name+' dans le Budget')+'">'+
         '<span class="proj-name" style="font-weight:700">'+esc(x.ev.name)+'</span></label>'+
-        '<div class="when">'+fmtDateLong(x.date)+' · anniversaire / fête'+
-        (notCounted("event",x.ev)?' · décoché : pas compté, provision arrêtée':'')+
+        '<div class="when">'+fmtDateLong(x.date)+' · '+esc(detail)+
         (evRange(x.ev).min<evRange(x.ev).max
           ? ' · budget '+esc(evRangeLabel(x.ev))+', compté au maximum' : '')+
         '</div></div>'+
-        '<div class="amt num">−'+fmt(x.ev.budget||0)+'</div></div>';
+        '<div class="amt num">−'+(mode==="plan"||proposal?fmtC(shown):fmt(shown))+'</div></div>';
     });
     h+='<div class="flow-row total" style="font-weight:800"><div>Total</div>'+
        '<div class="amt num">'+fmt(total)+'</div></div></section>';
@@ -12540,6 +12857,44 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
         amount:-Math.abs(o.amount),accountId:o.accountId,kind:"oneoff",oneOffKind:o.kind,sourceId:o.id});
     }
   });
+  /* Anniversaires : jamais de provision lissée automatique.
+     Échéancier coché (anniversaire loin au départ) : une mensualité
+     par mois, celle du mois en cours dès maintenant, les suivantes
+     le 1er. Proposition décochée ou anniversaire décoché : aucun
+     flux, rien dans le vraiment libre. Anniversaire proche sans
+     échéancier : montant entier le jour de l'anniversaire, sans
+     étalement. */
+  allEvents().forEach(function(ev){
+    if(accountId && ev.accountId!==accountId) return;
+    if(!isBirthdayEvent(ev) || !accountById(ev.accountId)) return;
+    var mode=birthdayMode(ev), occ=birthdayOccurrence(ev), t=today0();
+    var endDate=addDays(t,horizonDays);
+    if(mode==="plan"){
+      var info=birthdayPlanInfo(ev);
+      if(!info) return;
+      info.schedule.forEach(function(s){
+        if(monthIndex(s.y,s.m)<monthIndex(t.getFullYear(),t.getMonth())) return;
+        var current=s.y===t.getFullYear() && s.m===t.getMonth();
+        var d=current ? addDays(t,1) : new Date(s.y,s.m,1);
+        d.setHours(0,0,0,0);
+        if(d>endDate) return;
+        flows.push({date:d,actualDate:current?t:d,
+          label:ev.name+" — mettre de côté (échéancier)",
+          amount:-s.amount,accountId:ev.accountId,kind:"birthday",
+          birthdayPlan:true,immediate:current,sourceId:ev.id});
+      });
+    }else if(mode==="full" && occ){
+      var eff=occ<=t ? addDays(t,1) : occ;
+      if(eff>endDate) return;
+      flows.push({date:eff,actualDate:occ,
+        label:ev.name+" — à débourser en entier",
+        amount:-Math.abs(ev.budget||0),accountId:ev.accountId,
+        kind:"birthday",birthdayPlan:false,
+        immediate:occ.getFullYear()===t.getFullYear() &&
+          occ.getMonth()===t.getMonth(),
+        sourceId:ev.id});
+    }
+  });
   state.incomes.forEach(function(inc){
     if(accountId && inc.accountId!==accountId) return;
     monthlyOccurrences(inc.day,inc.endDate,horizonDays,inc.startDate).forEach(function(d){
@@ -12598,7 +12953,10 @@ function dailySmoothed(date, accountId){
   });
   allEvents().forEach(function(ev){
     if(accountId && ev.accountId!==accountId) return;
-    if(notCounted("event",ev)) return; /* anniversaire décoché : pas compté */
+    /* Anniversaires : flux datés ci-dessus (échéancier coché ou
+       montant entier proche), jamais de provision lissée. */
+    if(isBirthdayEvent(ev)) return;
+    if(notCounted("event",ev)) return; /* fête décochée : pas comptée */
     /* Uniquement pendant la fenêtre choisie (ex. oct./nov./déc. pour Noël) :
        hors fenêtre, aucune déduction. */
     if(eventProvisionActiveOn(ev,date)) total += eventMonthly(ev)/dim;
@@ -12648,6 +13006,15 @@ function vraimentLibre(scenario, accountId){
      Mensualité ajustée en « à venir » : en attente dès maintenant, toujours déduite. */
   flows.forEach(function(f){
     if(f.amount>=0 || f.kind==="card") return;
+    if(f.kind==="birthday"){
+      /* Échéancier coché : seule la mensualité du mois en cours est
+         dans le vraiment libre d'aujourd'hui, en entier, dès la case
+         cochée. Anniversaire proche : montant entier déduit s'il est
+         ce mois-ci, ou avant le prochain revenu. */
+      if(f.birthdayPlan){ if(f.immediate) out+=-f.amount; }
+      else if(f.immediate || f.date<horizonDate) out+=-f.amount;
+      return;
+    }
     if(f.adjusted){ adjustedOut+=-f.amount; return; }
     if(f.kind==="oneoff"){
       if(f.date<horizonDate || (f.actualDate && f.actualDate<=today0())) oneOffOut+=-f.amount;
@@ -12826,23 +13193,40 @@ function renderBanner(){
   } else el.innerHTML="";
 }
 
-/* Rappels cadeaux : uniquement quand on est entré dans la fenêtre
-   de provision d'un événement à venir. Aucune notification système. */
+/* Rappels cadeaux sur l'Accueil, sans notification système :
+   anniversaire proche compté en entier, échéancier d'anniversaire
+   coché (mensualité du mois), fête entrée dans sa fenêtre de
+   provision. Un échéancier proposé décoché ne rappelle rien ici :
+   il attend sa case dans Charges et Projets. */
 function giftRemindersHTML(){
   var t=today0(), items=[];
   allEvents().forEach(function(ev){
     if(!inActiveWindow(ev) || notCounted("event",ev)) return;
     var nd=eventNextDate(ev);
     if(!nd||nd<t) return;
+    if(isBirthdayEvent(ev)){
+      var mode=birthdayMode(ev);
+      if(mode==="full")
+        items.push({ev:ev,date:nd,text:fmt(Math.abs(ev.budget||0))+
+          (nd.getFullYear()===t.getFullYear() && nd.getMonth()===t.getMonth()
+            ? " à débourser ce mois-ci, en entier"
+            : " à débourser en "+birthdayMonthLabel(nd.getFullYear(),nd.getMonth())+", en entier")});
+      else if(mode==="plan"){
+        var amt=birthdayAmountInMonth(ev,t.getFullYear(),t.getMonth());
+        if(amt>0) items.push({ev:ev,date:nd,text:"mettre de côté "+
+          fmtC(amt)+" ce mois-ci (échéancier coché)"});
+      }
+      return;
+    }
     var w=eventWindow(ev,nd);
     if(!w||t<w.start||t>w.endMonth) return;
-    items.push({ev:ev,date:nd});
+    items.push({ev:ev,date:nd,text:"provision "+fmt(eventMonthly(ev))+" / mois"});
   });
   if(!items.length) return "";
   items.sort(function(a,b){return a.date-b.date;});
   return items.map(function(x){
     return '<div class="ok-card" style="margin-top:10px"><strong>🎁 '+esc(x.ev.name)+
-      ' — '+fmtDateLong(x.date)+'</strong> · provision '+fmt(eventMonthly(x.ev))+' / mois</div>';
+      ' — '+fmtDateLong(x.date)+'</strong> · '+esc(x.text)+'</div>';
   }).join("");
 }
 
@@ -13104,9 +13488,8 @@ function projectionHTML(){
   var totalOneOffs=oneOffsInMonth(y,m)
     .filter(function(o){return !notCounted("oneoff",o);})
     .reduce(function(sum,o){return sum+o.amount;},0);
-  var cal=calendarEventsInMonth(y,m);
-  var totalCal=cal.filter(function(x){return !notCounted("event",x.ev);})
-    .reduce(function(sum,x){return sum+(x.ev.budget||0);},0);
+  var cal=eventRowsInMonth(y,m,true);
+  var totalCal=cal.reduce(function(sum,x){return sum+x.countedAmount;},0);
   var net=totalIncomes-totalCharges-totalEnvelopes-totalOneOffs-totalCal;
   var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>'+
     'Projection du mois entier — '+monthLabel(y,m)+
@@ -13133,20 +13516,36 @@ function projectionHTML(){
     h+='<div class="flow-row"><div>Dépenses ponctuelles du mois</div>'+
        '<div class="amt num out">−'+fmt(totalOneOffs)+'</div></div>';
   cal.forEach(function(x){
-    h+='<div class="flow-row'+(notCounted("event",x.ev)?' excluded':'')+'"'+
-       (notCounted("event",x.ev)?' style="opacity:.55"':'')+'><div>'+
+    var mode=isBirthdayEvent(x.ev)?birthdayMode(x.ev):null;
+    var proposal=mode==="proposal";
+    var detail;
+    if(mode){
+      detail=esc(birthdayStatusText(x.ev))+
+        (evRange(x.ev).min<evRange(x.ev).max
+          ? ' Budget '+esc(evRangeLabel(x.ev))+', compté au maximum.' : '');
+    }else{
+      detail=x.ev.budget
+        ? 'budget '+esc(evRangeLabel(x.ev))+
+          (evRange(x.ev).min<evRange(x.ev).max?' (provision sur le maximum)':'')+
+          ' · provision '+fmt(eventMonthly(x.ev))+' / mois pendant '+eventLead(x.ev)+' mois'
+        : 'sans budget cadeau';
+    }
+    var shown=proposal ? 0
+      : (mode==="plan" ? x.countedAmount : Math.abs(x.ev.budget||0));
+    h+='<div class="flow-row'+
+       (notCounted("event",x.ev)&&!proposal?' excluded':'')+'"'+
+       (notCounted("event",x.ev)&&!proposal?' style="opacity:.55"':'')+'><div>'+
        '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("event",x.ev.id))+'"'+
        (notCounted("event",x.ev)?'':' checked')+
-       ' aria-label="Compter '+esc(x.ev.name)+' dans le Budget">'+
+       ' aria-label="'+esc(proposal||mode==="plan"
+         ? 'Mettre de côté chaque mois pour '+x.ev.name
+         : 'Compter '+x.ev.name+' dans le Budget')+'">'+
        '<span class="proj-name">'+esc(x.ev.name)+'</span></label> <span class="tag cal">'+
-       (x.ev.family?'fiche Famille':'fête saisie dans Charges et revenus')+'</span>'+
-       '<div class="when">'+fmtDateLong(x.date)+
-       (x.ev.budget
-         ? ' · budget '+esc(evRangeLabel(x.ev))+
-           (evRange(x.ev).min<evRange(x.ev).max?' (provision sur le maximum)':'')+
-           ' · provision '+fmt(eventMonthly(x.ev))+' / mois pendant '+eventLead(x.ev)+' mois'
-         : ' · sans budget cadeau')+
-       '</div></div><div class="amt num out">−'+fmt(x.ev.budget||0)+'</div></div>';
+       (x.ev.family?'fiche Contact':'fête saisie dans Charges et revenus')+'</span>'+
+       '<div class="when">'+fmtDateLong(x.date)+' · '+detail+
+       '</div></div><div class="amt num out">'+
+       (proposal?'0 € compté':'−'+(mode==="plan"?fmtC(shown):fmt(shown)))+
+       '</div></div>';
   });
   h+='<div class="flow-row total" style="font-weight:800"><div>Résultat du mois (revenus − sorties ci-dessus)</div>'+
      '<div class="amt num'+(net<0?' out':' in')+'">'+fmtSigned(net)+'</div></div>';
@@ -13167,8 +13566,10 @@ function projectionHTML(){
   h+='<p class="free-note" style="margin-top:8px">Le résultat du mois compare seulement les revenus et sorties de '+
      monthLabel(y,m)+', hors montant reporté et hors prélèvement de carte différée. '+
      'Le repère à suivre est ce qui te restera avant le salaire de '+monthLabel(y,m)+
-     ', avant qu’il tombe. Les anniversaires viennent des '+
-     'fiches Famille et Amis et des fêtes saisies plus bas dans Charges et revenus ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
+     ', avant qu’il tombe. Anniversaire dans plus de deux mois : échéancier '+
+     'proposé décoché par défaut, rien dans le « vraiment libre » tant que tu ne coches pas ; '+
+     'coché, sa mensualité y est comptée. Anniversaire proche : montant entier '+
+     'le mois de l\'anniversaire, sans plan d\'épargne.</p>';
   h+='</section>';
   if(charges.length){
     h+='<section class="card" style="margin-top:12px" aria-label="Charges de la projection">'+
@@ -13214,15 +13615,19 @@ function chargeTag(c){
   if(c.adjustable===false) return ' <span class="tag oblig">Obligatoire</span>';
   return ' <span class="tag todefine">Obligatoire ou ajustable ?</span>';
 }
-function itemCard(title, detail, amountLabel, editAttr, id, tagHtml, countKind){
-  var off=countKind && notCounted(countKind,findCountedItem(countKind,id)||{id:id});
-  return '<section class="card'+(off?' not-counted':'')+'"><div class="item">'+
+function itemCard(title, detail, amountLabel, editAttr, id, tagHtml, countKind, extraHtml){
+  var item=countKind?findCountedItem(countKind,id):null;
+  var off=countKind && notCounted(countKind,item||{id:id});
+  var cardClass=countKind==="event" && item ? eventCardClass(item)
+    : (off?' not-counted':'');
+  return '<section class="card'+cardClass+'"><div class="item">'+
     '<button type="button" class="item-main" data-edit="'+editAttr+':'+id+
     '" aria-label="Modifier '+esc(title)+'"><span class="t">'+esc(title)+(tagHtml||'')+'</span>'+
     '<span class="d">'+detail+'</span></button>'+
     '<div class="right"><div class="amt num">'+amountLabel+'</div>'+
     '<div class="acts"><button class="icon-btn" type="button" data-edit="'+editAttr+':'+id+'">Modifier</button>'+
     '<button class="icon-btn" type="button" data-del="'+editAttr+':'+id+'" aria-label="Supprimer '+esc(title)+'">Supprimer</button></div></div></div>'+
+    (extraHtml||'')+
     (countKind?countCheckHTML(countKind,id,title):'')+'</section>';
 }
 function viewCharges(){
@@ -13360,25 +13765,27 @@ function evRangeLabel(ev){
     ? String(r.min).replace(".",",")+"–"+String(r.max).replace(".",",")+" €"
     : fmt(r.max);
 }
-/* Carte d'un anniversaire Famille dans le Budget : seuls ceux dont
-   la fourchette cadeau est indiquée dans la fiche Contact arrivent
-   ici. La fourchette peut s'ajuster ici, elle s'enregistre dans la
-   fiche, même fourchette des deux côtés, provision sur le maximum.
+/* Carte d'un anniversaire Contact dans le Budget : seuls ceux dont
+   la fourchette cadeau est indiquée dans la fiche arrivent ici.
+   La fourchette peut s'ajuster ici, elle s'enregistre dans la
+   fiche, même fourchette des deux côtés, comptée sur le maximum.
    La retirer (min et max à zéro) fait sortir l'anniversaire du
-   Budget : il reste visible dans Contact et sur l'accueil. */
+   Budget : il reste visible dans Contact et sur l'accueil.
+   Loin : échéancier proposé décoché. Proche : montant entier. */
 function familyBirthdayCard(ev){
   var r=evRange(ev);
   if(!r.max) return ""; /* sans fourchette : aucun montant dans le Budget */
   var nd=eventNextDate(ev);
   var days=Math.ceil((nd-today0())/86400000);
   var person=ev.name.replace(/^Anniversaire de /,"");
-  return '<section class="card'+(notCounted("event",ev)?' not-counted':'')+'"><div class="item"><div><div class="t">'+esc(ev.name)+'</div>'+
+  return '<section class="card'+eventCardClass(ev)+'"><div class="item"><div><div class="t">'+esc(ev.name)+'</div>'+
     '<div class="d">Chaque année le '+fmtDateLong(nd)+
     (days===0?' · aujourd\'hui !':' · dans '+days+' j')+'<br>'+
     'Budget cadeau '+esc(evRangeLabel(ev))+
-    (r.min<r.max?' · provision calculée sur le maximum ('+fmt(r.max)+')':'')+
-    ' · '+esc(eventProvisionStatus(ev))+
+    (r.min<r.max?' · compté sur le maximum ('+fmt(r.max)+')':'')+
+    '<br>'+esc(birthdayStatusText(ev))+
     '</div></div><div class="right"><div class="amt num">'+esc(evRangeLabel(ev))+'</div></div></div>'+
+    birthdayScheduleHTML(ev)+
     '<form class="gift-budget-form" data-family-budget="'+esc(ev.id)+'">'+
     '<label class="field"><span>Budget cadeau min (€)</span>'+
     '<input type="text" inputmode="decimal" name="amountMin" autocomplete="off" placeholder="Ex. 50"'+
@@ -13397,28 +13804,42 @@ function viewEvenementsBudget(){
     .slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);});
   var famHere=familyEvents.filter(inActiveWindow);
   var t=today0();
-  var totalMonthly=allEvents().filter(function(e){
-      return inActiveWindow(e) && !notCounted("event",e); }).reduce(function(s,e){
-    return s+(eventProvisionActiveOn(e,t)?eventMonthly(e):0); },0);
-  var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires et fêtes — provisions'+
+  /* Compté ce mois-ci : mensualités d'échéanciers d'anniversaire
+     cochés, anniversaires proches en entier ce mois-ci, provisions
+     de fêtes (Noël…) dans leur fenêtre. Échéancier proposé décoché :
+     0, il n'est pas dans ce total ni dans le vraiment libre. */
+  var totalMonthly=allEvents().filter(inActiveWindow).reduce(function(s,e){
+    if(isBirthdayEvent(e))
+      return s+birthdayAmountInMonth(e,t.getFullYear(),t.getMonth());
+    return s+(!notCounted("event",e) && eventProvisionActiveOn(e,t)
+      ? eventMonthly(e) : 0);
+  },0);
+  var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires et fêtes'+
     '<span class="section-kind">Budget cadeau modifiable ici</span></h3>'+
-    '<p class="section-help">Seuls les anniversaires dont la fourchette du budget cadeau (min–max) est indiquée dans la fiche Contact apparaissent ici et sont provisionnés, sur le maximum. '+
-    'Sans fourchette, l’anniversaire reste visible dans Contact et sur l’accueil, sans aucun montant dans le Budget : indique sa fourchette dans sa fiche pour le faire entrer ici, elle pourra ensuite s’ajuster ici comme dans la fiche. '+
-    'Noël et les fêtes que tu saisis ci-dessous restent modifiables ici. Provision 3 mois avant par défaut, comptée seulement pendant cette fenêtre.</p>';
+    '<p class="section-help">Seuls les anniversaires dont la fourchette du budget cadeau (min–max) est indiquée dans la fiche Contact apparaissent ici, comptés sur le maximum. '+
+    'Sans fourchette, l’anniversaire reste visible dans Contact et sur l’accueil, sans aucun montant dans le Budget. '+
+    '<strong>Anniversaire dans plus de deux mois :</strong> échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité dans le vraiment libre. '+
+    '<strong>Anniversaire proche (deux mois ou moins) :</strong> pas de plan d’épargne, montant entier déboursé le mois de l’anniversaire. '+
+    'Noël et les autres fêtes saisies ici gardent leur provision sur la fenêtre choisie.</p>';
   if(evs.length||famHere.length){
-    h+='<section class="card tint-lav"><p class="free-note">Provisions cadeaux en cours ce mois-ci</p>'+
-       '<p class="free-amount num" style="font-size:2.2rem">'+fmt(totalMonthly)+' <span style="font-size:1.1rem;color:var(--soft)">/ mois</span></p>'+
-       '<p class="free-note">Hors de leur fenêtre, les événements ne déduisent rien : leur provision démarrera au mois indiqué sur chaque carte.</p></section>'+
+    h+='<section class="card tint-lav"><p class="free-note">Anniversaires et fêtes comptés ce mois-ci</p>'+
+       '<p class="free-amount num" style="font-size:2.2rem">'+fmt(totalMonthly)+' <span style="font-size:1.1rem;color:var(--soft)">ce mois-ci</span></p>'+
+       '<p class="free-note">Échéanciers d\'anniversaire proposés mais décochés : pas comptés ici, pas comptés dans le vraiment libre.</p></section>'+
        '<div style="height:14px"></div><div class="grid cols2">';
     evs.forEach(function(ev){
       var nd=eventNextDate(ev);
-      var days=Math.ceil((nd-today0())/86400000);
+      var days=nd?Math.ceil((nd-today0())/86400000):0;
+      var birthday=isBirthdayEvent(ev);
       h+=itemCard(ev.name,
-        (ev.annual?"Chaque année le ":"Le ")+fmtDateLong(nd)+(days===0?" · aujourd'hui !":" · dans "+days+" j")+
+        (ev.annual?"Chaque année le ":"Le ")+(nd?fmtDateLong(nd):"date à définir")+
+        (nd?(days===0?" · aujourd'hui !":days>0?" · dans "+days+" j":""):"")+
         "<br>"+esc(accountName(ev.accountId))+(ev.gifts?" · "+ev.gifts+" cadeau"+(ev.gifts>1?"x":""):"")+
-        "<br>Commencer à provisionner : "+eventLead(ev)+" mois avant ("+eventWindowLabel(ev)+")"+
-        "<br>"+esc(eventProvisionStatus(ev)),
-        fmt(ev.budget),"event",ev.id,"","event");
+        (birthday
+          ? "<br>"+esc(birthdayStatusText(ev))
+          : "<br>Commencer à provisionner : "+eventLead(ev)+" mois avant ("+eventWindowLabel(ev)+")"+
+            "<br>"+esc(eventProvisionStatus(ev))),
+        fmt(ev.budget),"event",ev.id,"","event",
+        birthday?birthdayScheduleHTML(ev):"");
     });
     h+='</div>';
   }else{
@@ -13429,17 +13850,18 @@ function viewEvenementsBudget(){
   }
   if(familyEvents.length){
     /* Anniversaires avec fourchette indiquée, toujours visibles ici
-       même si un autre compte est ouvert : la fourchette doit pouvoir
-       s'ajuster depuis le Budget sans changer de fenêtre. La
-       provision, elle, reste sur le premier compte, comme avant. */
+       même si un autre compte est ouvert : la fourchette et la case
+       de l'échéancier doivent pouvoir se régler depuis le Budget
+       sans changer de fenêtre. Le montant compté, lui, reste sur
+       le premier compte personnel, comme avant. */
     h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
        'Anniversaires avec budget cadeau (fiches Contact)</h3><div class="grid cols2">';
     familyEvents.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);})
     .forEach(function(ev){ h+=familyBirthdayCard(ev); });
     h+='</div><p class="sub" style="margin-top:10px">Ces anniversaires viennent des fiches Famille et Amis '+
        'du module Contact : la date se modifie là-bas, '+
-       'la fourchette du budget cadeau se règle ici ou dans la fiche, c\'est la même, provisionnée sur le maximum.'+
-       (famHere.length?'':' Ils sont provisionnés sur « '+esc(state.accounts[0].name)+' ».')+
+       'la fourchette du budget cadeau se règle ici ou dans la fiche, c\'est la même, comptée sur le maximum.'+
+       (famHere.length?'':' Ils sont comptés sur « '+esc(state.accounts[0].name)+' ».')+
        ' Si un anniversaire est déjà créé ci-dessus comme fête, laisse son budget à 0 '+
        'pour ne pas le compter deux fois.</p>';
   }
@@ -13456,15 +13878,22 @@ function viewProjets(){
   var h='<h2 class="screen">Projets</h2>'+
     monthNavHTML();
   h+=libreStripHTML();
-  /* Anniversaires et fêtes (Famille + calendrier) dont la provision
-     court ce mois-ci : déjà pris en compte dans le vraiment libre et
-     le solde projeté, affichés ici en lecture pour ne pas les
-     rajouter en projet et les compter deux fois. */
+  /* Anniversaires et fêtes du mois regardé, sans double comptage
+     avec les projets datés :
+     - anniversaire loin : échéancier proposé décoché par défaut,
+       visible ici avec sa case, 0 compté tant qu'il n'est pas coché ;
+     - échéancier coché : mensualité du mois comptée ;
+     - anniversaire proche : montant entier le mois de
+       l'anniversaire, sans plan d'épargne ;
+     - fête (Noël…) : provision de sa fenêtre, comme avant. */
   var provisions=[];
+  eventRowsInMonth(y,m,true).forEach(function(x){
+    if(!isBirthdayEvent(x.ev)) return;
+    provisions.push({ev:x.ev,occ:birthdayOccurrence(x.ev),
+      countedAmount:x.countedAmount,proposedAmount:x.proposedAmount});
+  });
   allEvents().forEach(function(ev){
-    if(!inActiveWindow(ev)) return;
-    /* Occurrences de l'année précédente, en cours et suivante : un
-       anniversaire de janvier se provisionne dès novembre/décembre. */
+    if(!inActiveWindow(ev) || isBirthdayEvent(ev)) return;
     var years=ev.annual?[y-1,y,y+1]:[y], chosen=null;
     years.forEach(function(yy){
       var occ=ev.annual
@@ -13475,50 +13904,79 @@ function viewProjets(){
       var w=eventWindow(ev,occ);
       if(w.start<=monthEnd && w.endMonth>=monthStart){
         if(!chosen || (occ>=monthStart && chosen.occ<monthStart))
-          chosen={ev:ev,occ:occ,window:w,monthly:eventMonthly(ev)};
+          chosen={ev:ev,occ:occ,window:w,
+            countedAmount:notCounted("event",ev)?0:eventMonthly(ev),
+            proposedAmount:0};
       }
     });
     if(chosen) provisions.push(chosen);
   });
-  provisions.sort(function(a,b){return a.occ-b.occ;});
-  var provTotal=provisions.filter(function(x){return !notCounted("event",x.ev);})
-    .reduce(function(s,x){return s+x.monthly;},0);
+  provisions.sort(function(a,b){return (a.occ||0)-(b.occ||0);});
+  var provTotal=provisions.reduce(function(s,x){return s+x.countedAmount;},0);
   var myProjects=state.projects.filter(inActiveWindow);
   var projTotal=myProjects.filter(function(p){
     var td=parseISO(p.targetDate);
     return (!td || td>=monthStart) && !notCounted("project",p);
   }).reduce(function(s,p){return s+projectMonthly(p);},0);
-  h+='<section class="card tint-rose"><p class="free-note">Mis de côté en '+monthLabel(y,m)+
-     ' — projets + anniversaires/fêtes déjà provisionnés</p>'+
+  h+='<section class="card tint-rose"><p class="free-note">Compté en '+monthLabel(y,m)+
+     ' — projets + anniversaires/fêtes</p>'+
      '<p class="free-amount num" style="font-size:2.2rem">'+fmt(projTotal+provTotal)+
-     ' <span style="font-size:1.1rem;color:var(--soft)">/ mois</span></p>'+
+     ' <span style="font-size:1.1rem;color:var(--soft)">en '+monthLabel(y,m)+'</span></p>'+
      '<p class="free-note">Dont projets '+fmt(projTotal)+' / mois et anniversaires/fêtes '+
-     fmt(provTotal)+' / mois. Chaque euro n\'est compté qu\'une fois : '+
-     'les anniversaires ci-dessous sont déjà dans le « vraiment libre » et le solde projeté, '+
-     'ne les rajoute pas en projet.</p></section>';
+     fmt(provTotal)+' en '+monthLabel(y,m)+'. Chaque euro n\'est compté qu\'une fois : '+
+     'ne rajoute pas ces anniversaires en projet. Échéancier d\'anniversaire '+
+     'proposé mais décoché : 0 compté, ni ici ni dans le « vraiment libre ».</p></section>';
   h+=recoveryPlansHTML();
   h+='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>'+
-     'Déjà pris en compte en '+monthLabel(y,m)+' — anniversaires et fêtes'+
-     '<span class="section-kind">Lecture · Famille</span></h3>';
+     'Anniversaires et fêtes en '+monthLabel(y,m)+
+     '<span class="section-kind">Échéancier à cocher</span></h3>'+
+     '<p class="section-help">Anniversaire dans plus de deux mois : échéancier proposé, décoché par défaut — '+
+     'coche pour compter sa mensualité dans le vraiment libre. Anniversaire proche : '+
+     'montant entier le mois de l\'anniversaire, sans plan d\'épargne.</p>';
   if(provisions.length){
     h+='<div class="grid cols2">';
     provisions.forEach(function(x){
-      var isEventMonth=x.occ>=monthStart && x.occ<=monthEnd;
-      h+='<section class="card'+(notCounted("event",x.ev)?' not-counted':'')+'"><div class="item"><div><div class="t">🎁 '+esc(x.ev.name)+
+      var mode=isBirthdayEvent(x.ev)?birthdayMode(x.ev):null;
+      var isEventMonth=x.occ && x.occ>=monthStart && x.occ<=monthEnd;
+      var amountLabel, note;
+      if(mode==="proposal" || (mode==="off" && x.proposedAmount>0)){
+        amountLabel=fmtC(x.proposedAmount)+' / mois proposé';
+        note='Échéancier proposé, décoché par défaut : rien n\'est compté '+
+          'dans le vraiment libre tant que tu ne coches pas la case.';
+      }else if(mode==="plan"){
+        amountLabel=fmtC(x.countedAmount)+' ce mois-ci';
+        note='Échéancier coché : mensualité comptée dans le vraiment libre '+
+          'et le solde projeté, sans montant entier en plus le mois de l\'anniversaire.';
+      }else if(mode==="full"){
+        amountLabel=fmt(Math.abs(x.ev.budget||0))+' en entier';
+        note='Anniversaire proche : à débourser en entier en '+
+          birthdayMonthLabel(x.occ.getFullYear(),x.occ.getMonth())+
+          ', sans plan d\'épargne.';
+      }else if(mode==="off"){
+        amountLabel=fmt(Math.abs(x.ev.budget||0));
+        note='Décoché : rien n\'est compté pour cet anniversaire.';
+      }else{
+        amountLabel=fmt(eventMonthly(x.ev))+' / mois';
+        note=notCounted("event",x.ev)
+          ? 'Décoché : pas compté.'
+          : 'Provision comptée dans le « vraiment libre » et le solde projeté, sans double comptage.';
+      }
+      h+='<section class="card'+eventCardClass(x.ev)+'"><div class="item"><div><div class="t">🎁 '+esc(x.ev.name)+
         (isEventMonth?' <span class="tag cal">c\'est ce mois-ci</span>':'')+'</div>'+
-        '<div class="d">'+fmtDateLong(x.occ)+' · '+
-        esc(x.ev.family?"infos Famille":accountName(x.ev.accountId))+
+        '<div class="d">'+(x.occ?fmtDateLong(x.occ):'')+' · '+
+        esc(x.ev.family?"fiche Contact":accountName(x.ev.accountId))+
         ' · budget '+esc(evRangeLabel(x.ev))+
-        (evRange(x.ev).min<evRange(x.ev).max?' provisionné sur le maximum':' provisionné')+
-        ' sur '+eventLead(x.ev)+' mois ('+eventWindowLabel(x.ev)+')</div></div>'+
-        '<div class="right"><div class="amt num">'+fmt(x.monthly)+' / mois</div></div></div>'+
-        '<p class="free-note">Déjà provisionné ce mois-ci : compté dans le « vraiment libre » '+
-        'et le solde projeté, sans double comptage.</p>'+
+        (evRange(x.ev).min<evRange(x.ev).max?' compté sur le maximum':'')+
+        (mode?'':' · provision sur '+eventLead(x.ev)+' mois ('+eventWindowLabel(x.ev)+')')+
+        '</div></div>'+
+        '<div class="right"><div class="amt num">'+amountLabel+'</div></div></div>'+
+        (mode?birthdayScheduleHTML(x.ev):'')+
+        '<p class="free-note">'+esc(note)+'</p>'+
         countCheckHTML("event",x.ev.id,x.ev.name)+'</section>';
     });
     h+='</div>';
   }else{
-    h+='<section class="card empty"><p>Aucun anniversaire ni fête provisionné en '+
+    h+='<section class="card empty"><p>Aucun anniversaire ni fête en '+
        monthLabel(y,m)+'. Change de mois avec les flèches pour voir les prochains, '+
        'ou ajoute un projet daté ci-dessous, par exemple les dépenses de Noël.</p></section>';
   }
@@ -13723,10 +14181,13 @@ var FORMS={
           return '<option value="'+opt[0]+'"'+(eventLead(o)===opt[0]?" selected":"")+'>'+opt[1]+'</option>';
         }).join("")+'</select>')+
       field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+
-      '<p class="free-note">Provision mensuelle = budget ÷ nombre de mois choisi, comptée uniquement pendant '+
-      'cette fenêtre. Ex. Noël 600 € sur 3 mois : 200 €/mois en octobre, novembre et décembre, '+
-      'et 0 € le reste de l\'année. Un rappel doux apparaîtra sur l\'Accueil quand la fenêtre commencera. '+
-      'Pour un gros projet étalé sur longtemps, utilise plutôt l\'onglet Projets.</p>'; },
+      '<p class="free-note">Fête (Noël…) : provision mensuelle = budget ÷ nombre de mois choisi, '+
+      'comptée uniquement pendant cette fenêtre. Ex. Noël 600 € sur 3 mois : 200 €/mois en '+
+      'octobre, novembre et décembre, et 0 € le reste de l\'année. '+
+      '<strong>Anniversaire</strong> (nom contenant « anniversaire », ou fiche Contact) : '+
+      'cette fenêtre ne s\'applique pas. Dans plus de deux mois, échéancier « mettre de côté » '+
+      'proposé décoché par défaut, à cocher pour le compter dans le vraiment libre ; '+
+      'dans deux mois ou moins, montant entier déboursé le mois de l\'anniversaire, sans plan d\'épargne.</p>'; },
     apply:function(o,d){ o.name=d.name.trim()||"Événement"; o.budget=Math.abs(parseAmt(d.budget));
       o.gifts=Math.max(0,parseInt(d.gifts,10)||0); o.annual=!!d.annual;
       o.day=Math.min(31,Math.max(1,parseInt(d.day,10)||1)); o.month=parseInt(d.month,10)||12;
@@ -14134,13 +14595,14 @@ function bind(){
            suite (provision et listes), il reste visible dans Contact
            et sur l'accueil, sans aucun montant ici. */
         delete state.projectionExclusions[countKey("event",id)];
+        if(state.birthdayChoices) delete state.birthdayChoices[id];
         familyEvents=familyEvents.filter(function(x){return x.id!==id;});
         familyBirthdaysRaw=familyBirthdaysRaw.filter(function(b){return b.id!==id;});
       }
       renderEco();
       toast(max>0
         ? ev.name+" : budget cadeau "+evRangeLabel(ev)+
-          ", provision sur le maximum, enregistré aussi dans sa fiche Contact."
+          ", compté sur le maximum, enregistré aussi dans sa fiche Contact."
         : ev.name+" : budget cadeau retiré, ici et dans sa fiche Contact. "+
           "L'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget.");
     });
