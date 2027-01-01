@@ -99,12 +99,30 @@ select.field{appearance:none;-webkit-appearance:none;background-image:url("data:
 
 /* ---------- Accueil ---------- */
 .greeting{font-size:24px;font-weight:650;letter-spacing:-.02em}
-.greeting-sub{display:none;color:var(--dim);margin-top:2px}
-.today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.today-grid button{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;text-align:left;min-height:44px}
-.today-grid .t-emoji{font-size:20px;line-height:1.2}
-.today-grid .t-label{display:block;margin-top:6px;font-size:12px;font-weight:550;color:var(--dim)}
-.today-grid .t-value{display:block;font-size:14px;font-weight:650;line-height:1.3}
+/* Informations du moment : seulement ce qui compte maintenant
+   (repas du soir, anniversaire proche, rendez-vous, suggestion
+   d'achat). Une carte n'existe que si l'information est réelle. */
+.moment-grid{display:grid;gap:10px;margin-top:16px}
+@media(min-width:640px){.moment-grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+.moment-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:14px 16px;text-align:left;width:100%}
+button.moment-card:active{transform:scale(.99)}
+.moment-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;
+  letter-spacing:.02em;color:var(--dim)}
+.moment-head .icon{color:var(--accent)}
+.moment-head .t-emoji{font-size:20px;line-height:1}
+.moment-value{display:block;margin-top:8px;font-size:17px;font-weight:650;line-height:1.35}
+.moment-detail{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:var(--dim)}
+.moment-rows{margin-top:8px;display:grid;gap:8px}
+.moment-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.moment-row .mr-main{flex:1;min-width:170px}
+.moment-row .mr-title{display:block;font-weight:650;line-height:1.35}
+.moment-row .mr-detail{display:block;font-size:13px;line-height:1.4;color:var(--dim)}
+.moment-row+.moment-row{border-top:1px solid var(--border);padding-top:8px}
+.moment-add{display:inline-flex;align-items:center;gap:5px;background:var(--accent-soft);
+  color:var(--accent);border-radius:999px;padding:7px 14px;font-weight:650;min-height:40px}
+.moment-snooze{color:var(--dim);font-size:13px;font-weight:550;padding:7px 4px;min-height:40px}
+.moment-more{margin-top:8px;font-size:13px;color:var(--dim)}
 .modules{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
 .modules button{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;text-align:left;transition:transform .12s}
 .modules button:active{transform:scale(.98)}
@@ -112,17 +130,15 @@ select.field{appearance:none;-webkit-appearance:none;background-image:url("data:
 .mod-name{display:block;margin-top:6px;font-size:16px;font-weight:650}
 .mod-desc{display:none;margin-top:2px;font-size:14px;line-height:1.35;color:var(--dim)}
 .mod-badge{display:inline-flex;margin-top:8px;align-items:center;gap:4px;background:var(--surface-alt);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:550;color:var(--dim)}
-.home-note{margin-top:20px;text-align:center;font-size:12px;color:var(--dim)}
 @media(min-width:640px){
-  .greeting{font-size:30px}.greeting-sub{display:block}
-  .today-grid{gap:12px}.today-grid button{padding:16px}.today-grid .t-emoji{font-size:24px}
-  .today-grid .t-label{font-size:14px}.today-grid .t-value{font-size:16px}
+  .greeting{font-size:30px}
+  .moment-card{padding:16px 18px}
+  .moment-value{font-size:18px}
   .modules{gap:12px}.modules button{padding:20px}
   .mod-icon{width:56px;height:56px;border-radius:16px}
   .mod-name{margin-top:12px;font-size:18px}
   .mod-desc{display:block}.mod-badge{margin-top:12px}
-  .home-note{font-size:14px}
-}
+  }
 @media(min-width:768px){.modules{grid-template-columns:repeat(3,1fr)}}
 
 /* Réorganisation de l'accueil par appui long : les modules se signalent
@@ -140,7 +156,6 @@ select.field{appearance:none;-webkit-appearance:none;background-image:url("data:
 .home-edit-bar{margin-top:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
   background:var(--accent-soft);border-radius:var(--radius);padding:14px 16px}
 .home-edit-bar p{flex:1;min-width:200px;font-weight:550}
-.home-hint{margin-top:14px;text-align:center;font-size:13px;color:var(--dim)}
 
 /* ---------- Comptines ---------- */
 .comptine-list{margin-top:14px;display:grid;gap:10px}
@@ -707,10 +722,6 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 
 
 /* ---------- Agenda / École et famille ---------- */
-.agenda-reminders{margin-top:16px;display:grid;gap:10px}
-.agenda-reminder{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--accent-soft);border-radius:var(--radius);padding:14px 16px;font-weight:650;min-height:52px}
-.agenda-reminder .icon{color:var(--accent)}
-.agenda-reminder small{display:block;font-weight:500;color:var(--dim)}
 .agenda-form{margin-top:20px;padding:20px;display:grid;gap:14px}
 .agenda-form h2{font-size:17px;font-weight:700}
 .agenda-grid{display:grid;gap:14px}
@@ -1009,6 +1020,7 @@ var ICONS = {
   store:'<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
   home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
   calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
   music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.532.532 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.532.532 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.532.532 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.532.532 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
@@ -1747,18 +1759,30 @@ function cleanShoppingHabits(list, container){
     if (!key) return;
     var count = Math.min(9999, Math.max(0, parseInt(h.count, 10) || 0));
     var lastAt = typeof h.lastAt === "string" && !isNaN(new Date(h.lastAt)) ? h.lastAt : null;
+    /* Dates d'achat réel (article coché dans le caddie) : c'est ce
+       rythme-là qui alimente les suggestions d'achat de l'accueil. */
+    var buys = (Array.isArray(h.buys) ? h.buys : [])
+      .filter(function(b){ return typeof b === "string" && !isNaN(new Date(b)); })
+      .sort().slice(-24);
+    var snoozeUntil = typeof h.snoozeUntil === "string" && !isNaN(new Date(h.snoozeUntil))
+      ? h.snoozeUntil : null;
     if (byKey[key]){
       var ex = byKey[key];
       ex.count = Math.max(ex.count, count);
       ex.manual = ex.manual || !!h.manual;
       if (lastAt && (!ex.lastAt || lastAt > ex.lastAt)) ex.lastAt = lastAt;
+      buys.forEach(function(b){ if (ex.buys.indexOf(b) === -1) ex.buys.push(b); });
+      ex.buys.sort(); ex.buys = ex.buys.slice(-24);
+      if (snoozeUntil && (!ex.snoozeUntil || snoozeUntil > ex.snoozeUntil))
+        ex.snoozeUntil = snoozeUntil;
       return;
     }
     var entry = {
       id: typeof h.id === "number" ? h.id : (container ? container.nextId++ : out.length + 1),
       name: String(h.name).trim().replace(/\s+/g, " ").slice(0, 120),
       category: CATEGORY_ORDER.indexOf(h.category) !== -1 ? h.category : categorize(h.name),
-      count: count, manual: !!h.manual, lastAt: lastAt
+      count: count, manual: !!h.manual, lastAt: lastAt,
+      buys: buys, snoozeUntil: snoozeUntil
     };
     byKey[key] = entry; out.push(entry);
   });
@@ -1771,20 +1795,83 @@ function findHabit(name){
   });
   return found;
 }
-function recordShoppingUse(name, category){
+function recordShoppingUse(name, category, bought){
   if (!Array.isArray(state.shoppingHabits)) state.shoppingHabits = [];
   var habit = findHabit(name);
   if (!habit){
     habit = { id: state.nextId++,
       name: String(name).trim().replace(/\s+/g, " ").slice(0, 120),
       category: CATEGORY_ORDER.indexOf(category) !== -1 ? category : categorize(name),
-      count: 0, manual: false, lastAt: null };
+      count: 0, manual: false, lastAt: null, buys: [], snoozeUntil: null };
     state.shoppingHabits.push(habit);
   }
   habit.count = Math.min(9999, (habit.count || 0) + 1);
   if (CATEGORY_ORDER.indexOf(category) !== -1) habit.category = category;
   habit.lastAt = new Date().toISOString();
+  /* Coché dans le caddie = acheté : on garde la date, c'est le
+     rythme d'achat réel (papier toilette, sopalin, lait…). */
+  if (bought){
+    if (!Array.isArray(habit.buys)) habit.buys = [];
+    habit.buys.push(habit.lastAt);
+    habit.buys = habit.buys.slice(-24);
+    habit.snoozeUntil = null;
+  }
   return habit;
+}
+/* Suggestions d'achat : un habituel bientôt à racheter, d'après le
+   rythme entre ses achats cochés dans le caddie. Deux achats au
+   moins donnent un rythme (médiane des intervalles) ; pour un
+   produit maison/hygiène acheté une seule fois, Nora propose de
+   vérifier le stock au bout d'environ un mois, sans prétendre
+   connaître le rythme. Jamais de suggestion pour un produit déjà
+   dans la liste, ni pendant un « J'en ai encore » (7 jours). */
+function shoppingSuggestions(){
+  var today = new Date(); today.setHours(0,0,0,0);
+  var inList = {};
+  (state.shopping || []).forEach(function(i){ inList[shoppingKey(i.name)] = true; });
+  var out = [];
+  visibleHabits().forEach(function(h){
+    if (inList[shoppingKey(h.name)]) return;
+    if (h.snoozeUntil && new Date(h.snoozeUntil) > new Date()) return;
+    var days = [];
+    (h.buys || []).forEach(function(b){
+      var d = new Date(b); if (isNaN(d)) return;
+      d.setHours(0,0,0,0);
+      var t = d.getTime();
+      if (days.indexOf(t) === -1) days.push(t);
+    });
+    days.sort(function(a, b){ return a - b; });
+    if (!days.length) return;
+    var last = days[days.length - 1];
+    var since = Math.round((today.getTime() - last) / 86400000);
+    var rhythm = null;
+    if (days.length >= 2){
+      var gaps = [];
+      for (var i = 1; i < days.length; i++)
+        gaps.push(Math.round((days[i] - days[i-1]) / 86400000));
+      gaps.sort(function(a, b){ return a - b; });
+      rhythm = gaps[Math.floor(gaps.length / 2)];
+      if (rhythm < 3 || rhythm > 120) return;
+    } else if (h.category === "Maison et hygiène"){
+      rhythm = 30;
+    } else return;
+    var dueIn = rhythm - since;
+    if (dueIn > 3) return;              /* pas encore le moment */
+    if (dueIn < -45) return;            /* trop vieux : habitude abandonnée */
+    out.push({ habit: h, since: since, rhythm: days.length >= 2 ? rhythm : null,
+               dueIn: dueIn });
+  });
+  return out.sort(function(a, b){ return a.dueIn - b.dueIn; }).slice(0, 4);
+}
+function suggestionDetail(s){
+  var last = s.since === 0 ? "acheté aujourd'hui"
+    : s.since === 1 ? "dernier achat hier"
+    : "dernier achat il y a " + s.since + " jours";
+  if (!s.rhythm) return last + " · vérifie le stock";
+  var every = s.rhythm % 7 === 0 && s.rhythm >= 14
+    ? "toutes les " + (s.rhythm / 7) + " semaines"
+    : "tous les " + s.rhythm + " jours environ";
+  return "Acheté " + every + " · " + last;
 }
 function visibleHabits(){
   return (state.shoppingHabits || [])
@@ -4621,18 +4708,244 @@ function orderedModules(user){
   }
   return MODULES.slice().sort(function(a, b){ return rank(a.screen) - rank(b.screen); });
 }
+/* ---------- Rendez-vous des calendriers partagés (iCal) ----------
+   Les liens iCal des Réglages (adresse secrète Google Calendar,
+   calendrier iCloud public…) sont lus directement depuis l'appareil,
+   en lecture seule : aucun envoi du lien ailleurs. Certains
+   fournisseurs bloquent cette lecture directe depuis un navigateur
+   (CORS) : Nora le dit honnêtement sur l'accueil et dans les
+   Réglages, au lieu d'afficher un agenda vide qui mentirait.
+   Fenêtre affichée : aujourd'hui et les 14 prochains jours,
+   récurrences simples comprises (quotidien, hebdo, mensuel, annuel). */
+var calendarUi = { key:"", status:"idle", events:[], errors:[], fetchedAt:0 };
+function icalUnescape(s){
+  return String(s || "").replace(/\\n/gi, " ").replace(/\\,/g, ",")
+    .replace(/\\;/g, ";").replace(/\\\\/g, "\\").trim();
+}
+function parseIcalDate(raw){
+  var m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/
+    .exec(String(raw || "").trim());
+  if (!m) return null;
+  if (m[4] == null)
+    return { date:new Date(+m[1], +m[2] - 1, +m[3]), allDay:true };
+  if (m[7] === "Z")
+    return { date:new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))),
+             allDay:false };
+  /* Heure flottante ou TZID : lue comme heure locale de l'appareil,
+     ce qui est juste pour un agenda familial du même fuseau. */
+  return { date:new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)),
+           allDay:false };
+}
+function icalDayKey(d){
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+function expandIcalEvent(ev, winStart, winEnd, extraExdates){
+  var duration = Math.max(0, ev.end - ev.start);
+  if (ev.allDay && duration === 0) duration = 86400000;
+  var ex = {};
+  (ev.exdates || []).concat(extraExdates || []).forEach(function(k){ ex[k] = true; });
+  var out = [];
+  function consider(start){
+    var key = ev.allDay ? icalDayKey(start) : String(start.getTime());
+    if (ex[key]) return;
+    var end = new Date(start.getTime() + duration);
+    if (end <= winStart || start >= winEnd) return;
+    out.push({ summary:ev.summary, location:ev.location, calendar:ev.calendar,
+               start:start, end:end, allDay:ev.allDay });
+  }
+  if (!ev.rrule){ consider(ev.start); return out; }
+  var rule = {};
+  ev.rrule.split(";").forEach(function(part){
+    var i = part.indexOf("=");
+    if (i > 0) rule[part.slice(0, i).toUpperCase()] = part.slice(i + 1);
+  });
+  var freq = (rule.FREQ || "").toUpperCase();
+  var interval = Math.max(1, parseInt(rule.INTERVAL, 10) || 1);
+  var count = parseInt(rule.COUNT, 10) || 0;
+  var until = rule.UNTIL ? parseIcalDate(rule.UNTIL) : null;
+  var untilTime = until ? until.date.getTime() + (until.allDay ? 86399999 : 0) : Infinity;
+  var byDay = (rule.BYDAY || "").split(",")
+    .map(function(d){ return {SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6}[d.trim().slice(-2)]; })
+    .filter(function(d){ return d != null; });
+  var generated = 0, guard = 0;
+  function offer(start){
+    if (start < ev.start) return true;
+    if (start.getTime() > untilTime) return false;
+    generated++;
+    if (count && generated > count) return false;
+    consider(start);
+    return !(count && generated >= count);
+  }
+  if (freq === "DAILY" || freq === "WEEKLY" && !byDay.length
+      || freq === "MONTHLY" || freq === "YEARLY"){
+    var cur = new Date(ev.start);
+    while (guard++ < 3000){
+      if (cur >= winEnd && cur > ev.start) break;
+      if (!offer(new Date(cur))) break;
+      if (freq === "DAILY") cur.setDate(cur.getDate() + interval);
+      else if (freq === "WEEKLY") cur.setDate(cur.getDate() + 7 * interval);
+      else if (freq === "MONTHLY") cur.setMonth(cur.getMonth() + interval);
+      else cur.setFullYear(cur.getFullYear() + interval);
+    }
+  } else if (freq === "WEEKLY"){
+    var monday = new Date(ev.start); monday.setHours(0,0,0,0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    var order = byDay.slice().sort(function(a, b){
+      return ((a + 6) % 7) - ((b + 6) % 7);
+    });
+    var done = false;
+    while (!done && guard++ < 600){
+      if (monday >= winEnd) break;
+      for (var i = 0; i < order.length && !done; i++){
+        var cand = new Date(monday.getFullYear(), monday.getMonth(),
+          monday.getDate() + ((order[i] + 6) % 7),
+          ev.start.getHours(), ev.start.getMinutes(), ev.start.getSeconds());
+        if (!offer(cand)) done = true;
+      }
+      monday.setDate(monday.getDate() + 7 * interval);
+    }
+  } else {
+    consider(ev.start);
+  }
+  return out;
+}
+function parseIcal(text, calendarLabel){
+  var winStart = new Date(); winStart.setHours(0,0,0,0);
+  var winEnd = new Date(winStart.getFullYear(), winStart.getMonth(),
+    winStart.getDate() + 15);
+  var lines = String(text || "").replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "")
+    .split(/\r?\n/);
+  var events = [], cur = null;
+  lines.forEach(function(line){
+    if (line === "BEGIN:VEVENT"){ cur = { exdates:[] }; return; }
+    if (line === "END:VEVENT"){ if (cur) events.push(cur); cur = null; return; }
+    if (!cur) return;
+    var i = line.indexOf(":");
+    if (i < 0) return;
+    var name = line.slice(0, i).split(";")[0].toUpperCase();
+    var value = line.slice(i + 1);
+    if (name === "SUMMARY") cur.summary = icalUnescape(value);
+    else if (name === "LOCATION") cur.location = icalUnescape(value);
+    else if (name === "UID") cur.uid = value.trim();
+    else if (name === "STATUS") cur.cancelled = /CANCELLED/i.test(value);
+    else if (name === "RRULE") cur.rrule = value.trim();
+    else if (name === "DTSTART"){
+      var s = parseIcalDate(value);
+      if (s){ cur.start = s.date; cur.allDay = s.allDay; }
+    } else if (name === "DTEND"){
+      var e = parseIcalDate(value);
+      if (e) cur.end = e.date;
+    } else if (name === "EXDATE" || name === "RECURRENCE-ID"){
+      value.split(",").forEach(function(v){
+        var d = parseIcalDate(v);
+        if (!d) return;
+        var key = d.allDay ? icalDayKey(d.date) : String(d.date.getTime());
+        if (name === "EXDATE") cur.exdates.push(key);
+        else cur.recurrenceId = key;
+      });
+    }
+  });
+  var overrideEx = {};
+  events.forEach(function(ev){
+    if (ev.uid && ev.recurrenceId){
+      if (!overrideEx[ev.uid]) overrideEx[ev.uid] = [];
+      overrideEx[ev.uid].push(ev.recurrenceId);
+    }
+  });
+  var out = [];
+  events.forEach(function(ev){
+    if (!ev.start || ev.cancelled) return;
+    ev.summary = ev.summary || "Rendez-vous";
+    ev.location = ev.location || "";
+    ev.calendar = calendarLabel;
+    if (!ev.end) ev.end = new Date(ev.start.getTime() + (ev.allDay ? 86400000 : 3600000));
+    var extra = ev.recurrenceId ? [] : (overrideEx[ev.uid] || []);
+    out = out.concat(expandIcalEvent(ev, winStart, winEnd, extra));
+  });
+  return out;
+}
+function ensureCalendarEvents(force){
+  var links = state.calendarLinks || [];
+  if (!links.length){
+    calendarUi = { key:"", status:"idle", events:[], errors:[], fetchedAt:0 };
+    return;
+  }
+  var key = links.map(function(l){ return l.id + ":" + l.url; }).join("|");
+  if (!force && calendarUi.key === key
+      && (calendarUi.status === "loading"
+          || Date.now() - calendarUi.fetchedAt < 30 * 60000)) return;
+  calendarUi = { key:key, status:"loading", events:calendarUi.events,
+                 errors:[], fetchedAt:calendarUi.fetchedAt };
+  var jobs = links.map(function(link){
+    var url = String(link.url).replace(/^webcal:\/\//i, "https://");
+    return fetch(url, { credentials:"omit" }).then(function(res){
+      if (!res.ok) throw new Error("http-" + res.status);
+      return res.text();
+    }).then(function(text){
+      if (text.indexOf("BEGIN:VCALENDAR") === -1 && text.indexOf("BEGIN:VEVENT") === -1)
+        throw new Error("pas-un-calendrier");
+      return { label:link.label, events:parseIcal(text, link.label) };
+    }).catch(function(){
+      return { label:link.label, error:true, events:[] };
+    });
+  });
+  Promise.all(jobs).then(function(results){
+    if (calendarUi.key !== key) return;
+    var seen = {}, events = [], errors = [];
+    results.forEach(function(r){
+      if (r.error) errors.push(r.label);
+      r.events.forEach(function(ev){
+        var k = ev.summary + "|" + ev.start.getTime();
+        if (!seen[k]){ seen[k] = true; events.push(ev); }
+      });
+    });
+    events.sort(function(a, b){ return a.start - b.start; });
+    calendarUi = { key:key, status:errors.length && !events.length ? "error" : "ok",
+                   events:events.slice(0, 50), errors:errors, fetchedAt:Date.now() };
+    var active = document.activeElement;
+    var typingCal = active && (active.id === "cal-link-label"
+      || active.id === "cal-link-url");
+    if (!typingCal && (screen === "accueil" || screen === "reglages")) render();
+  });
+}
+function frDayLabel(date){
+  var names = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  return names[date.getDay()] + " " + (date.getDate() === 1 ? "1er" : date.getDate())
+    + " " + MENU_MONTHS[date.getMonth()];
+}
+function calendarEventWhen(ev){
+  var today = new Date(); today.setHours(0,0,0,0);
+  var day = new Date(ev.start); day.setHours(0,0,0,0);
+  var diff = Math.round((day - today) / 86400000);
+  var label = diff === 0 ? "Aujourd'hui" : diff === 1 ? "Demain"
+    : frDayLabel(ev.start).replace(/^./, function(c){ return c.toUpperCase(); });
+  if (!ev.allDay){
+    label += " · " + ev.start.getHours() + " h"
+      + (ev.start.getMinutes() ? " " + String(ev.start.getMinutes()).padStart(2, "0") : "");
+  }
+  return label;
+}
+function menuDayAhead(daysAhead){
+  ensureCurrentWeekMenus(state);
+  var date = new Date(); date.setHours(0,0,0,0);
+  date.setDate(date.getDate() + daysAhead);
+  var start0 = weekStartDate(0, state.weekStart);
+  var offset = Math.floor(Math.round((date - start0) / 86400000) / 7);
+  var weekStart = new Date(start0.getFullYear(), start0.getMonth(),
+    start0.getDate() + offset * 7);
+  var week = state.menusByWeek[isoDateLocal(weekStart)] || [];
+  var names = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+  var label = names[date.getDay()], found = null;
+  week.forEach(function(m){ if (m.dayLabel === label) found = m; });
+  return { date:date, day:found };
+}
 function viewHome(){
-  var dayNames = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
-  var todayLabel = dayNames[new Date().getDay()];
-  var tonight = findMenuDayCurrentWeek(todayLabel);
-  var tonightDish = tonight ? dishForDay(tonight) : null;
-  var toBuy = state.shopping.filter(function(i){ return !i.checked; }).length;
   var hour = new Date().getHours();
   var greeting = (hour >= 18 || hour < 5) ? "Bonsoir" : "Bonjour";
   var me = currentUser();
+  ensureCalendarEvents(false);
 
-  var html = '<div class="home-top"><div><h1 class="greeting">'+greeting+' '+esc(me.name)+'</h1>'
-    + '<p class="greeting-sub">Ta journée en un coup d\'œil, puis choisis une pièce de la maison.</p></div>'
+  var html = '<div class="home-top"><div><h1 class="greeting">'+greeting+' '+esc(me.name)+'</h1></div>'
     + '<div class="home-actions">'
     + '<button type="button" class="switch-user" data-action="switch-user" aria-label="Changer d\'utilisateur, profil actuel '+esc(me.name)+'">'
     +   '<span class="su-avatar" style="background:'+esc(me.tint)+'">'+esc(me.initial)+'</span>'+esc(me.name)+' · Changer</button>'
@@ -4641,42 +4954,121 @@ function viewHome(){
     + '</div></div>'
     + '<div class="sync-home">'+syncPillHtml()+'</div>';
 
-  var shortcuts = [];
-  if (moduleEnabled("menus")) shortcuts.push(
-      '<button type="button" data-action="go" data-screen="menus">'
-    +   '<span class="t-emoji" aria-hidden="true">'+(tonight && tonight.absent ? "🎉" : tonightDish ? esc(tonightDish.emoji||"🍽️") : "🍽️")+'</span>'
-    +   '<span class="t-label">Ce soir ('+esc(menuDateLabelLower(todayLabel, 0))+')</span>'
-    +   '<span class="t-value">'+esc(tonight && tonight.absent ? "Invités, pas de menu à la maison" : tonightDish ? tonightDish.name : "Menu à définir")+'</span>'
-    + '</button>');
-  if (moduleEnabled("histoires")) shortcuts.push(
-      '<button type="button" data-action="go" data-screen="histoires">'
-    +   '<span style="color:var(--accent)">'+icon("moon",28)+'</span>'
-    +   '<span class="t-label">Histoire du dodo</span>'
-    +   '<span class="t-value">Cléa et Lou choisissent leur aventure</span>'
-    + '</button>');
-  if (moduleEnabled("courses")) shortcuts.push(
-      '<button type="button" data-action="go" data-screen="courses">'
-    +   '<span style="color:var(--accent)">'+icon("cart",28)+'</span>'
-    +   '<span class="t-label">Courses</span>'
-    +   '<span class="t-value">'+(toBuy === 0 ? "Rien à acheter, tout est dans le caddie" : toBuy+" article"+(toBuy>1?"s":"")+" à acheter")+'</span>'
-    + '</button>');
-  if (shortcuts.length){
-    html += '<section class="today-grid" style="grid-template-columns:repeat('+shortcuts.length+',1fr)" aria-label="Aujourd\'hui">'
-      + shortcuts.join("") + '</section>';
+  /* Informations du moment, et seulement elles : repas de ce soir et
+     de demain soir, anniversaire proche, rendez-vous des calendriers
+     partagés, suggestion d'achat. Pas d'information réelle, pas de
+     carte. */
+  var cards = [];
+  function menuCard(title, ahead){
+    var info = menuDayAhead(ahead);
+    var dish = info.day ? dishForDay(info.day) : null;
+    return '<button type="button" class="moment-card" data-action="go" data-screen="menus"'
+      + ' aria-label="'+esc(title)+' : '
+      + esc(info.day && info.day.absent ? "invités, pas de menu à la maison"
+            : dish ? dish.name : "menu à définir")+'. Ouvrir les menus">'
+      + '<span class="moment-head"><span class="t-emoji" aria-hidden="true">'
+      + (info.day && info.day.absent ? "🎉" : dish ? esc(dish.emoji || "🍽️") : "🍽️")
+      + '</span>'+esc(title)+' · '+esc(frDayLabel(info.date))+'</span>'
+      + '<span class="moment-value">'
+      + esc(info.day && info.day.absent ? "Invités, pas de menu à la maison"
+            : dish ? dish.name : "Menu à définir")+'</span>'
+      + (dish && dish.minutes
+          ? '<span class="moment-detail">Environ '+dish.minutes+' min'
+            + (dish.thermomix ? ' · Thermomix TM6' : '')+'</span>' : '')
+      + '</button>';
+  }
+  if (moduleEnabled("menus")){
+    cards.push(menuCard("Ce soir", 0));
+    cards.push(menuCard("Demain soir", 1));
   }
 
   var reminders = familyReminders();
   if (reminders.length){
-    html += '<section class="agenda-reminders" aria-label="Rappels famille">';
-    reminders.forEach(function(r){
-      html += '<button type="button" class="agenda-reminder" data-action="switch-user"'
-        + ' aria-label="Voir les informations famille : '+esc(r.label)+'">'
-        + icon("calendar",24)
-        + '<span>'+esc(r.label)
-        + (r.detail ? '<small>'+esc(r.detail)+'</small>' : '') + '</span></button>';
+    var onlyBirthdays = reminders.every(function(r){ return r.kind === "anniversaire"; });
+    var bCard = '<button type="button" class="moment-card" data-action="switch-user"'
+      + ' aria-label="Voir les fiches Famille">'
+      + '<span class="moment-head">'+icon("gift",18)
+      + (onlyBirthdays
+          ? (reminders.length > 1 ? "Anniversaires à venir" : "Anniversaire à venir")
+          : "À venir dans la famille")+'</span>'
+      + '<span class="moment-rows">';
+    reminders.slice(0, 3).forEach(function(r){
+      bCard += '<span class="moment-row"><span class="mr-main">'
+        + '<span class="mr-title">'+esc(r.title)+'</span>'
+        + '<span class="mr-detail">'+esc(r.detail)+'</span></span></span>';
     });
-    html += '</section>';
+    bCard += '</span>';
+    if (reminders.length > 3)
+      bCard += '<span class="moment-more">+ '+(reminders.length - 3)
+        +' autre'+(reminders.length - 3 > 1 ? "s" : "")+' dans les fiches Famille</span>';
+    cards.push(bCard + '</button>');
   }
+
+  var calLinks = state.calendarLinks || [];
+  if (calLinks.length){
+    if (calendarUi.events.length){
+      var cCard = '<section class="moment-card" aria-label="Rendez-vous à venir">'
+        + '<span class="moment-head">'+icon("calendar",18)+'Rendez-vous</span>'
+        + '<div class="moment-rows">';
+      calendarUi.events.slice(0, 5).forEach(function(ev){
+        var detail = calendarEventWhen(ev);
+        if (ev.location) detail += " · " + ev.location;
+        if (calLinks.length > 1) detail += " · " + ev.calendar;
+        cCard += '<div class="moment-row"><span class="mr-main">'
+          + '<span class="mr-title">'+esc(ev.summary)+'</span>'
+          + '<span class="mr-detail">'+esc(detail)+'</span></span></div>';
+      });
+      cCard += '</div>';
+      if (calendarUi.events.length > 5)
+        cCard += '<p class="moment-more">+ '+(calendarUi.events.length - 5)
+          +' rendez-vous dans les 14 prochains jours</p>';
+      if (calendarUi.errors.length)
+        cCard += '<p class="moment-more">Calendrier illisible : '
+          + esc(calendarUi.errors.join(", "))+' — vérifie le lien dans les Réglages.</p>';
+      cards.push(cCard + '</section>');
+    } else if (calendarUi.status === "error"){
+      cards.push('<button type="button" class="moment-card" data-action="go" data-screen="reglages"'
+        + ' aria-label="Calendrier partagé illisible, ouvrir les réglages">'
+        + '<span class="moment-head">'+icon("calendar",18)+'Rendez-vous</span>'
+        + '<span class="moment-value">Calendrier illisible depuis Nora</span>'
+        + '<span class="moment-detail">Le fournisseur bloque la lecture directe du lien '
+        + esc(calendarUi.errors.join(", "))
+        + '. Touche pour vérifier dans les Réglages.</span></button>');
+    } else if (calendarUi.status === "loading"){
+      cards.push('<section class="moment-card" aria-label="Rendez-vous à venir">'
+        + '<span class="moment-head">'+icon("calendar",18)+'Rendez-vous</span>'
+        + '<span class="moment-detail" style="margin-top:8px">Lecture de tes calendriers partagés…</span>'
+        + '</section>');
+    }
+    /* Calendrier lu et rien dans les 14 prochains jours : pas de carte. */
+  }
+
+  if (moduleEnabled("courses")){
+    var suggestions = shoppingSuggestions();
+    if (suggestions.length){
+      var sCard = '<section class="moment-card" aria-label="Suggestions d\'achat">'
+        + '<span class="moment-head">'+icon("cart",18)+'Suggestions d\'achat</span>'
+        + '<div class="moment-rows">';
+      suggestions.forEach(function(sg){
+        sCard += '<div class="moment-row"><span class="mr-main">'
+          + '<span class="mr-title">'+esc(sg.habit.name)+'</span>'
+          + '<span class="mr-detail">'+esc(suggestionDetail(sg))+'</span></span>'
+          + '<button type="button" class="moment-add" data-action="habit-add" data-home="1"'
+          + ' data-id="'+sg.habit.id+'" aria-label="Ajouter '+esc(sg.habit.name)
+          + ' à la liste de courses">'+icon("plus",15)+' Ajouter</button>'
+          + '<button type="button" class="moment-snooze" data-action="suggestion-snooze"'
+          + ' data-id="'+sg.habit.id+'" aria-label="J\'en ai encore : ne plus suggérer '
+          + esc(sg.habit.name)+' pendant 7 jours">J\'en ai encore</button></div>';
+      });
+      cards.push(sCard + '</div></section>');
+    }
+  }
+
+  if (cards.length){
+    html += '<section class="moment-grid" aria-label="Informations du moment">'
+      + cards.join("") + '</section>';
+  }
+
   var visible = orderedModules(me).filter(function(m){ return moduleEnabled(m.screen); });
   if (visible.length === 0){
     html += '<div class="card empty-modules"><p>Tous les modules sont masqués pour '+esc(me.name)+'.</p>'
@@ -4702,11 +5094,7 @@ function viewHome(){
         + '</button>';
     });
     html += '</nav>';
-    if (!homeEditMode){
-      html += '<p class="home-hint">Astuce : reste appuyé sur un module pour changer l\'ordre de ton accueil.</p>';
-    }
   }
-  html += '<p class="home-note">Histoires, menus, courses et budget utilisables au quotidien.</p>';
   return html;
 }
 
@@ -5963,13 +6351,26 @@ function viewCourses(){
         + '</div></div>';
     }
   }
-  if (!state.reminderDismissed){
-    html += '<div class="reminder">'+icon("sparkles",22)+'<div>'
-      + '<p style="font-weight:550">Rappel de rythme (exemple)</p>'
-      + '<p class="small dim">Sopalin acheté il y a environ 2 mois : vérifie le stock avant d\'en racheter. '
-      + 'Nora apprendra le rythme de chaque article récurrent.</p>'
-      + '<button type="button" data-action="reminder-dismiss">J\'en ai encore, merci</button>'
-      + '</div></div>';
+  /* Suggestions d'achat réelles : habituels bientôt à racheter
+     d'après le rythme des achats cochés dans le caddie. Les mêmes
+     que sur l'accueil. */
+  var suggestions = shoppingSuggestions();
+  if (suggestions.length){
+    html += '<section class="moment-card" style="margin-top:16px" aria-label="Suggestions d\'achat">'
+      + '<span class="moment-head">'+icon("cart",18)+'Suggestions d\'achat</span>'
+      + '<div class="moment-rows">';
+    suggestions.forEach(function(sg){
+      html += '<div class="moment-row"><span class="mr-main">'
+        + '<span class="mr-title">'+esc(sg.habit.name)+'</span>'
+        + '<span class="mr-detail">'+esc(suggestionDetail(sg))+'</span></span>'
+        + '<button type="button" class="moment-add" data-action="habit-add"'
+        + ' data-id="'+sg.habit.id+'" aria-label="Ajouter '+esc(sg.habit.name)
+        + ' à la liste de courses">'+icon("plus",15)+' Ajouter</button>'
+        + '<button type="button" class="moment-snooze" data-action="suggestion-snooze"'
+        + ' data-id="'+sg.habit.id+'" aria-label="J\'en ai encore : ne plus suggérer '
+        + esc(sg.habit.name)+' pendant 7 jours">J\'en ai encore</button></div>';
+    });
+    html += '</div></section>';
   }
   if (toBuy.length === 0){
     html += '<p class="dim center" style="margin-top:32px">Rien à acheter pour le moment. '
@@ -5997,7 +6398,9 @@ function viewCourses(){
     + '<h2>'+icon("repeat",20)+' Habituels</h2>'
     + '<p class="h-sub">Touche un produit pour le remettre dans la liste, rangé dans son rayon. '
     + 'Nora apprend ceux que tu ajoutes et coches souvent ; tu peux aussi en ajouter toi-même '
-    + 'ci-dessous. La croix retire un produit des habituels.</p>';
+    + 'ci-dessous. La croix retire un produit des habituels. '
+    + 'Quand un habituel arrive bientôt à racheter d\'après le rythme de tes achats cochés '
+    + 'dans le caddie (papier toilette, sopalin…), Nora le suggère ici et sur l\'accueil.</p>';
   if (courseUi.notice && courseUi.noticeAt === "habits")
     html += '<p class="notice" role="status">'+esc(courseUi.notice)+'</p>';
   if (habits.length > 0){
@@ -6109,6 +6512,9 @@ function sortedMembers(){
     return a.name.localeCompare(b.name, "fr");
   });
 }
+/* Anniversaires du moment : aujourd'hui ou dans les semaines à
+   venir (6 semaines), depuis les fiches Famille. Assez tôt pour
+   penser au cadeau, assez proche pour rester une info du moment. */
 function familyReminders(){
   var today = new Date(); today.setHours(0,0,0,0);
   var out = [];
@@ -6117,28 +6523,37 @@ function familyReminders(){
     var next = familyNextBirthday(m.birthDate);
     if (!next) return;
     var days = Math.round((next - today) / 86400000);
-    if (days > 7) return;
-    var detail = "Pense au cadeau";
-    if (m.giftIdeas) detail += " · idées notées : " + m.giftIdeas.replace(/\s*\n\s*/g, ", ");
-    else if (m.interests && m.interests.length)
-      detail += " · points d’intérêt : " + m.interests.join(", ");
-    else if (m.passions) detail += " · passions : " + m.passions.replace(/\s*\n\s*/g, ", ");
-    if (m.giftBudget) detail += " (budget prévu : " + m.giftBudget + " €, provisionné dans le Budget)";
-    out.push({ days: days,
-      label: (days === 0 ? "Aujourd'hui" : days === 1 ? "Demain" : "Dans " + days + " jours")
-        + " : anniversaire de " + m.name,
-      detail: detail });
+    if (days > 42) return;
+    var turning = next.getFullYear()
+      - new Date(m.birthDate + "T12:00:00").getFullYear();
+    var when = days === 0 ? "Aujourd'hui" : days === 1 ? "Demain"
+      : frDayLabel(next).replace(/^./, function(c){ return c.toUpperCase(); })
+        + " · dans " + days + " jours";
+    var detail = when + (turning > 0
+      ? " · " + turning + (turning === 1 ? " an" : " ans") : "");
+    if (days <= 21){
+      if (m.giftIdeas)
+        detail += " · idées notées : " + m.giftIdeas.replace(/\s*\n\s*/g, ", ");
+      else if (m.interests && m.interests.length)
+        detail += " · points d’intérêt : " + m.interests.join(", ");
+      else if (m.passions)
+        detail += " · passions : " + m.passions.replace(/\s*\n\s*/g, ", ");
+    }
+    out.push({ days:days, kind:"anniversaire",
+               title:"Anniversaire de " + m.name, detail:detail });
   });
   currentFamilyInfos().forEach(function(f){
     if (f.date && f.type !== "naissance" && f.type !== "anniversaire"){
       var d = new Date(f.date + "T00:00:00");
       if (isNaN(d)) return;
       var off = Math.round((d - today) / 86400000);
-      if (off >= 0 && off <= 1){
-        out.push({ days: off,
-          label: (off === 0 ? "Aujourd'hui" : "Demain") + " : " + (f.text || FAMILY_TYPES[f.type])
+      if (off >= 0 && off <= 7){
+        out.push({ days:off, kind:"info",
+          title:(f.text || FAMILY_TYPES[f.type])
             + (f.person ? " (" + f.person + ")" : ""),
-          detail: "Information famille" });
+          detail:(off === 0 ? "Aujourd'hui" : off === 1 ? "Demain"
+            : frDayLabel(d).replace(/^./, function(c){ return c.toUpperCase(); }))
+            + " · information famille" });
       }
     }
   });
@@ -7019,34 +7434,69 @@ function viewSettings(){
     + icon("plus",18)+' Ajouter un utilisateur</button></div>'
     + '</section>';
 
-  /* Calendriers partagés (liens iCal) : lecture seule préparée */
+  /* Calendriers partagés (liens iCal) : lecture seule réelle.
+     Les rendez-vous des 14 prochains jours s'affichent sur l'accueil.
+     Si le fournisseur bloque la lecture directe, l'état le dit. */
+  ensureCalendarEvents(false);
   html += '<section class="set-section" aria-label="Calendriers partagés">'
     + '<h2>'+icon("calendar",20)+' Calendriers partagés</h2>'
-    + '<p class="sub">Les liens iCal de vos calendriers partagés (agenda iPhone avec Vanessa, école…). '
-    + 'Tu peux en mettre plusieurs. Nora les garde en lecture seule préparée : '
-    + 'elle ne va pas encore les lire. Votre agenda iPhone reste la référence, '
-    + 'pas de double saisie.</p>'
-    + '<div class="card set-card">';
+    + '<p class="sub">Partage ton calendrier avec Nora en collant ici son lien iCal : '
+    + 'tes rendez-vous des 14 prochains jours apparaîtront sur l\'accueil, en lecture seule. '
+    + 'Ton agenda reste la référence, pas de double saisie. Tu peux en mettre plusieurs '
+    + '(le tien, celui de Vanessa, l\'école…).</p>'
+    + '<div class="card set-card">'
+    + '<p style="font-weight:650">Calendrier Google (Gmail)</p>'
+    + '<ol class="eng-list" style="margin-top:6px">'
+    + '<li>Sur un ordinateur, ouvre <strong>calendar.google.com</strong> avec ton compte Gmail.</li>'
+    + '<li>En haut à droite, roue dentée <strong>Paramètres</strong>, puis '
+    + '<strong>Paramètres du calendrier</strong> pour le calendrier à partager.</li>'
+    + '<li>Descends jusqu\'à <strong>Intégrer le calendrier</strong> et copie '
+    + '<strong>« Adresse secrète au format iCal »</strong>.</li>'
+    + '<li>Colle-la ci-dessous. C\'est un lien secret : il donne accès en lecture à ton '
+    + 'agenda, ne le partage avec personne d\'autre. Nora le garde dans tes données '
+    + 'synchronisées chiffrées et le lit directement depuis ton appareil.</li></ol>'
+    + '<p class="small dim" style="margin-top:10px">Calendrier iPhone/iCloud : rends le '
+    + 'calendrier public dans iCloud.com, copie son lien webcal:// et colle-le ici.</p>';
   if ((state.calendarLinks || []).length){
     state.calendarLinks.forEach(function(l){
+      var host = String(l.url).replace(/^(webcal|https?):\/\//i, "").split("/")[0];
+      var status;
+      if (calendarUi.status === "loading") status = "Lecture en cours…";
+      else if (calendarUi.errors.indexOf(l.label) !== -1)
+        status = "Illisible depuis Nora : le fournisseur bloque la lecture directe "
+          + "de ce lien, ou le lien n'est plus valable. Vérifie-le, ou régénère "
+          + "l'adresse secrète dans Google Calendar puis remplace-le ici.";
+      else if (calendarUi.fetchedAt){
+        var mine = calendarUi.events.filter(function(ev){
+          return ev.calendar === l.label;
+        }).length;
+        status = "Lu par Nora · " + (mine
+          ? mine + " rendez-vous dans les 14 prochains jours"
+          : "aucun rendez-vous dans les 14 prochains jours");
+      } else status = "Pas encore lu";
       html += '<div class="cal-link-row"><span class="cal-link-main">'
         + '<span class="u-name" style="font-weight:650">'+esc(l.label)+'</span>'
-        + '<span class="cal-link-url">'+esc(l.url)+'</span></span>'
+        + '<span class="cal-link-url">'+esc(host)+' · lien secret masqué</span>'
+        + '<span class="cal-link-url">'+esc(status)+'</span></span>'
         + '<button type="button" class="trash-btn" data-action="cal-link-delete" data-id="'+l.id+'" '
         + 'aria-label="Retirer le lien '+esc(l.label)+'">'+icon("trash",18)+'</button></div>';
     });
+    html += '<div style="margin-top:12px"><button type="button" class="btn-soft" '
+      + 'data-action="cal-refresh">'+icon("refresh",16)+' Relire les calendriers</button></div>';
   } else {
-    html += '<p class="small dim">Aucun lien calendrier pour le moment.</p>';
+    html += '<p class="small dim" style="margin-top:12px">Aucun calendrier partagé pour le moment : '
+      + 'aucun rendez-vous ne s\'affiche sur l\'accueil.</p>';
   }
   html += '<form id="cal-link-form" style="margin-top:14px;display:grid;gap:12px">'
     + '<div class="family-grid">'
     + '<label class="flabel"><span>Nom du calendrier</span>'
     + '<input class="field" id="cal-link-label" autocomplete="off" maxlength="60" '
-    + 'placeholder="Ex. Famille, École de Cléa" aria-label="Nom du calendrier"></label>'
-    + '<label class="flabel"><span>Lien iCal (webcal:// ou https://)</span>'
+    + 'placeholder="Ex. Mon agenda, Famille, École de Cléa" aria-label="Nom du calendrier"></label>'
+    + '<label class="flabel"><span>Adresse secrète iCal (https:// ou webcal://)</span>'
     + '<input class="field" id="cal-link-url" autocomplete="off" inputmode="url" '
-    + 'placeholder="webcal://…" aria-label="Lien iCal du calendrier partagé"></label></div>'
-    + '<div><button type="submit" class="btn-primary">'+icon("plus",18)+' Ajouter ce calendrier</button></div>'
+    + 'placeholder="https://calendar.google.com/calendar/ical/…" '
+    + 'aria-label="Adresse secrète iCal du calendrier partagé"></label></div>'
+    + '<div><button type="submit" class="btn-primary">'+icon("plus",18)+' Partager ce calendrier avec Nora</button></div>'
     + '</form></div></section>';
 
   /* Informations famille : où les trouver */
@@ -7934,12 +8384,22 @@ app.addEventListener("click", function(e){
   else if (action === "cal-link-delete"){
     var calId = Number(btn.getAttribute("data-id"));
     state.calendarLinks = (state.calendarLinks || []).filter(function(l){ return l.id !== calId; });
-    settingsUi.notice = "Lien calendrier retiré de cet appareil.";
+    settingsUi.notice = "Lien calendrier retiré.";
     settingsUi.error = null;
-    saveState(); render();
+    calendarUi = { key:"", status:"idle", events:[], errors:[], fetchedAt:0 };
+    saveState(); ensureCalendarEvents(true); render();
   }
-  else if (action === "reminder-dismiss"){
-    state.reminderDismissed = true; saveState(); render();
+  else if (action === "cal-refresh"){
+    settingsUi.notice = null; settingsUi.error = null;
+    ensureCalendarEvents(true); render();
+  }
+  else if (action === "suggestion-snooze"){
+    var snoozeId = Number(btn.getAttribute("data-id"));
+    (state.shoppingHabits || []).forEach(function(h){
+      if (h.id === snoozeId)
+        h.snoozeUntil = new Date(Date.now() + 7 * 86400000).toISOString();
+    });
+    saveState(); render();
   }
   else if (action === "item-remove"){
     var id = Number(btn.getAttribute("data-id"));
@@ -8002,6 +8462,9 @@ app.addEventListener("click", function(e){
           + state.shopping[state.shopping.length - 1].category + ".";
         saveState();
       }
+      /* Depuis la suggestion de l'accueil, la ligne disparaît :
+         c'est le retour visuel, pas de message à afficher. */
+      if (btn.getAttribute("data-home")) courseUi.notice = null;
       render();
     }
   }
@@ -8113,8 +8576,9 @@ app.addEventListener("change", function(e){
     var item = findItem(Number(el.getAttribute("data-id")));
     if (item){
       item.checked = el.checked;
-      /* Coché = acheté : Nora apprend le produit habituel. */
-      if (el.checked) recordShoppingUse(item.name, item.category);
+      /* Coché = acheté : Nora apprend le produit habituel et la
+         date d'achat, pour suggérer le prochain rachat à temps. */
+      if (el.checked) recordShoppingUse(item.name, item.category, true);
       courseUi.confirmClear = false;
       saveState(); render();
     }
@@ -8538,8 +9002,10 @@ app.addEventListener("submit", function(e){
     state.calendarLinks.push({ id: state.nextId++,
       label: calLabel || "Calendrier partagé", url: calUrl });
     settingsUi.error = null;
-    settingsUi.notice = "Lien calendrier enregistré. Nora ne va pas encore le lire.";
-    saveState(); render();
+    settingsUi.notice = "Calendrier partagé avec Nora : lecture en cours, "
+      + "l'état s'affichera sous le lien. Tes rendez-vous iront sur l'accueil.";
+    calendarUi = { key:"", status:"idle", events:[], errors:[], fetchedAt:0 };
+    saveState(); ensureCalendarEvents(true); render();
     return;
   }
   if (e.target.id === "comptine-add-form"){
@@ -8585,7 +9051,7 @@ app.addEventListener("submit", function(e){
     } else {
       state.shoppingHabits.push({ id: state.nextId++, name: habitLabel,
         category: categorize(habitLabel), count: 0, manual: true,
-        lastAt: new Date().toISOString() });
+        lastAt: new Date().toISOString(), buys: [], snoozeUntil: null });
     }
     courseUi.habitDraft = ""; courseUi.error = null; courseUi.noticeAt = "habits";
     courseUi.notice = wasVisible
