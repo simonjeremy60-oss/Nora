@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01q">
+<meta name="nora-build" content="2027-01-01r">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -6375,7 +6375,7 @@ var TOURS = {
   ],
   budget: [
     ["Ton Budget", "Aucune connexion à ta banque : tu saisis tes chiffres, chiffrés avant synchronisation si ton compte est relié."],
-    ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là. Il ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions, nommés sous le chiffre — jamais une baisse chaque jour."],
+    ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là. Il ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions, nommés sous le chiffre — jamais une baisse chaque jour. Carte à débit différé : seuls les prélèvements que tu connais sont comptés ; un mois pas encore connu n'est jamais estimé, il est affiché « pas encore connu : pas compté »."],
     ["Enveloppes mensuelles estimées", "Courses, essence… : dans Charges et revenus, touche Modifier sur une enveloppe et choisis sa date de prélèvement, comme une dépense ponctuelle. Le montant entier sort ce jour-là, puis le même jour chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie et le prochain prélèvement tombe le mois suivant. Sans date, l’enveloppe reste comptée en une fois pour le mois."],
     ["Revenu ponctuel du mois", "De l'argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : dans Charges et revenus, sous Revenus récurrents, touche « + Ajouter un revenu ponctuel » et indique le montant et la date d'arrivée. Il est compté à cette date, et s'il arrive avant le prochain salaire, il augmente ton vraiment libre. Décoche-le pour ne pas le compter."],
     ["Vraiment libre aujourd’hui", "Ce que tu peux dépenser maintenant, charges et carte déjà engagées déduites."],
@@ -12711,11 +12711,30 @@ function secondOpsCountLabel(n){
   return n===0?"aucune opération":n===1?"1 opération":n+" opérations";
 }
 function cardKnownTotal(card){ return (card.current||0)+cardSecondAmount(card); }
-/* Pour les mois pas encore connus, la projection estime le prélèvement
-   d'après le plus gros montant déjà connu. Cette estimation n'est jamais
-   déduite du « vraiment libre » : cet argent n'est pas encore dépensé. */
-function cardRecurringEstimate(card){
-  return Math.max(card.current||0, cardSecondAmount(card));
+/* Un prélèvement pas encore connu n'est jamais inventé. Avant, la
+   projection estimait les mois inconnus d'après le plus gros montant
+   connu : Jeremy connaissait janvier et février, et le 4 mars chutait
+   d'un montant fantôme qu'il n'avait saisi nulle part. Maintenant,
+   seuls les deux prélèvements connus sortent du compte ; au-delà,
+   rien n'est compté tant que la banque ne montre pas le montant.
+   Cette fonction donne la date du prélèvement inconnu d'un mois
+   regardé (pour l'afficher « pas encore connu : pas compté »), ou
+   null si le prélèvement de ce mois est déjà connu. */
+function cardUnknownDebitDateInMonth(y,m,accountId){
+  var found=null;
+  activeCards(accountId).forEach(function(card){
+    if(!(cardKnownTotal(card)>0)) return;
+    var second=cardSecondDate(card);
+    var unknownFrom=card.secondEnabled
+      ? addMonthsClamped(second,1,card.debitDay||second.getDate())
+      : second;
+    if(monthIndex(y,m)<monthIndex(unknownFrom.getFullYear(),unknownFrom.getMonth()))
+      return;
+    var d=new Date(y,m,clampDay(y,m,card.debitDay||unknownFrom.getDate()));
+    d.setHours(0,0,0,0);
+    if(!found || d<found) found=d;
+  });
+  return found;
 }
 function activeCards(accountId){
   return (state.cards||[]).filter(function(c){
@@ -12889,6 +12908,13 @@ function dateProjectionHTML(){
        'encore à compter en '+monthLabel(selected.getFullYear(),selected.getMonth())+
        ' : le solde ne bouge que les jours de charge, prélèvement carte, '+
        'anniversaire ou revenu.</p>';
+  }
+  var unknownDebit=cardUnknownDebitDateInMonth(
+    selected.getFullYear(),selected.getMonth(),activeAccountId());
+  if(unknownDebit){
+    h+='<p class="free-note">Prélèvement carte du '+fmtDateLong(unknownDebit)+
+       ' pas encore connu : pas compté. Il ne sortira du solde que '+
+       'lorsque tu l\'auras saisi.</p>';
   }
   if(nextIncome && veille>selected){
     var simVeille=projectBalance(Math.round((veille-t)/86400000),state.scenario,activeAccountId());
@@ -13274,19 +13300,12 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
       flows.push({date:second,label:"Carte différée — prélèvement suivant déjà connu",
         amount:-cardSecondAmount(card),accountId:card.accountId,kind:"card",sourceId:card.id});
     }
-    /* Mois pas encore connus : estimation d'après les montants connus.
-       Si le prélèvement suivant est décoché (pas encore d'info), c'est lui
-       qui est estimé ; s'il est coché, l'estimation commence le mois d'après. */
-    var recurring=cardRecurringEstimate(card);
-    if(recurring>0){
-      var d=card.secondEnabled ? addMonthsClamped(second,1,card.debitDay||second.getDate()) : second;
-      while(d<=endDate){
-        if(d>today0()) flows.push({date:d,
-          label:"Carte différée (estimation d'après tes montants connus)",
-          amount:-recurring,accountId:card.accountId,kind:"card",sourceId:card.id});
-        d=addMonthsClamped(d,1,card.debitDay||d.getDate());
-      }
-    }
+    /* Mois pas encore connus : aucun flux. Un montant que Jeremy n'a
+       pas saisi ne sort pas du compte projeté — avant, une estimation
+       d'après les montants connus faisait chuter le solde le jour du
+       prélèvement d'un mois inconnu (le 4 mars fantôme). Quand la
+       banque montrera ce prélèvement, il deviendra le « suivant »
+       coché, puis le prochain, et sortira à sa vraie date. */
   });
   plans.forEach(function(pl){
     if(pl.type!=="transfer") return;
@@ -14038,8 +14057,13 @@ function projectionHTML(){
        (_v2?'Avant le salaire du '+fmtDateLong(_v2.income.date)
            :'Solde projeté fin '+monthLabel(y,m))+
        '<div class="when">le '+fmtDateLong(_target2)+' au soir'+
-       (_v2?' · charges et prélèvement carte de '+monthLabel(y,m)+
-             ' déjà retirés, nouveau salaire pas encore compté':'')+
+       (_v2?(cardUnknownDebitDateInMonth(y,m,activeAccountId())
+             ? ' · charges de '+monthLabel(y,m)+' déjà retirées, nouveau salaire '+
+               'pas encore compté · prélèvement carte du '+
+               fmtDateLong(cardUnknownDebitDateInMonth(y,m,activeAccountId()))+
+               ' pas encore connu : pas compté'
+             : ' · charges et prélèvement carte de '+monthLabel(y,m)+
+               ' déjà retirés, nouveau salaire pas encore compté'):'')+
 '</div></div>'+
        '<div class="amt num'+(_endBal<0?' out':' in')+'">'+fmt(_endBal)+'</div></div>';
   }
