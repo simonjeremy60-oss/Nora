@@ -12556,7 +12556,7 @@ var INFO_TEXTS={
   carte:{t:"Carte à débit différée",b:"Les montants se recopient sur l’Accueil, avec ton solde. Ici, tu règles le compte et le jour de prélèvement (Modifier).\nSeuls les prélèvements que tu connais sont comptés : un mois pas encore connu n’est jamais estimé.\nSi tes enveloppes courses/essence sont payées par cette carte, baisse-les d’autant, sinon elles seraient comptées deux fois."},
   mensualites:{t:"Mensualités du mois",b:"Lecture d’abord : Nora répartit selon les dates, prévue avant aujourd’hui = déjà passée. Le cadenas sert seulement à corriger, pour aujourd’hui, une mensualité pas encore débitée par la banque (week-end, jour férié) : remets-la en « À venir ». Demain, Nora repartira automatiquement des dates réelles.\nUne mensualité en « À venir » est déduite de la projection à date. En « Déjà passées », elle est déjà comprise dans ton solde de départ, donc non redéduite."},
   projection:{t:"Projection du mois entier",b:"Le résultat du mois compare seulement les revenus et sorties de ce mois, hors montant reporté et hors prélèvement de carte différée. Le repère à suivre est ce qui te restera avant le virement le plus proche de la fin du mois, avant qu’il tombe.\nCoche ou décoche une charge directement : décochée, elle n’est plus comptée, et le solde à date et le potentiel d’économie se recalculent tout de suite."},
-  anniversaires:{t:"Anniversaires",b:"Les anniversaires préremplis depuis tes fiches Contact (avec fourchette cadeau indiquée, comptés sur le maximum), plus ceux que tu ajoutes à la main ici quand un anniversaire n'était pas prévu.\nUn anniversaire déjà passé cette année n'apparaît plus dans cette section : il reviendra l'année suivante. Sans fourchette dans la fiche, l'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget. La fourchette se règle ici ou dans la fiche, c'est la même.\nAnniversaire dans plus de deux mois : échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité. Anniversaire proche (deux mois ou moins) : pas de plan d'épargne, montant entier déboursé le mois de l'anniversaire.\nNoël et les autres fêtes sont dans la section Fêtes, juste en dessous, avec leur provision sur la fenêtre choisie."},
+  anniversaires:{t:"Anniversaires",b:"Les anniversaires préremplis depuis tes fiches Contact (avec fourchette cadeau indiquée, comptés sur le maximum), plus ceux que tu ajoutes à la main ici quand un anniversaire n'était pas prévu.\nLa section suit le mois sélectionné en haut : en avril, seul l'anniversaire d'avril s'affiche, pas celui de janvier. Un échéancier coché reste visible chaque mois où sa mensualité tombe, puisqu'elle y est comptée.\nUn anniversaire déjà passé cette année n'apparaît plus dans cette section : il reviendra l'année suivante. Sans fourchette dans la fiche, l'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget. La fourchette se règle ici ou dans la fiche, c'est la même.\nAnniversaire dans plus de deux mois : échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité. Anniversaire proche (deux mois ou moins) : pas de plan d'épargne, montant entier déboursé le mois de l'anniversaire.\nNoël et les autres fêtes sont dans la section Fêtes, juste en dessous, avec leur provision sur la fenêtre choisie."},
   revenuPonctuel:{t:"Revenu ponctuel du mois",b:"De l’argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : ajoute-le avec sa date d’arrivée. Il est compté à cette date, et s’il arrive avant le prochain salaire, il augmente le solde projeté. Décoche-le pour ne pas le compter."},
   partage:{t:"Partagé avec la famille",b:"Activé, ce compte, ses charges, revenus, projets et sa carte différée sont visibles et modifiables par la famille dans leur Budget, dès qu’ils ont rejoint la famille avec le code famille. Les données passent par le serveur chiffrées sur cet appareil : le serveur ne voit qu’un bloc illisible.\nTes autres comptes restent privés, personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."},
   confidentialite:{t:"Confidentialité",b:"Ton Budget ne se connecte à aucune banque et ne contient aucun outil de mesure. Si ton compte Nora est relié, ton Budget est chiffré sur cet appareil avant l’envoi et se retrouve sur ton téléphone et ton iPad.\nSeul un compte dont l’interrupteur « Partagé avec la famille » est activé, en haut du Budget, est visible par la famille dans leur Budget, chiffré de la même façon sur le serveur. Tes autres comptes restent privés."},
@@ -14553,17 +14553,62 @@ function familyBirthdayCard(ev){
     '<button class="btn primary" type="submit">Enregistrer la fourchette</button></form>'+
     countCheckHTML("event",ev.id,ev.name)+'</section>';
 }
+/* La section suit le mois sélectionné en haut de l'écran : en
+   avril, seul l'anniversaire d'avril s'affiche (Daddy le 17 avril),
+   pas celui de janvier (Michael le 12 janvier, déjà passé quand on
+   sera en avril). Exception : un échéancier coché dont la
+   mensualité tombe le mois regardé reste visible ce mois-là,
+   puisqu'elle y est comptée. Un anniversaire loin, échéancier
+   proposé décoché, se voit le mois de l'anniversaire : c'est là
+   qu'on coche l'échéancier pour mettre de côté dès aujourd'hui. */
+function birthdayInViewedMonth(ev){
+  if(birthdayPassed(ev)) return false;
+  var y=viewYear, m=viewMonth;
+  if(ev.annual){
+    if((ev.month||1)-1===m){
+      var d=new Date(y,m,clampDay(y,m,ev.day||1));
+      d.setHours(0,0,0,0);
+      if(d>=today0()) return true;
+    }
+  }else{
+    var nd=parseISO(ev.date);
+    if(nd && nd.getFullYear()===y && nd.getMonth()===m) return true;
+  }
+  if(birthdayMode(ev)==="plan")
+    return birthdayScheduleAmount(birthdayPlanInfo(ev),y,m)>0;
+  return false;
+}
+/* Même règle pour les fêtes : visibles le mois regardé seulement
+   si leur fenêtre de provision couvre ce mois (Noël en octobre,
+   novembre et décembre, pas en avril). */
+function feteInViewedMonth(ev){
+  var y=viewYear, m=viewMonth;
+  var monthStart=new Date(y,m,1), monthEnd=new Date(y,m+1,0);
+  monthStart.setHours(0,0,0,0); monthEnd.setHours(0,0,0,0);
+  var years=ev.annual?[y-1,y,y+1]:[y];
+  return years.some(function(yy){
+    var occ=ev.annual
+      ? new Date(yy,(ev.month||1)-1,clampDay(yy,(ev.month||1)-1,ev.day||1))
+      : parseISO(ev.date);
+    if(!occ) return false;
+    occ.setHours(0,0,0,0);
+    var w=eventWindow(ev,occ);
+    return w.start<=monthEnd && w.endMonth>=monthStart;
+  });
+}
 function viewEvenementsBudget(){
   if(!state.accounts.length) return emptyState();
   var evs=state.events.filter(inActiveWindow)
     .slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);});
   var manualBirthdays=evs.filter(function(ev){
-    return (ev.manualBirthday || /anniversaire/i.test(ev.name||"")) && !birthdayPassed(ev);
+    return (ev.manualBirthday || /anniversaire/i.test(ev.name||""))
+      && birthdayInViewedMonth(ev);
   });
   var fetes=evs.filter(function(ev){
-    return !(ev.manualBirthday || /anniversaire/i.test(ev.name||""));
+    return !(ev.manualBirthday || /anniversaire/i.test(ev.name||""))
+      && feteInViewedMonth(ev);
   });
-  var contactBirthdays=familyEvents.filter(function(ev){ return !birthdayPassed(ev); })
+  var contactBirthdays=familyEvents.filter(birthdayInViewedMonth)
     .slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);});
   var famHere=contactBirthdays.filter(inActiveWindow);
   function manualCard(ev){
@@ -14581,8 +14626,10 @@ function viewEvenementsBudget(){
       birthday?birthdayScheduleHTML(ev):"");
   }
   /* Section « Anniversaires » : ceux des fiches Contact, préremplis,
-     et ceux ajoutés à la main. Un anniversaire passé cette année
-     n'y apparaît plus. Les fêtes (Noël…) gardent leur section. */
+     et ceux ajoutés à la main, pour le mois sélectionné en haut
+     (plus les échéanciers cochés dont la mensualité tombe ce
+     mois-là). Un anniversaire passé cette année n'y apparaît
+     plus. Les fêtes (Noël…) gardent leur section, même règle. */
   var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires'+
     infoBtn("anniversaires")+'</h3>';
   if(contactBirthdays.length || manualBirthdays.length){
@@ -14593,7 +14640,8 @@ function viewEvenementsBudget(){
       ? '<p class="sub" style="margin-top:10px">Anniversaires Contact comptés sur « '+
         esc(state.accounts[0].name)+' ».</p>' : '');
   }else{
-    h+='<section class="card empty"><p>Aucun anniversaire à venir cette année.</p></section>';
+    h+='<section class="card empty"><p>Aucun anniversaire en '+
+      monthLabel(viewYear,viewMonth)+'.</p></section>';
   }
   h+='<div style="height:14px"></div><button class="btn primary block" data-add-birthday type="button">+ Ajouter un anniversaire</button>';
   h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Fêtes</h3>';
@@ -14612,7 +14660,8 @@ function viewEvenementsBudget(){
     });
     h+='</div>';
   }else{
-    h+='<section class="card empty"><p>Aucune fête saisie sur ce compte pour l\'instant.</p></section>';
+    h+='<section class="card empty"><p>Aucune fête en '+
+      monthLabel(viewYear,viewMonth)+' sur ce compte.</p></section>';
   }
   h+='<div style="height:14px"></div><button class="btn block" data-add="event" type="button">+ Ajouter une fête</button>';
   return h;
