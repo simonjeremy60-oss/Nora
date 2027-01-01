@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
-     appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01r">
+     appareils installés (écran d'accueil iOS) gardent l'ancienne copie.
+     C'est l'UNIQUE endroit où elle est écrite : le contrôle ci-dessous
+     la lit ici, pour ne plus jamais comparer deux numéros différents
+     (bandeau de mise à jour proposé en permanence alors que l'app
+     était déjà à jour). -->
+<meta name="nora-build" content="2027-01-01s">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -33,7 +37,24 @@
    c'est le geste « donne-moi la dernière version, maintenant ».
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01q";
+  /* Version de cette copie : lue dans la balise ci-dessus, jamais
+     réécrite ici, sinon les deux finissent par différer et le
+     bandeau revient sans fin. */
+  var buildMeta = document.querySelector('meta[name="nora-build"]');
+  var BUILD = buildMeta ? (buildMeta.getAttribute("content") || "") : "";
+  /* Vraie seulement si la version du serveur est plus récente que
+     celle-ci. Égale (déjà à jour) ou plus ancienne (serveur pas
+     encore à jour partout) : rien à proposer. Format date + lettre(s),
+     puis aa après z. */
+  function isNewer(remote, current){
+    if (!current) return remote !== current;
+    var rm = remote.match(/^(\d{4}-\d{2}-\d{2})([a-z]*)$/);
+    var cm = current.match(/^(\d{4}-\d{2}-\d{2})([a-z]*)$/);
+    if (!rm || !cm) return remote !== current;
+    if (rm[1] !== cm[1]) return rm[1] > cm[1];
+    if (rm[2].length !== cm[2].length) return rm[2].length > cm[2].length;
+    return rm[2] > cm[2];
+  }
   var checking = false, lastCheck = 0, lastInput = 0;
   var bannerRemote = "", snoozeRemote = "", snoozeUntil = 0;
   function isField(el){
@@ -82,7 +103,9 @@
     btn.textContent = "Mettre à jour";
     btn.style.cssText = "background:var(--accent,#2f7fc4);color:var(--on-accent,#fff);border-radius:999px;"
       + "padding:8px 16px;font-weight:700;min-height:40px";
-    btn.addEventListener("click", function(){ reloadFor(remote); });
+    /* Horodatage en plus : si iOS ressert sa copie en cache malgré
+       le paramètre de version, ce rechargement-ci la contourne. */
+    btn.addEventListener("click", function(){ reloadFor(remote, true); });
     var close = document.createElement("button");
     close.type = "button";
     close.textContent = "Plus tard";
@@ -137,7 +160,7 @@
       if (!m) return null;
       var remote = m[1];
       if (manual){ reloadFor(remote, true); return remote; }
-      if (remote === BUILD){
+      if (!isNewer(remote, BUILD)){
         var bar = document.getElementById("nora-update");
         if (bar) bar.remove();
         bannerRemote = "";
