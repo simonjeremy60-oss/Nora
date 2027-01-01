@@ -360,6 +360,28 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
 .cart-head{margin-top:40px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cart-head h2{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:650}
 .cart-list{margin-top:8px;background:var(--surface-alt);border-radius:var(--radius);overflow:hidden}
+.courses-toolbar{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.courses-toolbar .ct-count{flex:1;min-width:150px;color:var(--dim);font-size:14px;font-weight:550}
+.clear-all{color:#c0392b}
+@media(prefers-color-scheme:dark){.clear-all{color:#ff8a7a}}
+.courses-confirm{margin-top:14px}
+.courses-confirm .cc-actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.btn-clear-confirm{background:#c0392b;color:#fff}
+@media(prefers-color-scheme:dark){.btn-clear-confirm{background:#8f2d22;color:#ffe9e5}}
+.habits{margin-top:40px}
+.habits h2{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:650}
+.habits h2 .icon{color:var(--accent)}
+.habits .h-sub{margin-top:4px;color:var(--dim);font-size:14px;line-height:1.45}
+.habit-grid{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.habit-chip{display:inline-flex;align-items:stretch;max-width:100%;background:var(--surface);border-radius:999px;box-shadow:var(--shadow);overflow:hidden}
+.habit-chip.in-list{background:var(--accent-soft)}
+.habit-add{display:inline-flex;align-items:center;gap:7px;padding:9px 6px 9px 16px;font-weight:550;text-align:left;min-height:44px;min-width:0}
+.habit-add .icon{color:var(--accent)}
+.habit-add .h-name{overflow-wrap:anywhere}
+.habit-add .h-cat{font-size:12px;font-weight:500;color:var(--dim);white-space:nowrap}
+.habit-remove{display:flex;align-items:center;justify-content:center;width:38px;flex:none;color:var(--dim);border-left:1px solid var(--border)}
+.habits-empty{margin-top:14px;color:var(--dim);font-size:14px;line-height:1.45}
+.habit-form{margin-top:16px}
 
 /* ---------- Budget ---------- */
 .lock-wrap{max-width:384px;margin:0 auto;text-align:center}
@@ -982,6 +1004,7 @@ var ICONS = {
   repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   sliders:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
   plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   smartphone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/>',
   store:'<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
   home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
@@ -1700,6 +1723,80 @@ function categorize(name){
   return "Divers";
 }
 
+/* ---------- Courses : produits habituels ----------
+   Nora apprend en silence : chaque article ajouté à la main et chaque
+   article coché dans le caddie comptent pour un. À partir de trois,
+   le produit devient un habituel et apparaît en bas des Courses :
+   un toucher le remet dans la liste, dans son rayon. On peut aussi
+   ajouter un habituel soi-même (manual), et retirer un habituel à
+   tout moment : son compteur repart alors de zéro, il ne réapparaît
+   que s'il redevient fréquent. Les ingrédients déposés par les Menus
+   ne comptent pas à l'envoi, seulement quand ils sont cochés. */
+var HABIT_THRESHOLD = 3;
+function shoppingKey(name){
+  return String(name || "").toLowerCase()
+    .replace(/œ/g, "oe").replace(/æ/g, "ae")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ").trim();
+}
+function cleanShoppingHabits(list, container){
+  var byKey = {}, out = [];
+  (Array.isArray(list) ? list : []).forEach(function(h){
+    if (!h || typeof h.name !== "string" || !h.name.trim()) return;
+    var key = shoppingKey(h.name);
+    if (!key) return;
+    var count = Math.min(9999, Math.max(0, parseInt(h.count, 10) || 0));
+    var lastAt = typeof h.lastAt === "string" && !isNaN(new Date(h.lastAt)) ? h.lastAt : null;
+    if (byKey[key]){
+      var ex = byKey[key];
+      ex.count = Math.max(ex.count, count);
+      ex.manual = ex.manual || !!h.manual;
+      if (lastAt && (!ex.lastAt || lastAt > ex.lastAt)) ex.lastAt = lastAt;
+      return;
+    }
+    var entry = {
+      id: typeof h.id === "number" ? h.id : (container ? container.nextId++ : out.length + 1),
+      name: String(h.name).trim().replace(/\s+/g, " ").slice(0, 120),
+      category: CATEGORY_ORDER.indexOf(h.category) !== -1 ? h.category : categorize(h.name),
+      count: count, manual: !!h.manual, lastAt: lastAt
+    };
+    byKey[key] = entry; out.push(entry);
+  });
+  return out.slice(0, 300);
+}
+function findHabit(name){
+  var key = shoppingKey(name), found = null;
+  (state.shoppingHabits || []).forEach(function(h){
+    if (shoppingKey(h.name) === key) found = h;
+  });
+  return found;
+}
+function recordShoppingUse(name, category){
+  if (!Array.isArray(state.shoppingHabits)) state.shoppingHabits = [];
+  var habit = findHabit(name);
+  if (!habit){
+    habit = { id: state.nextId++,
+      name: String(name).trim().replace(/\s+/g, " ").slice(0, 120),
+      category: CATEGORY_ORDER.indexOf(category) !== -1 ? category : categorize(name),
+      count: 0, manual: false, lastAt: null };
+    state.shoppingHabits.push(habit);
+  }
+  habit.count = Math.min(9999, (habit.count || 0) + 1);
+  if (CATEGORY_ORDER.indexOf(category) !== -1) habit.category = category;
+  habit.lastAt = new Date().toISOString();
+  return habit;
+}
+function visibleHabits(){
+  return (state.shoppingHabits || [])
+    .filter(function(h){ return h.manual || (h.count || 0) >= HABIT_THRESHOLD; })
+    .slice().sort(function(a, b){
+      if ((b.count || 0) !== (a.count || 0)) return (b.count || 0) - (a.count || 0);
+      var la = a.lastAt || "", lb = b.lastAt || "";
+      if (la !== lb) return la < lb ? 1 : -1;
+      return a.name.localeCompare(b.name, "fr");
+    });
+}
+
 /* ---------- État local (sur l'appareil uniquement) ---------- */
 var STORAGE_KEY = "nora-safari-v1";
 var MODULE_KEYS = ["histoires","comptines","documents","menus","courses","budget","ingenierie"];
@@ -1724,6 +1821,7 @@ function seedState(){
       {id:4, name:"Lait", category:"Crémerie", source:null, checked:true},
       {id:5, name:"Pain", category:"Épicerie", source:null, checked:true}
     ],
+    shoppingHabits: [],
     menus: DAY_LABELS.map(function(dayLabel, i){
       return {dayLabel: dayLabel, dishIndex: (i * 2) % DISHES.length, absent: dayLabel === "Samedi"};
     }),
@@ -2067,6 +2165,7 @@ function loadState(){
       r.custom = true;
     });
     parsed.hiddenRecipes = cleanHiddenRecipes(parsed.hiddenRecipes);
+    parsed.shoppingHabits = cleanShoppingHabits(parsed.shoppingHabits, parsed);
     if (!Array.isArray(parsed.comptineFavorites)) parsed.comptineFavorites = [];
     parsed.comptineFavorites = parsed.comptineFavorites.filter(function(id){
       return typeof id === "string" && id;
@@ -2189,7 +2288,9 @@ function exportWholeUser(){
     familyInfos:cloneData((state.familyInfos||[]).filter(function(f){return f.familyId===fam.id;})),
     familyMembers:cloneData((state.familyMembers||[]).filter(function(m){return m.familyId===fam.id;})),
     shared:{
-      shopping:cloneData(state.shopping||[]), menus:cloneData(state.menus||[]),
+      shopping:cloneData(state.shopping||[]),
+      shoppingHabits:cloneData(state.shoppingHabits||[]),
+      menus:cloneData(state.menus||[]),
       menusByWeek:prunedMenusByWeek(state.menusByWeek),
       menusWeekKey:state.menusWeekKey || null,
       weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes||[]),
@@ -2410,6 +2511,8 @@ function applyPendingImport(){
   if(Array.isArray(shared.comptineFavorites)) state.comptineFavorites=cloneData(shared.comptineFavorites);
   if(Array.isArray(shared.customComptines)) state.customComptines=cloneData(shared.customComptines);
   if(Array.isArray(shared.shopping)) state.shopping=cloneData(shared.shopping);
+  if(Array.isArray(shared.shoppingHabits))
+    state.shoppingHabits=cleanShoppingHabits(shared.shoppingHabits, state);
   applySharedMenus(shared);
   if(Array.isArray(shared.customRecipes)) state.customRecipes=cloneData(shared.customRecipes);
   /* Ancienne sauvegarde sans recettes retirées : on garde celles de
@@ -2723,7 +2826,9 @@ function firestorePatch(path, fields, updateTime){
 /* ---------- Instantanés à synchroniser ---------- */
 function sharedSnapshot(){
   return {
-    shopping:cloneData(state.shopping || []), menus:cloneData(state.menus || []),
+    shopping:cloneData(state.shopping || []),
+    shoppingHabits:cloneData(state.shoppingHabits || []),
+    menus:cloneData(state.menus || []),
     menusByWeek:prunedMenusByWeek(state.menusByWeek),
     menusWeekKey:state.menusWeekKey || null,
     weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes || []),
@@ -2857,6 +2962,8 @@ function applyRemoteFamilyPayload(payload){
   migrateFamilyBirthdays(state);
   var shared = payload.shared || {};
   if (Array.isArray(shared.shopping)) state.shopping = cloneData(shared.shopping);
+  if (Array.isArray(shared.shoppingHabits))
+    state.shoppingHabits = cleanShoppingHabits(shared.shoppingHabits, state);
   applySharedMenus(shared);
   if (Array.isArray(shared.customRecipes)) state.customRecipes = cloneData(shared.customRecipes);
   /* Appareil resté sur l'ancienne version : ses données ne connaissent
@@ -3747,7 +3854,8 @@ var player = null; /* {story, playing, elapsed, shuffle, finished, timer} */
 var docUi = { filename:null, preview:null, docType:"Fiche de paie", person:"Vanessa",
               format:"PDF compressé", customDest:null, done:null, error:null };
 var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null, tab:"semaine", selectedDay:null, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0 };
-var courseUi = { draft:"", error:null, returnToMenus:false };
+var courseUi = { draft:"", habitDraft:"", error:null, notice:null, noticeAt:"top",
+                 confirmClear:false, returnToMenus:false };
 var budgetUi = { pin:"", unlocked:false, error:null };
 var pinUi = { targetId: screen === "code" ? currentUserId : null, entered:"", error:null,
               purpose: screen === "code" ? "open" : "switch" };
@@ -3853,6 +3961,7 @@ function go(next){
   menuUi.libraryPickKey = null; menuUi.confirmRecipeId = null;
   menuUi.weekOffset = 0;
   courseUi.returnToMenus = false;
+  courseUi.confirmClear = false; courseUi.notice = null; courseUi.error = null;
   homeEditMode = false;
   if (next === "comptines"){ comptineUi.openId = null; comptineUi.confirmDeleteId = null; }
   if (next !== "budget"){ budgetUi.unlocked = false; budgetUi.pin = ""; }
@@ -4117,7 +4226,8 @@ var TOURS = {
   courses: [
     ["Ajouter directement", "Écris l'article dans le champ sous le titre et valide : pas d'écran en plus. Nora le range toute seule dans le bon rayon, et tu peux corriger le rayon avec le petit menu à droite."],
     ["Rangée par rayon", "Légumes, crémerie, boissons, maison… la liste suit l'ordre du magasin. Les ingrédients venus des Menus affichent le plat pour lequel ils servent."],
-    ["Cocher au fur et à mesure", "En magasin, coche ce que tu mets dans le caddie : l'article descend tout en bas, dans « Dans le caddie », barré. À la fin, « Courses terminées, vider » fait le ménage."]
+    ["Cocher au fur et à mesure", "En magasin, coche ce que tu mets dans le caddie : l'article descend tout en bas, dans « Dans le caddie », barré. À la fin, « Courses terminées, vider » fait le ménage."],
+    ["Tout vider et les habituels", "« Tout vider », sous le champ d'ajout, retire toute la liste d'un coup, après confirmation, sans toucher à tes habituels. En bas, « Habituels » garde les produits que tu rachètes souvent : Nora les apprend quand tu ajoutes et coches un article plusieurs fois, tu peux en ajouter toi-même, et un toucher remet le produit dans la liste, dans son rayon. La croix retire un habituel."]
   ],
   ingenierie: [
     ["Trois ensembles repliables", "Assemblage (couples de serrage, filetages métriques), Procédés de fabrication (usinage, tolérances) et Calculateurs. Touche un ensemble, puis une fiche : le tableau ne s'affiche que lorsque tu le demandes."],
@@ -5514,6 +5624,9 @@ function shoppingRow(item){
 function viewCourses(){
   var toBuy = state.shopping.filter(function(i){ return !i.checked; });
   var inCart = state.shopping.filter(function(i){ return i.checked; });
+  var habits = visibleHabits();
+  var inListKeys = {};
+  toBuy.forEach(function(i){ inListKeys[shoppingKey(i.name)] = true; });
   var html = '<div class="narrow">'
     + (courseUi.returnToMenus
         ? '<button type="button" class="back-btn courses-back" data-action="courses-back-menus" '
@@ -5526,6 +5639,27 @@ function viewCourses(){
     +     ' aria-label="Ajouter un article à la liste de courses" placeholder="Ajouter : courgettes, Coca, sopalin…">'
     +   '<button type="submit" class="btn-primary">OK</button></form>';
   if (courseUi.error) html += '<p class="small" role="alert" style="margin-top:8px;font-weight:550">'+esc(courseUi.error)+'</p>';
+  if (courseUi.notice && courseUi.noticeAt === "top")
+    html += '<p class="notice" role="status">'+esc(courseUi.notice)+'</p>';
+  if (state.shopping.length > 0){
+    html += '<div class="courses-toolbar">'
+      + '<span class="ct-count">'+toBuy.length+' à acheter'
+      + (inCart.length ? ' · '+inCart.length+' dans le caddie' : '')+'</span>'
+      + '<button type="button" class="btn-soft clear-all" data-action="courses-clear-ask" '
+      +   'aria-label="Tout vider : retirer tous les articles de la liste">'
+      +   icon("trash",16)+' Tout vider</button></div>';
+    if (courseUi.confirmClear){
+      html += '<div class="confirm-box courses-confirm" role="alert">'
+        + '<p style="font-weight:650">Vider toute la liste ?</p>'
+        + '<p class="small dim" style="margin-top:4px">Les '+state.shopping.length+' articles, '
+        + 'à acheter et dans le caddie, seront retirés. Tes habituels restent : '
+        + 'tu pourras remettre les produits d\'un toucher, en bas de la page.</p>'
+        + '<div class="cc-actions">'
+        + '<button type="button" class="btn-primary btn-clear-confirm" data-action="courses-clear-confirm">Oui, tout vider</button>'
+        + '<button type="button" class="btn-soft" data-action="courses-clear-cancel">Annuler</button>'
+        + '</div></div>';
+    }
+  }
   if (!state.reminderDismissed){
     html += '<div class="reminder">'+icon("sparkles",22)+'<div>'
       + '<p style="font-weight:550">Rappel de rythme (exemple)</p>'
@@ -5553,7 +5687,42 @@ function viewCourses(){
     inCart.forEach(function(item){ html += shoppingRow(item); });
     html += '</ul></section>';
   }
-  html += '</div>';
+  /* Habituels : les produits rachetés souvent, appris ou ajoutés à la
+     main. Un toucher remet le produit dans la liste, dans son rayon ;
+     la croix le retire des habituels. */
+  html += '<section class="habits" aria-label="Produits habituels">'
+    + '<h2>'+icon("repeat",20)+' Habituels</h2>'
+    + '<p class="h-sub">Touche un produit pour le remettre dans la liste, rangé dans son rayon. '
+    + 'Nora apprend ceux que tu ajoutes et coches souvent ; tu peux aussi en ajouter toi-même '
+    + 'ci-dessous. La croix retire un produit des habituels.</p>';
+  if (courseUi.notice && courseUi.noticeAt === "habits")
+    html += '<p class="notice" role="status">'+esc(courseUi.notice)+'</p>';
+  if (habits.length > 0){
+    html += '<div class="habit-grid">';
+    habits.forEach(function(h){
+      var inList = !!inListKeys[shoppingKey(h.name)];
+      html += '<span class="habit-chip'+(inList ? ' in-list' : '')+'">'
+        + '<button type="button" class="habit-add" data-action="habit-add" data-id="'+h.id+'" '
+        +   'aria-label="'+esc(inList ? h.name+' est déjà dans la liste'
+                                     : 'Remettre '+h.name+' dans la liste, rayon '+h.category)+'">'
+        +   icon(inList ? "check" : "plus", 16)
+        +   '<span class="h-name">'+esc(h.name)+'</span>'
+        +   '<span class="h-cat">'+esc(h.category)+'</span></button>'
+        + '<button type="button" class="habit-remove" data-action="habit-remove" data-id="'+h.id+'" '
+        +   'aria-label="Retirer '+esc(h.name)+' des habituels" title="Retirer des habituels">'
+        +   icon("x", 16)+'</button></span>';
+    });
+    html += '</div>';
+  } else {
+    html += '<p class="habits-empty">Rien ici pour le moment : ajoute un produit que tu rachètes '
+      + 'souvent ci-dessous, ou laisse Nora apprendre, un article ajouté et coché plusieurs fois '
+      + 'apparaîtra ici tout seul.</p>';
+  }
+  html += '<form class="add-form habit-form" id="habit-add-form">'
+    + '<input data-bind="habit-draft" value="'+esc(courseUi.habitDraft)+'" enterkeyhint="done" autocomplete="off"'
+    +   ' aria-label="Ajouter un produit habituel" placeholder="Ajouter un habituel : lait, sopalin…">'
+    + '<button type="submit" class="btn-soft" aria-label="Ajouter aux habituels">Ajouter</button></form>'
+    + '</section></div>';
   return html;
 }
 
@@ -7457,10 +7626,79 @@ app.addEventListener("click", function(e){
   else if (action === "item-remove"){
     var id = Number(btn.getAttribute("data-id"));
     state.shopping = state.shopping.filter(function(i){ return i.id !== id; });
+    courseUi.confirmClear = false;
     saveState(); render();
   }
   else if (action === "cart-clear"){
     state.shopping = state.shopping.filter(function(i){ return !i.checked; });
+    courseUi.confirmClear = false;
+    saveState(); render();
+  }
+  else if (action === "courses-clear-ask"){
+    courseUi.confirmClear = true; courseUi.notice = null; courseUi.error = null;
+    render();
+    var confirmBtn = app.querySelector('[data-action="courses-clear-confirm"]');
+    if (confirmBtn) confirmBtn.focus();
+  }
+  else if (action === "courses-clear-cancel"){
+    courseUi.confirmClear = false; render();
+  }
+  else if (action === "courses-clear-confirm"){
+    var clearedCount = state.shopping.length;
+    state.shopping = [];
+    courseUi.confirmClear = false; courseUi.error = null;
+    courseUi.noticeAt = "top";
+    courseUi.notice = clearedCount
+      ? "Liste vidée : " + clearedCount + " article" + (clearedCount > 1 ? "s" : "")
+        + " retiré" + (clearedCount > 1 ? "s" : "")
+        + ". Tes habituels sont toujours là, en bas de la page."
+      : null;
+    saveState(); render();
+  }
+  else if (action === "habit-add"){
+    var habitId = Number(btn.getAttribute("data-id"));
+    var habit = null;
+    (state.shoppingHabits || []).forEach(function(h){ if (h.id === habitId) habit = h; });
+    if (habit){
+      var habitKey = shoppingKey(habit.name);
+      var alreadyToBuy = null, alreadyInCart = null;
+      state.shopping.forEach(function(i){
+        if (shoppingKey(i.name) !== habitKey) return;
+        if (i.checked) alreadyInCart = i; else alreadyToBuy = i;
+      });
+      courseUi.error = null; courseUi.noticeAt = "habits";
+      if (alreadyToBuy){
+        courseUi.notice = habit.name + " est déjà dans la liste.";
+      } else if (alreadyInCart){
+        alreadyInCart.checked = false;
+        habit.lastAt = new Date().toISOString();
+        courseUi.notice = habit.name + " remis dans la liste, rayon " + alreadyInCart.category + ".";
+        saveState();
+      } else {
+        state.shopping.push({ id: state.nextId++, name: habit.name,
+          category: CATEGORY_ORDER.indexOf(habit.category) !== -1
+            ? habit.category : categorize(habit.name),
+          source: null, checked: false });
+        habit.lastAt = new Date().toISOString();
+        courseUi.notice = habit.name + " ajouté à la liste, rayon "
+          + state.shopping[state.shopping.length - 1].category + ".";
+        saveState();
+      }
+      render();
+    }
+  }
+  else if (action === "habit-remove"){
+    var removeHabitId = Number(btn.getAttribute("data-id"));
+    var removedHabit = null;
+    (state.shoppingHabits || []).forEach(function(h){
+      if (h.id === removeHabitId) removedHabit = h;
+    });
+    state.shoppingHabits = (state.shoppingHabits || []).filter(function(h){
+      return h.id !== removeHabitId;
+    });
+    courseUi.error = null; courseUi.noticeAt = "habits";
+    courseUi.notice = removedHabit
+      ? removedHabit.name + " retiré des habituels." : null;
     saveState(); render();
   }
 
@@ -7555,11 +7793,22 @@ app.addEventListener("change", function(e){
   }
   else if (bind === "item-check"){
     var item = findItem(Number(el.getAttribute("data-id")));
-    if (item){ item.checked = el.checked; saveState(); render(); }
+    if (item){
+      item.checked = el.checked;
+      /* Coché = acheté : Nora apprend le produit habituel. */
+      if (el.checked) recordShoppingUse(item.name, item.category);
+      courseUi.confirmClear = false;
+      saveState(); render();
+    }
   }
   else if (bind === "item-rayon"){
     var item2 = findItem(Number(el.getAttribute("data-id")));
-    if (item2){ item2.category = el.value; saveState(); render(); }
+    if (item2){
+      item2.category = el.value;
+      var rayonHabit = findHabit(item2.name);
+      if (rayonHabit) rayonHabit.category = el.value;
+      saveState(); render();
+    }
   }
 });
 
@@ -7582,6 +7831,7 @@ app.addEventListener("input", function(e){
   var bind = el.getAttribute && el.getAttribute("data-bind");
   if (bind === "doc-dest"){ docUi.customDest = el.value; }
   else if (bind === "course-draft"){ courseUi.draft = el.value; }
+  else if (bind === "habit-draft"){ courseUi.habitDraft = el.value; }
   else if (bind === "comptine-query"){
     comptineUi.query = el.value;
     var cpos = el.selectionStart; render();
@@ -7995,6 +8245,39 @@ app.addEventListener("submit", function(e){
     saveState(); render(); window.scrollTo(0, 0);
     return;
   }
+  if (e.target.id === "habit-add-form"){
+    e.preventDefault();
+    var habitName = courseUi.habitDraft.trim().replace(/\s+/g, " ");
+    if (!habitName){
+      courseUi.noticeAt = "habits";
+      courseUi.notice = "Écris d'abord le produit habituel, par exemple « lait ».";
+      render();
+      var habitInput0 = app.querySelector('[data-bind="habit-draft"]');
+      if (habitInput0) habitInput0.focus();
+      return;
+    }
+    var habitLabel = habitName.charAt(0).toUpperCase() + habitName.slice(1);
+    if (!Array.isArray(state.shoppingHabits)) state.shoppingHabits = [];
+    var existingHabit = findHabit(habitLabel);
+    var wasVisible = !!existingHabit
+      && (existingHabit.manual || (existingHabit.count || 0) >= HABIT_THRESHOLD);
+    if (existingHabit){
+      existingHabit.manual = true;
+      existingHabit.lastAt = new Date().toISOString();
+    } else {
+      state.shoppingHabits.push({ id: state.nextId++, name: habitLabel,
+        category: categorize(habitLabel), count: 0, manual: true,
+        lastAt: new Date().toISOString() });
+    }
+    courseUi.habitDraft = ""; courseUi.error = null; courseUi.noticeAt = "habits";
+    courseUi.notice = wasVisible
+      ? habitLabel + " est déjà dans tes habituels."
+      : habitLabel + " ajouté aux habituels : touche-le pour le mettre dans la liste.";
+    saveState(); render();
+    var habitInput = app.querySelector('[data-bind="habit-draft"]');
+    if (habitInput) habitInput.focus();
+    return;
+  }
   if (e.target.id !== "add-form") return;
   e.preventDefault();
   var name = courseUi.draft.trim();
@@ -8004,9 +8287,13 @@ app.addEventListener("submit", function(e){
     return;
   }
   var label = name.charAt(0).toUpperCase() + name.slice(1);
+  var labelCategory = categorize(label);
   state.shopping.push({ id: state.nextId++, name: label,
-    category: categorize(label), source: null, checked: false });
+    category: labelCategory, source: null, checked: false });
+  /* Ajouté à la main : Nora apprend le produit habituel. */
+  recordShoppingUse(label, labelCategory);
   courseUi.draft = ""; courseUi.error = null;
+  courseUi.notice = null; courseUi.confirmClear = false;
   saveState(); render();
   var input = app.querySelector('[data-bind="course-draft"]');
   if (input) input.focus();
