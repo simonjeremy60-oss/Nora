@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01j">
+<meta name="nora-build" content="2027-01-01k">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -22,7 +22,7 @@
      « Mettre à jour », rien n'est rechargé sans toucher le bouton.
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01j";
+  var BUILD = "2027-01-01k";
   var interacted = false, checking = false, lastCheck = 0;
   ["pointerdown","keydown","input"].forEach(function(ev){
     document.addEventListener(ev, function(){ interacted = true; }, true);
@@ -3283,6 +3283,44 @@ function repairHomonymFiches(s){
     });
   });
 }
+/* ---------- Enfants de Stéphane : fiches provisoires retirées ----------
+   Deux fiches « Enfant de Stéphane (1)/(2) — à définir » avaient été
+   créées en attendant leurs prénoms ; Jeremy a demandé de les
+   enlever. La réparation tourne avec la migration des fiches
+   (chargement, synchronisation, import) : un appareil resté sur
+   l'ancienne version, ou le recollage de l'ancien texte d'import,
+   ne peut pas les ramener. Seules les fiches encore sous leur nom
+   provisoire (clé d'import « stephane-enfant-… » ou nom
+   « Enfant de Stéphane … ») sont retirées, avec les liens qui
+   pointaient sur elles ; une fiche renommée à la main entre-temps
+   est une vraie personne et n'est jamais touchée, pas plus qu'un
+   enfant ajouté plus tard sous son vrai prénom. */
+function isStephaneChildPlaceholder(m){
+  if (!m) return false;
+  var nameKey = memberNameKey(m.name);
+  if (!/^enfant de stephane( \d+)?( a definir)?$/.test(nameKey))
+    return false;
+  return !m.seedKey || /^stephane-enfant-\d+$/.test(m.seedKey);
+}
+function removeStephaneChildrenFiches(s){
+  if (!s || !Array.isArray(s.familyMembers)) return;
+  var removed = s.familyMembers.filter(isStephaneChildPlaceholder);
+  if (!removed.length) return;
+  s.familyMembers = s.familyMembers.filter(function(m){
+    return removed.indexOf(m) === -1;
+  });
+  s.familyMembers.forEach(function(m){
+    removed.forEach(function(r){
+      if (m.familyId !== r.familyId) return;
+      if (m.partnerId === r.id) m.partnerId = null;
+      if (Array.isArray(m.parentIds)
+          && m.parentIds.indexOf(r.id) !== -1)
+        m.parentIds = m.parentIds.filter(function(pid){
+          return pid !== r.id;
+        });
+    });
+  });
+}
 function migrateFamilyBirthdays(s){
   if (!Array.isArray(s.familyMembers)) s.familyMembers = [];
   if (!Array.isArray(s.familyInfos)) s.familyInfos = [];
@@ -3339,9 +3377,12 @@ function migrateFamilyBirthdays(s){
         autres homonymes (Laure DZ / Laure.C, Guillaume DZ, les
         deux Clément, Matthew et Mathieu DZ, Élodie et Chloé,
         Franck / Franck D.)
-        gardent leurs noms distincts et leurs bons parents. */
+        gardent leurs noms distincts et leurs bons parents.
+     4) Les fiches provisoires « Enfant de Stéphane — à définir »,
+        retirées à la demande de Jeremy, ne reviennent pas. */
   repairJeremyHomonym(s);
   repairHomonymFiches(s);
+  removeStephaneChildrenFiches(s);
 }
 
 
@@ -3462,7 +3503,12 @@ function importFamilyFiches(list){
     return noLast.length === 1 ? noLast[0] : null;
   }
   var defs = list.filter(function(d){
-    return d && typeof d.name === "string" && d.name.trim();
+    if (!d || typeof d.name !== "string" || !d.name.trim()) return false;
+    /* Les fiches provisoires des enfants de Stéphane ont été
+       retirées : recoller l'ancien texte ne les recrée pas. */
+    if (isStephaneChildPlaceholder({ name:d.name, seedKey:d.key || "" }))
+      return false;
+    return true;
   }).slice(0, 200);
   defs.forEach(function(def){
     if (def.key) def.key = canonSeed(def.key);
@@ -3545,9 +3591,12 @@ function importFamilyFiches(list){
      homonymes (Laure DZ / Laure.C, Guillaume DZ, Clément,
      Matthew, Élodie, Chloé, Franck) gardent aussi leurs noms
      distincts et leurs bons parents : aucune fusion à l'import,
-     les clés différentes restent des personnes différentes. */
+     les clés différentes restent des personnes différentes. Les
+     fiches provisoires des enfants de Stéphane, retirées, ne sont
+     pas recréées non plus. */
   repairJeremyHomonym(state);
   repairHomonymFiches(state);
+  removeStephaneChildrenFiches(state);
   return { created:created, completed:completed };
 }
 /* ---------- Menus en calendrier : une semaine datée par clé ----------
