@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01c">
+<meta name="nora-build" content="2027-01-01d">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -22,7 +22,7 @@
      « Mettre à jour », rien n'est rechargé sans toucher le bouton.
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01c";
+  var BUILD = "2027-01-01d";
   var interacted = false, checking = false, lastCheck = 0;
   ["pointerdown","keydown","input"].forEach(function(ev){
     document.addEventListener(ev, function(){ interacted = true; }, true);
@@ -1825,6 +1825,95 @@ function cleanRecipeLinkFields(r){
     && !isNaN(new Date(r.linkAddedAt)) ? r.linkAddedAt : null;
   return r;
 }
+/* Recettes complétées par Muse à partir d'un lien envoyé par Jeremy :
+   elles arrivent dans « Mes recettes » à la première ouverture de la
+   nouvelle version. Si Jeremy avait déjà créé la fiche avec le lien
+   (dans « À traiter par Muse »), c'est cette fiche-là qui est
+   complétée, sans doublon, et elle sort de la liste d'attente. Le
+   marqueur state.seededRecipes (synchronisé) fait que la recette
+   n'est ajoutée qu'une fois : si Jeremy la supprime ensuite, elle ne
+   revient pas. Les étapes Cookidoo/TM6 ne sont pas recopiées : la
+   fiche garde le lien, à ouvrir quand il cuisine. */
+var SEEDED_RECIPES = [
+  { seedId: "brioche-super-bonne-cookidoo-r90473",
+    id: "recette-brioche-super-bonne",
+    name: "Brioche super bonne", emoji: "🍞",
+    minutes: 20, totalMinutes: 180, servings: 10,
+    thermomix: "Étapes à suivre sur Cookidoo ou sur ton TM6, via le lien de la fiche.",
+    ingredients: [
+      "Lait : 200 g",
+      "Levure boulangère fraîche : 15 g",
+      "Farine de blé : 500 g",
+      "Sucre en poudre : 90 g",
+      "Jaunes d'œufs : 75 g + 1 pour la dorure",
+      "Beurre demi-sel ramolli : 125 g",
+      "Eau de fleur d'oranger : 1 c. à soupe",
+      "Sel : 2 c. à café",
+      "Sucre en grains : 50 g"
+    ],
+    link: "https://cookidoo.fr/recipes/recipe/fr-FR/r90473" }
+];
+function ensureSeededRecipes(s){
+  if (!s || typeof s !== "object") return s;
+  if (!Array.isArray(s.customRecipes)) s.customRecipes = [];
+  if (!Array.isArray(s.seededRecipes)) s.seededRecipes = [];
+  SEEDED_RECIPES.forEach(function(seed){
+    if (s.seededRecipes.indexOf(seed.seedId) !== -1) return;
+    var existing = null;
+    s.customRecipes.forEach(function(r){
+      if (r && (r.id === seed.id || cleanRecipeLink(r.link) === seed.link))
+        existing = r;
+    });
+    if (existing){
+      if (!existing.name || /à compléter$/.test(existing.name))
+        existing.name = seed.name;
+      if (!existing.emoji || existing.emoji === "🍽️")
+        existing.emoji = seed.emoji;
+      existing.minutes = seed.minutes;
+      existing.totalMinutes = seed.totalMinutes;
+      existing.servings = seed.servings;
+      existing.thermomix = seed.thermomix;
+      if (!(existing.ingredients || []).length)
+        existing.ingredients = seed.ingredients.slice();
+      if (!Array.isArray(existing.steps)) existing.steps = [];
+      existing.link = seed.link;
+      existing.linkPending = false;
+      existing.linkSentAt = null;
+      if (!existing.linkAddedAt)
+        existing.linkAddedAt = new Date().toISOString();
+      existing.custom = true;
+    } else {
+      s.customRecipes.push({
+        id: seed.id, name: seed.name, emoji: seed.emoji,
+        minutes: seed.minutes, totalMinutes: seed.totalMinutes,
+        servings: seed.servings, thermomix: seed.thermomix,
+        ingredients: seed.ingredients.slice(), steps: [], custom: true,
+        link: seed.link, linkPending: false, linkSentAt: null,
+        linkAddedAt: new Date().toISOString()
+      });
+    }
+    s.seededRecipes.push(seed.seedId);
+  });
+  return s;
+}
+function formatDuration(minutes){
+  var min = Math.max(1, parseInt(minutes, 10) || 30);
+  if (min < 60) return min + " min";
+  var h = Math.floor(min / 60), m = min % 60;
+  return m ? h + " h " + (m < 10 ? "0" : "") + m : h + " h";
+}
+/* Temps affiché sur une fiche : préparation seule en général, plus le
+   total et les parts quand la recette les connaît (Cookidoo). */
+function recipeTimeLabel(dish){
+  var parts = [];
+  if (dish.totalMinutes && dish.totalMinutes !== dish.minutes)
+    parts.push("Préparation " + formatDuration(dish.minutes)
+      + " · total " + formatDuration(dish.totalMinutes));
+  else parts.push(formatDuration(dish.minutes));
+  if (dish.servings)
+    parts.push(dish.servings + " part" + (dish.servings > 1 ? "s" : ""));
+  return parts.join(" · ");
+}
 /* Étapes Thermomix TM6 détaillées, par plat (prototype) */
 var TM6_STEPS = {
   "Pâtes à la crème de courgettes": [
@@ -1909,6 +1998,7 @@ function categorize(name){
   var n = name.toLowerCase();
   if (n.indexOf("surgel") !== -1) return "Surgelés";
   if (n.indexOf("pomme de terre") !== -1 || n.indexOf("pommes de terre") !== -1) return "Légumes";
+  if (n.indexOf("fleur d'oranger") !== -1) return "Épicerie";
   if (n.indexOf("lait de coco") !== -1 || n.indexOf("tomates concassées") !== -1
       || n.indexOf("concentré de tomate") !== -1) return "Épicerie";
   for (var i = 0; i < AISLES.length; i++){
@@ -2448,6 +2538,7 @@ function seedState(){
     familyMembers: [],
     sync: {lastExportAt:null,lastImportAt:null},
     customRecipes: [],
+    seededRecipes: [],
     hiddenRecipes: [],
     comptineFavorites: [],
     customComptines: [],
@@ -2663,9 +2754,9 @@ function applySharedMenus(shared){
 function loadState(){
   try {
     var raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return seedState();
+    if (!raw) return ensureSeededRecipes(seedState());
     var parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.shopping) || !Array.isArray(parsed.menus)) return seedState();
+    if (!parsed || !Array.isArray(parsed.shopping) || !Array.isArray(parsed.menus)) return ensureSeededRecipes(seedState());
     if (!Array.isArray(parsed.documents)) parsed.documents = [];
     if (typeof parsed.nextId !== "number") parsed.nextId = 100;
     if (WEEK_DAYS.indexOf(parsed.weekStart) === -1) parsed.weekStart = "Vendredi";
@@ -2772,9 +2863,18 @@ function loadState(){
       r.thermomix = r.thermomix ? (typeof r.thermomix === "string" ? r.thermomix : "Au Thermomix TM6.") : null;
       r.ingredients = r.ingredients.filter(function(i){ return typeof i === "string" && i.trim(); });
       r.steps = Array.isArray(r.steps) ? r.steps.filter(function(x){ return typeof x === "string" && x.trim(); }) : [];
+      r.totalMinutes = parseInt(r.totalMinutes, 10) > 0
+        ? Math.min(1440, parseInt(r.totalMinutes, 10)) : null;
+      r.servings = parseInt(r.servings, 10) > 0
+        ? Math.min(100, parseInt(r.servings, 10)) : null;
       cleanRecipeLinkFields(r);
       r.custom = true;
     });
+    if (!Array.isArray(parsed.seededRecipes)) parsed.seededRecipes = [];
+    parsed.seededRecipes = parsed.seededRecipes.filter(function(id){
+      return typeof id === "string" && id;
+    });
+    ensureSeededRecipes(parsed);
     parsed.hiddenRecipes = cleanHiddenRecipes(parsed.hiddenRecipes);
     parsed.shoppingHabits = cleanShoppingHabits(parsed.shoppingHabits, parsed);
     if (!Array.isArray(parsed.comptineFavorites)) parsed.comptineFavorites = [];
@@ -2827,7 +2927,7 @@ function loadState(){
     if (typeof parsed.menusWeekKey !== "string") parsed.menusWeekKey = null;
     ensureCurrentWeekMenus(parsed);
     return parsed;
-  } catch (e) { return seedState(); }
+  } catch (e) { return ensureSeededRecipes(seedState()); }
 }
 var state = loadState();
 ensureCurrentWeekMenus(state);
@@ -2936,6 +3036,7 @@ function exportWholeUser(){
       menusByWeek:prunedMenusByWeek(state.menusByWeek),
       menusWeekKey:state.menusWeekKey || null,
       weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes||[]),
+      seededRecipes:cloneData(state.seededRecipes||[]),
       hiddenRecipes:cloneData(state.hiddenRecipes||[]),
       comptineFavorites:cloneData(state.comptineFavorites||[]),
       customComptines:cloneData(state.customComptines||[]),
@@ -3123,7 +3224,9 @@ function applyPendingImport(){
     return cleanRecipeLinkFields({id:typeof r.id==="string"&&r.id?r.id:"recette-"+(state.nextId++),
       name:String(r.name).slice(0,100),emoji:String(r.emoji||"🍽️").slice(0,8),
       minutes:Math.min(600,Math.max(1,parseInt(r.minutes,10)||30)),
-      thermomix:r.thermomix?"Au Thermomix TM6.":null,
+      totalMinutes:parseInt(r.totalMinutes,10)>0?Math.min(1440,parseInt(r.totalMinutes,10)):null,
+      servings:parseInt(r.servings,10)>0?Math.min(100,parseInt(r.servings,10)):null,
+      thermomix:r.thermomix?(typeof r.thermomix==="string"?r.thermomix.slice(0,300):"Au Thermomix TM6."):null,
       ingredients:r.ingredients.filter(function(x){return typeof x==="string"&&x.trim();}).map(function(x){return x.slice(0,120);}),
       steps:Array.isArray(r.steps)?r.steps.filter(function(x){return typeof x==="string"&&x.trim();}).map(function(x){return x.slice(0,300);}):[],
       link:r.link, linkPending:r.linkPending,
@@ -3173,6 +3276,11 @@ function applyPendingImport(){
     state.shoppingHabits=cleanShoppingHabits(shared.shoppingHabits, state);
   applySharedMenus(shared);
   if(Array.isArray(shared.customRecipes)) state.customRecipes=cloneData(shared.customRecipes);
+  if(Array.isArray(shared.seededRecipes))
+    state.seededRecipes=shared.seededRecipes.filter(function(id){return typeof id==="string"&&id;});
+  /* Sauvegarde d'avant une recette complétée par Muse : elle arrive
+     quand même dans Mes recettes, une seule fois. */
+  ensureSeededRecipes(state);
   /* Ancienne sauvegarde sans recettes retirées : on garde celles de
      cet appareil, pour ne pas les faire ressortir dans les menus. */
   if(Array.isArray(shared.hiddenRecipes)) state.hiddenRecipes=cleanHiddenRecipes(shared.hiddenRecipes);
@@ -3501,6 +3609,7 @@ function sharedSnapshot(){
     menusByWeek:prunedMenusByWeek(state.menusByWeek),
     menusWeekKey:state.menusWeekKey || null,
     weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes || []),
+    seededRecipes:cloneData(state.seededRecipes || []),
     hiddenRecipes:cloneData(state.hiddenRecipes || []),
     comptineFavorites:cloneData(state.comptineFavorites || []),
     customComptines:cloneData(state.customComptines || []),
@@ -3693,6 +3802,18 @@ function applyRemoteFamilyPayload(payload){
     state.shoppingHabits = cleanShoppingHabits(shared.shoppingHabits, state);
   applySharedMenus(shared);
   if (Array.isArray(shared.customRecipes)) state.customRecipes = cloneData(shared.customRecipes);
+  /* Marqueurs des recettes complétées par Muse : union des deux
+     appareils, pour ne jamais ré-ajouter une recette supprimée, puis
+     semis de celles que la version distante ne connaissait pas. */
+  if (Array.isArray(shared.seededRecipes)){
+    if (!Array.isArray(state.seededRecipes)) state.seededRecipes = [];
+    shared.seededRecipes.forEach(function(id){
+      if (typeof id === "string" && id
+          && state.seededRecipes.indexOf(id) === -1)
+        state.seededRecipes.push(id);
+    });
+  }
+  ensureSeededRecipes(state);
   /* Appareil resté sur l'ancienne version : ses données ne connaissent
      pas les recettes retirées, on garde celles de cet appareil. */
   if (Array.isArray(shared.hiddenRecipes)) state.hiddenRecipes = cleanHiddenRecipes(shared.hiddenRecipes);
@@ -5329,7 +5450,9 @@ function viewHome(){
       + esc(info.day && info.day.absent ? "Invités, pas de menu à la maison"
             : dish ? dish.name : "Menu à définir")+'</span>'
       + (dish && dish.minutes
-          ? '<span class="moment-detail">Environ '+dish.minutes+' min'
+          ? '<span class="moment-detail">'
+            + (dish.totalMinutes ? recipeTimeLabel(dish)
+               : 'Environ '+dish.minutes+' min')
             + (dish.thermomix ? ' · Thermomix TM6' : '')+'</span>' : '')
       + '</button>';
   }
@@ -6542,7 +6665,7 @@ function recipeLibraryHtml(contextDay){
       +' aria-label="'+(open?'Masquer':'Voir')+' les ingrédients de '+esc(dish.name)+'">'
       +'<span class="li-emoji" aria-hidden="true">'+esc(dish.emoji||"🍽️")+'</span>'
       +'<span class="li-main"><span class="li-name">'+esc(dish.name)+'</span>'
-      +'<span class="li-meta">'+dish.minutes+' min'+(dish.custom?' · ma recette':' · idée Nora')
+      +'<span class="li-meta">'+recipeTimeLabel(dish)+(dish.custom?' · ma recette':' · idée Nora')
       +(dish.thermomix?' · Thermomix TM6':'')
       +(cleanRecipeLink(dish.link)?' · lien '+(isCookidooLink(dish.link)?'Cookidoo':recipeLinkHost(cleanRecipeLink(dish.link))):'')
       +(dish.linkPending && cleanRecipeLink(dish.link)?' · à traiter par Muse':'')
@@ -6781,7 +6904,7 @@ function viewMenus(){
         + '<span class="dish-emoji" aria-hidden="true">'+esc(dish.emoji||"🍽️")+'</span>'
         + '<button type="button" class="dish-name" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" '
         +   'aria-label="Voir en grand le menu du '+esc(menuDateLabelLower(day.dayLabel))+' : '+esc(dish.name)+'">'+esc(dish.name)+'</button>'
-        + '<p class="meta-line">'+icon("clock",14)+' '+dish.minutes+' min'
+        + '<p class="meta-line">'+icon("clock",14)+' '+recipeTimeLabel(dish)
         + (dish.custom ? ' · ma recette' : '')
         + (cleanRecipeLink(dish.link)
             ? ' · lien '+(isCookidooLink(dish.link) ? 'Cookidoo' : recipeLinkHost(cleanRecipeLink(dish.link)))
@@ -6831,7 +6954,8 @@ function viewMenuDetail(day){
     +   'aria-label="Réduire et revenir aux menus de la semaine">'
     +   '<span class="detail-emoji" aria-hidden="true">'+esc(dish.emoji||"🍽️")+'</span>'
     +   '<h1>'+esc(menuDayDateLabel(day.dayLabel))+' · '+esc(dish.name)+'</h1>'
-    +   '<p class="meta-line" style="margin-top:8px">'+icon("clock",16)+' Environ '+dish.minutes+' minutes'
+    +   '<p class="meta-line" style="margin-top:8px">'+icon("clock",16)+' '
+    +   (dish.totalMinutes ? recipeTimeLabel(dish) : 'Environ '+dish.minutes+' minutes')
     +   (dish.thermomix ? ' · Au Thermomix TM6' : '') + '</p>'
     +   '<p class="small dim" style="margin-top:8px">Retouche cette grande carte, ou la flèche Retour, pour revenir aux 5 menus.</p>'
     + '</button>';
