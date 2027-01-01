@@ -732,6 +732,14 @@ select.habit-freq{border:1px solid var(--border);background:var(--surface);borde
   border-radius:18px;padding:9px 16px;font-weight:700;color:var(--accent);min-height:48px}
 .eco-accounts .acct-edit{flex:0 1 auto;background:var(--surface);border-radius:18px;
   box-shadow:var(--shadow);padding:9px 14px;font-weight:650;color:var(--dim);min-height:48px}
+.eco-accounts .acct-chip .acct-fam{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;
+  font-size:12px;font-weight:700;background:color-mix(in srgb,var(--mint) 65%,var(--surface));color:var(--text)}
+.eco-accounts .acct-chip[aria-current="true"] .acct-fam{background:rgba(255,255,255,.28);color:inherit}
+.eco .share-row{flex:1 1 100%;display:flex;align-items:center;gap:12px;background:var(--surface);
+  border-radius:18px;box-shadow:var(--shadow);padding:10px 14px;min-height:52px}
+.eco .share-row .share-txt{flex:1;min-width:0}
+.eco .share-row .share-title{display:block;font-weight:700}
+.eco .share-row .share-hint{display:block;font-size:13px;color:var(--dim);margin-top:1px}
 .eco-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 2px 10px}
 .eco-tabs button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--surface);border-radius:16px;padding:6px 4px;font-weight:650;font-size:13px;box-shadow:var(--shadow);min-height:48px;color:var(--dim)}
 @media(min-width:640px){.eco-tabs button{flex-direction:row;gap:7px;border-radius:999px;padding:8px 12px;font-size:15px;min-height:44px}}
@@ -2723,6 +2731,7 @@ function seedState(){
              makeUser("u-vanessa","Vanessa","#f6c6d8",false) ],
     onboarded: false,
     budgets: {},
+    sharedBudgetAccounts: [],
     agendaEvents: [],
     agendaIcalLink: "",
     families: [{id:"famille-principale", name:""}],
@@ -2946,6 +2955,187 @@ function repairJeremyHomonym(s){
       me.seedKey = bySeed("jeremy") ? "" : "jeremy";
   });
 }
+/* ---------- Homonymes des fiches : suffixes distincts ----------
+   Plusieurs personnes portent le même prénom dans les fiches de
+   Jeremy. Pour ne jamais les confondre (ni à l'affichage, ni à
+   l'import, ni dans les liens parents/enfants), chacune garde un
+   nom distinct, choisi par Jeremy :
+   - Guillaume et Laure, amis, parents de Julien, Clément et
+     Mathieu, deviennent « Guillaume DZ » et « Laure DZ » ; leurs
+     fils Clément et Mathieu, homonymes d'autres enfants/adultes,
+     deviennent « Clément DZ » et « Mathieu DZ ».
+   - Laure, fille de Sylvie, mariée à Jérémy.C, mère de Théo et
+     Tom, devient « Laure.C ».
+   - Élodie Marchois (avec Aurélien, fille Luna) reste distincte
+     d'Élodie (avec Mathieu, enfants Hugo et Emma) ; Mathieu
+     adulte reste distinct de Mathieu DZ ; Clément, fils de Fred
+     et Julie, reste distinct de Clément DZ ; les deux Chloé
+     (fille de Cindy et Christo, fille de Jessica et Lionel)
+     deviennent « Chloé de Cindy » et « Chloé de Jessica » quand
+     elles existent toutes les deux ; Franck, le père, reste
+     distinct de Franck D., mari d'Audrey.
+   La réparation reconnaît les fiches à leur clé d'import (ou, à
+   défaut, à leurs liens sans ambiguïté), ne renomme que les noms
+   encore sous leur forme homonyme — un nom retouché à la main
+   n'est jamais écrasé —, rattache chaque enfant à ses vrais
+   parents en remplaçant un parent homonyme confondu, et tourne
+   avec la migration des fiches : chargement, synchronisation,
+   import. Elle est idempotente et n'invente personne. */
+function repairHomonymFiches(s){
+  if (!s || !Array.isArray(s.familyMembers)) return;
+  var familyIds = [];
+  s.familyMembers.forEach(function(m){
+    if (m && familyIds.indexOf(m.familyId) === -1) familyIds.push(m.familyId);
+  });
+  familyIds.forEach(function(familyId){
+    var members = s.familyMembers.filter(function(m){
+      return m.familyId === familyId;
+    });
+    function bySeed(key){
+      var found = null;
+      members.forEach(function(m){ if (!found && m.seedKey === key) found = m; });
+      return found;
+    }
+    function byId(id){
+      var found = null;
+      members.forEach(function(m){ if (m.id === id) found = m; });
+      return found;
+    }
+    function nameIs(m, keys){
+      return !!m && keys.indexOf(memberNameKey(m.name)) !== -1;
+    }
+    /* Reconnaissance sans clé d'import, seulement sans ambiguïté :
+       la Laure en couple avec un Guillaume (amis), et la Laure en
+       couple avec Jérémy.C ou fille de Sylvie. */
+    if (!bySeed("laure") || !bySeed("guillaume")){
+      members.forEach(function(m){
+        if (!nameIs(m, ["laure"]) || m.partnerId == null) return;
+        var partner = byId(m.partnerId);
+        if (partner && nameIs(partner, ["guillaume"])
+            && !bySeed("laure") && !bySeed("guillaume")){
+          m.seedKey = "laure"; partner.seedKey = "guillaume";
+        }
+      });
+    }
+    if (!bySeed("laure-sylvie")){
+      var sylvie = bySeed("sylvie");
+      members.forEach(function(m){
+        if (bySeed("laure-sylvie") || !nameIs(m, ["laure"])) return;
+        var partner = m.partnerId != null ? byId(m.partnerId) : null;
+        var filleDeSylvie = sylvie && Array.isArray(m.parentIds)
+          && m.parentIds.indexOf(sylvie.id) !== -1;
+        if ((partner && memberNameKey(partner.name) === "jeremy c")
+            || filleDeSylvie)
+          m.seedKey = "laure-sylvie";
+      });
+    }
+    /* Renommages : uniquement depuis la forme homonyme d'origine. */
+    var renames = [
+      ["guillaume", ["guillaume"], "Guillaume DZ"],
+      ["laure", ["laure"], "Laure DZ"],
+      ["laure-sylvie", ["laure"], "Laure.C"],
+      ["clement-guillaume", ["clement"], "Clément DZ"],
+      ["mathieu-guillaume", ["mathieu"], "Mathieu DZ"],
+      ["elodie-marchois", ["elodie", "elodie marchois"], "Élodie Marchois"],
+      ["franckd", ["franck", "franck d"], "Franck D."]
+    ];
+    if (bySeed("chloe") && bySeed("chloe-jessica")){
+      renames.push(["chloe", ["chloe"], "Chloé de Cindy"]);
+      renames.push(["chloe-jessica", ["chloe"], "Chloé de Jessica"]);
+    }
+    renames.forEach(function(r){
+      var m = bySeed(r[0]);
+      if (m && nameIs(m, r[1])) m.name = r[2];
+    });
+    /* Couples : posés s'ils manquent, ou si le conjoint actuel est
+       l'homonyme confondu ; jamais contre un choix fait à la main. */
+    var couples = [
+      ["guillaume", "laure", ["laure-sylvie"]],
+      ["laure", "guillaume", []],
+      ["laure-sylvie", "jeremy-laure", ["jeremy"]],
+      ["jeremy-laure", "laure-sylvie", ["laure"]],
+      ["aurelien", "elodie-marchois", ["elodie-mathieu"]],
+      ["elodie-marchois", "aurelien", []],
+      ["mathieu", "elodie-mathieu", ["elodie-marchois"]],
+      ["elodie-mathieu", "mathieu", ["mathieu-guillaume"]],
+      ["fred", "julie", []], ["julie", "fred", []],
+      ["cindy", "christo", []], ["christo", "cindy", []],
+      ["jessica", "lionel", []], ["lionel", "jessica", []],
+      ["franckd", "audrey", []], ["audrey", "franckd", ["franck"]]
+    ];
+    couples.forEach(function(c){
+      var m = bySeed(c[0]), partner = bySeed(c[1]);
+      if (!m || !partner) return;
+      var wrongIds = c[2].map(function(k){
+        var w = bySeed(k); return w ? w.id : null;
+      });
+      if (m.partnerId == null || wrongIds.indexOf(m.partnerId) !== -1)
+        m.partnerId = partner.id;
+    });
+    /* Enfants : leurs vrais parents, un parent homonyme confondu
+       est remplacé, un parent manquant est ajouté. Les autres
+       liens déjà là ne sont pas touchés. */
+    var children = [
+      ["julien", ["guillaume", "laure"],
+        ["laure-sylvie", "jeremy-laure", "jeremy"]],
+      ["clement-guillaume", ["guillaume", "laure"],
+        ["fred", "julie", "laure-sylvie", "jeremy-laure", "jeremy"]],
+      ["mathieu-guillaume", ["guillaume", "laure"],
+        ["mathieu", "elodie-mathieu", "laure-sylvie", "jeremy-laure", "jeremy"]],
+      ["theo", ["laure-sylvie", "jeremy-laure"],
+        ["laure", "guillaume", "jeremy"]],
+      ["tom", ["laure-sylvie", "jeremy-laure"],
+        ["laure", "guillaume", "jeremy"]],
+      ["luna", ["aurelien", "elodie-marchois"], ["elodie-mathieu", "mathieu"]],
+      ["hugo", ["elodie-mathieu", "mathieu"],
+        ["elodie-marchois", "aurelien", "mathieu-guillaume"]],
+      ["emma", ["elodie-mathieu", "mathieu"],
+        ["elodie-marchois", "aurelien", "mathieu-guillaume"]],
+      ["margot", ["fred", "julie"], ["guillaume", "laure"]],
+      ["clement-fred", ["fred", "julie"], ["guillaume", "laure"]],
+      ["chloe", ["cindy", "christo"], ["jessica", "lionel"]],
+      ["chloe-jessica", ["jessica", "lionel"], ["cindy", "christo"]]
+    ];
+    children.forEach(function(c){
+      var child = bySeed(c[0]);
+      if (!child) return;
+      var parents = c[1].map(bySeed).filter(function(p){ return !!p; });
+      if (!parents.length) return;
+      var wrongIds = c[2].map(function(k){
+        var w = bySeed(k); return w ? w.id : null;
+      }).filter(function(id){ return id != null; });
+      var ids = (Array.isArray(child.parentIds) ? child.parentIds : [])
+        .filter(function(pid){ return wrongIds.indexOf(pid) === -1; });
+      parents.forEach(function(p){
+        if (ids.indexOf(p.id) === -1) ids.push(p.id);
+      });
+      child.parentIds = cleanMemberIdList(ids);
+    });
+    /* Le lien écrit dans la fiche suit les nouveaux noms. */
+    function fixRelation(key, replacements){
+      var m = bySeed(key);
+      if (!m || !m.relation) return;
+      replacements.forEach(function(r){
+        m.relation = m.relation.replace(r[0], r[1]);
+      });
+    }
+    ["julien", "clement-guillaume", "mathieu-guillaume"].forEach(function(k){
+      fixRelation(k, [
+        [/Guillaume(?!\s*DZ)/g, "Guillaume DZ"],
+        [/Laure(?!\s*DZ|\.C)/g, "Laure DZ"]
+      ]);
+    });
+    ["theo", "tom"].forEach(function(k){
+      fixRelation(k, [
+        [/Laure(?!\.C|\s*DZ)/g, "Laure.C"],
+        [/J[ée]r[ée]my(?!\.C)/g, "Jérémy.C"]
+      ]);
+    });
+    fixRelation("jeremy-laure", [[/Laure(?!\.C|\s*DZ)/g, "Laure.C"]]);
+    fixRelation("luna", [[/Élodie(?! Marchois)/g, "Élodie Marchois"],
+                          [/Elodie(?! Marchois)/g, "Élodie Marchois"]]);
+  });
+}
 function migrateFamilyBirthdays(s){
   if (!Array.isArray(s.familyMembers)) s.familyMembers = [];
   if (!Array.isArray(s.familyInfos)) s.familyInfos = [];
@@ -2998,8 +3188,12 @@ function migrateFamilyBirthdays(s){
   s.familyInfos = kept;
   /* 3) Homonymes confondus à l'import (le Jérémy de Laure pris
         pour Jeremy) : fiches séparées, enfants rattachés au bon
-        père, à chaque chargement et chaque récupération. */
+        père, à chaque chargement et chaque récupération. Puis les
+        autres homonymes (Laure DZ / Laure.C, Guillaume DZ, les
+        deux Clément, Mathieu, Élodie et Chloé, Franck / Franck D.)
+        gardent leurs noms distincts et leurs bons parents. */
   repairJeremyHomonym(s);
+  repairHomonymFiches(s);
 }
 
 
@@ -3142,8 +3336,13 @@ function importFamilyFiches(list){
   });
   /* Homonymes : si le texte collé reparle du Jérémy de Laure, sa
      fiche distincte « Jérémy.C » est créée ou retrouvée tout de
-     suite, enfants rattachés à lui et non à Jeremy. */
+     suite, enfants rattachés à lui et non à Jeremy. Les autres
+     homonymes (Laure DZ / Laure.C, Guillaume DZ, Clément,
+     Mathieu, Élodie, Chloé, Franck) gardent aussi leurs noms
+     distincts et leurs bons parents : aucune fusion à l'import,
+     les clés différentes restent des personnes différentes. */
   repairJeremyHomonym(state);
+  repairHomonymFiches(state);
   return { created:created, completed:completed };
 }
 /* ---------- Menus en calendrier : une semaine datée par clé ----------
@@ -3300,6 +3499,7 @@ function loadState(){
     if (!parsed.users.some(function(u){ return u.id === parsed.deviceUserId; })) parsed.deviceUserId = null;
     parsed.onboarded = parsed.onboarded === true || !!parsed.deviceUserId;
     if (!parsed.budgets || typeof parsed.budgets !== "object") parsed.budgets = {};
+    parsed.sharedBudgetAccounts = cleanSharedBudgetAccounts(parsed.sharedBudgetAccounts);
     if (!Array.isArray(parsed.families) || !parsed.families.length)
       parsed.families = [{id:"famille-principale", name:typeof parsed.familyName==="string"?parsed.familyName:""}];
     parsed.families = parsed.families.filter(function(f){ return f && typeof f==="object"; });
@@ -3552,7 +3752,8 @@ function exportWholeUser(){
       comptineFavorites:cloneData(state.comptineFavorites||[]),
       customComptines:cloneData(state.customComptines||[]),
       documents:cloneData(state.documents||[]), calendarLinks:cloneData(state.calendarLinks||[]),
-      reminderDismissed:!!state.reminderDismissed
+      reminderDismissed:!!state.reminderDismissed,
+      sharedBudgetAccounts:cleanSharedBudgetAccounts(state.sharedBudgetAccounts)
     },
     budget:cloneData(state.budgets[me.id]||null)
   };
@@ -3791,6 +3992,8 @@ function applyPendingImport(){
     state.menuRotation=mergeMenuRotation(state.menuRotation, shared.menuRotation);
   if(Array.isArray(shared.documents)) state.documents=cloneData(shared.documents);
   if(Array.isArray(shared.calendarLinks)) state.calendarLinks=cloneData(shared.calendarLinks);
+  if(Array.isArray(shared.sharedBudgetAccounts))
+    state.sharedBudgetAccounts=cleanSharedBudgetAccounts(shared.sharedBudgetAccounts);
   state.reminderDismissed=!!shared.reminderDismissed;
   state.onboarded=true;
   state.sync=state.sync||{}; state.sync.lastImportAt=new Date().toISOString();
@@ -3838,7 +4041,10 @@ function accountPanelHtml(){
      réglages et données de la maison.
    - familles/{familleId}/etat/actuel : données partagées de la famille,
      chiffrées avec une clé de famille. Le code famille permet à
-     Vanessa de relier son propre compte à la même famille.
+     Vanessa de relier son propre compte à la même famille. Le compte
+     Budget marqué « Partagé avec la famille » (le compte commun) y
+     voyage aussi, chiffré pareil ; les comptes personnels restent
+     dans le seul document du titulaire.
    ============================================================ */
 var FIREBASE_CONFIG = {
   apiKey: "AIzaSyDnNe2j7YJRoJ3bpZb1zSl5h3Y-MsMT8CE",
@@ -4137,6 +4343,12 @@ function userSnapshot(ownerId){
   snap.budgets = {};
   if (state.budgets && state.budgets[ownerId])
     snap.budgets[ownerId] = cloneData(state.budgets[ownerId]);
+  /* Le compte partagé avec la famille ne voyage pas dans le document
+     personnel : sa seule copie serveur est le document famille
+     chiffré, pour qu'aucune vieille copie personnelle ne vienne
+     écraser la version commune, et pour que retirer le partage
+     retire vraiment l'accès. */
+  delete snap.sharedBudgetAccounts;
   snap.users = (snap.users || []).map(function(u){
     if (u.id !== ownerId){ u.pinHash = null; u.pinSalt = null; u.pinOnOpen = false; }
     return u;
@@ -4156,7 +4368,10 @@ function familySnapshot(remoteFamilyId){
       }),
     familyInfos:cloneData(currentFamilyInfos()),
     familyMembers:cloneData(currentFamilyMembers()),
-    shared:sharedSnapshot()
+    shared:sharedSnapshot(),
+    /* Seuls les comptes explicitement partagés (interrupteur dans le
+       Budget) entrent ici ; aucun compte personnel n'y figure. */
+    sharedBudgetAccounts:cleanSharedBudgetAccounts(state.sharedBudgetAccounts)
   };
 }
 function familyIdForCurrent(){
@@ -4180,6 +4395,8 @@ function applyRemoteUserPayload(payload){
   var localFamilies = cloneData(state.families || []);
   var localFamilyInfos = cloneData(state.familyInfos || []);
   var localFamilyMembers = cloneData(state.familyMembers || []);
+  var localSharedBudgetAccounts =
+    cleanSharedBudgetAccounts(state.sharedBudgetAccounts);
   var localMenuRotation = cleanMenuRotation(state.menuRotation);
   var localNextId = state.nextId || 100;
   /* Le serveur a pu recevoir les deux profils de même prénom : on les
@@ -4192,6 +4409,11 @@ function applyRemoteUserPayload(payload){
   backupLocalBeforeSync();
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.state)); } catch (e) {}
   state = loadState();
+  /* Le document personnel ne contient pas le compte partagé : celui
+     déjà sur cet appareil reste, la synchronisation famille qui suit
+     apportera la version commune à jour (ou retirera l'accès si le
+     partage a été enlevé). */
+  state.sharedBudgetAccounts = localSharedBudgetAccounts;
   /* Les plats déjà proposés sur cet appareil restent comptés dans la
      rotation, même si la version récupérée est plus ancienne. */
   state.menuRotation = mergeMenuRotation(state.menuRotation, localMenuRotation);
@@ -4303,6 +4525,14 @@ function applyRemoteFamilyPayload(payload){
   /* Appareil resté sur l'ancienne version : ses anniversaires
      redeviennent des fiches, sans doublon avec celles déjà là. */
   migrateFamilyBirthdays(state);
+  /* Compte(s) Budget partagé(s) avec la famille : la version famille
+     fait foi, y compris vide (partage retiré : le compte disparaît
+     du Budget de l'autre). Champ absent = envoi d'un appareil resté
+     sur l'ancienne version, qui ne connaît pas le partage : on garde
+     le compte partagé déjà ici au lieu de le perdre. */
+  if (Array.isArray(payload.sharedBudgetAccounts))
+    state.sharedBudgetAccounts =
+      cleanSharedBudgetAccounts(payload.sharedBudgetAccounts);
   var shared = payload.shared || {};
   if (Array.isArray(shared.shopping)) state.shopping = cloneData(shared.shopping);
   if (Array.isArray(shared.shoppingHabits))
@@ -4632,7 +4862,7 @@ function pushFamilyDoc(remoteUpdateTime, force){
         kind:"nora-family-sync", version:1, savedAt:new Date().toISOString(),
         snapshotHash:hash, family:snap.family, members:snap.members,
         familyInfos:snap.familyInfos, familyMembers:snap.familyMembers,
-        shared:snap.shared
+        shared:snap.shared, sharedBudgetAccounts:snap.sharedBudgetAccounts
       };
       return encryptPayload(payload, syncSession.familyKeyB64,
           "familles/" + fid).then(function(enc){
@@ -5654,7 +5884,8 @@ var TOURS = {
     ["Ton Budget", "Aucune connexion à ta banque : tu saisis tes chiffres, chiffrés avant synchronisation si ton compte est relié."],
     ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là."],
     ["Vraiment libre aujourd’hui", "Ce que tu peux dépenser maintenant, charges et carte déjà engagées déduites."],
-    ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Charges et revenus et Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert."]
+    ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Charges et revenus et Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert."],
+    ["Partager le compte commun", "Ouvre le compte commun, puis active l’interrupteur « Partagé avec la famille », juste sous tes comptes. Vanessa le voit alors dans son Budget, dès qu’elle a rejoint la famille Simon avec le code famille, et vous modifiez le même compte, synchronisé et chiffré sur le serveur. Tes comptes personnels restent privés : personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."]
   ]
 };
 function maybeStartTour(moduleKey){
@@ -8505,6 +8736,129 @@ function familyBirthdaysForBudget(){
 }
 
 /* ---------- Budget : Éconora injecté, visuel Nora ---------- */
+/* Compte Budget partagé avec la famille (le compte commun) : il ne vit
+   pas dans le Budget personnel de Jeremy ni dans celui de Vanessa,
+   mais dans les données de la famille, chiffrées avec la clé de
+   famille comme Menus, Courses et Contact. Vanessa le voit dans son
+   Budget dès qu'elle a rejoint la famille Simon, et ses modifications
+   reviennent par le même chemin. Les comptes personnels ne quittent
+   jamais le Budget de leur titulaire : ils ne sont ni dans les
+   données famille, ni visibles par l'autre. Un « paquet » partagé =
+   le compte + tout ce qui lui appartient (revenus, charges,
+   enveloppes, fêtes, projets, carte différée, dépenses ponctuelles).
+   Les plans de redressement et ajustements du jour restent locaux à
+   chaque appareil. */
+function sharedBudgetCollections(){
+  return ["incomes","charges","envelopes","events","projects","cards","oneOffs"];
+}
+function cleanSharedBudgetAccounts(list){
+  if (!Array.isArray(list)) return [];
+  /* Identifiants stricts : ces paquets arrivent du document famille
+     synchronisé, leurs identifiants finissent dans des attributs
+     HTML du Budget. Tout identifiant hors de ce format simple est
+     refusé, jamais affiché tel quel. */
+  function safeId(v){
+    var s = typeof v === "number" && isFinite(v) ? String(v) : v;
+    return typeof s === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(s) ? s : null;
+  }
+  var seen = {}, out = [];
+  list.forEach(function(bundle){
+    if (!bundle || typeof bundle !== "object") return;
+    var account = bundle.account;
+    if (!account || typeof account !== "object"
+        || typeof account.name !== "string" || !account.name.trim()) return;
+    var accountId = safeId(account.id);
+    if (!accountId || seen[accountId]) return;
+    seen[accountId] = true;
+    var clean = { account: cloneData(account) };
+    clean.account.id = accountId;
+    clean.account.sharedFamily = true;
+    sharedBudgetCollections().forEach(function(k){
+      clean[k] = (Array.isArray(bundle[k]) ? bundle[k] : [])
+        .filter(function(x){ return x && typeof x === "object" && safeId(x.id); })
+        .map(function(x){
+          var copy = cloneData(x);
+          copy.id = safeId(x.id);
+          copy.accountId = accountId;
+          return copy;
+        });
+    });
+    out.push(clean);
+  });
+  return out;
+}
+function emptyBudgetData(){
+  return { version:1, example:false, scenario:"prudent", activeAccountId:"",
+    accounts:[], incomes:[], charges:[], envelopes:[], events:[],
+    projects:[], cards:[], oneOffs:[],
+    adjustments:{date:"",overrides:{}}, projectionExclusions:{},
+    recoveryPlans:[] };
+}
+/* Budget affiché pour un utilisateur : ses comptes personnels d'abord,
+   puis les comptes partagés de la famille. Le paquet famille fait foi :
+   une vieille copie du compte partagé restée dans un Budget personnel
+   (import, ancien appareil) ne le double jamais. Sans Budget personnel
+   mais avec un compte partagé (Vanessa qui vient de rejoindre la
+   famille), on ouvre directement sur le compte commun, sans exemple
+   fictif. */
+function composeBudgetForUser(userId){
+  var bundles = cleanSharedBudgetAccounts(state.sharedBudgetAccounts);
+  var personal = state.budgets && state.budgets[userId]
+    ? cloneData(state.budgets[userId]) : null;
+  if (!personal && !bundles.length) return null;
+  if (!personal) personal = emptyBudgetData();
+  var bundleIds = {};
+  bundles.forEach(function(b){ bundleIds[b.account.id] = true; });
+  var data = personal;
+  var ownAccounts = (data.accounts || []).filter(function(a){
+    return a && !bundleIds[a.id] && !a.sharedFamily;
+  });
+  var flaggedAccounts = (data.accounts || []).filter(function(a){
+    return a && !bundleIds[a.id] && a.sharedFamily;
+  });
+  data.accounts = ownAccounts
+    .concat(bundles.map(function(b){ return cloneData(b.account); }))
+    .concat(flaggedAccounts);
+  sharedBudgetCollections().forEach(function(k){
+    var own = (Array.isArray(data[k]) ? data[k] : []).filter(function(x){
+      return x && !bundleIds[x.accountId];
+    });
+    bundles.forEach(function(b){ own = own.concat(cloneData(b[k])); });
+    data[k] = own;
+  });
+  return data;
+}
+/* Retour du Budget affiché vers le stockage : les comptes marqués
+   « Partagé avec la famille » repartent dans les données famille,
+   tout le reste dans le Budget personnel de l'utilisateur. C'est ce
+   tri, à chaque enregistrement, qui garde les comptes personnels
+   privés même quand on modifie le compte commun. */
+function splitBudgetForUser(userId, data){
+  var sharedAccounts = (data.accounts || []).filter(function(a){
+    return a && a.sharedFamily;
+  });
+  var sharedIds = {};
+  sharedAccounts.forEach(function(a){ sharedIds[a.id] = true; });
+  var bundles = sharedAccounts.map(function(account){
+    var bundle = { account: cloneData(account) };
+    sharedBudgetCollections().forEach(function(k){
+      bundle[k] = (Array.isArray(data[k]) ? data[k] : [])
+        .filter(function(x){ return x && x.accountId === account.id; })
+        .map(function(x){ return cloneData(x); });
+    });
+    return bundle;
+  });
+  var personal = cloneData(data);
+  personal.accounts = (personal.accounts || []).filter(function(a){
+    return a && !sharedIds[a.id];
+  });
+  sharedBudgetCollections().forEach(function(k){
+    personal[k] = (Array.isArray(personal[k]) ? personal[k] : [])
+      .filter(function(x){ return x && !sharedIds[x.accountId]; });
+  });
+  state.budgets[userId] = personal;
+  state.sharedBudgetAccounts = cleanSharedBudgetAccounts(bundles);
+}
 var budgetMountedFor = null;
 function viewBudget(){
   var me = currentUser();
@@ -8548,8 +8902,8 @@ function mountBudget(){
   var me = currentUser();
   var resetTab = budgetMountedFor !== me.id;
   budgetMountedFor = me.id;
-  BudgetEco.mount(root, state.budgets[me.id] || null, function(data){
-    state.budgets[me.id] = data;
+  BudgetEco.mount(root, composeBudgetForUser(me.id), function(data){
+    splitBudgetForUser(me.id, data);
     saveState();
   }, resetTab, familyBirthdaysForBudget(), function(ev, min, max){
     /* Fourchette du budget cadeau indiquée depuis le Budget : elle
@@ -8574,6 +8928,14 @@ function mountBudget(){
     }
     if (done) saveState();
     return done;
+  }, {
+    /* Contexte du partage du compte commun : qui est là, quelle
+       famille, et si cet appareil est déjà relié à la famille
+       (sinon l'interrupteur prépare le partage, effectif dès la
+       liaison par le code famille). */
+    userName: me.name,
+    familyName: currentFamily(me).name || "",
+    familyLinked: !!(syncSession && syncSession.familyId && syncSession.familyKeyB64)
   });
 }
 
@@ -11051,6 +11413,7 @@ var BudgetEco = (function(){
    réseau ; données dans l'espace de l'utilisateur Nora, sur cet appareil. */
 var storageOK = true;
 var budgetRootEl = null, onSaveCb = null, onFamilyBudgetCb = null;
+var shareCtx = { userName:"", familyName:"", familyLinked:false };
 function budgetRoot(){ return budgetRootEl || document; }
 
 /* ---------- Utilitaires ---------- */
@@ -11164,8 +11527,9 @@ var state;
 var familyBirthdaysRaw = [];
 var familyEvents = [];
 function allEvents(){ return (state.events || []).concat(familyEvents); }
-function mountEco(root, data, onSave, resetTab, familyBirthdays, onFamilyBudget){
+function mountEco(root, data, onSave, resetTab, familyBirthdays, onFamilyBudget, shareContext){
   budgetRootEl = root; onSaveCb = onSave; onFamilyBudgetCb = onFamilyBudget || null;
+  shareCtx = shareContext || { userName:"", familyName:"", familyLinked:false };
   familyBirthdaysRaw = Array.isArray(familyBirthdays) ? familyBirthdays : [];
   if (resetTab) currentTab = "accueil";
   state = data ? JSON.parse(JSON.stringify(data)) : exampleData();
@@ -11191,13 +11555,20 @@ function normalize(){
      visible et modifiable, jamais perdu en silence. La fenêtre ouverte
      est mémorisée dans les données du Budget (synchronisation inchangée). */
   if(state.accounts.length){
-    var firstId=state.accounts[0].id;
-    ["incomes","charges","envelopes","events","projects","cards","oneOffs"].forEach(function(k){
-      state[k].forEach(function(x){
-        if(!state.accounts.some(function(a){return a.id===x.accountId;}))
-          x.accountId=firstId;
+    /* Un élément orphelin ne rejoint jamais un compte partagé tout
+       seul : il irait dans les données de la famille sans que
+       personne l'ait décidé. Sans compte personnel, il reste en
+       attente, invisible mais conservé, jusqu'au prochain compte
+       personnel créé. */
+    var firstOwn=state.accounts.filter(function(a){return !a.sharedFamily;})[0];
+    if(firstOwn){
+      ["incomes","charges","envelopes","events","projects","cards","oneOffs"].forEach(function(k){
+        state[k].forEach(function(x){
+          if(!state.accounts.some(function(a){return a.id===x.accountId;}))
+            x.accountId=firstOwn.id;
+        });
       });
-    });
+    }
     if(!state.accounts.some(function(a){return a.id===state.activeAccountId;}))
       state.activeAccountId=firstId;
   }else state.activeAccountId="";
@@ -11206,7 +11577,10 @@ function normalize(){
      reconstruits à chaque ouverture depuis les fiches (source unique,
      pas de doublon persisté). Provisionnés comme les événements du
      Calendrier, sur 3 mois, sur le maximum de la fourchette. */
-  var firstAccountId = state.accounts.length ? state.accounts[0].id : null;
+  var firstAccountId = state.accounts.length
+    ? (state.accounts.filter(function(a){return !a.sharedFamily;})[0]
+       || state.accounts[0]).id
+    : null;
   familyEvents = familyBirthdaysRaw.map(function(b){
     return {id:b.id, memberId:b.memberId, infoId:b.infoId, name:b.name,
       accountId:firstAccountId, month:b.month, day:b.day,
@@ -11954,25 +12328,103 @@ var TABS=[
 var currentTab="accueil";
 /* En haut du Budget : une fenêtre par compte. Toucher un compte ouvre
    sa fenêtre, l'onglet en cours reste le même. */
+function shareNameKey(name){
+  return String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+}
+function shareConfirm(title, body, okLabel, onOk){
+  openModal('<h3>'+esc(title)+'</h3><p>'+body+'</p>'+
+    '<div class="acts"><button class="btn ghost" type="button" id="share-cancel">Annuler</button>'+
+    '<button class="btn primary" type="button" id="share-ok">'+esc(okLabel)+'</button></div>');
+  $("#share-cancel").addEventListener("click",function(){
+    closeModal(); renderEco(); /* l'interrupteur revient comme avant */
+  });
+  $("#share-ok").addEventListener("click",function(){ closeModal(); onOk(); });
+}
 function renderAccountNav(){
   var el=$("#budget-accounts"); if(!el) return;
   if(!state.accounts.length){ el.innerHTML=""; return; }
   var act=activeAccount();
+  var famLabel=shareCtx.familyName ? "la famille "+shareCtx.familyName : "la famille";
+  var shared=!!(act&&act.sharedFamily);
+  var sharer=shared ? (act.sharedByName||"") : "";
+  var mine=!shared || !sharer
+    || shareNameKey(sharer)===shareNameKey(shareCtx.userName);
+  var hint;
+  if(shared && !mine)
+    hint="Partagé par "+sharer+" : vous voyez et modifiez le même compte, "+
+      "chiffré sur le serveur. Seul "+sharer+" peut retirer le partage.";
+  else if(shared && shareCtx.familyLinked)
+    hint="Visible et modifiable par "+famLabel+" dans leur Budget, "+
+      "chiffré sur le serveur. Tes autres comptes restent privés.";
+  else if(shared)
+    hint="Partage prêt : relie ton compte à "+famLabel+" (ton nom sur "+
+      "l’accueil, code famille) pour qu’il apparaisse dans leur Budget.";
+  else
+    hint="Privé : toi seul le vois. Active pour montrer « "+(act?act.name:"")+
+      " » à "+famLabel+", dans leur Budget.";
   el.innerHTML=state.accounts.map(function(a){
     var on=act&&a.id===act.id;
-    return '<button type="button" class="acct-chip" data-open-account="'+a.id+'"'+
-      (on?' aria-current="true"':'')+' aria-label="Ouvrir le compte '+esc(a.name)+'">'+
+    return '<button type="button" class="acct-chip" data-open-account="'+esc(a.id)+'"'+
+      (on?' aria-current="true"':'')+' aria-label="Ouvrir le compte '+esc(a.name)+
+      (a.sharedFamily?', partagé avec la famille':'')+'">'+
       '<span class="acct-name">'+esc(a.name)+'</span>'+
-      '<span class="acct-bal num">'+fmt(a.balance||0)+'</span></button>';
+      '<span class="acct-bal num">'+fmt(a.balance||0)+'</span>'+
+      (a.sharedFamily?'<span class="acct-fam">Famille</span>':'')+'</button>';
   }).join("")+
   '<button type="button" class="acct-add" data-add="account">+ Ajouter un compte</button>'+
-  (act?'<button type="button" class="acct-edit" data-edit="account:'+act.id+
-    '" aria-label="Renommer le compte '+esc(act.name)+'">Renommer</button>':"");
+  (act?'<button type="button" class="acct-edit" data-edit="account:'+esc(act.id)+
+    '" aria-label="Renommer le compte '+esc(act.name)+'">Renommer</button>':"")+
+  (act?'<div class="share-row"><span class="share-txt">'+
+    '<span class="share-title">Partagé avec la famille</span>'+
+    '<span class="share-hint">'+esc(hint)+'</span></span>'+
+    '<input type="checkbox" class="switch-input" id="share-account-switch"'+
+    (shared?' checked':'')+(mine?'':' disabled')+
+    ' aria-label="Partager le compte '+esc(act.name)+' avec la famille"></div>':"");
   Array.prototype.forEach.call(el.querySelectorAll("[data-open-account]"),function(b){
     b.addEventListener("click",function(){
       state.activeAccountId=b.getAttribute("data-open-account");
       save(); renderEco(); window.scrollTo(0,0);
     });
+  });
+  var sw=$("#share-account-switch");
+  if(sw) sw.addEventListener("change",function(){
+    if(!act) return;
+    if(sw.checked){
+      if(state.example){
+        toast("Ce sont les chiffres fictifs de l’exemple : pars de zéro "+
+          "avec tes vrais comptes avant de partager.");
+        renderEco(); return;
+      }
+      shareConfirm("Partager « "+act.name+" » avec la famille ?",
+        "Ce compte, ses charges, revenus, projets et sa carte différée "+
+        "seront visibles et modifiables par "+esc(famLabel)+" dans leur "+
+        "Budget, dès qu’ils auront rejoint la famille avec le code famille. "+
+        "Les données passent par le serveur chiffrées sur cet appareil : "+
+        "le serveur ne voit qu’un bloc illisible. Tes autres comptes "+
+        "restent privés, personne ne les voit.",
+        "Partager ce compte", function(){
+          act.sharedFamily=true;
+          act.sharedByName=shareCtx.userName||"";
+          act.sharedAt=Date.now();
+          save(); renderEco();
+          toast(shareCtx.familyLinked
+            ? "« "+act.name+" » est partagé avec "+famLabel+"."
+            : "« "+act.name+" » sera partagé dès que ton compte sera "+
+              "relié à "+famLabel+" (code famille, depuis ton nom sur l’accueil).");
+        });
+    }else{
+      shareConfirm("Retirer le partage de « "+act.name+" » ?",
+        esc(famLabel.charAt(0).toUpperCase()+famLabel.slice(1))+
+        " ne verra plus ce compte dans son Budget. Le compte et toutes "+
+        "ses données restent dans ton Budget, à toi seul.",
+        "Retirer le partage", function(){
+          act.sharedFamily=false;
+          delete act.sharedByName; delete act.sharedAt;
+          save(); renderEco();
+          toast("Partage retiré : « "+act.name+" » est de nouveau privé.");
+        });
+    }
   });
 }
 function renderTabs(){
@@ -12795,8 +13247,9 @@ function viewProjets(){
 function viewReglages(){
   var h='<h2 class="screen">Réglages</h2><p class="sub">Comptes, sauvegarde et confidentialité.</p>';
   h+='<div class="privacy"><strong>🔒 Tes chiffres sont chiffrés avant synchronisation.</strong>'+
-     '<p>Ton Budget ne se connecte à aucune banque, n\'envoie rien sur Internet et ne contient aucun outil de mesure. '+
-     'Sans accès bancaire. Si ton compte Nora est relié, ton Budget est chiffré sur cet appareil avant l’envoi et se retrouve sur ton téléphone et ton iPad ; l’export par fichier reste possible en secours depuis ta page utilisateur.</p></div>';
+     '<p>Ton Budget ne se connecte à aucune banque et ne contient aucun outil de mesure. '+
+     'Sans accès bancaire. Si ton compte Nora est relié, ton Budget est chiffré sur cet appareil avant l’envoi et se retrouve sur ton téléphone et ton iPad ; l’export par fichier reste possible en secours depuis ta page utilisateur. '+
+     'Seul un compte dont l’interrupteur « Partagé avec la famille » est activé, en haut du Budget, est visible par la famille dans leur Budget, chiffré de la même façon sur le serveur. Tes autres comptes restent privés.</p></div>';
 
   h+='<h3 class="section"><span class="dot" style="background:var(--mint)"></span>Comptes</h3><div class="grid cols2">';
   state.accounts.forEach(function(a){
@@ -12805,7 +13258,9 @@ function viewReglages(){
       "<br>Solde "+fmt(a.balance)+" · seuil de sécurité "+fmt(a.threshold||0)+"<br>"+ageLabel(a.updatedAt)+
       (activeCards(a.id).length?"<br>Carte à débit différé":"<br>Sans carte à débit différé"),
       fmt(a.balance),"account",a.id,
-      a.id===activeAccountId()?' <span class="tag cal">fenêtre ouverte</span>':'');
+      (a.sharedFamily?' <span class="tag flexible">partagé avec la famille</span>'
+                     :' <span class="tag">privé</span>')+
+      (a.id===activeAccountId()?' <span class="tag cal">fenêtre ouverte</span>':''));
   });
   h+='</div><div style="height:12px"></div><button class="btn block" data-add="account" type="button">+ Ajouter un compte</button>';
 
@@ -12815,8 +13270,8 @@ function viewReglages(){
      'Sur l’autre appareil, touche ton nom et <strong>« Récupérer un utilisateur existant »</strong> — ou, à la première ouverture, <strong>« J’ai déjà un compte »</strong>.</p></section>';
 
   h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Repartir de zéro</h3>'+
-     '<section class="card"><p class="free-note" style="margin-bottom:14px">Efface définitivement toutes les données '+
-     'du Budget sur cet appareil. Exporte d\'abord tout ton utilisateur depuis ta page utilisateur si tu veux pouvoir revenir en arrière.</p>'+
+     '<section class="card"><p class="free-note" style="margin-bottom:14px">Efface définitivement les données '+
+     'de ton Budget personnel sur cet appareil. Le compte partagé avec la famille est conservé. Exporte d\'abord tout ton utilisateur depuis ta page utilisateur si tu veux pouvoir revenir en arrière.</p>'+
      '<div class="row2"><button class="btn" id="reload-example" type="button">Recharger l\'exemple fictif</button>'+
      '<button class="btn danger" id="erase-btn" type="button">Tout effacer</button></div></section>';
 
@@ -12830,16 +13285,19 @@ function openModal(html){
   $(".modal-back").addEventListener("click",function(e){ if(e.target===this) closeModal(); });
   var first=$(".modal input,.modal select"); if(first) first.focus();
 }
+function accountOptionLabel(a){
+  return esc(a.name)+(a.sharedFamily?" · Famille":"");
+}
 function cardAccountOptions(selected){
   return state.accounts.filter(function(a){
     return a.id===selected || !activeCards(a.id).length;
   }).map(function(a){
-    return '<option value="'+a.id+'"'+(a.id===selected?" selected":"")+'>'+esc(a.name)+'</option>';
+    return '<option value="'+esc(a.id)+'"'+(a.id===selected?" selected":"")+'>'+accountOptionLabel(a)+'</option>';
   }).join("");
 }
 function accountOptions(selected){
   return state.accounts.map(function(a){
-    return '<option value="'+a.id+'"'+(a.id===selected?" selected":"")+'>'+esc(a.name)+'</option>';
+    return '<option value="'+esc(a.id)+'"'+(a.id===selected?" selected":"")+'>'+accountOptionLabel(a)+'</option>';
   }).join("");
 }
 function field(label, inner){ return '<label class="field"><span>'+label+'</span>'+inner+'</label>'; }
@@ -13047,14 +13505,39 @@ function confirmModal(title, body, confirmLabel, onConfirm, danger){
   $("#m-cancel").addEventListener("click",closeModal);
   $("#m-ok").addEventListener("click",function(){ closeModal(); onConfirm(); });
 }
+/* Repartir de zéro ou recharger l'exemple n'efface que le Budget
+   personnel : le compte partagé avec la famille et tout ce qui lui
+   appartient sont conservés tels quels, pour toute la famille. */
+function withSharedPreserved(newState){
+  var shared=state.accounts.filter(function(a){return a.sharedFamily;});
+  if(!shared.length) return newState;
+  var sharedIds={};
+  shared.forEach(function(a){ sharedIds[a.id]=true; });
+  newState.accounts=(newState.accounts||[]).filter(function(a){
+    return !sharedIds[a.id];
+  }).concat(shared);
+  ["incomes","charges","envelopes","events","projects","cards","oneOffs"]
+    .forEach(function(k){
+      newState[k]=(newState[k]||[]).filter(function(x){
+        return !sharedIds[x.accountId];
+      }).concat((state[k]||[]).filter(function(x){
+        return sharedIds[x.accountId];
+      }));
+    });
+  if(!newState.accounts.some(function(a){return a.id===newState.activeAccountId;}))
+    newState.activeAccountId=shared[0].id;
+  return newState;
+}
 function confirmErase(fromSettings){
+  var hasShared=state.accounts.some(function(a){return a.sharedFamily;});
   confirmModal("Tout effacer ?",
-    "Toutes les données du Budget sur cet appareil seront supprimées définitivement"+
+    "Toutes les données de ton Budget personnel sur cet appareil seront supprimées définitivement"+
     (state.example?" (ce sont les chiffres fictifs de l'exemple)":"")+
+    (hasShared?". Le compte partagé avec la famille est conservé, pour toi comme pour la famille":"")+
     ". Pense à exporter tout ton utilisateur depuis ta page utilisateur avant si tu veux pouvoir revenir en arrière.",
     "Oui, tout effacer", function(){
-      state=emptyData(); save(); currentTab="reglages"; renderEco();
-      toast("Données effacées. À toi de jouer, avec tes vrais chiffres.");
+      state=withSharedPreserved(emptyData()); save(); currentTab="reglages"; renderEco();
+      toast("Données personnelles effacées. À toi de jouer, avec tes vrais chiffres.");
     }, true);
 }
 
@@ -13452,13 +13935,29 @@ function bind(){
       var p=b.getAttribute("data-del").split(":"), def=FORMS[p[0]];
       var obj=state[def.collection].filter(function(x){return x.id===p[1];})[0];
       if(!obj) return;
+      /* Compte partagé par quelqu'un d'autre : on ne le supprime pas
+         depuis ici, sinon toute la famille le perdrait. Seul celui
+         qui l'a partagé peut le supprimer ou retirer le partage. */
+      if(p[0]==="account" && obj.sharedFamily && obj.sharedByName
+          && shareNameKey(obj.sharedByName)!==shareNameKey(shareCtx.userName)){
+        toast("« "+obj.name+" » est partagé par "+obj.sharedByName+
+          " : seul "+obj.sharedByName+" peut le supprimer ou retirer le partage.");
+        return;
+      }
+      /* Les éléments d'un compte supprimé rejoignent un compte
+         personnel, jamais le compte partagé : rien de privé ne doit
+         passer dans les données de la famille par accident. */
       var otherAccount=p[0]==="account"
-        ? state.accounts.filter(function(a){return a.id!==p[1];})[0] : null;
+        ? state.accounts.filter(function(a){
+            return a.id!==p[1] && !a.sharedFamily; })[0] : null;
       confirmModal("Supprimer « "+obj.name+" » ?",
         p[0]==="account"
-          ? (otherAccount
+          ? ((obj.sharedFamily
+              ? "Ce compte est partagé avec la famille : elle ne le verra plus dans son Budget. "
+              : "")+
+             (otherAccount
               ? "Le compte sera supprimé. Ses charges, revenus, projets et sa carte différée passeront sur « "+esc(otherAccount.name)+" » pour ne rien perdre : tu pourras les y supprimer ou les déplacer."
-              : "Le compte sera supprimé. Ses charges, revenus et projets resteront en attente et passeront sur le prochain compte que tu créeras.")
+              : "Le compte sera supprimé. Ses charges, revenus et projets resteront en attente et passeront sur le prochain compte personnel que tu créeras."))
           : "Cet élément ne sera plus compté dans la projection.",
         "Supprimer", function(){
           state[def.collection]=state[def.collection].filter(function(x){return x.id!==p[1];});
@@ -13500,9 +13999,11 @@ function bind(){
   var er=$("#erase-btn"); if(er) er.addEventListener("click",function(){ confirmErase(true); });
   var re=$("#reload-example"); if(re) re.addEventListener("click",function(){
     confirmModal("Recharger l'exemple fictif ?",
-      "Les données actuelles seront remplacées par les chiffres fictifs de démonstration.",
+      "Tes données personnelles actuelles seront remplacées par les chiffres fictifs de démonstration. "+
+      "Le compte partagé avec la famille, s’il y en a un, est conservé.",
       "Recharger l'exemple", function(){
-        state=exampleData(); save(); renderEco(); toast("Exemple fictif rechargé.");
+        state=withSharedPreserved(exampleData()); save(); renderEco();
+        toast("Exemple fictif rechargé.");
       }, false);
   });
 }
