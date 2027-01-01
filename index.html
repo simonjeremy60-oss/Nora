@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01h">
+<meta name="nora-build" content="2027-01-01i">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -22,7 +22,7 @@
      « Mettre à jour », rien n'est rechargé sans toucher le bouton.
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01h";
+  var BUILD = "2027-01-01i";
   var interacted = false, checking = false, lastCheck = 0;
   ["pointerdown","keydown","input"].forEach(function(ev){
     document.addEventListener(ev, function(){ interacted = true; }, true);
@@ -2967,8 +2967,12 @@ function repairJeremyHomonym(s){
    - Laure, fille de Sylvie, mariée à Jérémy.C, mère de Théo et
      Tom, devient « Laure.C ».
    - Élodie Marchois (avec Aurélien, fille Luna) reste distincte
-     d'Élodie (avec Mathieu, enfants Hugo et Emma) ; Mathieu
-     adulte reste distinct de Mathieu DZ ; Clément, fils de Fred
+     d'Élodie (avec Matthew, enfants Hugo et Emma). Il n'y a pas
+     de Mathieu adulte : la fiche importée sous « Mathieu » (clé
+     d'import « mathieu ») est Matthew, M A T T H E W ; elle est
+     renommée, sa clé devient « matthew », Élodie reste sa
+     conjointe et Hugo et Emma leurs enfants. Mathieu DZ, fils
+     de Guillaume DZ et Laure DZ, garde son prénom. Clément, fils de Fred
      et Julie, reste distinct de Clément DZ ; les deux Chloé
      (fille de Cindy et Christo, fille de Jessica et Lionel)
      deviennent « Chloé de Cindy » et « Chloé de Jessica » quand
@@ -3029,6 +3033,97 @@ function repairHomonymFiches(s){
           m.seedKey = "laure-sylvie";
       });
     }
+    /* Matthew, pas Mathieu : la fiche de l'ami en couple avec
+       Élodie, père d'Hugo et Emma, avait été importée sous
+       « Mathieu » (clé « mathieu », conjointe « elodie-mathieu »).
+       On la reconnaît à son ancienne clé, ou sans clé à ses liens
+       sans ambiguïté (conjoint d'Élodie, parent d'Hugo ou Emma),
+       puis on corrige nom et clés. Mathieu DZ (clé
+       « mathieu-guillaume ») n'est jamais touché. Si une fiche
+       « Matthew » a déjà été créée à côté de l'ancienne, les
+       liens de l'ancienne la rejoignent et l'ancienne disparaît,
+       ses infos manquantes à Matthew étant reprises. */
+    function mergeInto(canonical, duplicate){
+      if (!canonical || !duplicate || canonical === duplicate) return;
+      ["birthDate","birthDayMonth","relation","passions","giftIdeas",
+       "sizes","dislikedFoods"].forEach(function(f){
+        if (!canonical[f] && duplicate[f]) canonical[f] = duplicate[f];
+      });
+      if (!canonical.giftBudgetMax && duplicate.giftBudgetMax){
+        canonical.giftBudgetMin = duplicate.giftBudgetMin || 0;
+        canonical.giftBudgetMax = duplicate.giftBudgetMax;
+        canonical.giftBudget = duplicate.giftBudget || duplicate.giftBudgetMax;
+      }
+      if (duplicate.notes
+          && (canonical.notes || "").indexOf(duplicate.notes) === -1)
+        canonical.notes = (canonical.notes ? canonical.notes + "\n" : "")
+          + duplicate.notes;
+      if (canonical.partnerId == null
+          && duplicate.partnerId != null
+          && duplicate.partnerId !== canonical.id)
+        canonical.partnerId = duplicate.partnerId;
+      members.forEach(function(m){
+        if (m.partnerId === duplicate.id) m.partnerId = canonical.id;
+        if (Array.isArray(m.parentIds)
+            && m.parentIds.indexOf(duplicate.id) !== -1)
+          m.parentIds = cleanMemberIdList(m.parentIds.map(function(pid){
+            return pid === duplicate.id ? canonical.id : pid;
+          }));
+      });
+      if (canonical.partnerId === canonical.id) canonical.partnerId = null;
+      s.familyMembers = s.familyMembers.filter(function(m){
+        return m !== duplicate;
+      });
+      members = members.filter(function(m){ return m !== duplicate; });
+    }
+    var elodieMatthew = bySeed("elodie-matthew") || bySeed("elodie-mathieu");
+    if (elodieMatthew) elodieMatthew.seedKey = "elodie-matthew";
+    var matthew = bySeed("matthew");
+    var ancienMathieu = bySeed("mathieu");
+    if (!matthew && !ancienMathieu){
+      members.forEach(function(m){
+        if (matthew || m.seedKey
+            || !nameIs(m, ["mathieu", "mathieu adulte", "matthew"])) return;
+        var partner = m.partnerId != null ? byId(m.partnerId) : null;
+        var conjointElodie = (elodieMatthew
+              && (m.partnerId === elodieMatthew.id
+                || elodieMatthew.partnerId === m.id))
+          || (partner && nameIs(partner, ["elodie"]));
+        var parentHugoEmma = members.some(function(enfant){
+          return (enfant.seedKey === "hugo" || enfant.seedKey === "emma")
+            && Array.isArray(enfant.parentIds)
+            && enfant.parentIds.indexOf(m.id) !== -1;
+        });
+        if (conjointElodie || parentHugoEmma) matthew = m;
+      });
+    }
+    if (!matthew && ancienMathieu) matthew = ancienMathieu;
+    else if (matthew && ancienMathieu) mergeInto(matthew, ancienMathieu);
+    if (matthew){
+      matthew.seedKey = "matthew";
+      if (nameIs(matthew, ["mathieu", "mathieu adulte", "matthew"]))
+        matthew.name = "Matthew";
+      /* Élodie sans clé d'import : reconnue comme conjointe de
+         Matthew ou autre parent d'Hugo et Emma — jamais Élodie
+         Marchois, dont le nom complet la distingue. */
+      if (!elodieMatthew){
+        members.forEach(function(m){
+          if (elodieMatthew || m.seedKey || !nameIs(m, ["elodie"])) return;
+          var conjointe = m.partnerId === matthew.id
+            || matthew.partnerId === m.id;
+          var mereHugoEmma = members.some(function(enfant){
+            return (enfant.seedKey === "hugo" || enfant.seedKey === "emma")
+              && Array.isArray(enfant.parentIds)
+              && enfant.parentIds.indexOf(m.id) !== -1
+              && enfant.parentIds.indexOf(matthew.id) !== -1;
+          });
+          if (conjointe || mereHugoEmma){
+            m.seedKey = "elodie-matthew";
+            elodieMatthew = m;
+          }
+        });
+      }
+    }
     /* Renommages : uniquement depuis la forme homonyme d'origine. */
     var renames = [
       ["guillaume", ["guillaume"], "Guillaume DZ"],
@@ -3054,10 +3149,10 @@ function repairHomonymFiches(s){
       ["laure", "guillaume", []],
       ["laure-sylvie", "jeremy-laure", ["jeremy"]],
       ["jeremy-laure", "laure-sylvie", ["laure"]],
-      ["aurelien", "elodie-marchois", ["elodie-mathieu"]],
+      ["aurelien", "elodie-marchois", ["elodie-matthew"]],
       ["elodie-marchois", "aurelien", []],
-      ["mathieu", "elodie-mathieu", ["elodie-marchois"]],
-      ["elodie-mathieu", "mathieu", ["mathieu-guillaume"]],
+      ["matthew", "elodie-matthew", ["elodie-marchois"]],
+      ["elodie-matthew", "matthew", ["mathieu-guillaume"]],
       ["fred", "julie", []], ["julie", "fred", []],
       ["cindy", "christo", []], ["christo", "cindy", []],
       ["jessica", "lionel", []], ["lionel", "jessica", []],
@@ -3081,15 +3176,15 @@ function repairHomonymFiches(s){
       ["clement-guillaume", ["guillaume", "laure"],
         ["fred", "julie", "laure-sylvie", "jeremy-laure", "jeremy"]],
       ["mathieu-guillaume", ["guillaume", "laure"],
-        ["mathieu", "elodie-mathieu", "laure-sylvie", "jeremy-laure", "jeremy"]],
+        ["matthew", "elodie-matthew", "laure-sylvie", "jeremy-laure", "jeremy"]],
       ["theo", ["laure-sylvie", "jeremy-laure"],
         ["laure", "guillaume", "jeremy"]],
       ["tom", ["laure-sylvie", "jeremy-laure"],
         ["laure", "guillaume", "jeremy"]],
-      ["luna", ["aurelien", "elodie-marchois"], ["elodie-mathieu", "mathieu"]],
-      ["hugo", ["elodie-mathieu", "mathieu"],
+      ["luna", ["aurelien", "elodie-marchois"], ["elodie-matthew", "matthew"]],
+      ["hugo", ["elodie-matthew", "matthew"],
         ["elodie-marchois", "aurelien", "mathieu-guillaume"]],
-      ["emma", ["elodie-mathieu", "mathieu"],
+      ["emma", ["elodie-matthew", "matthew"],
         ["elodie-marchois", "aurelien", "mathieu-guillaume"]],
       ["margot", ["fred", "julie"], ["guillaume", "laure"]],
       ["clement-fred", ["fred", "julie"], ["guillaume", "laure"]],
@@ -3134,6 +3229,11 @@ function repairHomonymFiches(s){
     fixRelation("jeremy-laure", [[/Laure(?!\.C|\s*DZ)/g, "Laure.C"]]);
     fixRelation("luna", [[/Élodie(?! Marchois)/g, "Élodie Marchois"],
                           [/Elodie(?! Marchois)/g, "Élodie Marchois"]]);
+    /* « Fils/Fille d'Élodie et Mathieu » devient « … et Matthew » ;
+       Mathieu DZ, lui, garde son prénom dans les liens écrits. */
+    ["hugo", "emma", "elodie-matthew", "matthew"].forEach(function(k){
+      fixRelation(k, [[/\bMathieu(?!\s*DZ)\b/g, "Matthew"]]);
+    });
   });
 }
 function migrateFamilyBirthdays(s){
@@ -3190,7 +3290,8 @@ function migrateFamilyBirthdays(s){
         pour Jeremy) : fiches séparées, enfants rattachés au bon
         père, à chaque chargement et chaque récupération. Puis les
         autres homonymes (Laure DZ / Laure.C, Guillaume DZ, les
-        deux Clément, Mathieu, Élodie et Chloé, Franck / Franck D.)
+        deux Clément, Matthew et Mathieu DZ, Élodie et Chloé,
+        Franck / Franck D.)
         gardent leurs noms distincts et leurs bons parents. */
   repairJeremyHomonym(s);
   repairHomonymFiches(s);
@@ -3219,10 +3320,18 @@ function importFamilyFiches(list){
   if (!Array.isArray(state.familyMembers)) state.familyMembers = [];
   var inFamily = state.familyMembers.filter(function(m){ return m.familyId === fam.id; });
   var claimed = {}, byKey = {}, created = 0, completed = 0;
+  /* Matthew avait été importé sous « Mathieu » : les anciennes
+     clés « mathieu » et « elodie-mathieu » valent « matthew » et
+     « elodie-matthew », pour qu'un ancien texte recollé retrouve
+     les mêmes fiches au lieu d'en créer de nouvelles. */
+  var seedAliases = { "mathieu": "matthew", "elodie-mathieu": "elodie-matthew" };
+  function canonSeed(key){ return seedAliases[key] || key; }
   /* Les fiches déjà importées une première fois portent leur clé :
      un nouvel import peut donc relier un ami ou un enfant à une
      fiche existante sans avoir à la recoller dans le texte. */
-  inFamily.forEach(function(m){ if (m.seedKey) byKey[m.seedKey] = m; });
+  inFamily.forEach(function(m){
+    if (m.seedKey){ byKey[m.seedKey] = m; byKey[canonSeed(m.seedKey)] = m; }
+  });
   function groupOf(def){
     var raw = def.group != null ? def.group
       : def.groupe != null ? def.groupe : def.circle;
@@ -3254,7 +3363,8 @@ function importFamilyFiches(list){
   function findExisting(def){
     var found = null;
     inFamily.forEach(function(m){
-      if (!found && !claimed[m.id] && def.key && m.seedKey === def.key) found = m;
+      if (!found && !claimed[m.id] && def.key
+          && canonSeed(m.seedKey) === canonSeed(def.key)) found = m;
     });
     if (found) return found;
     var names = [def.name].concat(def.aliases || []).map(memberNameKey);
@@ -3264,7 +3374,7 @@ function importFamilyFiches(list){
          personne n'est jamais prise pour celle-ci sous prétexte
          qu'elles partagent le même prénom. C'est ce qui avait
          confondu le Jérémy de Laure avec Jeremy. */
-      if (def.key && m.seedKey && m.seedKey !== def.key) return;
+      if (def.key && m.seedKey && canonSeed(m.seedKey) !== canonSeed(def.key)) return;
       if (names.indexOf(memberNameKey(m.name)) === -1) return;
       var context = contextOf(m);
       if ((def.avoidIfContains || []).some(function(w){
@@ -3281,6 +3391,15 @@ function importFamilyFiches(list){
   var defs = list.filter(function(d){
     return d && typeof d.name === "string" && d.name.trim();
   }).slice(0, 200);
+  defs.forEach(function(def){
+    if (def.key) def.key = canonSeed(def.key);
+    if (def.partner) def.partner = canonSeed(def.partner);
+    if (Array.isArray(def.parents))
+      def.parents = def.parents.map(canonSeed);
+    if (def.key === "matthew"
+        && ["mathieu", "mathieu adulte"].indexOf(memberNameKey(def.name)) !== -1)
+      def.name = "Matthew";
+  });
   defs.forEach(function(def){
     var m = findExisting(def);
     if (!m){
@@ -3338,7 +3457,7 @@ function importFamilyFiches(list){
      fiche distincte « Jérémy.C » est créée ou retrouvée tout de
      suite, enfants rattachés à lui et non à Jeremy. Les autres
      homonymes (Laure DZ / Laure.C, Guillaume DZ, Clément,
-     Mathieu, Élodie, Chloé, Franck) gardent aussi leurs noms
+     Matthew, Élodie, Chloé, Franck) gardent aussi leurs noms
      distincts et leurs bons parents : aucune fusion à l'import,
      les clés différentes restent des personnes différentes. */
   repairJeremyHomonym(state);
