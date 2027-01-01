@@ -768,6 +768,22 @@ textarea.field{resize:vertical;min-height:64px}
 .library-item .li-name{display:block;font-weight:700;line-height:1.35}
 .library-item .li-meta{display:block;color:var(--dim);font-size:13px;margin-top:3px;line-height:1.4}
 .library-days{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.library-row{display:flex;gap:8px;align-items:stretch}
+.library-row .library-item{flex:1;min-width:0}
+.library-item .li-chev{flex:none;font-size:20px;color:var(--dim);transition:transform .15s}
+.library-item[aria-expanded="true"] .li-chev{transform:rotate(90deg)}
+.library-trash{flex:none;width:48px;border-radius:16px;background:var(--surface-alt);color:var(--dim);display:flex;align-items:center;justify-content:center}
+.library-trash:active{color:#c0392b}
+.library-detail{margin-top:8px;background:var(--surface-alt);border-radius:16px;padding:16px}
+.library-detail h3{font-size:15px;font-weight:700}
+.library-detail .ingredients{font-size:15px;color:var(--text);margin-top:8px}
+.library-detail .ingredients li{padding:3px 0 3px 16px}
+.library-steps{margin-top:8px;padding-left:22px}
+.library-steps li{padding:3px 0;line-height:1.45}
+.library-confirm{margin-top:8px;background:var(--surface-alt);border-radius:16px;padding:16px}
+.library-confirm p{line-height:1.45}
+.library-confirm .confirm-btns{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.library-removed{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .picker-panel{margin-top:18px;padding:20px}
 .picker-panel h2{font-size:20px;font-weight:700}
 .idea-form{margin-top:16px;display:grid;gap:12px;background:var(--surface-alt);border-radius:16px;padding:16px}
@@ -1537,6 +1553,21 @@ EXTRA_DISHES.forEach(function(d){
     thermomix:d[3] ? "Au Thermomix TM6, étape par étape." : null,
     ingredients:d[4].split("|"), steps:d[5].split("|")});
 });
+/* Chaque recette Nora a un identifiant stable : les menus la rangent
+   par cet identifiant, et supprimer une recette Nora de la
+   bibliothèque revient à mémoriser son identifiant dans
+   state.hiddenRecipes (synchronisé comme le reste) pour qu'elle ne
+   soit plus jamais proposée, sans décaler les menus déjà choisis. */
+DISHES.forEach(function(d, i){ d.id = "nora-recette-" + i; });
+function cleanHiddenRecipes(list){
+  var seen = {}, out = [];
+  (Array.isArray(list) ? list : []).forEach(function(id){
+    if (typeof id !== "string" || seen[id]) return;
+    if (!DISHES.some(function(d){ return d.id === id; })) return;
+    seen[id] = true; out.push(id);
+  });
+  return out;
+}
 /* Étapes Thermomix TM6 détaillées, par plat (prototype) */
 var TM6_STEPS = {
   "Pâtes à la crème de courgettes": [
@@ -1675,6 +1706,7 @@ function seedState(){
     familyMembers: [],
     sync: {lastExportAt:null,lastImportAt:null},
     customRecipes: [],
+    hiddenRecipes: [],
     comptineFavorites: [],
     customComptines: [],
     calendarLinks: [],
@@ -1805,6 +1837,11 @@ function cleanMenuDay(m){
     dishIndex: typeof m.dishIndex === "number" ? m.dishIndex : null,
     dishId: typeof m.dishId === "string" && m.dishId ? m.dishId : null,
     customDish:null };
+  /* Ancien menu rangé par numéro : on le rattache à l'identifiant
+     stable de la recette, pour que retirer une recette de la
+     bibliothèque ne décale pas les menus déjà choisis. */
+  if (!out.dishId && typeof out.dishIndex === "number" && DISHES[out.dishIndex])
+    out.dishId = DISHES[out.dishIndex].id;
   if (m.customDish && typeof m.customDish.name === "string" && m.customDish.name.trim()){
     out.dishIndex = null; out.dishId = null;
     out.customDish = { name:String(m.customDish.name).slice(0,100),
@@ -1991,6 +2028,7 @@ function loadState(){
       r.steps = Array.isArray(r.steps) ? r.steps.filter(function(x){ return typeof x === "string" && x.trim(); }) : [];
       r.custom = true;
     });
+    parsed.hiddenRecipes = cleanHiddenRecipes(parsed.hiddenRecipes);
     if (!Array.isArray(parsed.comptineFavorites)) parsed.comptineFavorites = [];
     parsed.comptineFavorites = parsed.comptineFavorites.filter(function(id){
       return typeof id === "string" && id;
@@ -2117,6 +2155,7 @@ function exportWholeUser(){
       menusByWeek:prunedMenusByWeek(state.menusByWeek),
       menusWeekKey:state.menusWeekKey || null,
       weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes||[]),
+      hiddenRecipes:cloneData(state.hiddenRecipes||[]),
       comptineFavorites:cloneData(state.comptineFavorites||[]),
       customComptines:cloneData(state.customComptines||[]),
       documents:cloneData(state.documents||[]), calendarLinks:cloneData(state.calendarLinks||[]),
@@ -2335,6 +2374,9 @@ function applyPendingImport(){
   if(Array.isArray(shared.shopping)) state.shopping=cloneData(shared.shopping);
   applySharedMenus(shared);
   if(Array.isArray(shared.customRecipes)) state.customRecipes=cloneData(shared.customRecipes);
+  /* Ancienne sauvegarde sans recettes retirées : on garde celles de
+     cet appareil, pour ne pas les faire ressortir dans les menus. */
+  if(Array.isArray(shared.hiddenRecipes)) state.hiddenRecipes=cleanHiddenRecipes(shared.hiddenRecipes);
   if(Array.isArray(shared.documents)) state.documents=cloneData(shared.documents);
   if(Array.isArray(shared.calendarLinks)) state.calendarLinks=cloneData(shared.calendarLinks);
   state.reminderDismissed=!!shared.reminderDismissed;
@@ -2647,6 +2689,7 @@ function sharedSnapshot(){
     menusByWeek:prunedMenusByWeek(state.menusByWeek),
     menusWeekKey:state.menusWeekKey || null,
     weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes || []),
+    hiddenRecipes:cloneData(state.hiddenRecipes || []),
     comptineFavorites:cloneData(state.comptineFavorites || []),
     customComptines:cloneData(state.customComptines || []),
     documents:cloneData(state.documents || []),
@@ -2778,6 +2821,9 @@ function applyRemoteFamilyPayload(payload){
   if (Array.isArray(shared.shopping)) state.shopping = cloneData(shared.shopping);
   applySharedMenus(shared);
   if (Array.isArray(shared.customRecipes)) state.customRecipes = cloneData(shared.customRecipes);
+  /* Appareil resté sur l'ancienne version : ses données ne connaissent
+     pas les recettes retirées, on garde celles de cet appareil. */
+  if (Array.isArray(shared.hiddenRecipes)) state.hiddenRecipes = cleanHiddenRecipes(shared.hiddenRecipes);
   if (Array.isArray(shared.comptineFavorites)) state.comptineFavorites = cloneData(shared.comptineFavorites);
   if (Array.isArray(shared.customComptines)) state.customComptines = cloneData(shared.customComptines);
   if (Array.isArray(shared.documents)) state.documents = cloneData(shared.documents);
@@ -4022,7 +4068,7 @@ var TOURS = {
   menus: [
     ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
     ["Thermomix TM6 en pleine page", "Quand un menu se fait au Thermomix, le badge bleu « Thermomix TM6 » ouvre la recette en pleine page, avec les ingrédients et les étapes. La flèche retour te ramène à la semaine."],
-    ["Bibliothèque, jours vides, idées", "Le bouton « Bibliothèque de recettes », en haut, montre toutes les recettes. Touche un jour pour en choisir une ou écrire ton idée de tête. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides."],
+    ["Bibliothèque, jours vides, idées", "Le bouton « Bibliothèque de recettes », en haut, montre toutes les recettes. Touche une recette pour voir ses ingrédients, puis le jour où la mettre ; la corbeille à côté d'une recette la retire de la bibliothèque, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides."],
     ["Ajouter ta recette", "Le bouton « Ajouter une recette » range ton plat dans la bibliothèque de recettes, visible avec le bouton du même nom. Ses ingrédients partiront aux Courses comme les autres. Les aliments détestés notés dans les fiches Famille sont évités dans les idées au hasard."]
   ],
   courses: [
@@ -4933,8 +4979,15 @@ function ingredientsHtml(dish){
     + dish.ingredients.map(function(ing){ return '<li>'+esc(ing)+'</li>'; }).join("")
     + '</ul>';
 }
-function allDishes(){
+function masterDishes(){
   return DISHES.concat(state.customRecipes || []);
+}
+function allDishes(){
+  /* La bibliothèque visible : les recettes Nora retirées par Jeremy
+     n'y sont plus, donc ni proposées ni tirées au hasard. */
+  var hidden = state.hiddenRecipes || [];
+  return DISHES.filter(function(d){ return hidden.indexOf(d.id) === -1; })
+    .concat(state.customRecipes || []);
 }
 function dishForDay(day){
   if(!day || day.absent) return null;
@@ -4949,27 +5002,31 @@ function dishForDay(day){
     return null;
   }
   if (typeof day.dishIndex !== "number") return null;
-  return all[((day.dishIndex % all.length) + all.length) % all.length] || null;
+  /* Ancien menu rangé par numéro dans la liste complète : on retrouve
+     la même recette, sauf si elle a été retirée de la bibliothèque. */
+  var master = masterDishes();
+  if (!master.length) return null;
+  var dish = master[((day.dishIndex % master.length) + master.length) % master.length];
+  if (dish && (state.hiddenRecipes || []).indexOf(dish.id) !== -1) return null;
+  return dish || null;
 }
 function dishKey(dish, index){
-  return dish && dish.id ? "custom:"+dish.id : "builtin:"+index;
+  return dish && dish.id ? dish.id : "builtin:"+index;
 }
 function dishByKey(key){
   var all=allDishes();
   if(!key) return null;
-  if(key.indexOf("custom:")===0){
-    var id=key.slice(7);
-    for(var i=0;i<all.length;i++) if(all[i].id===id) return {dish:all[i],index:i};
-    return null;
-  }
-  var idx=parseInt(key.slice(8),10);
-  return all[idx] ? {dish:all[idx],index:idx} : null;
+  for(var i=0;i<all.length;i++) if(all[i].id===key) return {dish:all[i],index:i};
+  return null;
 }
 function setMenuDish(day, index){
   var all = allDishes();
+  var dish = all[index] || null;
   day.absent=false; day.customDish=null;
-  day.dishIndex = index;
-  day.dishId = all[index] && all[index].id ? all[index].id : null;
+  day.dishId = dish && dish.id ? dish.id : null;
+  /* Le numéro gardé est celui de la liste complète, pour qu'un ancien
+     appareil retrouve la même recette. */
+  day.dishIndex = dish ? masterDishes().indexOf(dish) : null;
 }
 function setMenuDishByKey(day,key){
   var found=dishByKey(key); if(!found) return false;
@@ -5014,6 +5071,7 @@ function dishAvoidedBy(dish){
 }
 function pickDishIndex(excludeIndex){
   var all = allDishes();
+  if (!all.length) return -1;
   var pool = all.map(function(_, i){ return i; }).filter(function(i){
     return i !== excludeIndex && !dishAvoidedBy(all[i]);
   });
@@ -5053,9 +5111,9 @@ function recipeLibraryHtml(contextDay){
     +'<h2>Bibliothèque de recettes ('+all.length+')</h2>'
     +'<p class="small dim" style="margin-top:6px">'
     +(contextDay
-      ? 'Choisis la recette à mettre le '+esc(menuDateLabelLower(contextDay))+'. Tes recettes ajoutées sont marquées « ma recette ».'
-      : 'Toutes les recettes que Nora peut proposer, plus les tiennes. Touche une recette, puis le jour où tu veux la mettre.')
-    +'</p>'
+      ? 'Touche une recette pour voir ses ingrédients, puis mets-la le '+esc(menuDateLabelLower(contextDay))+'. Tes recettes ajoutées sont marquées « ma recette ».'
+      : 'Toutes les recettes que Nora peut proposer, plus les tiennes. Touche une recette pour voir ses ingrédients, puis choisis le jour où la mettre.')
+    +' La corbeille retire une recette de la bibliothèque : elle ne sera plus proposée dans les menus.</p>'
     +'<input class="field" style="margin-top:14px" data-bind="library-query" value="'+esc(menuUi.libraryQuery)+'" '
     +'placeholder="Rechercher une recette ou un ingrédient…" aria-label="Rechercher dans la bibliothèque de recettes">'
     +'<div class="chip-row" style="margin-top:12px" role="group" aria-label="Filtrer la bibliothèque">'
@@ -5078,34 +5136,73 @@ function recipeLibraryHtml(contextDay){
     shown++;
     var key=dishKey(dish,index);
     var avoidedBy=dishAvoidedBy(dish);
-    html+='<div><button type="button" class="library-item" data-action="'
-      +(contextDay?'menu-library-assign':'menu-library-pick')+'" data-key="'+esc(key)+'"'
-      +(contextDay?' data-daylabel="'+esc(contextDay)+'"':'')
-      +' aria-label="'+(contextDay?'Mettre ':'Choisir ')+esc(dish.name)+(contextDay?' le '+esc(contextDay.toLowerCase()):'')+'">'
+    var open=menuUi.libraryPickKey===key;
+    html+='<div><div class="library-row">'
+      +'<button type="button" class="library-item" data-action="menu-library-pick" data-key="'+esc(key)+'"'
+      +' aria-expanded="'+open+'"'
+      +' aria-label="'+(open?'Masquer':'Voir')+' les ingrédients de '+esc(dish.name)+'">'
       +'<span class="li-emoji" aria-hidden="true">'+esc(dish.emoji||"🍽️")+'</span>'
       +'<span class="li-main"><span class="li-name">'+esc(dish.name)+'</span>'
       +'<span class="li-meta">'+dish.minutes+' min'+(dish.custom?' · ma recette':' · idée Nora')
       +(dish.thermomix?' · Thermomix TM6':'')+' · '+(dish.ingredients||[]).length+' ingrédient'+((dish.ingredients||[]).length>1?'s':'')
       +(avoidedBy?' · ⚠️ contient '+esc(avoidedBy.food)+', détesté par '+esc(avoidedBy.person):'')
-      +'</span></span><span aria-hidden="true">›</span></button>';
-    if(!contextDay && menuUi.libraryPickKey===key){
-      html+='<div class="library-days" aria-label="Mettre '+esc(dish.name)+' quel jour ?">'
-        +weekOrder().map(function(dayLabel){
-          return '<button type="button" class="btn-soft" data-action="menu-library-assign" data-key="'+esc(key)+'" data-daylabel="'+esc(dayLabel)+'">'+esc(menuDayDateLabel(dayLabel))+'</button>';
-        }).join("")+'</div>';
+      +'</span></span><span class="li-chev" aria-hidden="true">›</span></button>'
+      +'<button type="button" class="library-trash" data-action="recipe-delete-ask" data-id="'+esc(key)+'"'
+      +' aria-label="Supprimer la recette '+esc(dish.name)+' de la bibliothèque">'+icon("trash",20)+'</button>'
+      +'</div>';
+    if(menuUi.confirmRecipeId===key){
+      html+='<div class="library-confirm" role="alert">'
+        +'<p>Supprimer « '+esc(dish.name)+' » de la bibliothèque ? '
+        +(dish.custom
+          ? 'Ta recette sera effacée.'
+          : 'Elle ne sera plus proposée dans les menus.')
+        +' Si elle est déjà mise un jour, ce jour sera vidé.</p>'
+        +'<div class="confirm-btns">'
+        +'<button type="button" class="btn-primary" data-action="recipe-delete-confirm" data-id="'+esc(key)+'">Oui, supprimer</button>'
+        +'<button type="button" class="btn-soft" data-action="recipe-delete-cancel">Annuler</button>'
+        +'</div></div>';
     }
-    if(dish.custom){
-      html+='<div style="margin-top:8px;text-align:right">'
-        +(menuUi.confirmRecipeId===dish.id
-          ? '<button type="button" class="btn-primary" data-action="recipe-delete-confirm" data-id="'+esc(dish.id)+'">Confirmer la suppression</button> '
-            +'<button type="button" class="btn-soft" data-action="recipe-delete-cancel">Annuler</button>'
-          : '<button type="button" class="btn-soft" data-action="recipe-delete-ask" data-id="'+esc(dish.id)+'" aria-label="Supprimer la recette '+esc(dish.name)+' de la bibliothèque">'+icon("trash",16)+' Retirer de la bibliothèque</button>')
-        +'</div>';
+    if(open){
+      var steps=TM6_STEPS[dish.name]||(dish.steps&&dish.steps.length?dish.steps:null);
+      html+='<div class="library-detail" aria-label="Ingrédients de '+esc(dish.name)+'">'
+        +'<h3>Ingrédients</h3>'
+        +((dish.ingredients||[]).length?ingredientsHtml(dish):'<p class="small dim" style="margin-top:8px">Aucun ingrédient noté.</p>');
+      if(steps){
+        html+='<h3 style="margin-top:16px">'+(dish.thermomix?'Au Thermomix TM6, étape par étape':'Préparation')+'</h3>'
+          +'<ol class="library-steps">'
+          +steps.map(function(step){ return '<li>'+esc(step)+'</li>'; }).join("")+'</ol>';
+      }else if(dish.thermomix){
+        html+='<h3 style="margin-top:16px">Au Thermomix TM6</h3>'
+          +'<p class="small dim" style="margin-top:8px">'+esc(dish.thermomix)+'</p>';
+      }
+      if(contextDay){
+        html+='<div class="library-days">'
+          +'<button type="button" class="btn-primary" data-action="menu-library-assign" data-key="'+esc(key)+'" data-daylabel="'+esc(contextDay)+'">Mettre le '+esc(menuDateLabelLower(contextDay))+'</button>'
+          +'</div>';
+      }else{
+        html+='<h3 style="margin-top:16px">Mettre quel jour ?</h3>'
+          +'<div class="library-days" aria-label="Mettre '+esc(dish.name)+' quel jour ?">'
+          +weekOrder().map(function(dayLabel){
+            return '<button type="button" class="btn-soft" data-action="menu-library-assign" data-key="'+esc(key)+'" data-daylabel="'+esc(dayLabel)+'">'+esc(menuDayDateLabel(dayLabel))+'</button>';
+          }).join("")+'</div>';
+      }
+      html+='</div>';
     }
     html+='</div>';
   });
-  if(!shown) html+='<p class="dim">Aucune recette ne correspond à cette recherche.</p>';
-  html+='</div></section>';
+  if(!shown) html+='<p class="dim">'
+    +(all.length?'Aucune recette ne correspond à cette recherche.'
+      :'La bibliothèque est vide : remets les recettes retirées ci-dessous, ou ajoute la tienne.')
+    +'</p>';
+  html+='</div>';
+  var removedCount=(state.hiddenRecipes||[]).length;
+  if(removedCount){
+    html+='<div class="library-removed"><span class="small dim">'
+      +removedCount+' recette'+(removedCount>1?'s':'')+' Nora retirée'+(removedCount>1?'s':'')
+      +' de la bibliothèque, jamais proposée'+(removedCount>1?'s':'')+' dans les menus.</span>'
+      +'<button type="button" class="btn-soft" data-action="recipe-restore-all">Les remettre</button></div>';
+  }
+  html+='</section>';
   return html;
 }
 function ideaFormHtml(dayLabel){
@@ -6881,29 +6978,32 @@ app.addEventListener("click", function(e){
       var pj=Math.floor(Math.random()*(pi+1)), pt=pool[pi]; pool[pi]=pool[pj]; pool[pj]=pt;
     }
     var filled=0;
-    weekOrder().forEach(function(dayLabel){
+    if(pool.length) weekOrder().forEach(function(dayLabel){
       var d=findMenuDay(dayLabel);
       if(d && !d.absent && !dishForDay(d)){
         setMenuDish(d,pool[filled%pool.length]); filled++;
       }
     });
     menuUi.confirmReset=false; menuUi.pickerDay=null; menuUi.ideaDay=null;
-    menuUi.notice=filled?("Nora a rempli "+filled+" jour"+(filled>1?"s":"")+" vide"+(filled>1?"s":"")+". Les menus déjà choisis n’ont pas bougé.")
+    menuUi.notice=!pool.length
+      ?"La bibliothèque est vide : remets les recettes retirées ou ajoute la tienne, Nora n’a rien à proposer."
+      :filled?("Nora a rempli "+filled+" jour"+(filled>1?"s":"")+" vide"+(filled>1?"s":"")+". Les menus déjà choisis n’ont pas bougé.")
       :"Aucun jour vide à remplir : Nora n’a rien changé.";
     menuUi.error=null; saveState(); render();
   }
   else if (action === "library-filter"){
     menuUi.libraryFilter = btn.getAttribute("data-filter") || "toutes";
-    menuUi.libraryPickKey = null;
+    menuUi.libraryPickKey = null; menuUi.confirmRecipeId = null;
     render();
   }
   else if (action === "library-toggle"){
-    menuUi.libraryOpen=!menuUi.libraryOpen; menuUi.pickerDay=null; menuUi.libraryPickKey=null;
+    menuUi.libraryOpen=!menuUi.libraryOpen; menuUi.pickerDay=null; menuUi.libraryPickKey=null; menuUi.confirmRecipeId=null;
     menuUi.notice=null; menuUi.error=null; render();
   }
   else if (action === "menu-library-pick"){
     var pickKey=btn.getAttribute("data-key");
     menuUi.libraryPickKey=menuUi.libraryPickKey===pickKey?null:pickKey;
+    if (menuUi.confirmRecipeId !== pickKey) menuUi.confirmRecipeId = null;
     render();
   }
   else if (action === "menu-library-assign"){
@@ -6911,7 +7011,7 @@ app.addEventListener("click", function(e){
     var foundDish=dishByKey(btn.getAttribute("data-key"));
     if(assignDay && foundDish){
       setMenuDish(assignDay,foundDish.index);
-      menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.libraryPickKey=null; menuUi.openDay=null;
+      menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.libraryPickKey=null; menuUi.openDay=null; menuUi.confirmRecipeId=null;
       menuUi.notice="« "+foundDish.dish.name+" » mis le "+menuDateLabelLower(assignDay.dayLabel)+".";
       menuUi.error=null; saveState(); render(); window.scrollTo(0,0);
     }
@@ -6945,7 +7045,12 @@ app.addEventListener("click", function(e){
     if (day){
       var currentDish = dishForDay(day);
       var currentIdx = currentDish ? allDishes().indexOf(currentDish) : -1;
-      setMenuDish(day, pickDishIndex(currentIdx));
+      var nextIdx = pickDishIndex(currentIdx);
+      if (nextIdx === -1){
+        menuUi.notice = "La bibliothèque est vide : remets les recettes retirées ou ajoute la tienne.";
+        menuUi.error = null; render(); return;
+      }
+      setMenuDish(day, nextIdx);
       menuUi.pickerDay=null; menuUi.ideaDay=null;
       if(menuUi.openDay===day.dayLabel) menuUi.openDay=day.dayLabel;
       menuUi.notice = null; menuUi.error=null; saveState(); render();
@@ -6969,21 +7074,52 @@ app.addEventListener("click", function(e){
   }
   else if (action === "recipe-delete-confirm"){
     var recId = btn.getAttribute("data-id");
-    var removed = null;
-    state.customRecipes = (state.customRecipes || []).filter(function(r){
-      if (r.id === recId){ removed = r; return false; }
-      return true;
-    });
-    Object.keys(state.menusByWeek || {}).forEach(function(k){
-      state.menusByWeek[k].forEach(function(m){
-        if (m.dishId === recId) clearMenuDay(m);
+    var foundRec = dishByKey(recId);
+    var removed = foundRec ? foundRec.dish : null;
+    var masterIdx = removed ? masterDishes().indexOf(removed) : -1;
+    if (removed && removed.custom){
+      state.customRecipes = (state.customRecipes || []).filter(function(r){
+        return r.id !== recId;
       });
+    } else if (removed){
+      /* Recette Nora : on mémorise son identifiant, elle ne sera plus
+         proposée dans les menus, sur aucun appareil synchronisé. */
+      if (!Array.isArray(state.hiddenRecipes)) state.hiddenRecipes = [];
+      if (state.hiddenRecipes.indexOf(recId) === -1) state.hiddenRecipes.push(recId);
+    }
+    var clearedDays = 0;
+    function clearIfRemoved(m){
+      if (m.dishId === recId
+          || (!m.dishId && !m.customDish && masterIdx !== -1 && m.dishIndex === masterIdx)){
+        clearMenuDay(m); clearedDays++;
+      }
+    }
+    Object.keys(state.menusByWeek || {}).forEach(function(k){
+      state.menusByWeek[k].forEach(clearIfRemoved);
     });
     state.menus.forEach(function(m){
-      if (m.dishId === recId) clearMenuDay(m);
+      /* state.menus est la semaine en cours, déjà comptée ci-dessus. */
+      if (m.dishId === recId
+          || (!m.dishId && !m.customDish && masterIdx !== -1 && m.dishIndex === masterIdx))
+        clearMenuDay(m);
     });
     menuUi.confirmRecipeId = null;
-    menuUi.notice = removed ? "« " + removed.name + " » retirée de la bibliothèque." : null;
+    if (menuUi.libraryPickKey === recId) menuUi.libraryPickKey = null;
+    menuUi.notice = removed
+      ? "« " + removed.name + " » supprimée de la bibliothèque : elle ne sera plus proposée dans les menus."
+        + (clearedDays ? " Le jour où elle était mise a été vidé." : "")
+      : null;
+    menuUi.error = null;
+    saveState(); render();
+  }
+  else if (action === "recipe-restore-all"){
+    var restoredCount = (state.hiddenRecipes || []).length;
+    state.hiddenRecipes = [];
+    menuUi.confirmRecipeId = null;
+    menuUi.notice = restoredCount
+      ? restoredCount + " recette" + (restoredCount > 1 ? "s" : "")
+        + " remise" + (restoredCount > 1 ? "s" : "") + " dans la bibliothèque."
+      : null;
     menuUi.error = null;
     saveState(); render();
   }
