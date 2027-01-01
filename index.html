@@ -2861,13 +2861,47 @@ function migrateFamilyBirthdays(s){
    écrite dans le code de Nora, qui est public : les fiches vivent
    dans les données de la famille, chiffrées à la synchronisation.
    Une fiche déjà saisie (même prénom, ou surnom connu) est
-   complétée, jamais doublée, et sa date déjà saisie fait foi. */
+   complétée, jamais doublée, et sa date déjà saisie fait foi.
+   Le champ "group" (ou "circle") vaut "amis" pour créer la fiche
+   dans l'onglet Amis, "famille" pour l'onglet Famille ; absent, une
+   fiche existante reste dans son onglet. Les "notes" (ou "note")
+   s'ajoutent aux notes déjà saisies, ligne par ligne, sans doublon :
+   recoller le même texte ne répète rien. */
 function importFamilyFiches(list){
   if (!Array.isArray(list) || !list.length) return null;
   var fam = currentFamily();
   if (!Array.isArray(state.familyMembers)) state.familyMembers = [];
   var inFamily = state.familyMembers.filter(function(m){ return m.familyId === fam.id; });
   var claimed = {}, byKey = {}, created = 0, completed = 0;
+  /* Les fiches déjà importées une première fois portent leur clé :
+     un nouvel import peut donc relier un ami ou un enfant à une
+     fiche existante sans avoir à la recoller dans le texte. */
+  inFamily.forEach(function(m){ if (m.seedKey) byKey[m.seedKey] = m; });
+  function groupOf(def){
+    var raw = def.group != null ? def.group
+      : def.groupe != null ? def.groupe : def.circle;
+    if (raw == null || String(raw).trim() === "") return null;
+    var g = String(raw).trim().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (["amis","ami","amie","amies","friends","friend"].indexOf(g) !== -1)
+      return "amis";
+    if (["famille","family"].indexOf(g) !== -1) return "famille";
+    return null;
+  }
+  function appendNotes(m, raw){
+    var lines = (Array.isArray(raw) ? raw : [raw])
+      .filter(function(x){ return typeof x === "string"; })
+      .join("\n").split(/\r?\n/);
+    var existing = memberNameKey(m.notes || "");
+    lines.forEach(function(line){
+      var note = line.trim().slice(0, 600);
+      if (!note) return;
+      if (existing.indexOf(memberNameKey(note)) !== -1) return;
+      m.notes = ((m.notes ? m.notes.replace(/\s+$/, "") + "\n" : "") + note)
+        .slice(0, 1200);
+      existing = memberNameKey(m.notes);
+    });
+  }
   function contextOf(m){
     return memberNameKey((m.relation || "") + " " + (m.notes || ""));
   }
@@ -2913,7 +2947,9 @@ function importFamilyFiches(list){
       m.seedKey = String(def.key).slice(0, 40);
       byKey[def.key] = m;
     }
-    m.circle = def.circle === "amis" ? "amis" : "famille";
+    var group = groupOf(def);
+    if (group) m.circle = group;
+    else if (m.circle !== "amis") m.circle = "famille";
     if (!m.relation && def.relation) m.relation = String(def.relation).slice(0, 60);
     var birthDate = /^\d{4}-\d{2}-\d{2}$/.test(def.birthDate || "") ? def.birthDate : "";
     var birthDayMonth = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(def.birthDayMonth || "")
@@ -2929,11 +2965,8 @@ function importFamilyFiches(list){
       m.birthDayMonth = birthDayMonth;
     }
     if (def.passions && !m.passions) m.passions = String(def.passions).slice(0, 600);
-    if (def.note){
-      var note = String(def.note).slice(0, 600);
-      if ((m.notes || "").indexOf(note.slice(0, 24)) === -1)
-        m.notes = (m.notes ? m.notes + "\n" : "") + note;
-    }
+    if (def.notes != null) appendNotes(m, def.notes);
+    if (def.note != null) appendNotes(m, def.note);
   });
   /* Liens de parenté, une fois toutes les fiches en place. */
   defs.forEach(function(def){
@@ -8119,7 +8152,8 @@ function familySectionHtml(){
         + '<h3>Importer des fiches</h3>'
         + '<p class="small dim">Colle le texte des fiches préparé avec Muse dans la conversation, '
         + 'puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, '
-        + 'jamais doublées, et les dates déjà saisies sont gardées.</p>'
+        + 'jamais doublées, leurs notes sont ajoutées sans doublon, '
+        + 'et les dates déjà saisies sont gardées.</p>'
         + '<label class="flabel"><span>Texte des fiches</span>'
         + '<textarea class="field" id="family-import-text" rows="6" autocomplete="off"'
         + ' placeholder="Colle le texte ici" aria-label="Texte des fiches à importer"></textarea></label>'
@@ -10591,6 +10625,17 @@ app.addEventListener("submit", function(e){
       importList = Array.isArray(importParsed) ? importParsed
         : (importParsed && Array.isArray(importParsed.members)
             ? importParsed.members : null);
+      /* "group":"amis" peut aussi être posé une fois sur tout le
+         texte : il vaut alors pour les fiches qui n'en ont pas. */
+      if (importList && importParsed && !Array.isArray(importParsed)
+          && importParsed.group != null)
+        importList = importList.map(function(d){
+          if (!d || typeof d !== "object" || d.group != null || d.circle != null)
+            return d;
+          var copy = {}; Object.keys(d).forEach(function(k){ copy[k] = d[k]; });
+          copy.group = importParsed.group;
+          return copy;
+        });
     } catch (err) { importList = null; }
     if (!importList || !importList.length){
       familyUi.error = "Ce texte n’est pas reconnu : colle le texte complet des fiches, "
