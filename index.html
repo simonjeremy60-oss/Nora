@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01b">
+<meta name="nora-build" content="2027-01-01c">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -22,7 +22,7 @@
      « Mettre à jour », rien n'est rechargé sans toucher le bouton.
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01b";
+  var BUILD = "2027-01-01c";
   var interacted = false, checking = false, lastCheck = 0;
   ["pointerdown","keydown","input"].forEach(function(ev){
     document.addEventListener(ev, function(){ interacted = true; }, true);
@@ -952,6 +952,32 @@ textarea.field{resize:vertical;min-height:64px}
 .library-confirm p{line-height:1.45}
 .library-confirm .confirm-btns{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
 .library-removed{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+/* Liens de recettes à traiter par Muse : Nora garde le lien sur la
+   fiche, elle ne le lit pas toute seule. La liste attend ici, puis
+   « Envoyer à Muse » partage ou copie le message prêt à coller dans
+   la conversation Muse. */
+.claude-queue{margin-top:16px;background:var(--accent-soft);border-radius:16px;padding:16px}
+.claude-queue h3{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.claude-queue h3 .icon{color:var(--accent)}
+.claude-queue .cq-sub{margin-top:6px;font-size:14px;line-height:1.5;color:var(--dim)}
+.claude-queue ul{margin-top:12px;display:grid;gap:10px}
+.claude-queue li{background:var(--surface);border-radius:14px;padding:12px 14px}
+.cq-name{display:block;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.cq-meta{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--dim);overflow-wrap:anywhere}
+.cq-status{display:inline-flex;margin-top:8px;background:var(--surface-alt);border-radius:999px;
+  padding:2px 10px;font-size:12px;font-weight:700;color:var(--dim)}
+.cq-status.sent{background:var(--accent);color:var(--on-accent)}
+.cq-btns{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.cq-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+.cq-message{margin-top:14px;display:grid;gap:10px}
+.cq-message textarea{width:100%;border:1px solid var(--border);background:var(--surface);
+  border-radius:12px;padding:12px 14px;font:inherit;font-size:14px;line-height:1.5;min-height:180px;resize:vertical}
+.recipe-link-box{margin-top:16px;background:var(--accent-soft);border-radius:14px;padding:14px}
+.recipe-link-box h3{margin:0 0 6px}
+.recipe-link-url{display:block;margin-top:8px;font-size:13px;line-height:1.45;color:var(--dim);overflow-wrap:anywhere}
+.recipe-link-btns{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+a.btn-primary,a.btn-soft{text-decoration:none}
+.detail-actions a.btn-soft{min-height:44px}
 .picker-panel{margin-top:18px;padding:20px}
 .picker-panel h2{font-size:20px;font-weight:700}
 .idea-form{margin-top:16px;display:grid;gap:12px;background:var(--surface-alt);border-radius:16px;padding:16px}
@@ -1122,6 +1148,9 @@ var ICONS = {
   star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.532.532 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.532.532 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.532.532 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.532.532 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  link:'<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  external:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
   'eye-off':'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/>'
 };
@@ -1737,6 +1766,64 @@ function cleanHiddenRecipes(list){
     seen[id] = true; out.push(id);
   });
   return out;
+}
+/* ---------- Lien d'une recette (Cookidoo ou autre site) ----------
+   Nora garde le lien sur la fiche de la recette, mais elle ne le lit
+   pas toute seule : aucun ingrédient n'est récupéré en douce. Le lien
+   attend dans « À traiter par Muse » (linkPending), Jeremy l'envoie
+   à Muse depuis la bibliothèque (partage ou copie du message prêt à
+   coller dans la conversation), et Muse lit le lien puis complète la
+   fiche. Le lien, lui, reste sur la fiche et s'ouvre d'un toucher. */
+function cleanRecipeLink(raw){
+  var text = String(raw || "").trim();
+  if (!text) return "";
+  var m = text.match(/https?:\/\/[^\s<>"']+/i);
+  var candidate = m ? m[0] : text;
+  candidate = candidate.replace(/[)\].,;!?]+$/, "");
+  if (!m && /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(candidate))
+    candidate = "https://" + candidate;
+  try {
+    var u = new URL(candidate);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+    return u.href.slice(0, 500);
+  } catch (e) { return ""; }
+}
+function recipeLinkHost(link){
+  try { return new URL(link).hostname.replace(/^www\./, ""); }
+  catch (e) { return ""; }
+}
+function isCookidooLink(link){
+  return /(^|\.)cookidoo\./i.test(recipeLinkHost(link));
+}
+/* Texte de partage collé tel quel, par exemple depuis Cookidoo :
+   « Regardez cette recette délicieuse que j'ai trouvée sur
+   Cookidoo® : Brioche "super bonne" https://… » Le nom est repris du
+   texte collé, sans aller lire le site. */
+function recipeNameFromShareText(raw, link){
+  var text = String(raw || "").replace(/https?:\/\/[^\s<>"']+/gi, " ")
+    .replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  var colon = text.lastIndexOf(":");
+  if (colon !== -1 && /recette|trouv|cookidoo|regarde/i.test(text.slice(0, colon)))
+    text = text.slice(colon + 1).trim();
+  text = text.replace(/^(recette|plat)\s*[:\-–]\s*/i, "").trim();
+  if (text.length < 3 || text.length > 90) return "";
+  if (/^(https?|www\.|regarde|voir|voici|check)\b/i.test(text)) return "";
+  if (/[()]/.test(text)) return "";
+  return text.slice(0, 80);
+}
+function isIncompleteLinkRecipe(d){
+  return !!(d && d.linkPending && cleanRecipeLink(d.link)
+    && !(d.ingredients || []).length);
+}
+function cleanRecipeLinkFields(r){
+  r.link = cleanRecipeLink(r.link);
+  r.linkPending = !!r.link && r.linkPending === true;
+  r.linkSentAt = r.link && typeof r.linkSentAt === "string"
+    && !isNaN(new Date(r.linkSentAt)) ? r.linkSentAt : null;
+  r.linkAddedAt = r.link && typeof r.linkAddedAt === "string"
+    && !isNaN(new Date(r.linkAddedAt)) ? r.linkAddedAt : null;
+  return r;
 }
 /* Étapes Thermomix TM6 détaillées, par plat (prototype) */
 var TM6_STEPS = {
@@ -2685,6 +2772,7 @@ function loadState(){
       r.thermomix = r.thermomix ? (typeof r.thermomix === "string" ? r.thermomix : "Au Thermomix TM6.") : null;
       r.ingredients = r.ingredients.filter(function(i){ return typeof i === "string" && i.trim(); });
       r.steps = Array.isArray(r.steps) ? r.steps.filter(function(x){ return typeof x === "string" && x.trim(); }) : [];
+      cleanRecipeLinkFields(r);
       r.custom = true;
     });
     parsed.hiddenRecipes = cleanHiddenRecipes(parsed.hiddenRecipes);
@@ -3032,13 +3120,15 @@ function applyPendingImport(){
   if(Array.isArray(shared.customRecipes)) shared.customRecipes=shared.customRecipes.filter(function(r){
     return r && typeof r.name==="string" && r.name.trim() && Array.isArray(r.ingredients);
   }).map(function(r){
-    return {id:typeof r.id==="string"&&r.id?r.id:"recette-"+(state.nextId++),
+    return cleanRecipeLinkFields({id:typeof r.id==="string"&&r.id?r.id:"recette-"+(state.nextId++),
       name:String(r.name).slice(0,100),emoji:String(r.emoji||"🍽️").slice(0,8),
       minutes:Math.min(600,Math.max(1,parseInt(r.minutes,10)||30)),
       thermomix:r.thermomix?"Au Thermomix TM6.":null,
       ingredients:r.ingredients.filter(function(x){return typeof x==="string"&&x.trim();}).map(function(x){return x.slice(0,120);}),
       steps:Array.isArray(r.steps)?r.steps.filter(function(x){return typeof x==="string"&&x.trim();}).map(function(x){return x.slice(0,300);}):[],
-      custom:true};
+      link:r.link, linkPending:r.linkPending,
+      linkSentAt:r.linkSentAt, linkAddedAt:r.linkAddedAt,
+      custom:true});
   });
   if(Array.isArray(shared.menus)) shared.menus=shared.menus.filter(function(m){
     return m && WEEK_DAYS.indexOf(m.dayLabel)!==-1;
@@ -4500,7 +4590,7 @@ var storyUi = { placeId:COMBO_PLACES[0].id, adventureId:ADVENTURES[0].id };
 var player = null; /* {story, playing, elapsed, shuffle, finished, timer} */
 var docUi = { filename:null, preview:null, docType:"Fiche de paie", person:"Vanessa",
               format:"PDF compressé", customDest:null, done:null, error:null };
-var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null, tab:"semaine", selectedDay:null, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0 };
+var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null, tab:"semaine", selectedDay:null, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0, claudeMessage:null, recipeDraft:null };
 var courseUi = { draft:"", habitDraft:"", habitFreq:null, error:null, notice:null, noticeAt:"top",
                  confirmClear:false, returnToMenus:false };
 var budgetUi = { pin:"", unlocked:false, error:null };
@@ -4877,7 +4967,7 @@ var TOURS = {
     ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Le jour d'aujourd'hui est en bleu ; touche un jour pour le sélectionner, il passe en violet, puis « Trouver une idée pour ce jour » ne remplit que lui. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
     ["Thermomix TM6 en pleine page", "Quand un menu se fait au Thermomix, le badge bleu « Thermomix TM6 » ouvre la recette en pleine page, avec les ingrédients et les étapes. La flèche retour te ramène à la semaine."],
     ["Deux onglets : semaine et bibliothèque", "En haut, deux onglets : « Menus de la semaine » pour ton calendrier, « Bibliothèque de recettes » pour toutes les recettes. Touche un onglet pour passer de l'un à l'autre. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
-    ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans l'onglet Bibliothèque de recettes, en haut de la liste : il range ton plat dans la bibliothèque et ses ingrédients partiront aux Courses comme les autres. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil. Les aliments détestés notés dans les fiches Famille sont évités dans les idées au hasard."]
+    ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans l'onglet Bibliothèque de recettes, en haut de la liste. Tu peux écrire ton plat toi-même, ou coller le lien d'une recette Cookidoo ou d'un autre site : la fiche est créée avec le lien dessus, ouvrable d'un toucher. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Ajoute plusieurs liens si tu veux, puis touche « Envoyer à Muse » : le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses. Quand il te dit que c'est fait, touche « C'est fait » dans la liste, le lien reste sur la fiche. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil."]
   ],
   courses: [
     ["Ajouter directement", "Écris l'article dans le champ sous le titre et valide : pas d'écran en plus. Nora le range toute seule dans le bon rayon, et tu peux corriger le rayon avec le petit menu à droite."],
@@ -6182,34 +6272,227 @@ function dishAvoidedBy(dish){
 function pickDishIndex(excludeIndex){
   var all = allDishes();
   if (!all.length) return -1;
+  /* Une fiche lien pas encore complétée par Muse (aucun ingrédient)
+     n'est pas proposée au hasard : Jeremy peut toujours la mettre un
+     jour à la main depuis la bibliothèque. */
   var pool = all.map(function(_, i){ return i; }).filter(function(i){
-    return i !== excludeIndex && !dishAvoidedBy(all[i]);
+    return i !== excludeIndex && !dishAvoidedBy(all[i]) && !isIncompleteLinkRecipe(all[i]);
   });
-  if (!pool.length) pool = all.map(function(_, i){ return i; }).filter(function(i){ return i !== excludeIndex; });
+  if (!pool.length) pool = all.map(function(_, i){ return i; }).filter(function(i){
+    return i !== excludeIndex && !isIncompleteLinkRecipe(all[i]);
+  });
   if (!pool.length) pool = [0];
   return pool[Math.floor(Math.random() * pool.length)];
 }
+/* ---------- À traiter par Muse : les liens en attente ---------- */
+function pendingClaudeRecipes(){
+  return (state.customRecipes || []).filter(function(r){
+    return r.linkPending && cleanRecipeLink(r.link);
+  });
+}
+function claudeRecipesToSend(){
+  var pending = pendingClaudeRecipes();
+  var fresh = pending.filter(function(r){ return !r.linkSentAt; });
+  return fresh.length ? fresh : pending;
+}
+function claudeRecipeMessage(list){
+  var lines = [
+    "Muse, voici " + (list.length > 1
+      ? "des recettes que j'ai mises" : "une recette que j'ai mise")
+      + " dans Nora (Menus → Bibliothèque de recettes), dans « À traiter par Muse ».",
+    "Nora a gardé le lien sur chaque fiche, mais elle ne lit pas le lien toute seule : c'est toi qui dois aller le lire.",
+    ""
+  ];
+  list.forEach(function(r, i){
+    lines.push((i + 1) + ". " + r.name);
+    lines.push(cleanRecipeLink(r.link));
+    lines.push("");
+  });
+  lines.push("Pour chaque lien : lis la recette, puis complète sa fiche dans Nora avec le nom exact, "
+    + "les ingrédients avec les quantités (pour qu'ils partent dans Courses quand je mets le plat un soir), "
+    + "le temps de préparation, et si c'est une recette Cookidoo / Thermomix TM6, indique-le. "
+    + "Garde le lien sur la fiche, pour retrouver les étapes sur mon TM6 ou sur le site.");
+  lines.push("Si une partie de la recette est derrière un compte et que tu ne peux pas la lire, "
+    + "dis-moi ce que tu as pu récupérer et ce qui manque, sans inventer.");
+  lines.push("Quand c'est fait, dis-moi quelles recettes sont complétées : "
+    + "je toucherai « C'est fait » dans Nora pour les retirer de la liste « À traiter par Muse ».");
+  return lines.join("\n");
+}
+function recipeLinkStatusHtml(r){
+  return r.linkSentAt
+    ? '<span class="cq-status sent">Envoyé à Muse le '+esc(importDateLabel(r.linkSentAt))+'</span>'
+    : '<span class="cq-status">Pas encore envoyé à Muse</span>';
+}
+function claudeQueueHtml(){
+  var pending = pendingClaudeRecipes();
+  if (!pending.length) return "";
+  var toSend = claudeRecipesToSend();
+  var resend = pending.every(function(r){ return !!r.linkSentAt; });
+  var html = '<section class="claude-queue" aria-label="Recettes à traiter par Muse">'
+    + '<h3>'+icon("send",20)+' À traiter par Muse ('+pending.length+')</h3>'
+    + '<p class="cq-sub">Nora garde ces liens sur les fiches recettes, mais elle ne les lit pas '
+    + 'toute seule et elle ne peut pas écrire à Muse à ta place. Touche <strong>Envoyer à Muse</strong> : '
+    + 'le message part en partage, ou il est copié, puis colle-le dans ta conversation avec Muse. '
+    + 'Il ira lire chaque lien et complétera les fiches, ingrédients compris pour les Courses. '
+    + 'Quand il te dit que c\'est fait, touche <strong>C\'est fait</strong> ici : le lien reste sur la fiche.</p>'
+    + '<ul>';
+  pending.forEach(function(r){
+    var link = cleanRecipeLink(r.link);
+    html += '<li><span class="cq-name">'+esc(r.name)+'</span>'
+      + '<span class="cq-meta">'+esc(recipeLinkHost(link))
+      + ((r.ingredients || []).length ? ' · '+(r.ingredients || []).length+' ingrédient'
+          +((r.ingredients || []).length > 1 ? 's' : '')+' déjà noté'
+          +((r.ingredients || []).length > 1 ? 's' : '')
+        : ' · ingrédients à compléter par Muse')
+      + '</span>' + recipeLinkStatusHtml(r)
+      + '<div class="cq-btns">'
+      + '<a class="btn-soft" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'
+      +   icon("external",16)+' Ouvrir le lien</a>'
+      + '<button type="button" class="btn-soft" data-action="recipe-link-fiche" data-id="'+esc(r.id)+'">Voir la fiche</button>'
+      + '<button type="button" class="btn-soft" data-action="recipe-link-done" data-id="'+esc(r.id)+'">'
+      +   icon("check",16)+' C\'est fait</button>'
+      + '</div></li>';
+  });
+  html += '</ul><div class="cq-actions">'
+    + '<button type="button" class="btn-primary" data-action="recipe-link-send">'
+    +   icon("send",18)+' '+(resend ? 'Renvoyer' : 'Envoyer')+' à Muse ('+toSend.length+')</button>'
+    + '<button type="button" class="btn-soft" data-action="recipe-link-copy">Copier le message</button>'
+    + '</div>';
+  if (menuUi.claudeMessage){
+    html += '<div class="cq-message"><label class="flabel"><span>Message prêt à coller dans ta conversation avec Muse</span>'
+      + '<textarea id="claude-message-text" readonly aria-label="Message prêt à coller dans ta conversation avec Muse">'
+      + esc(menuUi.claudeMessage) + '</textarea></label>'
+      + '<div class="cq-btns">'
+      + '<button type="button" class="btn-soft" data-action="recipe-link-copy-text">Sélectionner et copier ce texte</button>'
+      + '<button type="button" class="btn-soft" data-action="recipe-link-mark-sent">Je l\'ai envoyé à Muse</button>'
+      + '<button type="button" class="btn-soft" data-action="recipe-link-message-close">Fermer</button>'
+      + '</div></div>';
+  }
+  return html + '</section>';
+}
+function recipeLinkBoxHtml(dish){
+  var link = cleanRecipeLink(dish && dish.link);
+  if (!link) return "";
+  var host = recipeLinkHost(link);
+  var html = '<div class="recipe-link-box"><h3>Lien de la recette</h3>'
+    + '<p class="small dim">'
+    + (isCookidooLink(link)
+        ? 'Lien Cookidoo gardé sur la fiche : les étapes Thermomix se retrouvent là, ou sur ton TM6.'
+        : 'Lien gardé sur la fiche, à ouvrir quand tu cuisines.')
+    + (dish.linkPending
+        ? ' Cette recette est dans « À traiter par Muse » : Nora ne lit pas le lien toute seule, '
+          + 'envoie-le à Muse depuis le haut de la bibliothèque pour qu\'il complète la fiche.'
+        : '')
+    + '</p>'
+    + (dish.linkPending ? recipeLinkStatusHtml(dish) : '')
+    + '<span class="recipe-link-url">'+esc(link)+'</span>'
+    + '<div class="recipe-link-btns">'
+    + '<a class="btn-primary" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'
+    +   icon("external",18)+' Ouvrir le lien'+(host ? ' ('+esc(host)+')' : '')+'</a>';
+  if (dish.custom && dish.id){
+    html += dish.linkPending
+      ? '<button type="button" class="btn-soft" data-action="recipe-link-done" data-id="'+esc(dish.id)+'">'
+        + icon("check",16)+' C\'est fait, retirer de la liste</button>'
+      : '<button type="button" class="btn-soft" data-action="recipe-link-requeue" data-id="'+esc(dish.id)+'">'
+        + icon("send",16)+' Remettre dans « À traiter par Muse »</button>';
+  }
+  return html + '</div></div>';
+}
+function markClaudeRecipesSent(list){
+  var now = new Date().toISOString();
+  list.forEach(function(r){ r.linkSentAt = now; });
+  menuUi.claudeMessage = null;
+  saveState();
+}
+function copyTextWithFallback(text){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;left:0;top:0;opacity:0";
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { ta.setSelectionRange(0, text.length); } catch (e) {}
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+function copyClaudeMessage(list, message){
+  function done(){
+    markClaudeRecipesSent(list);
+    menuUi.notice = "Message copié : colle-le dans ta conversation avec Muse et envoie-le. "
+      + "Les recettes restent dans « À traiter par Muse » jusqu'à ce que tu touches « C'est fait ».";
+    menuUi.error = null; render();
+  }
+  function manual(){
+    if (copyTextWithFallback(message)){ done(); return; }
+    menuUi.claudeMessage = message;
+    menuUi.notice = "Copie automatique impossible sur cet appareil : le message est affiché "
+      + "dans « À traiter par Muse », copie-le puis colle-le dans ta conversation avec Muse.";
+    menuUi.error = null; render();
+    var box = document.getElementById("claude-message-text");
+    if (box) box.scrollIntoView();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(message).then(done).catch(manual);
+  } else manual();
+}
+function sendClaudeRecipes(mode){
+  var list = claudeRecipesToSend();
+  if (!list.length){
+    menuUi.notice = "Aucun lien en attente : ajoute une recette avec un lien, elle arrivera ici.";
+    menuUi.error = null; render(); return;
+  }
+  var message = claudeRecipeMessage(list);
+  if (mode === "share" && navigator.share){
+    navigator.share({ title:"Recettes Nora à traiter par Muse", text:message })
+      .then(function(){
+        markClaudeRecipesSent(list);
+        menuUi.notice = "Message partagé. Si tu ne l'as pas envoyé à Muse, touche "
+          + "« Copier le message » et colle-le dans ta conversation avec lui. "
+          + "Les recettes restent dans la liste jusqu'à « C'est fait ».";
+        menuUi.error = null; render();
+      })
+      .catch(function(err){
+        if (err && err.name === "AbortError"){
+          menuUi.notice = "Envoi annulé : les liens restent dans « À traiter par Muse », rien n'est perdu.";
+          menuUi.error = null; render();
+        } else copyClaudeMessage(list, message);
+      });
+  } else copyClaudeMessage(list, message);
+}
 function recipeFormHtml(){
+  var d = menuUi.recipeDraft || {};
   return '<form class="card recipe-form" id="recipe-form" aria-label="Ajouter une recette">'
     + '<h2>Ajouter une recette à la bibliothèque</h2>'
-    + '<p class="small dim">Elle sera rangée dans la bibliothèque de recettes : tu pourras la choisir en touchant un jour, et « Trouver des idées » pourra la proposer sur un jour vide. Ses ingrédients partiront aux Courses avec le menu de provenance.</p>'
+    + '<p class="small dim">Deux façons : colle le lien de la recette (Cookidoo ou autre site), ou écris-la toi-même ci-dessous. '
+    + 'Avec un lien, la fiche est créée tout de suite et le lien reste dessus, ouvrable d\'un toucher. '
+    + 'Nora ne lit pas le lien toute seule : la recette ira dans « À traiter par Muse », en haut de la bibliothèque. '
+    + 'Tu peux en ajouter plusieurs, un par un, puis toucher « Envoyer à Muse » une seule fois : '
+    + 'le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, '
+    + 'et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses.</p>'
     + (menuUi.recipeError ? '<p class="pin-error" role="alert" style="margin-top:0">'+esc(menuUi.recipeError)+'</p>' : '')
+    + '<label class="flabel"><span>Lien de la recette (Cookidoo ou autre site, optionnel)</span>'
+    + '<input class="field" id="recipe-link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" '
+    + 'value="'+esc(d.link || '')+'" '
+    + 'placeholder="Colle le lien, ou le texte de partage entier, ex. https://cookidoo.fr/recipes/…" '
+    + 'aria-label="Lien de la recette, Cookidoo ou autre site"></label>'
     + '<div class="recipe-grid">'
-    + '<label class="flabel"><span>Nom du plat</span>'
-    + '<input class="field" id="recipe-name" autocomplete="off" maxlength="80" placeholder="Ex. Tarte aux poireaux de Vanessa" aria-label="Nom du plat"></label>'
+    + '<label class="flabel"><span>Nom du plat (optionnel si tu colles un lien)</span>'
+    + '<input class="field" id="recipe-name" autocomplete="off" maxlength="80" value="'+esc(d.name || '')+'" placeholder="Ex. Tarte aux poireaux de Vanessa" aria-label="Nom du plat"></label>'
     + '<label class="flabel"><span>Temps de préparation (minutes)</span>'
-    + '<input class="field" id="recipe-minutes" type="number" inputmode="numeric" min="1" max="600" value="30" aria-label="Temps de préparation en minutes"></label>'
+    + '<input class="field" id="recipe-minutes" type="number" inputmode="numeric" min="1" max="600" value="'+esc(d.minutes || '30')+'" aria-label="Temps de préparation en minutes"></label>'
     + '</div>'
-    + '<label class="flabel"><span>Ingrédients, un par ligne</span>'
-    + '<textarea class="field" id="recipe-ingredients" rows="5" placeholder="Poireaux\nPâte brisée\nCrème fraîche\nŒufs" aria-label="Ingrédients, un par ligne"></textarea></label>'
+    + '<label class="flabel"><span>Ingrédients, un par ligne (optionnel si tu colles un lien : Muse les complétera)</span>'
+    + '<textarea class="field" id="recipe-ingredients" rows="5" placeholder="Poireaux\nPâte brisée\nCrème fraîche\nŒufs" aria-label="Ingrédients, un par ligne">'+esc(d.ingredients || '')+'</textarea></label>'
     + '<label class="toggle-row" style="padding:4px 0">'
     + '<span class="t-text"><span class="t-name">Se fait au Thermomix TM6</span>'
-    + '<span class="t-desc">Le badge bleu Thermomix TM6 s\'affichera sur la carte du menu.</span></span>'
-    + '<input type="checkbox" class="switch-input" id="recipe-thermomix" aria-label="Recette au Thermomix TM6"></label>'
+    + '<span class="t-desc">Le badge bleu Thermomix TM6 s\'affichera sur la carte du menu. Un lien Cookidoo le coche tout seul.</span></span>'
+    + '<input type="checkbox" class="switch-input" id="recipe-thermomix"'+(d.thermomix ? ' checked' : '')+' aria-label="Recette au Thermomix TM6"></label>'
     + '<label class="flabel"><span>Étapes (optionnel, une par ligne)</span>'
-    + '<textarea class="field" id="recipe-steps" rows="4" placeholder="Émincer les poireaux, 5 s / vitesse 5.\nCuire 10 min / 100 °C / vitesse 1." aria-label="Étapes de la recette, une par ligne"></textarea></label>'
+    + '<textarea class="field" id="recipe-steps" rows="4" placeholder="Émincer les poireaux, 5 s / vitesse 5.\nCuire 10 min / 100 °C / vitesse 1." aria-label="Étapes de la recette, une par ligne">'+esc(d.steps || '')+'</textarea></label>'
     + '<label class="flabel"><span>Petite image du plat (optionnel, un emoji)</span>'
-    + '<input class="field" id="recipe-emoji" autocomplete="off" maxlength="4" placeholder="🥧" aria-label="Emoji du plat"></label>'
+    + '<input class="field" id="recipe-emoji" autocomplete="off" maxlength="4" value="'+esc(d.emoji || '')+'" placeholder="🥧" aria-label="Emoji du plat"></label>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
     + '<button type="submit" class="btn-primary">'+icon("plus",18)+' Ajouter à la bibliothèque</button>'
     + '<button type="button" class="btn-soft" data-action="recipe-cancel">Annuler</button></div></form>';
@@ -6227,6 +6510,7 @@ function recipeLibraryHtml(contextDay){
       : 'Toutes les recettes que Nora peut proposer, plus les tiennes. Touche une recette pour voir ses ingrédients, puis choisis le jour où la mettre.')
     +' La corbeille retire une recette de la bibliothèque : elle ne sera plus proposée dans les menus.</p>'
     +(menuUi.recipeForm?recipeFormHtml():'')
+    +claudeQueueHtml()
     +'<input class="field" style="margin-top:14px" data-bind="library-query" value="'+esc(menuUi.libraryQuery)+'" '
     +'placeholder="Rechercher une recette ou un ingrédient…" aria-label="Rechercher dans la bibliothèque de recettes">'
     +'<div class="chip-row" style="margin-top:12px" role="group" aria-label="Filtrer la bibliothèque">'
@@ -6241,7 +6525,9 @@ function recipeLibraryHtml(contextDay){
     +'</div><div class="library-list">';
   var shown=0;
   all.forEach(function(dish,index){
-    var hay=normalizeFood(dish.name+" "+(dish.ingredients||[]).join(" "));
+    var hay=normalizeFood(dish.name+" "+(dish.ingredients||[]).join(" ")
+      +" "+recipeLinkHost(cleanRecipeLink(dish.link))
+      +(dish.linkPending?" a traiter par Muse lien":""));
     if(qWords.some(function(w){ return hay.indexOf(w)===-1; })) return;
     if(menuUi.libraryFilter==="thermomix" && !dish.thermomix) return;
     if(menuUi.libraryFilter==="classiques" && dish.thermomix) return;
@@ -6257,7 +6543,10 @@ function recipeLibraryHtml(contextDay){
       +'<span class="li-emoji" aria-hidden="true">'+esc(dish.emoji||"🍽️")+'</span>'
       +'<span class="li-main"><span class="li-name">'+esc(dish.name)+'</span>'
       +'<span class="li-meta">'+dish.minutes+' min'+(dish.custom?' · ma recette':' · idée Nora')
-      +(dish.thermomix?' · Thermomix TM6':'')+' · '+(dish.ingredients||[]).length+' ingrédient'+((dish.ingredients||[]).length>1?'s':'')
+      +(dish.thermomix?' · Thermomix TM6':'')
+      +(cleanRecipeLink(dish.link)?' · lien '+(isCookidooLink(dish.link)?'Cookidoo':recipeLinkHost(cleanRecipeLink(dish.link))):'')
+      +(dish.linkPending && cleanRecipeLink(dish.link)?' · à traiter par Muse':'')
+      +' · '+(dish.ingredients||[]).length+' ingrédient'+((dish.ingredients||[]).length>1?'s':'')
       +(avoidedBy?' · ⚠️ contient '+esc(avoidedBy.food)+', détesté par '+esc(avoidedBy.person):'')
       +'</span></span><span class="li-chev" aria-hidden="true">›</span></button>'
       +'<button type="button" class="library-trash" data-action="recipe-delete-ask" data-id="'+esc(key)+'"'
@@ -6277,9 +6566,15 @@ function recipeLibraryHtml(contextDay){
     }
     if(open){
       var steps=TM6_STEPS[dish.name]||(dish.steps&&dish.steps.length?dish.steps:null);
-      html+='<div class="library-detail" aria-label="Ingrédients de '+esc(dish.name)+'">'
+      html+='<div class="library-detail" id="library-detail-'+esc(key)+'" aria-label="Ingrédients de '+esc(dish.name)+'">'
         +'<h3>Ingrédients</h3>'
-        +((dish.ingredients||[]).length?ingredientsHtml(dish):'<p class="small dim" style="margin-top:8px">Aucun ingrédient noté.</p>');
+        +((dish.ingredients||[]).length?ingredientsHtml(dish)
+          :'<p class="small dim" style="margin-top:8px">'
+            +(isIncompleteLinkRecipe(dish)
+              ? 'Pas encore complétés : envoie le lien à Muse depuis « À traiter par Muse », en haut de la bibliothèque, et il remplira cette fiche.'
+              : 'Aucun ingrédient noté.')
+            +'</p>')
+        +recipeLinkBoxHtml(dish);
       if(steps){
         html+='<h3 style="margin-top:16px">'+(dish.thermomix?'Au Thermomix TM6, étape par étape':'Préparation')+'</h3>'
           +'<ol class="library-steps">'
@@ -6487,8 +6782,18 @@ function viewMenus(){
         + '<button type="button" class="dish-name" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" '
         +   'aria-label="Voir en grand le menu du '+esc(menuDateLabelLower(day.dayLabel))+' : '+esc(dish.name)+'">'+esc(dish.name)+'</button>'
         + '<p class="meta-line">'+icon("clock",14)+' '+dish.minutes+' min'
-        + (dish.custom ? ' · ma recette' : '') + '</p>'
-        + ((dish.ingredients||[]).length?ingredientsHtml(dish):'<p class="small dim" style="margin-top:10px">Aucun ingrédient noté.</p>');
+        + (dish.custom ? ' · ma recette' : '')
+        + (cleanRecipeLink(dish.link)
+            ? ' · lien '+(isCookidooLink(dish.link) ? 'Cookidoo' : recipeLinkHost(cleanRecipeLink(dish.link)))
+            : '')
+        + (dish.linkPending && cleanRecipeLink(dish.link) ? ' · à traiter par Muse' : '')
+        + '</p>'
+        + ((dish.ingredients||[]).length?ingredientsHtml(dish)
+            :'<p class="small dim" style="margin-top:10px">'
+              +(isIncompleteLinkRecipe(dish)
+                ? 'Ingrédients pas encore complétés par Muse : ouvre le menu en grand pour le lien de la recette.'
+                : 'Aucun ingrédient noté.')
+              +'</p>');
       var avoidedBy = dishAvoidedBy(dish);
       if (avoidedBy){
         html += '<span class="avoid-badge">⚠️ Contient '+esc(avoidedBy.food)
@@ -6534,9 +6839,16 @@ function viewMenuDetail(day){
   if(menuUi.ideaDay===day.dayLabel) html += ideaFormHtml(day.dayLabel);
   html += '<div class="detail-cols">'
     + '<section class="card detail-box" aria-label="Ingrédients"><h2>Ingrédients</h2>'
-    +   ((dish.ingredients||[]).length?ingredientsHtml(dish):'<p class="dim" style="margin-top:12px">Aucun ingrédient noté pour cette idée.</p>') + '</section>'
+    +   ((dish.ingredients||[]).length?ingredientsHtml(dish)
+          :'<p class="dim" style="margin-top:12px">'
+            +(isIncompleteLinkRecipe(dish)
+              ? 'Pas encore complétés : cette recette est dans « À traiter par Muse », dans la bibliothèque. Envoie le lien à Muse, il remplira la fiche.'
+              : 'Aucun ingrédient noté pour cette idée.')
+            +'</p>')
+    +   recipeLinkBoxHtml(dish) + '</section>'
     + '<section class="card detail-box" aria-label="Étapes de la recette"><h2>'
-    +   (steps && dish.thermomix ? "Au Thermomix TM6, étape par étape" : "Préparation") + '</h2>';
+    +   (dish.thermomix ? (steps ? "Au Thermomix TM6, étape par étape" : "Au Thermomix TM6")
+          : "Préparation") + '</h2>';
   if (steps){
     html += '<ol class="tm6-steps">'
       + steps.map(function(step){ return '<li>'+esc(step)+'</li>'; }).join("") + '</ol>';
@@ -8323,10 +8635,15 @@ app.addEventListener("click", function(e){
       if(dish) used[dish.name]=true;
     });
     var pool=allIdeas.map(function(_,i){return i;}).filter(function(i){
-      return !dishAvoidedBy(allIdeas[i]) && !used[allIdeas[i].name];
+      return !dishAvoidedBy(allIdeas[i]) && !used[allIdeas[i].name]
+        && !isIncompleteLinkRecipe(allIdeas[i]);
     });
-    if(!pool.length) pool=allIdeas.map(function(_,i){return i;}).filter(function(i){return !dishAvoidedBy(allIdeas[i]);});
-    if(!pool.length) pool=allIdeas.map(function(_,i){return i;});
+    if(!pool.length) pool=allIdeas.map(function(_,i){return i;}).filter(function(i){
+      return !dishAvoidedBy(allIdeas[i]) && !isIncompleteLinkRecipe(allIdeas[i]);
+    });
+    if(!pool.length) pool=allIdeas.map(function(_,i){return i;}).filter(function(i){
+      return !isIncompleteLinkRecipe(allIdeas[i]);
+    });
     for(var pi=pool.length-1;pi>0;pi--){
       var pj=Math.floor(Math.random()*(pi+1)), pt=pool[pi]; pool[pi]=pool[pj]; pool[pj]=pt;
     }
@@ -8442,12 +8759,12 @@ app.addEventListener("click", function(e){
   else if (action === "recipe-toggle"){
     menuUi.recipeForm = !menuUi.recipeForm; menuUi.recipeError = null; render();
     if (menuUi.recipeForm){
-      var rn = document.getElementById("recipe-name");
-      if (rn) rn.focus();
+      var rl = document.getElementById("recipe-link");
+      if (rl) rl.focus();
     }
   }
   else if (action === "recipe-cancel"){
-    menuUi.recipeForm = false; menuUi.recipeError = null; render();
+    menuUi.recipeForm = false; menuUi.recipeError = null; menuUi.recipeDraft = null; render();
   }
   else if (action === "recipe-delete-ask"){
     menuUi.confirmRecipeId = btn.getAttribute("data-id"); render();
@@ -8505,6 +8822,64 @@ app.addEventListener("click", function(e){
       : null;
     menuUi.error = null;
     saveState(); render();
+  }
+  else if (action === "recipe-link-send"){ sendClaudeRecipes("share"); }
+  else if (action === "recipe-link-copy"){ sendClaudeRecipes("copy"); }
+  else if (action === "recipe-link-copy-text"){
+    var msgBox = document.getElementById("claude-message-text");
+    if (msgBox){
+      msgBox.focus(); msgBox.select();
+      try { msgBox.setSelectionRange(0, msgBox.value.length); } catch (e) {}
+      var copied = false;
+      try { copied = document.execCommand("copy"); } catch (e) { copied = false; }
+      if (copied){
+        markClaudeRecipesSent(claudeRecipesToSend());
+        menuUi.notice = "Message copié : colle-le dans ta conversation avec Muse et envoie-le.";
+        menuUi.error = null; render();
+      } else {
+        menuUi.notice = "Texte sélectionné : copie-le avec le menu qui s'affiche, "
+          + "puis colle-le dans ta conversation avec Muse.";
+        menuUi.error = null;
+        /* Pas de re-rendu : la sélection doit rester visible. */
+        var noticeEl = document.querySelector(".notice");
+        if (noticeEl) noticeEl.textContent = "✅ " + menuUi.notice;
+      }
+    }
+  }
+  else if (action === "recipe-link-mark-sent"){
+    markClaudeRecipesSent(claudeRecipesToSend());
+    menuUi.notice = "Noté comme envoyé à Muse. Les recettes restent dans la liste "
+      + "jusqu'à ce que tu touches « C'est fait ».";
+    menuUi.error = null; render();
+  }
+  else if (action === "recipe-link-message-close"){
+    menuUi.claudeMessage = null; render();
+  }
+  else if (action === "recipe-link-done" || action === "recipe-link-requeue"
+      || action === "recipe-link-fiche"){
+    var linkRecId = btn.getAttribute("data-id");
+    var linkRec = null;
+    (state.customRecipes || []).forEach(function(r){
+      if (r.id === linkRecId) linkRec = r;
+    });
+    if (linkRec && action === "recipe-link-fiche"){
+      menuUi.tab = "bibliotheque"; menuUi.libraryFilter = "miennes";
+      menuUi.libraryQuery = ""; menuUi.libraryPickKey = linkRec.id;
+      menuUi.confirmRecipeId = null; menuUi.openDay = null; menuUi.pickerDay = null;
+      render();
+      var ficheEl = document.getElementById("library-detail-" + linkRec.id);
+      if (ficheEl) ficheEl.scrollIntoView();
+    } else if (linkRec && action === "recipe-link-done"){
+      linkRec.linkPending = false;
+      menuUi.notice = "« " + linkRec.name + " » retirée de « À traiter par Muse ». "
+        + "Le lien reste sur sa fiche, ouvrable quand tu cuisines.";
+      menuUi.error = null; saveState(); render();
+    } else if (linkRec && action === "recipe-link-requeue"){
+      linkRec.linkPending = true; linkRec.linkSentAt = null;
+      menuUi.notice = "« " + linkRec.name + " » remise dans « À traiter par Muse », "
+        + "en haut de la bibliothèque : touche « Envoyer à Muse » quand tu es prêt.";
+      menuUi.error = null; saveState(); render();
+    }
   }
   else if (action === "menu-absent"){
     var d2 = findMenuDay(btn.getAttribute("data-daylabel"));
@@ -9151,37 +9526,91 @@ app.addEventListener("submit", function(e){
   }
   if (e.target.id === "recipe-form"){
     e.preventDefault();
-    var rName = (document.getElementById("recipe-name") || {}).value || "";
-    rName = rName.trim().replace(/\s+/g, " ");
-    var rIng = ((document.getElementById("recipe-ingredients") || {}).value || "")
-      .split(/[\n,;]+/).map(function(x){ return x.trim(); }).filter(Boolean);
-    var rSteps = ((document.getElementById("recipe-steps") || {}).value || "")
-      .split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
-    var rMinutes = parseInt((document.getElementById("recipe-minutes") || {}).value, 10);
+    function fieldValue(id){ return (document.getElementById(id) || {}).value || ""; }
+    var rawLink = fieldValue("recipe-link").trim();
+    var rLink = cleanRecipeLink(rawLink);
+    var rName = fieldValue("recipe-name").trim().replace(/\s+/g, " ");
+    var rIngText = fieldValue("recipe-ingredients");
+    var rIng = rIngText.split(/[\n,;]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var rStepsText = fieldValue("recipe-steps");
+    var rSteps = rStepsText.split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var rMinutesText = fieldValue("recipe-minutes");
+    var rMinutes = parseInt(rMinutesText, 10);
     var rTm6 = !!(document.getElementById("recipe-thermomix") || {}).checked;
-    var rEmoji = ((document.getElementById("recipe-emoji") || {}).value || "").trim();
-    if (!rName){
-      menuUi.recipeError = "Écris d'abord le nom du plat.";
+    var rEmoji = fieldValue("recipe-emoji").trim();
+    /* En cas d'erreur, rien de ce qui a été collé ou tapé n'est perdu. */
+    menuUi.recipeDraft = { link:rawLink, name:rName, minutes:rMinutesText,
+      ingredients:rIngText, steps:rStepsText, thermomix:rTm6, emoji:rEmoji };
+    if (rawLink && !rLink){
+      menuUi.recipeError = "Ce lien ne ressemble pas à un lien de recette : il commence en général par https://. "
+        + "Colle le lien entier, ou le texte de partage de Cookidoo avec le lien dedans.";
       render(); return;
     }
-    if (!rIng.length){
-      menuUi.recipeError = "Écris au moins un ingrédient, un par ligne : ils partiront aux Courses.";
+    if (!rName && rLink){
+      rName = recipeNameFromShareText(rawLink, rLink)
+        || (isCookidooLink(rLink) ? "Recette Cookidoo à compléter"
+            : "Recette à compléter (" + recipeLinkHost(rLink) + ")");
+    }
+    if (!rName){
+      menuUi.recipeError = "Écris le nom du plat, ou colle le lien de la recette ci-dessus.";
+      render(); return;
+    }
+    if (!rIng.length && !rLink){
+      menuUi.recipeError = "Écris au moins un ingrédient, un par ligne, ou colle le lien de la recette : "
+        + "Muse complétera les ingrédients après ton envoi.";
       render(); return;
     }
     if (!Array.isArray(state.customRecipes)) state.customRecipes = [];
-    var newRecipeId = "recette-" + (state.nextId++);
-    state.customRecipes.push({ id: newRecipeId, name: rName,
-      emoji: rEmoji || "🍽️", minutes: Math.min(600, Math.max(1, rMinutes || 30)),
-      thermomix: rTm6 ? "Au Thermomix TM6." : null,
-      ingredients: rIng, steps: rSteps, custom: true });
-    menuUi.recipeForm = false; menuUi.recipeError = null;
-    menuUi.notice = "« " + rName + " » est rangée dans la bibliothèque de recettes, la voici ci-dessous dans « Mes recettes », ouverte sur ses ingrédients : touche un jour pour la mettre.";
-    /* On reste dans l'onglet Bibliothèque, sur « Mes recettes »,
-       avec la nouvelle recette ouverte et visible tout de suite. */
+    var existingLinkRecipe = null;
+    if (rLink) state.customRecipes.forEach(function(r){
+      if (cleanRecipeLink(r.link) === rLink) existingLinkRecipe = r;
+    });
+    var savedRecipe;
+    if (existingLinkRecipe){
+      savedRecipe = existingLinkRecipe;
+      if (rName && /à compléter$/.test(savedRecipe.name)) savedRecipe.name = rName;
+      rIng.forEach(function(ing){
+        if ((savedRecipe.ingredients || []).indexOf(ing) === -1)
+          savedRecipe.ingredients.push(ing);
+      });
+      if (rSteps.length && !(savedRecipe.steps || []).length) savedRecipe.steps = rSteps;
+      if (rTm6 || isCookidooLink(rLink))
+        savedRecipe.thermomix = savedRecipe.thermomix || "Au Thermomix TM6.";
+      savedRecipe.link = rLink;
+      savedRecipe.linkPending = true;
+      savedRecipe.linkSentAt = null;
+      if (!savedRecipe.linkAddedAt) savedRecipe.linkAddedAt = new Date().toISOString();
+      menuUi.notice = "« " + savedRecipe.name + " » était déjà dans la bibliothèque avec ce lien : "
+        + "pas de doublon, elle est remise dans « À traiter par Muse » ("
+        + pendingClaudeRecipes().length + " en attente).";
+    } else {
+      savedRecipe = { id: "recette-" + (state.nextId++), name: rName,
+        emoji: rEmoji || "🍽️", minutes: Math.min(600, Math.max(1, rMinutes || 30)),
+        thermomix: (rTm6 || isCookidooLink(rLink)) ? "Au Thermomix TM6." : null,
+        ingredients: rIng, steps: rSteps, custom: true,
+        link: rLink, linkPending: !!rLink, linkSentAt: null,
+        linkAddedAt: rLink ? new Date().toISOString() : null };
+      state.customRecipes.push(savedRecipe);
+      menuUi.notice = rLink
+        ? "« " + rName + " » est dans la bibliothèque avec son lien, et dans « À traiter par Muse » ("
+          + pendingClaudeRecipes().length + " en attente). Colle un autre lien si tu veux, "
+          + "puis touche « Envoyer à Muse » dans la liste ci-dessous : Nora ne lit pas le lien toute seule, "
+          + "c'est Muse qui ira le lire après ton envoi."
+        : "« " + rName + " » est rangée dans la bibliothèque de recettes, la voici ci-dessous dans « Mes recettes », ouverte sur ses ingrédients : touche un jour pour la mettre.";
+    }
+    menuUi.recipeDraft = null;
+    /* Avec un lien, le formulaire reste ouvert, vide, prêt pour le
+       lien suivant : on accumule, puis un seul envoi à Muse. */
+    menuUi.recipeForm = !!rLink;
+    menuUi.recipeError = null;
     menuUi.tab = "bibliotheque"; menuUi.libraryFilter = "miennes"; menuUi.libraryQuery = "";
-    menuUi.libraryPickKey = newRecipeId; menuUi.confirmRecipeId = null;
+    menuUi.libraryPickKey = savedRecipe.id; menuUi.confirmRecipeId = null;
     menuUi.error = null;
     saveState(); render(); window.scrollTo(0,0);
+    if (rLink){
+      var nextLink = document.getElementById("recipe-link");
+      if (nextLink) nextLink.focus();
+    }
     return;
   }
   if (e.target.id === "family-name-form"){
