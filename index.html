@@ -1811,6 +1811,172 @@ function makeUser(id, name, tint, withIngenierie){
            modules:defaultModules(withIngenierie), moduleOrder:MODULE_KEYS.slice(), familyId:"famille-principale",
            pinHash:null, pinSalt:null, pinOnOpen:false, tours:{} };
 }
+
+/* ---------- Un prénom = un seul utilisateur, sur tous les appareils ----------
+   Chaque appareil vierge crée son profil local avec son propre identifiant
+   (iPad d'abord, puis iPhone) : à la connexion au même compte synchronisé,
+   les deux « Jérémy » se retrouvaient côte à côte, l'un marqué
+   « Utilisateur de cet appareil ». Ce n'était pas deux comptes : un seul
+   compte, dont les informations vivent chiffrées sur le serveur.
+   La fusion ci-dessous réunit les profils de même prénom (accents et
+   casse ignorés : Jeremy = Jérémy) en un seul, sans perte : le Budget
+   réel est conservé (union des comptes et lignes si les deux profils en
+   avaient un vrai), le code à 4 chiffres et les aides déjà vues aussi.
+   Elle tourne au chargement, à chaque récupération du serveur ou de la
+   famille, et avant chaque envoi : un appareil resté sur l'ancienne
+   version ne peut plus réintroduire le doublon. */
+function userNameKey(name){
+  var s = String(name || "").trim().toLowerCase()
+    .replace(/[àâäáãå]/g,"a").replace(/[éèêë]/g,"e")
+    .replace(/[îïí]/g,"i").replace(/[ôöóõ]/g,"o")
+    .replace(/[ùûüú]/g,"u").replace(/[ÿý]/g,"y").replace(/ç/g,"c")
+    .replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/ß/g,"ss");
+  if (s.normalize) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return s.replace(/[^a-z0-9]+/g, " ").trim();
+}
+var BUDGET_COLLECTIONS = ["accounts","incomes","charges","envelopes",
+                          "events","projects","cards","oneOffs"];
+function budgetContentCount(b){
+  if (!b || typeof b !== "object") return 0;
+  var n = 0;
+  BUDGET_COLLECTIONS.forEach(function(k){
+    if (Array.isArray(b[k])) n += b[k].length;
+  });
+  return n;
+}
+function isRealBudget(b){
+  return !!b && typeof b === "object" && b.example !== true
+    && budgetContentCount(b) > 0;
+}
+function cloneJson(x){ return JSON.parse(JSON.stringify(x == null ? null : x)); }
+/* Fusionne le Budget du profil en double dans celui gardé. Un Budget
+   d'exemple ou vide ne remplace jamais un Budget réel ; deux Budgets
+   réels différents sont réunis ligne à ligne (rien ne disparaît en
+   silence, les comptes restent visibles dans leurs fenêtres). */
+function mergeBudgetData(kept, dup){
+  if (!dup || typeof dup !== "object") return kept || null;
+  if (!kept || typeof kept !== "object") return dup;
+  if (JSON.stringify(kept) === JSON.stringify(dup)) return kept;
+  if (!isRealBudget(kept) && isRealBudget(dup)) return dup;
+  if (!isRealBudget(dup)) return kept;
+  var out = cloneJson(kept), other = cloneJson(dup);
+  var accountRemap = {};
+  BUDGET_COLLECTIONS.forEach(function(k){
+    if (!Array.isArray(out[k])) out[k] = [];
+    var byId = {};
+    out[k].forEach(function(x){ if (x && x.id != null) byId[x.id] = x; });
+    (Array.isArray(other[k]) ? other[k] : []).forEach(function(x){
+      if (!x || typeof x !== "object") return;
+      if (k !== "accounts" && x.accountId != null && accountRemap[x.accountId])
+        x.accountId = accountRemap[x.accountId];
+      if (x.id != null && byId[x.id]){
+        if (JSON.stringify(byId[x.id]) === JSON.stringify(x)) return;
+        var newId = x.id + "-bis";
+        while (byId[newId]) newId += "-bis";
+        if (k === "accounts") accountRemap[x.id] = newId;
+        x.id = newId;
+      }
+      if (x.id != null) byId[x.id] = x;
+      out[k].push(x);
+    });
+  });
+  if (Array.isArray(other.recoveryPlans)){
+    if (!Array.isArray(out.recoveryPlans)) out.recoveryPlans = [];
+    var planIds = {};
+    out.recoveryPlans.forEach(function(p){ if (p && p.id != null) planIds[p.id] = true; });
+    other.recoveryPlans.forEach(function(p){
+      if (!p || typeof p !== "object") return;
+      if (p.fromAccountId != null && accountRemap[p.fromAccountId])
+        p.fromAccountId = accountRemap[p.fromAccountId];
+      if (p.toAccountId != null && accountRemap[p.toAccountId])
+        p.toAccountId = accountRemap[p.toAccountId];
+      if (p.id != null && planIds[p.id]) return;
+      if (p.id != null) planIds[p.id] = true;
+      out.recoveryPlans.push(p);
+    });
+  }
+  out.example = false;
+  return out;
+}
+function absorbUserProfile(kept, dup, container){
+  if (!kept.pinHash && dup.pinHash){
+    kept.pinHash = dup.pinHash; kept.pinSalt = dup.pinSalt;
+    kept.pinOnOpen = !!dup.pinOnOpen;
+  }
+  if (dup.tours && typeof dup.tours === "object"){
+    if (!kept.tours || typeof kept.tours !== "object") kept.tours = {};
+    Object.keys(dup.tours).forEach(function(k){
+      if (dup.tours[k]) kept.tours[k] = dup.tours[k];
+    });
+  }
+  /* « Jérémy » plutôt que « Jeremy » quand les deux formes existent. */
+  if (!/[^\x00-\x7F]/.test(kept.name) && /[^\x00-\x7F]/.test(dup.name)){
+    kept.name = dup.name;
+    kept.initial = dup.name.charAt(0).toUpperCase();
+  }
+  var families = (container && container.families) || [];
+  function familyOf(u){
+    var found = null;
+    families.forEach(function(f){ if (f && f.id === u.familyId) found = f; });
+    return found;
+  }
+  var keptFam = familyOf(kept), dupFam = familyOf(dup);
+  if (dupFam && (!keptFam || (!keptFam.name && dupFam.name)))
+    kept.familyId = dup.familyId;
+}
+/* Réunit les profils de même prénom dans un état (chargé, reçu du
+   serveur ou prêt à partir). preferredId = titulaire du compte
+   synchronisé quand on le connaît : c'est son profil, celui du serveur
+   chiffré, qui reste. Renvoie la correspondance ancien id -> id gardé. */
+var lastUserMergeMap = {};
+function mergeDuplicateUsers(container, preferredId){
+  var map = {};
+  if (!container || !Array.isArray(container.users)) return map;
+  if (!container.budgets || typeof container.budgets !== "object")
+    container.budgets = {};
+  var groups = {}, order = [];
+  container.users.forEach(function(u, i){
+    if (!u || typeof u.name !== "string" || !u.name.trim()) return;
+    var key = userNameKey(u.name) || ("id:" + u.id);
+    if (!groups[key]){ groups[key] = []; order.push(key); }
+    groups[key].push({ user:u, index:i });
+  });
+  var keptUsers = [];
+  order.forEach(function(key){
+    var group = groups[key];
+    if (group.length === 1){ keptUsers.push(group[0].user); return; }
+    var kept = null, keptScore = -Infinity;
+    group.forEach(function(entry){
+      var u = entry.user, score = -entry.index;
+      if (preferredId && u.id === preferredId) score += 1000;
+      if (isRealBudget(container.budgets[u.id])) score += 100;
+      else if (container.budgets[u.id]) score += 40;
+      if (container.deviceUserId && u.id === container.deviceUserId) score += 30;
+      if (u.pinHash) score += 10;
+      if (score > keptScore){ keptScore = score; kept = u; }
+    });
+    group.forEach(function(entry){
+      var dup = entry.user;
+      if (dup === kept) return;
+      absorbUserProfile(kept, dup, container);
+      if (container.budgets[dup.id]){
+        container.budgets[kept.id] =
+          mergeBudgetData(container.budgets[kept.id], container.budgets[dup.id]);
+        if (dup.id !== kept.id) delete container.budgets[dup.id];
+      }
+      if (dup.id !== kept.id) map[dup.id] = kept.id;
+    });
+    keptUsers.push(kept);
+    if (container.deviceUserId && map[container.deviceUserId])
+      container.deviceUserId = map[container.deviceUserId];
+    if (typeof container.profile === "string"
+        && userNameKey(container.profile) === key)
+      container.profile = kept.name;
+  });
+  container.users = keptUsers;
+  if (Object.keys(map).length) lastUserMergeMap = map;
+  return map;
+}
 function seedState(){
   return {
     nextId: 100,
@@ -2115,6 +2281,10 @@ function loadState(){
     });
     if (!parsed.sync || typeof parsed.sync!=="object") parsed.sync={lastExportAt:null,lastImportAt:null};
     parsed.users.forEach(function(u){ if (!u.tours || typeof u.tours !== "object") u.tours = {}; });
+    /* Deux profils de même prénom (créés l'un sur l'iPad, l'autre sur
+       l'iPhone, puis réunis par la synchronisation) redeviennent un
+       seul utilisateur, Budget et code conservés. */
+    mergeDuplicateUsers(parsed, null);
     if (!Array.isArray(parsed.agendaEvents)) parsed.agendaEvents = [];
     if (typeof parsed.agendaIcalLink !== "string") parsed.agendaIcalLink = "";
     /* Nouvelles collections (mise à jour) : on ajoute, on n'efface rien.
@@ -2248,6 +2418,37 @@ function setCurrentUser(id, makeDevice){
   budgetUi.unlocked = false; budgetUi.pin = ""; budgetUi.error = null;
   saveState();
 }
+/* Fusion des doublons dans l'état vivant : l'utilisateur en cours, le
+   titulaire du compte synchronisé et l'ouverture directe suivent le
+   profil gardé, jamais l'ancien identifiant du double. */
+function mergeDuplicatesInState(preferredId){
+  var map = mergeDuplicateUsers(state, preferredId || null);
+  if (!Object.keys(map).length) return map;
+  if (map[currentUserId]) currentUserId = map[currentUserId];
+  if (!getUser(currentUserId)) currentUserId = state.users[0].id;
+  if (typeof syncSession !== "undefined" && syncSession
+      && map[syncSession.ownerUserId]){
+    syncSession.ownerUserId = map[syncSession.ownerUserId];
+    saveSyncSession();
+  }
+  state.profile = currentUser().name;
+  if (typeof docUi !== "undefined" && docUi) docUi.person = currentUser().name;
+  budgetMountedFor = null;
+  return map;
+}
+/* Un compte synchronisé existe : c'est lui, gardé chiffré sur le
+   serveur, qui fait foi sur tous les appareils. La notion
+   d'« utilisateur de cet appareil » disparaît alors de l'écran. */
+function hasSyncedAccount(){
+  return typeof syncSession !== "undefined" && !!syncSession;
+}
+/* Filet d'affichage : les écrans des utilisateurs ne montrent jamais
+   deux fois le même prénom, même si un doublon vient d'arriver. */
+function ensureSingleProfiles(){
+  var map = mergeDuplicatesInState(
+    hasSyncedAccount() ? syncSession.ownerUserId : null);
+  if (Object.keys(map).length) saveState();
+}
 
 /* ---------- Familles et compte utilisateur ---------- */
 function getFamily(id){
@@ -2363,7 +2564,8 @@ function importPreviewHtml(){
   }
   var payload=pending.payload, fam=payload.family||{};
   var same=state.users.some(function(u){
-    return u.id===payload.user.id || u.name.toLowerCase()===String(payload.user.name).toLowerCase();
+    return u.id===payload.user.id
+      || userNameKey(u.name)===userNameKey(payload.user.name);
   });
   return '<div class="import-preview" role="alert"><strong>Récupérer '+esc(payload.user.name)
     +(fam.name?' · Famille '+esc(fam.name):'')+'</strong>'
@@ -2372,7 +2574,9 @@ function importPreviewHtml(){
     +'informations Famille et réglages seront récupérés sans ressaisie.</p>'
     +'<p style="margin-top:6px">'+(same
       ? 'Sur cet appareil, l’utilisateur '+esc(payload.user.name)+' actuel et les données partagées de la maison seront remplacés par ceux du fichier. Les autres utilisateurs resteront en place.'
-      : 'Un nouvel utilisateur '+esc(payload.user.name)+' sera créé sur cet appareil et deviendra l’utilisateur de cet appareil. Les données partagées de la maison seront remplacées par celles du fichier ; les autres utilisateurs resteront en place.')
+      : 'Un nouvel utilisateur '+esc(payload.user.name)+' sera créé sur cet appareil'
+        +(hasSyncedAccount() ? '' : ' et deviendra l’utilisateur de cet appareil')
+        +'. Les données partagées de la maison seront remplacées par celles du fichier ; les autres utilisateurs resteront en place.')
     +'</p><div class="account-actions">'
     +'<button type="button" class="btn-primary" data-action="account-import-confirm">Oui, récupérer '+esc(payload.user.name)+' sur cet appareil</button>'
     +'<button type="button" class="btn-soft" data-action="account-import-cancel">Annuler</button></div></div>';
@@ -2427,15 +2631,26 @@ function applyPendingImport(){
   }
   imported.familyId=importedFamily.id;
 
-  var replacedIds=[];
+  var replacedIds=[], replacedBudget=null;
   state.users=state.users.filter(function(u){
-    var replace=u.id===imported.id || u.name.toLowerCase()===String(imported.name).toLowerCase();
-    if(replace) replacedIds.push(u.id);
+    var replace=u.id===imported.id
+      || userNameKey(u.name)===userNameKey(imported.name);
+    if(replace){
+      replacedIds.push(u.id);
+      absorbUserProfile(imported, u, state);
+      if(state.budgets[u.id])
+        replacedBudget=mergeBudgetData(replacedBudget, state.budgets[u.id]);
+    }
     return !replace;
   });
   replacedIds.forEach(function(id){ if(id!==imported.id) delete state.budgets[id]; });
   state.users.push(imported);
-  if(payload.budget) state.budgets[imported.id]=cloneData(payload.budget);
+  /* Le fichier fait foi, mais un Budget réel déjà ici n'est jamais
+     perdu : sans Budget dans le fichier, on garde celui d'ici ; avec,
+     les deux sont réunis si celui d'ici était réel aussi. */
+  if(payload.budget)
+    state.budgets[imported.id]=mergeBudgetData(cloneData(payload.budget), replacedBudget);
+  else if(replacedBudget) state.budgets[imported.id]=replacedBudget;
   else delete state.budgets[imported.id];
 
   state.familyInfos=(state.familyInfos||[]).filter(function(f){return f.familyId!==importedFamily.id;});
@@ -2536,7 +2751,11 @@ function accountPanelHtml(){
   var lastImport=state.sync && state.sync.lastImportAt;
   return '<section class="account-panel" aria-label="Compte et synchronisation">'
     +'<h2>Compte de '+esc(me.name)+(fam.name?' · Famille '+esc(fam.name):'')+'</h2>'
-    +'<p class="sub">Tout ce qui appartient à '+esc(me.name)+' et à sa famille : profil, modules, Budget, Menus, Courses, recettes, informations Famille et réglages.</p>'
+    +'<p class="sub">Tout ce qui appartient à '+esc(me.name)+' et à sa famille : profil, modules, Budget, Menus, Courses, recettes, informations Famille et réglages.'
+    +(hasSyncedAccount()
+      ? ' Un seul compte pour tous tes appareils : ces informations sont gardées chiffrées sur ton serveur, iPad et téléphone voient le même '+esc(me.name)+'.'
+      : '')
+    +'</p>'
     +(accountUi.notice?'<p class="notice" role="status">✅ '+esc(accountUi.notice)+'</p>':'')
     +(accountUi.error?'<p class="notice" role="alert">'+esc(accountUi.error)+'</p>':'')
     /* Activation et compte : dans les Réglages, pas ici. Ici, juste
@@ -2551,7 +2770,7 @@ function accountPanelHtml(){
     +'<button type="button" class="btn-soft" data-action="account-export">'+icon("download",18)+' Exporter tout mon utilisateur</button>'
     +'<label class="flabel" style="flex:1;min-width:220px"><span>Récupérer un utilisateur existant</span>'
     +'<input class="field" type="file" accept="application/json,.json" data-bind="account-import" aria-label="Choisir le fichier utilisateur Nora à importer"></label>'
-    +(state.deviceUserId?'<button type="button" class="btn-soft" data-action="account-disconnect">Changer l’utilisateur de cet appareil</button>':'')
+    +(!hasSyncedAccount() && state.deviceUserId?'<button type="button" class="btn-soft" data-action="account-disconnect">Changer l’utilisateur de cet appareil</button>':'')
     +'</div>'+importPreviewHtml()+'</section>';
 }
 
@@ -2601,6 +2820,13 @@ function saveSyncSession(){
     if (syncSession) window.localStorage.setItem(SYNC_SESSION_KEY, JSON.stringify(syncSession));
     else window.localStorage.removeItem(SYNC_SESSION_KEY);
   } catch (e) {}
+}
+/* La fusion des profils en double au chargement a pu garder l'autre
+   identifiant : le titulaire du compte suit le profil gardé, pour que
+   la synchronisation continue sur le seul Jérémy. */
+if (syncSession && lastUserMergeMap[syncSession.ownerUserId]){
+  syncSession.ownerUserId = lastUserMergeMap[syncSession.ownerUserId];
+  saveSyncSession();
 }
 function syncDeviceId(){
   var id = null;
@@ -2841,6 +3067,10 @@ function sharedSnapshot(){
   };
 }
 function userSnapshot(ownerId){
+  /* Avant tout envoi ou comparaison : un seul profil par prénom, celui
+     du titulaire du compte. Le serveur ne reçoit plus de doublon. */
+  var mergeMap = mergeDuplicatesInState(ownerId);
+  if (mergeMap[ownerId]) ownerId = mergeMap[ownerId];
   var snap = cloneData(state);
   snap.deviceUserId = null;
   snap.onboarded = true;
@@ -2859,6 +3089,7 @@ function userSnapshot(ownerId){
   return snap;
 }
 function familySnapshot(remoteFamilyId){
+  mergeDuplicatesInState(syncSession ? syncSession.ownerUserId : currentUserId);
   var fam = currentFamily();
   return {
     family:{ remoteId:remoteFamilyId, name:fam.name || "" },
@@ -2888,52 +3119,105 @@ function backupLocalBeforeSync(){
 function applyRemoteUserPayload(payload){
   var localDeviceUserId = state.deviceUserId;
   var localCurrentUserId = currentUserId;
+  var localOnboarded = !!state.onboarded;
   var localBudgets = cloneData(state.budgets || {});
   var localUsers = cloneData(state.users || []);
   var localFamilies = cloneData(state.families || []);
   var localFamilyInfos = cloneData(state.familyInfos || []);
   var localFamilyMembers = cloneData(state.familyMembers || []);
   var localNextId = state.nextId || 100;
+  /* Le serveur a pu recevoir les deux profils de même prénom : on les
+     réunit avant tout, en gardant celui du titulaire du compte. */
+  if (payload.state && typeof payload.state === "object"){
+    var remoteMap = mergeDuplicateUsers(payload.state, payload.ownerUserId);
+    if (remoteMap[payload.ownerUserId])
+      payload.ownerUserId = remoteMap[payload.ownerUserId];
+  }
   backupLocalBeforeSync();
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.state)); } catch (e) {}
   state = loadState();
-  /* Ne rien perdre de ce qui n'appartient pas au titulaire du compte :
-     Budgets et profils déjà présents sur cet appareil sont conservés. */
-  Object.keys(localBudgets).forEach(function(id){
-    if (id !== payload.ownerUserId && !state.budgets[id])
-      state.budgets[id] = localBudgets[id];
-  });
-  localUsers.forEach(function(u){
-    if (!getUser(u.id)) state.users.push(u);
-  });
-  localFamilies.forEach(function(f){
-    if (!getFamily(f.id)) state.families.push(f);
-  });
-  var remoteFamilyIds = {};
-  (state.familyInfos || []).forEach(function(f){ remoteFamilyIds[f.familyId] = true; });
-  localFamilyInfos.forEach(function(f){
-    if (!remoteFamilyIds[f.familyId] &&
-        !(state.familyInfos || []).some(function(x){ return x.id === f.id; }))
-      state.familyInfos.push(f);
-  });
-  var remoteMemberFamilyIds = {};
-  (state.familyMembers || []).forEach(function(m){ remoteMemberFamilyIds[m.familyId] = true; });
-  localFamilyMembers.forEach(function(m){
-    if (!remoteMemberFamilyIds[m.familyId] &&
-        !(state.familyMembers || []).some(function(x){ return x.id === m.id; }))
-      state.familyMembers.push(m);
-  });
+  /* Appareil vierge (jamais configuré) : ses profils d'exemple ne sont
+     pas de vraies personnes, le compte récupéré les remplace. Sinon, ne
+     rien perdre de ce qui n'appartient pas au titulaire du compte :
+     Budgets et profils déjà présents ici sont conservés, et un profil
+     local de même prénom que le titulaire fusionne dans le sien au
+     lieu de s'ajouter à côté. */
+  if (localOnboarded){
+    var localUserById = {};
+    localUsers.forEach(function(u){ localUserById[u.id] = u; });
+    function keeperForLocal(id){
+      var local = localUserById[id];
+      if (getUser(id)) return getUser(id);
+      if (!local) return null;
+      var found = null;
+      state.users.forEach(function(u){
+        if (!found && userNameKey(u.name) === userNameKey(local.name)) found = u;
+      });
+      return found;
+    }
+    Object.keys(localBudgets).forEach(function(id){
+      var keeper = keeperForLocal(id);
+      if (keeper && keeper.id !== id){
+        state.budgets[keeper.id] =
+          mergeBudgetData(state.budgets[keeper.id], localBudgets[id]);
+      } else if (id !== payload.ownerUserId && !state.budgets[id]){
+        state.budgets[id] = localBudgets[id];
+      }
+    });
+    localUsers.forEach(function(u){
+      var keeper = keeperForLocal(u.id);
+      if (!keeper) state.users.push(u);
+      else if (keeper.id !== u.id) absorbUserProfile(keeper, u, state);
+    });
+  }
+  if (localOnboarded){
+    localFamilies.forEach(function(f){
+      if (!getFamily(f.id)) state.families.push(f);
+    });
+    var remoteFamilyIds = {};
+    (state.familyInfos || []).forEach(function(f){ remoteFamilyIds[f.familyId] = true; });
+    localFamilyInfos.forEach(function(f){
+      if (!remoteFamilyIds[f.familyId] &&
+          !(state.familyInfos || []).some(function(x){ return x.id === f.id; }))
+        state.familyInfos.push(f);
+    });
+    var remoteMemberFamilyIds = {};
+    (state.familyMembers || []).forEach(function(m){ remoteMemberFamilyIds[m.familyId] = true; });
+    localFamilyMembers.forEach(function(m){
+      if (!remoteMemberFamilyIds[m.familyId] &&
+          !(state.familyMembers || []).some(function(x){ return x.id === m.id; }))
+        state.familyMembers.push(m);
+    });
+  }
   migrateFamilyBirthdays(state);
   state.nextId = Math.max(state.nextId || 100, localNextId);
   state.onboarded = true;
-  if (localDeviceUserId && getUser(localDeviceUserId)){
-    state.deviceUserId = localDeviceUserId;
-    currentUserId = localDeviceUserId;
-  } else if (payload.ownerUserId && getUser(payload.ownerUserId)){
-    state.deviceUserId = payload.ownerUserId;
-    currentUserId = payload.ownerUserId;
-  } else if (getUser(localCurrentUserId)){
-    currentUserId = localCurrentUserId;
+  mergeDuplicatesInState(payload.ownerUserId);
+  /* L'utilisateur d'ouverture suit la personne, pas l'ancien
+     identifiant : si le profil local en double a fusionné dans celui
+     du compte, Nora s'ouvre sur le profil gardé, le seul Jérémy. */
+  function resolveLocalUser(id){
+    if (!id) return null;
+    if (getUser(id)) return getUser(id);
+    var local = null;
+    localUsers.forEach(function(u){ if (u.id === id) local = u; });
+    if (!local) return null;
+    var found = null;
+    state.users.forEach(function(u){
+      if (!found && userNameKey(u.name) === userNameKey(local.name)) found = u;
+    });
+    return found;
+  }
+  var deviceUser = localOnboarded ? resolveLocalUser(localDeviceUserId) : null;
+  var ownerUser = getUser(payload.ownerUserId);
+  if (deviceUser){
+    state.deviceUserId = deviceUser.id;
+    currentUserId = deviceUser.id;
+  } else if (ownerUser){
+    state.deviceUserId = ownerUser.id;
+    currentUserId = ownerUser.id;
+  } else if (resolveLocalUser(localCurrentUserId)){
+    currentUserId = resolveLocalUser(localCurrentUserId).id;
   } else {
     currentUserId = state.users[0].id;
   }
@@ -2976,7 +3260,16 @@ function applyRemoteFamilyPayload(payload){
   state.reminderDismissed = !!shared.reminderDismissed;
   (payload.members || []).forEach(function(member){
     if (!member || !member.id || !member.name) return;
+    /* Même prénom, autre identifiant (profil créé sur l'autre
+       appareil) : c'est la même personne, on met à jour le profil
+       existant au lieu d'en ajouter un deuxième. */
     var existing = getUser(member.id);
+    if (!existing){
+      state.users.forEach(function(u){
+        if (!existing && userNameKey(u.name) === userNameKey(member.name))
+          existing = u;
+      });
+    }
     if (!existing){
       var copy = cloneData(member);
       copy.familyId = fam.id; copy.pinHash = null; copy.pinSalt = null; copy.pinOnOpen = false;
@@ -2988,6 +3281,7 @@ function applyRemoteFamilyPayload(payload){
       existing.familyId = fam.id;
     }
   });
+  mergeDuplicatesInState(syncSession ? syncSession.ownerUserId : null);
   budgetMountedFor = null;
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
@@ -3874,14 +4168,21 @@ function userModuleNames(user){
     .map(function(m){ return m.name; }).join(", ") || "Aucun module affiché";
 }
 function viewProfiles(){
-  var firstUse = !state.deviceUserId;
+  ensureSingleProfiles();
+  var synced = hasSyncedAccount();
+  var firstUse = !state.deviceUserId && !synced;
   var hour = new Date().getHours();
   var greeting = (hour >= 18 || hour < 5) ? "Bonsoir" : "Bonjour";
+  var owner = synced ? getUser(syncSession.ownerUserId) : null;
   var html = '<div class="profile-wrap">'
     + '<h1 class="page">'+(firstUse ? greeting+" ! Qui utilise Nora sur cet appareil ?" : "Changer d'utilisateur")+'</h1>'
     + '<p class="sub">'+(firstUse
         ? "Choisis une fois : Nora s'en souviendra sur cet appareil et s'ouvrira directement sur ton accueil, sans redemander à chaque fois. Tu pourras changer d'utilisateur, en ajouter, ou mettre un code, dans les Réglages."
-        : "Nora continuera de s'ouvrir sur "+esc(getUser(state.deviceUserId).name)+" sur cet appareil. Pour changer durablement, va dans les Réglages.")
+        : synced
+          ? "Un seul compte"+(owner ? " pour "+esc(owner.name) : "")
+            +" : les informations sont gardées chiffrées sur ton serveur, "
+            +"iPad et téléphone voient le même profil, pas un compte par appareil."
+          : "Nora continuera de s'ouvrir sur "+esc(getUser(state.deviceUserId).name)+" sur cet appareil. Pour changer durablement, va dans les Réglages.")
     + '</p><div class="profile-grid">';
   state.users.forEach(function(u){
     html += '<button type="button" class="profile-card" data-action="profile" data-id="'+esc(u.id)+'"'
@@ -3889,7 +4190,7 @@ function viewProfiles(){
       + '<span class="profile-avatar" style="background:'+esc(u.tint)+'">'+esc(u.initial)+'</span>'
       + '<span class="profile-name">'+esc(u.name)+(u.pinHash ? ' <span style="color:var(--dim);vertical-align:2px">'+icon("lock",18)+'</span>' : '')+'</span>'
       + '<span class="profile-desc">'+esc(userModuleNames(u))+'</span>'
-      + (state.deviceUserId === u.id ? '<span class="profile-last">Utilisateur de cet appareil</span>' : '')
+      + (!synced && state.deviceUserId === u.id ? '<span class="profile-last">Utilisateur de cet appareil</span>' : '')
       + '</button>';
   });
   html += '</div>';
@@ -4148,7 +4449,7 @@ function finishOnboarding(){
     render(); return;
   }
   if (onboardUi.mode === "add"
-      && state.users.some(function(u){ return u.name.toLowerCase() === name.toLowerCase(); })){
+      && state.users.some(function(u){ return userNameKey(u.name) === userNameKey(name); })){
     onboardUi.error = "Il y a déjà un utilisateur prénommé " + name + " sur cet appareil.";
     screen = "bienvenue"; render(); return;
   }
@@ -4164,7 +4465,7 @@ function finishOnboarding(){
       return f.name.toLowerCase()===newFamilyName.toLowerCase();
     })[0];
     if(sameFamily) user.familyId=sameFamily.id;
-    else if(onboardUi.mode==="first" && state.families.length===1 && !state.families[0].name){
+    else if((onboardUi.mode==="first" || wasCompleting) && state.families.length===1 && !state.families[0].name){
       state.families[0].name=newFamilyName; user.familyId=state.families[0].id;
     }else{
       var createdFamily={id:"famille-"+Date.now().toString(36),name:newFamilyName};
@@ -4173,9 +4474,11 @@ function finishOnboarding(){
   }else if(onboardUi.mode!=="first"){
     user.familyId=currentFamily().id;
   }
-  if (onboardUi.mode === "first"){
-    /* Appareil vierge : on crée son utilisateur, les exemples Jeremy/Vanessa
-       ne sont pas imposés. Vanessa s'ajoute ensuite depuis les Réglages. */
+  if (onboardUi.mode === "first" || wasCompleting){
+    /* Appareil vierge, ou compte connecté encore vide : on crée son
+       utilisateur, les exemples Jeremy/Vanessa ne sont pas imposés et
+       ne restent pas à côté en double. Vanessa s'ajoute ensuite
+       depuis les Réglages. */
     state.users = [user];
     state.budgets = {};
     state.onboarded = true;
@@ -6546,14 +6849,23 @@ function filterEng(){
 
 /* ---------- Réglages : appareil, utilisateurs, codes, modules ---------- */
 function viewSettings(){
+  ensureSingleProfiles();
+  var synced = hasSyncedAccount();
   var device = getUser(state.deviceUserId);
   var html = '<div class="narrow">'
     + '<h1 class="page">Réglages</h1>'
-    + '<p class="sub">Qui utilise Nora sur cet appareil, les codes, et les modules affichés pour chacun.</p>';
+    + '<p class="sub">'+(synced
+        ? 'Ton compte synchronisé, les codes, et les modules affichés pour chacun. '
+          + 'Les informations sont gardées chiffrées sur ton serveur : même profil sur iPad et téléphone.'
+        : 'Qui utilise Nora sur cet appareil, les codes, et les modules affichés pour chacun.')
+    + '</p>';
   if (settingsUi.notice) html += '<p class="notice" role="status">✅ '+esc(settingsUi.notice)+'</p>';
   if (settingsUi.error) html += '<p class="notice" role="alert">'+esc(settingsUi.error)+'</p>';
 
-  /* Utilisateur de l'appareil */
+  /* Utilisateur de l'appareil : seulement sans compte synchronisé.
+     Avec un compte, c'est le profil du serveur chiffré qui fait foi,
+     pas un utilisateur propre à chaque appareil. */
+  if (!synced){
   html += '<section class="set-section" aria-label="Utilisateur de cet appareil">'
     + '<h2>'+icon("smartphone",20)+' Utilisateur de cet appareil</h2>'
     + '<p class="sub">Nora s\'ouvre directement sur cette personne, sans demander qui utilise. '
@@ -6571,6 +6883,7 @@ function viewSettings(){
       + '</button>';
   });
   html += '</div></section>';
+  }
 
   /* Utilisateurs */
   html += '<section class="set-section" aria-label="Utilisateurs"><h2>Utilisateurs</h2>'
@@ -6585,7 +6898,7 @@ function viewSettings(){
       + '<span class="user-meta"><span class="u-name">'+esc(u.name)+'</span>'
       + '<span class="u-sub">'+moduleCount+' module'+(moduleCount>1?"s":"")+' affiché'+(moduleCount>1?"s":"")
       + ' · '+(u.pinHash ? "code actif"+(u.pinOnOpen ? ", demandé à l\'ouverture" : "") : "sans code")+'</span></span>'
-      + (state.deviceUserId === u.id ? '<span class="badge-device">Cet appareil</span>' : '')
+      + (!synced && state.deviceUserId === u.id ? '<span class="badge-device">Cet appareil</span>' : '')
       + (isCurrent ? '<span class="badge-device">En cours</span>'
                    : '<button type="button" class="btn-soft" data-action="user-use" data-id="'+esc(u.id)+'" '
                      + 'aria-label="Utiliser Nora en tant que '+esc(u.name)+'">Utiliser</button>')
@@ -6671,7 +6984,11 @@ function viewSettings(){
       html += '</div>'
         /* Supprimer */
         + '<div><h3>Supprimer cet utilisateur</h3>';
-      if (state.users.length <= 1){
+      if (synced && u.id === syncSession.ownerUserId){
+        html += '<p class="small dim">C\'est le profil de ton compte synchronisé, '
+          + 'gardé chiffré sur ton serveur : il ne se supprime pas ici, '
+          + 'sinon tes autres appareils perdraient leur '+esc(u.name)+'.</p>';
+      } else if (state.users.length <= 1){
         html += '<p class="small dim">C\'est le seul utilisateur : Nora en garde toujours au moins un. '
           + 'Ajoute d\'abord quelqu\'un d\'autre si tu veux le remplacer.</p>';
       } else if (u.pinHash){
@@ -7089,6 +7406,7 @@ app.addEventListener("click", function(e){
     var delId = btn.getAttribute("data-id");
     var delUser = getUser(delId);
     if (!delUser || state.users.length <= 1) return;
+    if (hasSyncedAccount() && delId === syncSession.ownerUserId) return;
     state.users = state.users.filter(function(u){ return u.id !== delId; });
     if (state.deviceUserId === delId) state.deviceUserId = state.users[0].id;
     if (currentUserId === delId) setCurrentUser(state.deviceUserId || state.users[0].id, false);
@@ -7929,7 +8247,7 @@ app.addEventListener("submit", function(e){
       render(); return;
     }
     if (onboardUi.mode === "add"
-        && state.users.some(function(u){ return u.name.toLowerCase() === cleanName.toLowerCase(); })){
+        && state.users.some(function(u){ return userNameKey(u.name) === userNameKey(cleanName); })){
       onboardUi.error = "Il y a déjà un utilisateur prénommé " + cleanName + " sur cet appareil.";
       render(); return;
     }
@@ -7967,7 +8285,7 @@ app.addEventListener("submit", function(e){
       settingsUi.error = "Écris d\'abord le prénom du nouvel utilisateur.";
       render(); return;
     }
-    if (state.users.some(function(u){ return u.name.toLowerCase() === newName.toLowerCase(); })){
+    if (state.users.some(function(u){ return userNameKey(u.name) === userNameKey(newName); })){
       settingsUi.error = "Il y a déjà un utilisateur prénommé " + newName + " sur cet appareil.";
       render(); return;
     }
@@ -7992,7 +8310,7 @@ app.addEventListener("submit", function(e){
       settingsUi.error = "Le prénom ne peut pas être vide.";
       render(); return;
     }
-    if (state.users.some(function(u){ return u.id !== rUser.id && u.name.toLowerCase() === renamed.toLowerCase(); })){
+    if (state.users.some(function(u){ return u.id !== rUser.id && userNameKey(u.name) === userNameKey(renamed); })){
       settingsUi.error = "Il y a déjà un utilisateur prénommé " + renamed + " sur cet appareil.";
       render(); return;
     }
