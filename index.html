@@ -259,6 +259,14 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
     padding:4px 2px 14px;margin-top:10px;scrollbar-width:thin}
   .menus-grid>.menu-card{flex:0 0 calc((100% - 48px)/5);scroll-snap-align:start}
 }
+.cal-bar{margin-top:14px;display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px}
+.cal-title{flex:1;min-width:0;text-align:center}
+.cal-title strong{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.cal-title span{display:block;font-size:14px;color:var(--dim)}
+.cal-bar .btn-soft{flex:none}
+@media(max-width:639px){.cal-bar{gap:6px;padding:10px}.cal-title strong{font-size:17px}.cal-title span{font-size:12px}.cal-bar .btn-soft{padding:8px 10px;font-size:14px}}
+.today-badge{display:inline-flex;margin-left:8px;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;vertical-align:2px}
+.menu-card.today{outline:2px solid var(--accent);outline-offset:-2px}
 .menu-card{display:flex;flex-direction:column;padding:16px}
 .menu-card h2{font-size:17px;font-weight:650}
 .menu-card.openable{cursor:pointer}
@@ -668,6 +676,35 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .family-form h3{margin:0;font-size:17px;font-weight:700}
 .family-grid{display:grid;gap:14px}
 @media(min-width:640px){.family-grid{grid-template-columns:1fr 1fr}}
+.member-grid{display:grid;gap:12px;margin-top:14px}
+@media(min-width:640px){.member-grid{grid-template-columns:1fr 1fr}}
+.member-card{padding:16px;text-align:left}
+.member-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:0;min-height:48px}
+.member-avatar{flex:none;width:48px;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:750;color:#23272e}
+.member-head-main{flex:1;min-width:0}
+.member-name{display:block;font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.member-meta{display:block;font-size:14px;color:var(--dim);overflow-wrap:anywhere}
+.member-chev{flex:none;font-size:22px;color:var(--accent)}
+.member-next{margin-top:12px;background:var(--accent-soft);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600}
+.member-hint{margin-top:10px;font-size:14px;color:var(--dim);overflow-wrap:anywhere;white-space:pre-line}
+.member-detail{margin-top:14px;border-top:1px solid var(--border);padding-top:12px;display:grid;gap:9px}
+.interests{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.interests h3{margin:0 0 8px;font-size:15px;font-weight:700}
+.interest-list{display:grid;gap:6px}
+.interest-item{display:flex;align-items:center;gap:8px;background:var(--surface-alt);border-radius:12px;padding:8px 8px 8px 14px}
+.interest-item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.interest-remove{flex:none;width:36px;height:36px;border-radius:999px;background:var(--surface);color:var(--dim);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
+.interest-add{margin-top:10px;display:flex;gap:8px}
+.interest-add .field{flex:1;min-width:0}
+.interest-add button{flex:none}
+.member-row{display:grid;grid-template-columns:128px 1fr;gap:10px;font-size:15px}
+.member-row dt{color:var(--dim);font-size:13px;font-weight:600;padding-top:2px}
+.member-row dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.member-row dd.empty{color:var(--dim)}
+.member-acts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.family-subhead{margin-top:34px;font-size:18px;font-weight:700}
+.family-add-row{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+textarea.field{resize:vertical;min-height:64px}
 .recipe-form{margin-top:16px;padding:20px;display:grid;gap:14px}
 .recipe-form h2{font-size:18px;font-weight:700}
 .recipe-grid{display:grid;gap:14px}
@@ -1388,7 +1425,7 @@ function storyCover(story, iconSize){
     + '<span class="cover-icon">'+icon(story.place.icon, iconSize || 96, 1.3)+'</span></div>';
 }
 
-/* ---------- Menus : plats d'exemple du prototype ---------- */
+/* ---------- Menus : bibliothèque de recettes ---------- */
 var DISHES = [
   {name:"Poulet rôti, pommes de terre grenaille", emoji:"🍗", minutes:45, thermomix:null, ingredients:["Poulet entier","Pommes de terre grenaille","Romarin","Beurre"]},
   {name:"Pâtes à la crème de courgettes", emoji:"🍝", minutes:20, thermomix:"TM6 : courgettes 5 s / vitesse 5, puis 10 min / 100 °C / vitesse 1 avec la crème.", ingredients:["Pâtes","Courgettes","Crème fraîche","Parmesan"]},
@@ -1405,6 +1442,85 @@ var DISHES = [
   {name:"Crêpes jambon-fromage", emoji:"🥞", minutes:25, thermomix:"TM6 : pâte 20 s / vitesse 6, repos 30 min.", ingredients:["Farine","Lait","Œufs","Jambon","Gruyère râpé"]},
   {name:"Velouté de potimarron", emoji:"🎃", minutes:30, thermomix:"TM6 : potimarron 20 min / 100 °C / vitesse 1, mixer 1 min / vitesse 10.", ingredients:["Potimarron","Oignons","Crème fraîche","Bouillon de légumes"]}
 ];
+/* Bibliothèque grossie : 66 recettes familiales ajoutées après les 14
+   d'origine (gardées en tête pour ne pas déplacer les menus déjà
+   choisis, rangés par numéro) : 80 recettes au total, dont une
+   moitié au Thermomix TM6 avec étapes, pensées pour des enfants
+   de 3 et 6 ans (doux, sans piment ni alcool). Format compact :
+   [nom, emoji, minutes, Thermomix 1/0, ingrédients, étapes]. */
+var EXTRA_DISHES = [
+["Poulet mijoté aux carottes et pommes de terre", "🍗", 40, 1, "Filets de poulet|Carottes|Pommes de terre|Oignons|Ail|Bouillon de volaille|Persil", "Mettre oignon et ail dans le bol, mixer 5 s / vitesse 5, rissoler 3 min / 120 °C / vitesse 1.|Ajouter poulet en morceaux, carottes et pommes de terre en dés, bouillon à mi-hauteur, cuire 25 min / 100 °C / sens inverse / vitesse cuillère.|Vérifier que le poulet est bien cuit, parsemer de persil et servir en morceaux adaptés aux enfants."],
+["Blanquette de dinde douce, riz", "🍛", 45, 1, "Escalopes de dinde|Champignons|Carottes|Oignons|Crème fraîche|Riz|Bouillon de volaille", "Mettre l'oignon dans le bol, mixer 5 s / vitesse 5, rissoler 3 min / 120 °C / vitesse 1.|Ajouter dinde en morceaux, carottes en rondelles, champignons et bouillon, cuire 25 min / 100 °C / sens inverse / vitesse cuillère.|Ajouter la crème, cuire encore 5 min / 90 °C / sens inverse. Servir sur le riz cuit à part."],
+["Curry doux de poulet au lait de coco, riz", "🍛", 30, 1, "Filets de poulet|Lait de coco|Riz basmati|Oignons|Curry doux|Petits pois surgelés|Citron", "Mettre l'oignon dans le bol, mixer 5 s / vitesse 5, rissoler avec le curry doux 3 min / 120 °C / vitesse 1.|Ajouter poulet en morceaux et lait de coco, cuire 15 min / 100 °C / sens inverse / vitesse cuillère.|Ajouter les petits pois, cuire 5 min de plus, un filet de citron. Servir sur le riz basmati."],
+["Chili con carne doux, riz", "🍲", 40, 1, "Viande hachée|Haricots rouges en conserve|Tomates concassées|Poivrons|Oignons|Riz|Maïs en conserve", "Mettre oignon et poivrons dans le bol, mixer 5 s / vitesse 5, rissoler 3 min / 120 °C / vitesse 1.|Ajouter viande hachée, tomates concassées et épices douces, cuire 15 min / 100 °C / sens inverse / vitesse cuillère.|Ajouter haricots rouges et maïs égouttés, cuire 10 min de plus. Servir sur le riz, sans piment pour les enfants."],
+["Bœuf mijoté aux carottes, pommes vapeur", "🥩", 55, 1, "Bœuf à mijoter|Carottes|Oignons|Pommes de terre|Bouillon de bœuf|Thym", "Mettre l'oignon dans le bol, mixer 5 s / vitesse 5, rissoler 3 min / 120 °C / vitesse 1.|Ajouter bœuf en cubes, carottes en rondelles, thym et bouillon, mijoter 40 min / 100 °C / sens inverse / vitesse cuillère.|Mettre les pommes de terre en morceaux dans le Varoma les 25 dernières minutes. Servir la viande bien tendre, en petits morceaux."],
+["Boulettes de bœuf sauce tomate, pâtes", "🍝", 40, 1, "Viande hachée|Chapelure|Œufs|Tomates concassées|Pâtes|Oignons|Parmesan", "Mélanger viande, chapelure, œuf et sel, former de petites boulettes et les faire dorer à la poêle.|Dans le bol, mixer l'oignon 5 s / vitesse 5, ajouter les tomates concassées, cuire 15 min / 100 °C / vitesse 1.|Ajouter les boulettes à la sauce, mijoter 10 min / 90 °C / sens inverse. Servir sur les pâtes avec du parmesan."],
+["Émincé de porc à la moutarde douce, riz", "🍚", 35, 1, "Filet mignon de porc|Crème fraîche|Moutarde douce|Riz|Champignons|Oignons", "Mettre l'oignon dans le bol, mixer 5 s / vitesse 5, rissoler 3 min / 120 °C / vitesse 1.|Ajouter porc en lamelles et champignons, cuire 12 min / 100 °C / sens inverse / vitesse cuillère.|Ajouter crème et moutarde douce, cuire 5 min / 90 °C / sens inverse. Servir sur le riz."],
+["Gratin de poireaux au jambon", "🥧", 40, 1, "Poireaux|Jambon|Pommes de terre|Lait|Farine|Gruyère râpé|Beurre", "Cuire poireaux en tronçons et pommes de terre en dés au Varoma, 20 min / Varoma / vitesse 1, avec de l'eau dans le bol.|Béchamel : lait, farine et beurre dans le bol, 7 min / 90 °C / vitesse 3, saler légèrement.|Dans un plat, alterner légumes et jambon en lamelles, verser la béchamel, couvrir de gruyère, gratiner 15 min à 200 °C."],
+["Cabillaud, fondue de poireaux et riz", "🐟", 30, 1, "Pavés de cabillaud|Poireaux|Riz|Crème fraîche|Citron|Persil", "Mettre le riz dans le panier cuisson, verser l'eau salée dans le bol.|Poireaux en tronçons dans le Varoma, cabillaud sur le plateau avec citron et persil, cuire 18 min / Varoma / vitesse 1.|Mélanger les poireaux avec un peu de crème, servir avec riz et poisson émietté sans arêtes."],
+["Colin sauce citron, haricots verts et pommes vapeur", "🐟", 30, 1, "Filets de colin|Haricots verts|Pommes de terre|Citron|Crème fraîche|Persil", "Mettre de l'eau dans le bol, haricots verts et pommes de terre en dés dans le Varoma, colin sur le plateau, cuire 20 min / Varoma / vitesse 1.|Mélanger crème, jus de citron et persil dans un bol.|Servir poisson sans arêtes, légumes et sauce citron à part pour doser."],
+["Pâtes au thon, petits pois et crème", "🍝", 25, 1, "Pâtes|Thon en conserve|Petits pois surgelés|Crème fraîche|Citron|Parmesan", "Cuire les pâtes à l'eau bouillante salée, ajouter les petits pois les 3 dernières minutes, égoutter.|Dans le bol, mettre crème, thon égoutté émietté et jus de citron, chauffer 5 min / 90 °C / sens inverse / vitesse cuillère.|Mélanger pâtes et sauce, parsemer de parmesan."],
+["Crevettes douces au lait de coco, riz et courgettes", "🍤", 30, 1, "Crevettes décortiquées|Lait de coco|Riz basmati|Courgettes|Oignons|Citron", "Mettre l'oignon dans le bol, mixer 5 s / vitesse 5, rissoler 3 min / 120 °C / vitesse 1.|Ajouter courgettes en dés et lait de coco, cuire 10 min / 100 °C / sens inverse / vitesse cuillère.|Ajouter les crevettes, cuire 5 min de plus, filet de citron. Servir sur le riz, crevettes coupées en morceaux pour la plus petite."],
+["Velouté de carottes et lentilles corail", "🥕", 30, 1, "Carottes|Lentilles corail|Oignons|Bouillon de légumes|Crème fraîche|Épices douces", "Mettre carottes en morceaux et oignon dans le bol, mixer 5 s / vitesse 5.|Ajouter lentilles corail rincées, bouillon et eau à hauteur, cuire 20 min / 100 °C / vitesse 1.|Mixer 1 min / vitesse 10, ajouter un peu de crème, servir bien chaud."],
+["Velouté de petits pois à la menthe", "🫛", 25, 1, "Petits pois surgelés|Pommes de terre|Oignons|Menthe fraîche|Fromage frais|Bouillon de légumes", "Mettre pomme de terre en dés et oignon dans le bol, mixer 5 s / vitesse 5.|Ajouter petits pois, bouillon et eau à hauteur, cuire 15 min / 100 °C / vitesse 1.|Ajouter menthe et fromage frais, mixer 1 min / vitesse 10, servir."],
+["Soupe de tomates et vermicelles", "🍅", 25, 1, "Tomates concassées|Vermicelles|Carottes|Oignons|Bouillon de légumes|Basilic", "Mettre carotte et oignon dans le bol, mixer 5 s / vitesse 5, rissoler 3 min / 120 °C / vitesse 1.|Ajouter tomates concassées, bouillon et eau, cuire 12 min / 100 °C / vitesse 1.|Ajouter les vermicelles, cuire 5 min / 100 °C / sens inverse, basilic ciselé au moment de servir."],
+["Velouté de courgettes au fromage frais", "🥒", 25, 1, "Courgettes|Pommes de terre|Oignons|Fromage frais|Bouillon de légumes", "Mettre courgettes en tronçons, pomme de terre et oignon dans le bol, mixer 5 s / vitesse 5.|Ajouter bouillon et eau à hauteur, cuire 18 min / 100 °C / vitesse 1.|Ajouter le fromage frais, mixer 1 min / vitesse 10, servir."],
+["Minestrone doux aux petites pâtes", "🍲", 35, 1, "Petites pâtes|Carottes|Courgettes|Haricots blancs en conserve|Tomates concassées|Oignons|Parmesan", "Mettre oignon, carottes et courgettes en petits dés dans le bol, rissoler 3 min / 120 °C / sens inverse / vitesse cuillère.|Ajouter tomates concassées, bouillon et eau, cuire 15 min / 100 °C / sens inverse.|Ajouter petites pâtes et haricots blancs égouttés, cuire 8 min de plus, parmesan à table."],
+["Dahl doux de lentilles corail, carottes et riz", "🍛", 35, 1, "Lentilles corail|Carottes|Lait de coco|Riz basmati|Oignons|Curry doux", "Mettre oignon et carottes dans le bol, mixer 5 s / vitesse 5, rissoler avec le curry doux 3 min / 120 °C / vitesse 1.|Ajouter lentilles corail rincées, lait de coco et un peu d'eau, cuire 18 min / 100 °C / sens inverse / vitesse cuillère.|Servir sur le riz basmati, texture fondante pour les enfants."],
+["Risotto au poulet et petits pois", "🍚", 35, 1, "Riz à risotto|Filets de poulet|Petits pois surgelés|Oignons|Parmesan|Bouillon de volaille", "Mettre l'oignon dans le bol, mixer 5 s / vitesse 5, rissoler 3 min / 120 °C / vitesse 1.|Ajouter riz et poulet en petits morceaux, mouiller de bouillon chaud, cuire 16 min / 100 °C / sens inverse / vitesse cuillère.|Ajouter petits pois et parmesan, cuire 4 min de plus, laisser reposer 2 min avant de servir."],
+["Risotto aux champignons et parmesan", "🍄", 35, 1, "Riz à risotto|Champignons|Oignons|Parmesan|Bouillon de légumes|Crème fraîche", "Mettre l'oignon dans le bol, mixer 5 s / vitesse 5, rissoler 3 min / 120 °C / vitesse 1.|Ajouter riz et champignons en lamelles, mouiller de bouillon chaud, cuire 18 min / 100 °C / sens inverse / vitesse cuillère.|Ajouter crème et parmesan, mélanger 1 min / sens inverse, servir aussitôt."],
+["Pâtes sauce tomate aux légumes cachés", "🍝", 30, 1, "Pâtes|Tomates concassées|Carottes|Courgettes|Oignons|Parmesan|Basilic", "Mettre carottes, courgettes et oignon dans le bol, mixer 8 s / vitesse 6, rissoler 3 min / 120 °C / vitesse 1.|Ajouter les tomates concassées, cuire 15 min / 100 °C / vitesse 1, puis mixer 30 s / vitesse 8 pour une sauce lisse.|Servir sur les pâtes cuites à part, parmesan et basilic."],
+["Macaroni au fromage et brocolis", "🧀", 30, 1, "Macaroni|Brocolis|Lait|Cheddar|Farine|Beurre", "Cuire macaroni et brocolis en petites fleurettes à l'eau bouillante salée, égoutter.|Sauce : lait, farine et beurre dans le bol, 7 min / 90 °C / vitesse 3, ajouter le cheddar râpé, mélanger 1 min / vitesse 3.|Mélanger pâtes, brocolis et sauce, gratiner 10 min à 200 °C si tu veux."],
+["Gratin de pâtes au jambon", "🍝", 35, 1, "Pâtes|Jambon|Lait|Farine|Gruyère râpé|Beurre|Petits pois surgelés", "Cuire les pâtes avec les petits pois les 3 dernières minutes, égoutter.|Béchamel : lait, farine et beurre dans le bol, 7 min / 90 °C / vitesse 3.|Mélanger pâtes, jambon en dés et béchamel dans un plat, couvrir de gruyère, gratiner 15 min à 200 °C."],
+["Hachis parmentier", "🥔", 50, 1, "Viande hachée|Pommes de terre|Lait|Beurre|Oignons|Carottes|Gruyère râpé", "Mettre oignon et carotte dans le bol, mixer 5 s / vitesse 5, ajouter la viande hachée, cuire 12 min / 100 °C / sens inverse / vitesse cuillère, réserver.|Purée : pommes de terre en dés et lait dans le bol, 25 min / 100 °C / vitesse 1, ajouter le beurre, mixer 20 s / vitesse 4.|Dans un plat, viande puis purée, gruyère râpé, gratiner 15 min à 200 °C."],
+["Couscous de poulet aux légumes doux", "🍲", 40, 1, "Semoule fine|Filets de poulet|Carottes|Courgettes|Pois chiches|Oignons|Épices douces", "Mettre l'oignon dans le bol, mixer 5 s / vitesse 5, rissoler avec les épices douces 3 min / 120 °C / vitesse 1.|Ajouter poulet en morceaux, carottes et courgettes en dés, eau à mi-hauteur, cuire 20 min / 100 °C / sens inverse / vitesse cuillère.|Ajouter les pois chiches égouttés 5 min avant la fin. Préparer la semoule à l'eau bouillante salée, servir le poulet et les légumes dessus."],
+["Poulet doux aux carottes et semoule, touche de cannelle", "🍗", 40, 1, "Filets de poulet|Carottes|Semoule|Oignons|Raisins secs|Cannelle|Bouillon de volaille", "Mettre l'oignon dans le bol, mixer 5 s / vitesse 5, rissoler avec une pincée de cannelle 3 min / 120 °C / vitesse 1.|Ajouter poulet en morceaux, carottes en rondelles et bouillon, cuire 20 min / 100 °C / sens inverse / vitesse cuillère.|Ajouter les raisins secs 5 min avant la fin, coupés en deux pour la plus petite. Servir sur la semoule."],
+["Tarte aux poireaux et jambon", "🥧", 45, 1, "Farine|Beurre|Poireaux|Jambon|Œufs|Crème fraîche|Gruyère râpé", "Pâte : farine, beurre, eau et sel dans le bol, 20 s / vitesse 4, former une boule, reposer au frais 20 min.|Poireaux en tronçons dans le bol, cuire 12 min / 100 °C / sens inverse / vitesse cuillère, égoutter.|Étaler la pâte, garnir de poireaux et jambon en lamelles, verser œufs battus avec crème et gruyère, enfourner 30 min à 180 °C."],
+["Pizza aux légumes et mozzarella", "🍕", 40, 1, "Farine|Levure de boulanger|Tomates concassées|Mozzarella|Courgettes|Poivrons|Champignons", "Pâte : farine, levure, eau tiède, sel et huile d'olive dans le bol, pétrir 2 min / mode Pétrin, laisser lever 30 min.|Étaler la pâte, garnir de tomates concassées, légumes en fines lamelles et mozzarella.|Enfourner 12 à 15 min à 240 °C, couper en parts adaptées aux enfants."],
+["Gnocchis sauce tomate, mozzarella gratinée", "🍅", 30, 1, "Gnocchis|Tomates concassées|Mozzarella|Oignons|Basilic|Parmesan", "Mettre l'oignon dans le bol, mixer 5 s / vitesse 5, rissoler 3 min / 120 °C / vitesse 1.|Ajouter les tomates concassées, cuire 12 min / 100 °C / vitesse 1.|Cuire les gnocchis à l'eau bouillante jusqu'à ce qu'ils remontent, les mélanger à la sauce dans un plat, mozzarella et parmesan, gratiner 10 min à 200 °C. Basilic au moment de servir."],
+["Écrasé de pommes de terre, saucisses de volaille et carottes", "🥔", 35, 1, "Pommes de terre|Saucisses de volaille|Carottes|Lait|Beurre|Persil", "Mettre pommes de terre en dés et lait dans le bol, carottes en rondelles et saucisses dans le Varoma, cuire 25 min / Varoma / vitesse 1.|Ajouter le beurre dans le bol, écraser 20 s / vitesse 4.|Servir écrasé, carottes et saucisses coupées en rondelles dans la longueur pour les enfants, persil ciselé."],
+["Escalopes de dinde panées, frites de patates douces", "🍠", 35, 0, "Escalopes de dinde|Chapelure|Œufs|Patates douces|Farine|Salade verte", "Couper les patates douces en frites, huile et sel léger, enfourner 25 min à 200 °C en retournant à mi-cuisson.|Paner les escalopes : farine, œuf battu, puis chapelure.|Cuire à la poêle 4 à 5 min par face jusqu'à cœur bien cuit, couper en lamelles, servir avec frites et salade."],
+["Cuisses de poulet au paprika doux, riz aux petits pois", "🍗", 45, 0, "Cuisses de poulet|Paprika doux|Riz|Petits pois surgelés|Oignons|Citron", "Enrober les cuisses de paprika doux, huile et sel léger, enfourner 35 min à 200 °C.|Cuire le riz, ajouter les petits pois les 3 dernières minutes.|Servir poulet désossé en morceaux pour les enfants, riz et un filet de citron."],
+["Nuggets de poulet maison, purée de carottes", "🍗", 35, 0, "Filets de poulet|Chapelure|Œufs|Carottes|Pommes de terre|Beurre|Farine", "Cuire carottes et pommes de terre à l'eau, écraser avec le beurre en purée orange.|Couper le poulet en morceaux, paner farine, œuf, chapelure.|Cuire les nuggets au four 15 min à 200 °C ou à la poêle, vérifier la cuisson à cœur, servir avec la purée."],
+["Brochettes de poulet marinées, semoule et concombre", "🍢", 35, 0, "Filets de poulet|Semoule|Concombre|Yaourt nature|Citron|Paprika doux|Persil", "Mariner le poulet en cubes avec yaourt, citron, paprika doux et persil, 15 min au frais.|Enfiler sur des piques, cuire à la poêle ou au four 12 à 15 min en retournant, cœur bien cuit.|Préparer la semoule, servir avec concombre en dés et poulet retiré des piques pour les enfants."],
+["Steak haché, haricots verts et pommes sautées", "🥩", 30, 0, "Steaks hachés|Haricots verts|Pommes de terre|Persil|Ail", "Cuire les haricots verts à l'eau ou à la vapeur, encore tendres.|Pommes de terre en dés à la poêle avec un peu d'huile, 15 min en remuant, persil et ail en fin de cuisson.|Cuire les steaks hachés à cœur pour les enfants, couper en morceaux, servir avec légumes et pommes sautées."],
+["Rôti de porc aux pommes et pommes de terre", "🍎", 60, 0, "Rôti de porc|Pommes|Pommes de terre|Oignons|Thym|Moutarde douce", "Badigeonner le rôti d'un peu de moutarde douce, saler légèrement, enfourner à 180 °C.|Ajouter pommes en quartiers, pommes de terre en dés et oignons autour après 15 min, thym par-dessus.|Cuire encore 35 à 40 min jusqu'à viande bien cuite, laisser reposer 10 min, trancher finement."],
+["Saucisses, lentilles et carottes", "🍲", 40, 0, "Saucisses|Lentilles vertes|Carottes|Oignons|Bouillon de légumes|Persil", "Rincer les lentilles, les cuire avec carottes en rondelles, oignon et bouillon, 25 min à feu doux.|Faire dorer les saucisses à la poêle, bien cuites à cœur.|Servir lentilles et saucisses coupées en rondelles dans la longueur pour les enfants, persil ciselé."],
+["Croque-monsieur, carottes râpées", "🥪", 20, 0, "Pain de mie|Jambon|Gruyère râpé|Beurre|Carottes|Citron", "Beurrer légèrement les tranches de pain de mie, garnir de jambon et gruyère, refermer.|Cuire à la poêle ou au four jusqu'à fromage fondu et pain doré.|Râper les carottes, citron et un filet d'huile, servir croques coupés en triangles avec les carottes."],
+["Saumon en papillote, courgettes et quinoa", "🐟", 30, 0, "Pavés de saumon|Courgettes|Quinoa|Citron|Aneth|Crème fraîche", "Poser chaque pavé sur du papier cuisson avec courgettes en fines rondelles, citron et aneth, fermer les papillotes.|Enfourner 18 min à 180 °C.|Cuire le quinoa, servir saumon émietté sans arêtes, courgettes et un peu de crème."],
+["Parmentier de poisson aux petits pois", "🐟", 45, 0, "Filets de colin|Pommes de terre|Petits pois surgelés|Lait|Beurre|Citron|Gruyère râpé", "Cuire les pommes de terre, écraser en purée avec lait chaud et beurre.|Pocher le colin 8 min dans l'eau frémissante citronnée, émietter sans arêtes, mélanger aux petits pois cuits.|Dans un plat, poisson et petits pois puis purée, gruyère, gratiner 15 min à 200 °C."],
+["Poisson pané maison, frites au four et petits pois", "🐟", 35, 0, "Filets de cabillaud|Chapelure|Œufs|Pommes de terre|Petits pois surgelés|Citron|Farine", "Couper les pommes de terre en frites, huile et sel léger, enfourner 25 min à 200 °C.|Paner le poisson : farine, œuf battu, chapelure, cuire au four 12 min ou à la poêle.|Cuire les petits pois, servir poisson en morceaux sans arêtes, frites, petits pois et citron."],
+["Tortilla douce aux pommes de terre et jambon", "🍳", 30, 0, "Œufs|Pommes de terre|Jambon|Oignons|Persil|Salade verte", "Cuire les pommes de terre en dés à la poêle avec l'oignon, 15 min à feu doux.|Battre les œufs, ajouter jambon en dés, pommes de terre et persil, verser dans la poêle.|Cuire à feu doux sous couvercle jusqu'à œufs bien pris, couper en parts, servir avec la salade."],
+["Frittata courgettes, tomates et mozzarella", "🍳", 30, 0, "Œufs|Courgettes|Tomates|Mozzarella|Basilic|Parmesan", "Faire revenir les courgettes en dés à la poêle 8 min, ajouter les tomates en morceaux 3 min.|Battre les œufs avec parmesan et basilic, verser sur les légumes, parsemer de mozzarella.|Cuire sous couvercle à feu doux jusqu'à œufs bien pris, couper en parts."],
+["Quiche au thon et tomates", "🥧", 40, 0, "Pâte brisée|Thon en conserve|Tomates|Œufs|Crème fraîche|Gruyère râpé|Basilic", "Étaler la pâte brisée dans un moule, piquer le fond à la fourchette.|Répartir thon égoutté émietté et tomates en rondelles, verser œufs battus avec crème et gruyère.|Enfourner 30 min à 180 °C, basilic au moment de servir, parts tièdes pour les enfants."],
+["Tarte courgettes et ricotta", "🥧", 40, 0, "Pâte brisée|Courgettes|Ricotta|Œufs|Parmesan|Citron|Basilic", "Étaler la pâte brisée, piquer le fond, précuire 10 min à 180 °C.|Mélanger ricotta, œufs, parmesan et zeste de citron, étaler sur la pâte, couvrir de courgettes en fines rondelles.|Enfourner 25 min à 180 °C, basilic ciselé au moment de servir."],
+["Pizza jambon et champignons", "🍕", 30, 0, "Pâte à pizza|Tomates concassées|Jambon|Champignons|Mozzarella|Olives dénoyautées", "Étaler la pâte à pizza, garnir de tomates concassées en couche fine.|Ajouter jambon en lamelles, champignons émincés, mozzarella et quelques olives coupées en morceaux.|Enfourner 12 à 15 min à 240 °C, couper en parts adaptées aux enfants."],
+["Pâtes carbonara douces", "🍝", 25, 0, "Spaghetti|Lardons|Crème fraîche|Œufs|Parmesan|Persil", "Cuire les spaghetti à l'eau bouillante salée, garder un peu d'eau de cuisson.|Faire dorer les lardons à la poêle, baisser le feu, ajouter crème, œufs battus et parmesan en remuant 1 min jusqu'à sauce onctueuse et œufs cuits.|Mélanger les pâtes à la sauce, persil ciselé, servir aussitôt."],
+["Spaghetti bolognaise", "🍝", 40, 0, "Spaghetti|Viande hachée|Tomates concassées|Carottes|Oignons|Ail|Parmesan", "Faire revenir oignon, ail et carotte râpée à la poêle, ajouter la viande hachée et la faire dorer.|Ajouter les tomates concassées, mijoter 20 min à feu doux.|Servir sur les spaghetti cuits, parmesan à table, pâtes coupées pour la plus petite."],
+["Pâtes au pesto, poulet et tomates cerises", "🍝", 25, 0, "Pâtes|Filets de poulet|Pesto|Tomates cerises|Parmesan|Crème fraîche", "Cuire les pâtes, garder un peu d'eau de cuisson.|Cuire le poulet en petits morceaux à la poêle jusqu'à cœur bien cuit.|Mélanger pâtes, pesto allongé d'un peu de crème et d'eau de cuisson, poulet et tomates cerises coupées en quatre, parmesan."],
+["Riz cantonais maison", "🍚", 25, 0, "Riz|Jambon|Petits pois surgelés|Œufs|Carottes|Ciboule", "Cuire le riz, l'égoutter et le laisser tiédir.|Faire une omelette fine, la couper en lamelles. Cuire carottes en petits dés et petits pois à la poêle.|Mélanger riz, jambon en dés, légumes et omelette dans la poêle chaude 3 min, ciboule ciselée."],
+["Paella douce au poulet et petits pois", "🥘", 45, 0, "Riz rond|Cuisses de poulet|Petits pois surgelés|Poivrons|Oignons|Bouillon de volaille|Curcuma doux", "Faire dorer les cuisses de poulet dans une grande poêle, réserver.|Faire revenir oignon et poivrons, ajouter riz et curcuma doux, mouiller de bouillon chaud.|Remettre le poulet, cuire 20 min à feu doux, ajouter les petits pois les 5 dernières minutes. Servir poulet désossé pour les enfants."],
+["Wraps au poulet, crudités et fromage frais", "🌯", 25, 0, "Tortillas de blé|Filets de poulet|Fromage frais|Concombre|Tomates|Salade verte", "Cuire le poulet en lamelles à la poêle jusqu'à cœur bien cuit.|Tartiner les tortillas de fromage frais, garnir de salade, concombre et tomates en petits morceaux, poulet tiède.|Rouler serré, couper en deux, servir aussitôt."],
+["Tacos doux au bœuf, maïs et fromage", "🌮", 30, 0, "Tortillas de blé|Viande hachée|Maïs en conserve|Cheddar|Tomates|Salade verte|Épices douces", "Faire dorer la viande hachée avec les épices douces, sans piment, ajouter le maïs égoutté 3 min.|Réchauffer les tortillas à la poêle sèche.|Garnir de viande, tomates en dés, salade émincée et cheddar râpé, plier et servir."],
+["Salade de pâtes au thon, maïs et concombre", "🥗", 25, 0, "Pâtes|Thon en conserve|Maïs en conserve|Concombre|Tomates cerises|Yaourt nature|Citron", "Cuire les pâtes, les rincer à l'eau froide pour stopper la cuisson.|Mélanger yaourt, jus de citron, sel léger et un filet d'huile en sauce douce.|Mélanger pâtes, thon émietté, maïs, concombre en dés et tomates cerises coupées en quatre, sauce par-dessus."],
+["Falafels doux, semoule et sauce yaourt-concombre", "🧆", 40, 0, "Pois chiches|Semoule|Concombre|Yaourt nature|Citron|Persil|Farine", "Mixer pois chiches égouttés, persil, farine et sel léger en pâte épaisse, former de petites boulettes.|Cuire au four 20 min à 200 °C en retournant à mi-cuisson, jusqu'à dorées et bien chaudes.|Préparer la semoule, mélanger yaourt, concombre râpé égoutté et citron, servir falafels coupés en deux."],
+["Galettes de courgettes et carottes, sauce yaourt", "🥕", 30, 0, "Courgettes|Carottes|Œufs|Farine|Yaourt nature|Citron|Persil", "Râper courgettes et carottes, presser pour retirer l'eau, mélanger avec œufs, farine, persil et sel léger.|Former de petites galettes, cuire à la poêle 4 min par face jusqu'à dorées et bien cuites.|Servir avec yaourt au citron, en morceaux faciles à attraper."],
+["Gratin de courgettes au riz et fromage", "🥒", 40, 0, "Courgettes|Riz|Œufs|Crème fraîche|Gruyère râpé|Oignons", "Cuire le riz, faire revenir courgettes en dés et oignon à la poêle 10 min.|Mélanger riz, courgettes, œufs battus, crème et la moitié du gruyère dans un plat.|Couvrir du reste de gruyère, gratiner 20 min à 180 °C."],
+["Poivrons farcis au bœuf et riz", "🫑", 50, 0, "Poivrons|Viande hachée|Riz|Tomates concassées|Oignons|Gruyère râpé", "Cuire le riz, mélanger avec viande hachée, oignon émincé, un peu de tomates concassées et sel léger.|Couper les poivrons en deux, retirer graines et membranes, les garnir de farce.|Poser dans un plat avec le reste de tomates concassées, gruyère, enfourner 35 min à 180 °C jusqu'à viande bien cuite."],
+["Tomates farcies, riz", "🍅", 50, 0, "Tomates|Viande hachée|Riz|Oignons|Persil|Chapelure", "Couper le chapeau des tomates, les évider, saler légèrement l'intérieur.|Mélanger viande hachée, oignon émincé, persil, chair de tomate hachée et chapelure, garnir les tomates.|Enfourner 35 min à 180 °C jusqu'à viande bien cuite, servir avec le riz."],
+["Gratin d'aubergines tomate-mozzarella, pâtes", "🍆", 45, 0, "Aubergines|Tomates concassées|Mozzarella|Pâtes|Parmesan|Basilic|Ail", "Couper les aubergines en tranches, les faire dorer au four 15 min à 200 °C avec un filet d'huile.|Dans un plat, alterner aubergines, tomates concassées à l'ail et mozzarella, terminer par parmesan.|Gratiner 20 min à 180 °C, basilic, servir avec les pâtes."],
+["Chili végétarien aux haricots rouges et maïs, riz", "🍲", 35, 0, "Haricots rouges en conserve|Maïs en conserve|Tomates concassées|Poivrons|Oignons|Riz|Épices douces", "Faire revenir oignon et poivrons à la casserole, ajouter épices douces sans piment.|Ajouter tomates concassées, haricots rouges et maïs égouttés, mijoter 15 min.|Servir sur le riz, fromage râpé à table si tu veux."],
+["Curry doux de patates douces et épinards, riz", "🍛", 35, 0, "Patates douces|Épinards frais|Lait de coco|Riz basmati|Oignons|Curry doux|Pois chiches", "Faire revenir l'oignon avec le curry doux, ajouter patates douces en dés et lait de coco.|Mijoter 15 min jusqu'à patates douces tendres, ajouter pois chiches égouttés.|Ajouter les épinards, cuire 3 min jusqu'à fondus, servir sur le riz basmati."],
+["Velouté de butternut, pain grillé au fromage", "🎃", 35, 0, "Courge butternut|Pommes de terre|Oignons|Bouillon de légumes|Crème fraîche|Pain|Gruyère râpé", "Cuire butternut en dés, pomme de terre et oignon dans le bouillon, 20 min, puis mixer avec un peu de crème.|Griller des tranches de pain couvertes de gruyère au four jusqu'à fromage fondu.|Servir le velouté avec les tartines au fromage coupées en mouillettes."],
+["Gaufres salées courgettes et jambon, salade", "🧇", 30, 0, "Farine|Lait|Œufs|Courgettes|Jambon|Gruyère râpé|Salade verte", "Mélanger farine, lait et œufs en pâte à gaufres, ajouter courgette râpée pressée, jambon en dés et gruyère.|Cuire au gaufrier jusqu'à dorées et bien cuites à cœur.|Couper en morceaux, servir avec la salade verte."],
+["Haricots verts, pommes de terre et lardons tièdes", "🥗", 30, 0, "Haricots verts|Pommes de terre|Lardons|Oignons|Moutarde douce|Persil", "Cuire pommes de terre en dés et haricots verts à l'eau salée, égoutter.|Faire dorer lardons et oignon émincé à la poêle.|Mélanger légumes tièdes, lardons, une cuillère de moutarde douce et persil, servir tiède."],
+["Brocolis gratinés au jambon, pommes vapeur", "🥦", 35, 0, "Brocolis|Jambon|Pommes de terre|Lait|Farine|Gruyère râpé|Beurre", "Cuire brocolis en fleurettes et pommes de terre à la vapeur ou à l'eau, encore tendres.|Béchamel à la casserole : beurre et farine, puis lait en remuant jusqu'à épaissir, saler légèrement.|Dans un plat, brocolis et jambon en lamelles, béchamel, gruyère, gratiner 12 min à 200 °C, pommes vapeur à côté."],
+];
+EXTRA_DISHES.forEach(function(d){
+  DISHES.push({name:d[0], emoji:d[1], minutes:d[2],
+    thermomix:d[3] ? "Au Thermomix TM6, étape par étape." : null,
+    ingredients:d[4].split("|"), steps:d[5].split("|")});
+});
 /* Étapes Thermomix TM6 détaillées, par plat (prototype) */
 var TM6_STEPS = {
   "Pâtes à la crème de courgettes": [
@@ -1476,19 +1592,21 @@ var DAY_LABELS = ["Vendredi","Samedi","Dimanche","Lundi","Mardi","Mercredi","Jeu
 /* ---------- Courses : rangement automatique par rayon ---------- */
 var CATEGORY_ORDER = ["Légumes","Fruits","Viandes et poissons","Crémerie","Épicerie","Boissons","Surgelés","Maison et hygiène","Divers"];
 var AISLES = [
-  {category:"Légumes", keywords:["courgette","carotte","poireau","pomme de terre","brocoli","chou","aubergine","poivron","oignon","champignon","salade","tomate","potimarron","concombre","haricot","petit pois","épinard","avocat","ail","échalote"]},
+  {category:"Légumes", keywords:["courgette","carotte","poireau","pomme de terre","brocoli","chou","aubergine","poivron","oignon","champignon","salade","tomate","potimarron","concombre","haricot","petit pois","épinard","avocat","ail","échalote","patate","maïs","butternut","courge","betterave","céleri","fenouil","endive","radis","navet","panais","persil","basilic","menthe","ciboule","aneth"]},
   {category:"Fruits", keywords:["pomme","banane","orange","citron","fraise","raisin","poire","pêche","melon","kiwi","clémentine"]},
-  {category:"Viandes et poissons", keywords:["poulet","steak","viande","saumon","jambon","lardon","poisson","cabillaud","dinde","porc","bœuf","thon","crevette"]},
-  {category:"Crémerie", keywords:["lait","crème","beurre","œuf","oeuf","fromage","mozzarella","parmesan","cheddar","gruyère","yaourt","fromage blanc"]},
-  {category:"Épicerie", keywords:["pâtes","riz","farine","semoule","huile","sucre","sel","poivre","curry","bouillon","pois chiche","lasagne","tomates concassées","lait de coco","levure","pâte brisée","pain","céréales","confiture","chocolat","café","thé","biscuit"]},
+  {category:"Viandes et poissons", keywords:["poulet","steak","viande","saumon","jambon","lardon","poisson","cabillaud","dinde","porc","bœuf","thon","crevette","veau","agneau","saucisse","merguez","bacon","colin","truite","sardine"]},
+  {category:"Crémerie", keywords:["lait","crème","beurre","œuf","oeuf","fromage","mozzarella","parmesan","cheddar","gruyère","yaourt","fromage blanc","ricotta","feta","chèvre","mascarpone"]},
+  {category:"Épicerie", keywords:["pâtes","riz","farine","semoule","huile","sucre","sel","poivre","curry","bouillon","pois chiche","lasagne","tomates concassées","lait de coco","levure","pâte brisée","pain","céréales","confiture","chocolat","café","thé","biscuit","lentille","quinoa","boulgour","polenta","couscous","nouille","tortilla","chapelure","gnocchi","spaghetti","macaroni","vermicelle","pâte à pizza","pesto","moutarde","mayonnaise","ketchup","miel","cannelle","cumin","paprika","épice","curcuma","safran","sauce soja","olive","thym","romarin"]},
   {category:"Boissons", keywords:["coca","jus","eau","soda","limonade","sirop","vin","bière","ice tea","orangina"]},
   {category:"Maison et hygiène", keywords:["sopalin","papier toilette","essuie-tout","lessive","liquide vaisselle","éponge","savon","shampooing","dentifrice","sac poubelle","couche","lingette","produit"]},
   {category:"Surgelés", keywords:["glace","surgelé","pizza surgelée","frites surgelées"]}
 ];
 function categorize(name){
   var n = name.toLowerCase();
+  if (n.indexOf("surgel") !== -1) return "Surgelés";
   if (n.indexOf("pomme de terre") !== -1 || n.indexOf("pommes de terre") !== -1) return "Légumes";
-  if (n.indexOf("lait de coco") !== -1 || n.indexOf("tomates concassées") !== -1) return "Épicerie";
+  if (n.indexOf("lait de coco") !== -1 || n.indexOf("tomates concassées") !== -1
+      || n.indexOf("concentré de tomate") !== -1) return "Épicerie";
   for (var i = 0; i < AISLES.length; i++){
     for (var j = 0; j < AISLES[i].keywords.length; j++){
       if (n.indexOf(AISLES[i].keywords[j]) !== -1) return AISLES[i].category;
@@ -1525,6 +1643,8 @@ function seedState(){
       return {dayLabel: dayLabel, dishIndex: (i * 2) % DISHES.length, absent: dayLabel === "Samedi"};
     }),
     weekStart: "Vendredi",
+    menusByWeek: {},
+    menusWeekKey: null,
     documents: [],
     reminderDismissed: false,
     profile: "Jeremy",
@@ -1536,6 +1656,7 @@ function seedState(){
     agendaIcalLink: "",
     families: [{id:"famille-principale", name:""}],
     familyInfos: [],
+    familyMembers: [],
     sync: {lastExportAt:null,lastImportAt:null},
     customRecipes: [],
     comptineFavorites: [],
@@ -1544,6 +1665,205 @@ function seedState(){
     agendaMigrated: true,
     deviceUserId: null
   };
+}
+
+/* ---------- Fiches membres de la famille ----------
+   Une fiche par personne : prénom, date de naissance, lien, passions,
+   idées cadeaux, tailles, aliments détestés, infos libres, budget
+   cadeau. Les anciennes informations Famille « Anniversaire » (et les
+   aliments détestés notés pour une personne qui a sa fiche) sont
+   migrées dans les fiches, sans perte, puis retirées des informations :
+   la fiche devient la source unique, donc aucun double comptage dans
+   le Budget. La migration tourne à chaque chargement et après chaque
+   récupération (fichier ou synchronisation d'un ancien appareil). */
+function memberNameKey(name){
+  return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+function cleanFamilyMember(m, familyId, container){
+  if (!m || typeof m !== "object") return null;
+  var name = typeof m.name === "string" ? m.name.trim().replace(/\s+/g, " ") : "";
+  if (!name) return null;
+  function txt(v){ return typeof v === "string" ? v : ""; }
+  return {
+    id: m.id == null ? container.nextId++ : m.id,
+    familyId: familyId || m.familyId || "famille-principale",
+    name: name.slice(0, 60),
+    birthDate: /^\d{4}-\d{2}-\d{2}$/.test(m.birthDate || "") ? m.birthDate : "",
+    relation: txt(m.relation).slice(0, 60),
+    passions: txt(m.passions).slice(0, 600),
+    giftIdeas: txt(m.giftIdeas).slice(0, 600),
+    interests: (Array.isArray(m.interests) ? m.interests : [])
+      .filter(function(x){ return typeof x === "string" && x.trim(); })
+      .map(function(x){ return x.trim().slice(0, 120); }).slice(0, 50),
+    sizes: txt(m.sizes).slice(0, 200),
+    dislikedFoods: txt(m.dislikedFoods).slice(0, 400),
+    notes: txt(m.notes).slice(0, 1200),
+    giftBudget: Math.abs(+m.giftBudget || 0)
+  };
+}
+function findMemberFor(s, familyId, name, birthDate){
+  var found = null;
+  (s.familyMembers || []).forEach(function(m){
+    if (m.familyId === familyId && memberNameKey(m.name) === memberNameKey(name)
+        && (birthDate == null || (m.birthDate || "") === (birthDate || "")))
+      found = m;
+  });
+  return found;
+}
+function migrateFamilyBirthdays(s){
+  if (!Array.isArray(s.familyMembers)) s.familyMembers = [];
+  if (!Array.isArray(s.familyInfos)) s.familyInfos = [];
+  if (typeof s.nextId !== "number") s.nextId = 100;
+  /* 1) Les anniversaires deviennent des fiches. */
+  var kept = [];
+  s.familyInfos.forEach(function(f){
+    if (!f || f.type !== "anniversaire"){ kept.push(f); return; }
+    var name = String(f.person || f.text || "").trim().replace(/\s+/g, " ");
+    if (!name){ kept.push(f); return; }
+    var extra = f.text && memberNameKey(f.text) !== memberNameKey(name)
+      ? String(f.text).trim() : "";
+    var existing = findMemberFor(s, f.familyId, name, f.date || "");
+    if (existing){
+      if (!existing.giftBudget && f.budget) existing.giftBudget = Math.abs(+f.budget || 0);
+      else if (f.budget && Math.abs(+f.budget) !== existing.giftBudget)
+        extra = (extra ? extra + " · " : "") + "Budget cadeau noté avant : " + f.budget + " €";
+      if (extra && (existing.notes || "").indexOf(extra) === -1)
+        existing.notes = (existing.notes ? existing.notes + "\n" : "") + extra;
+    } else {
+      s.familyMembers.push({ id: s.nextId++, familyId: f.familyId, name: name,
+        birthDate: f.date || "", relation: "", passions: "", giftIdeas: "", interests: [],
+        sizes: "", dislikedFoods: "", notes: extra,
+        giftBudget: Math.abs(+f.budget || 0) });
+    }
+  });
+  s.familyInfos = kept;
+  /* 2) Les aliments détestés d'une personne qui a sa fiche rejoignent
+        sa fiche (les Menus les lisent là aussi). Sans fiche, l'info reste. */
+  kept = [];
+  s.familyInfos.forEach(function(f){
+    if (f && f.type === "gout" && f.text && f.person){
+      var member = findMemberFor(s, f.familyId, f.person, null);
+      if (member){
+        var food = String(f.text).trim();
+        var already = (member.dislikedFoods || "").split(/[,;\n]+/)
+          .some(function(x){ return memberNameKey(x) === memberNameKey(food); });
+        if (food && !already)
+          member.dislikedFoods = (member.dislikedFoods ? member.dislikedFoods + ", " : "") + food;
+        return;
+      }
+    }
+    kept.push(f);
+  });
+  s.familyInfos = kept;
+}
+
+/* ---------- Menus en calendrier : une semaine datée par clé ----------
+   state.menus reste la semaine en cours (compatibilité anciens
+   appareils), state.menusByWeek garde chaque semaine sous la date de
+   son premier jour (vendredi chez Jeremy) : préparer la semaine
+   suivante n'écrase pas celle-ci, et revenir en arrière retrouve les
+   menus d'avant. state.menusWeekKey dit à quelle semaine state.menus
+   appartient, pour ne pas recopier la semaine passée sur la nouvelle
+   quand les jours défilent. */
+var MENU_MONTHS = ["janvier","février","mars","avril","mai","juin","juillet",
+  "août","septembre","octobre","novembre","décembre"];
+function menuDayJsIndex(dayLabel){
+  return {Dimanche:0,Lundi:1,Mardi:2,Mercredi:3,Jeudi:4,Vendredi:5,Samedi:6}[dayLabel];
+}
+function isoDateLocal(d){
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")
+    + "-" + String(d.getDate()).padStart(2, "0");
+}
+function weekStartDate(offset, weekStartName){
+  var startName = WEEK_DAYS.indexOf(weekStartName) !== -1 ? weekStartName : "Vendredi";
+  var today = new Date(); today.setHours(0,0,0,0);
+  var diff = (today.getDay() - menuDayJsIndex(startName) + 7) % 7;
+  return new Date(today.getFullYear(), today.getMonth(),
+    today.getDate() - diff + (offset || 0) * 7);
+}
+function menuWeekKey(offset, weekStartName){
+  return isoDateLocal(weekStartDate(offset, weekStartName));
+}
+function cleanMenuDay(m){
+  var out = { dayLabel:m.dayLabel, absent:!!m.absent,
+    dishIndex: typeof m.dishIndex === "number" ? m.dishIndex : null,
+    dishId: typeof m.dishId === "string" && m.dishId ? m.dishId : null,
+    customDish:null };
+  if (m.customDish && typeof m.customDish.name === "string" && m.customDish.name.trim()){
+    out.dishIndex = null; out.dishId = null;
+    out.customDish = { name:String(m.customDish.name).slice(0,100),
+      emoji:String(m.customDish.emoji || "🍽️").slice(0,8),
+      minutes:Math.min(600, Math.max(1, parseInt(m.customDish.minutes,10) || 30)),
+      ingredients:Array.isArray(m.customDish.ingredients)
+        ? m.customDish.ingredients.filter(function(x){
+            return typeof x === "string" && x.trim();
+          }).map(function(x){ return x.slice(0,120); }) : [] };
+  }
+  return out;
+}
+function emptyMenuDay(dayLabel){
+  return { dayLabel:dayLabel, dishIndex:null, dishId:null, customDish:null, absent:false };
+}
+function cleanMenuWeek(list){
+  var byDay = {};
+  (Array.isArray(list) ? list : []).forEach(function(m){
+    if (m && WEEK_DAYS.indexOf(m.dayLabel) !== -1 && !byDay[m.dayLabel])
+      byDay[m.dayLabel] = cleanMenuDay(m);
+  });
+  return WEEK_DAYS.map(function(d){ return byDay[d] || emptyMenuDay(d); });
+}
+function cleanMenusByWeek(obj){
+  var out = {};
+  if (!obj || typeof obj !== "object") return out;
+  Object.keys(obj).forEach(function(k){
+    if (/^\d{4}-\d{2}-\d{2}$/.test(k)) out[k] = cleanMenuWeek(obj[k]);
+  });
+  return out;
+}
+function menuWeekIsEmpty(week){
+  return !(week || []).some(function(m){
+    return m && (m.absent || m.dishIndex != null || m.dishId || m.customDish);
+  });
+}
+function prunedMenusByWeek(obj){
+  var out = {};
+  Object.keys(obj || {}).forEach(function(k){
+    if (!menuWeekIsEmpty(obj[k])) out[k] = cloneData(obj[k]);
+  });
+  return out;
+}
+function ensureCurrentWeekMenus(s){
+  if (!s.menusByWeek || typeof s.menusByWeek !== "object") s.menusByWeek = {};
+  var key = menuWeekKey(0, s.weekStart);
+  if (s.menusWeekKey && s.menusWeekKey !== key && Array.isArray(s.menus)
+      && !Array.isArray(s.menusByWeek[s.menusWeekKey]))
+    s.menusByWeek[s.menusWeekKey] = cleanMenuWeek(s.menus);
+  if (!Array.isArray(s.menusByWeek[key])){
+    s.menusByWeek[key] = (!s.menusWeekKey || s.menusWeekKey === key)
+      ? cleanMenuWeek(s.menus)
+      : WEEK_DAYS.map(emptyMenuDay);
+  } else {
+    s.menusByWeek[key] = cleanMenuWeek(s.menusByWeek[key]);
+  }
+  s.menus = s.menusByWeek[key];
+  s.menusWeekKey = key;
+  return key;
+}
+function applySharedMenus(shared){
+  if (WEEK_DAYS.indexOf(shared.weekStart) !== -1) state.weekStart = shared.weekStart;
+  if (shared.menusByWeek && typeof shared.menusByWeek === "object"){
+    state.menusByWeek = cleanMenusByWeek(shared.menusByWeek);
+    if (Array.isArray(shared.menus)) state.menus = cloneData(shared.menus);
+    state.menusWeekKey = typeof shared.menusWeekKey === "string"
+      ? shared.menusWeekKey : null;
+  } else if (Array.isArray(shared.menus) && shared.menus.length){
+    /* Ancien appareil sans calendrier : ses menus sont ceux de cette semaine. */
+    state.menus = cloneData(shared.menus);
+    state.menusWeekKey = null;
+    if (state.menusByWeek)
+      delete state.menusByWeek[menuWeekKey(0, state.weekStart)];
+  }
+  ensureCurrentWeekMenus(state);
 }
 function loadState(){
   try {
@@ -1622,6 +1942,15 @@ function loadState(){
       f.budget = Math.abs(+f.budget || 0);
       if (!parsed.families.some(function(fam){return fam.id===f.familyId;})) f.familyId=defaultFamilyId;
     });
+    if (!Array.isArray(parsed.familyMembers)) parsed.familyMembers = [];
+    parsed.familyMembers = parsed.familyMembers
+      .map(function(m){
+        var clean = cleanFamilyMember(m, null, parsed);
+        if (clean && !parsed.families.some(function(fam){ return fam.id === clean.familyId; }))
+          clean.familyId = defaultFamilyId;
+        return clean;
+      })
+      .filter(function(m){ return !!m; });
     if (!parsed.agendaMigrated){
       parsed.agendaEvents.forEach(function(ev){
         if (!ev || !ev.title) return;
@@ -1631,6 +1960,8 @@ function loadState(){
       });
       parsed.agendaMigrated = true;
     }
+    /* Anniversaires déjà saisis -> fiches membres, sans perte. */
+    migrateFamilyBirthdays(parsed);
     if (!Array.isArray(parsed.customRecipes)) parsed.customRecipes = [];
     parsed.customRecipes = parsed.customRecipes.filter(function(r){
       return r && typeof r.name === "string" && r.name.trim() && Array.isArray(r.ingredients);
@@ -1688,10 +2019,16 @@ function loadState(){
       }
       m.absent=!!m.absent;
     });
+    /* Calendrier des menus : les menus déjà choisis deviennent ceux de
+       la semaine en cours, les autres semaines sont gardées datées. */
+    parsed.menusByWeek = cleanMenusByWeek(parsed.menusByWeek);
+    if (typeof parsed.menusWeekKey !== "string") parsed.menusWeekKey = null;
+    ensureCurrentWeekMenus(parsed);
     return parsed;
   } catch (e) { return seedState(); }
 }
 var state = loadState();
+ensureCurrentWeekMenus(state);
 function saveState(){
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   if (typeof scheduleSync === "function") scheduleSync();
@@ -1739,6 +2076,10 @@ function currentFamilyInfos(){
   var fam=currentFamily();
   return (state.familyInfos||[]).filter(function(f){ return f.familyId===fam.id; });
 }
+function currentFamilyMembers(){
+  var fam=currentFamily();
+  return (state.familyMembers||[]).filter(function(m){ return m.familyId===fam.id; });
+}
 function cloneData(x){ return JSON.parse(JSON.stringify(x==null?null:x)); }
 function fileSlug(text){
   return String(text||"utilisateur").toLowerCase()
@@ -1754,8 +2095,11 @@ function exportWholeUser(){
     user:cloneData(me),
     family:cloneData(fam),
     familyInfos:cloneData((state.familyInfos||[]).filter(function(f){return f.familyId===fam.id;})),
+    familyMembers:cloneData((state.familyMembers||[]).filter(function(m){return m.familyId===fam.id;})),
     shared:{
       shopping:cloneData(state.shopping||[]), menus:cloneData(state.menus||[]),
+      menusByWeek:prunedMenusByWeek(state.menusByWeek),
+      menusWeekKey:state.menusWeekKey || null,
       weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes||[]),
       comptineFavorites:cloneData(state.comptineFavorites||[]),
       customComptines:cloneData(state.customComptines||[]),
@@ -1907,6 +2251,13 @@ function applyPendingImport(){
     if(copy.id==null) copy.id=state.nextId++;
     state.familyInfos.push(copy);
   });
+  state.familyMembers=(state.familyMembers||[]).filter(function(m){return m.familyId!==importedFamily.id;});
+  (Array.isArray(payload.familyMembers)?payload.familyMembers:[]).forEach(function(m){
+    var clean=cleanFamilyMember(cloneData(m), importedFamily.id, state);
+    if(clean) state.familyMembers.push(clean);
+  });
+  /* Ancienne sauvegarde sans fiches : ses anniversaires deviennent des fiches. */
+  migrateFamilyBirthdays(state);
 
   var shared=payload.shared||{};
   if(Array.isArray(shared.shopping)) shared.shopping=shared.shopping.filter(function(i){
@@ -1966,12 +2317,7 @@ function applyPendingImport(){
   if(Array.isArray(shared.comptineFavorites)) state.comptineFavorites=cloneData(shared.comptineFavorites);
   if(Array.isArray(shared.customComptines)) state.customComptines=cloneData(shared.customComptines);
   if(Array.isArray(shared.shopping)) state.shopping=cloneData(shared.shopping);
-  if(Array.isArray(shared.menus) && shared.menus.length) state.menus=cloneData(shared.menus);
-  WEEK_DAYS.forEach(function(dayLabel,i){
-    if(!state.menus.some(function(m){return m && m.dayLabel===dayLabel;}))
-      state.menus.push({dayLabel:dayLabel,dishIndex:null,dishId:null,customDish:null,absent:false});
-  });
-  if(WEEK_DAYS.indexOf(shared.weekStart)!==-1) state.weekStart=shared.weekStart;
+  applySharedMenus(shared);
   if(Array.isArray(shared.customRecipes)) state.customRecipes=cloneData(shared.customRecipes);
   if(Array.isArray(shared.documents)) state.documents=cloneData(shared.documents);
   if(Array.isArray(shared.calendarLinks)) state.calendarLinks=cloneData(shared.calendarLinks);
@@ -2282,6 +2628,8 @@ function firestorePatch(path, fields, updateTime){
 function sharedSnapshot(){
   return {
     shopping:cloneData(state.shopping || []), menus:cloneData(state.menus || []),
+    menusByWeek:prunedMenusByWeek(state.menusByWeek),
+    menusWeekKey:state.menusWeekKey || null,
     weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes || []),
     comptineFavorites:cloneData(state.comptineFavorites || []),
     customComptines:cloneData(state.customComptines || []),
@@ -2319,6 +2667,7 @@ function familySnapshot(remoteFamilyId){
         return copy;
       }),
     familyInfos:cloneData(currentFamilyInfos()),
+    familyMembers:cloneData(currentFamilyMembers()),
     shared:sharedSnapshot()
   };
 }
@@ -2341,6 +2690,7 @@ function applyRemoteUserPayload(payload){
   var localUsers = cloneData(state.users || []);
   var localFamilies = cloneData(state.families || []);
   var localFamilyInfos = cloneData(state.familyInfos || []);
+  var localFamilyMembers = cloneData(state.familyMembers || []);
   var localNextId = state.nextId || 100;
   backupLocalBeforeSync();
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.state)); } catch (e) {}
@@ -2364,6 +2714,14 @@ function applyRemoteUserPayload(payload){
         !(state.familyInfos || []).some(function(x){ return x.id === f.id; }))
       state.familyInfos.push(f);
   });
+  var remoteMemberFamilyIds = {};
+  (state.familyMembers || []).forEach(function(m){ remoteMemberFamilyIds[m.familyId] = true; });
+  localFamilyMembers.forEach(function(m){
+    if (!remoteMemberFamilyIds[m.familyId] &&
+        !(state.familyMembers || []).some(function(x){ return x.id === m.id; }))
+      state.familyMembers.push(m);
+  });
+  migrateFamilyBirthdays(state);
   state.nextId = Math.max(state.nextId || 100, localNextId);
   state.onboarded = true;
   if (localDeviceUserId && getUser(localDeviceUserId)){
@@ -2390,10 +2748,19 @@ function applyRemoteFamilyPayload(payload){
   }).concat((payload.familyInfos || []).map(function(f){
     var copy = cloneData(f); copy.familyId = fam.id; return copy;
   }));
+  if (Array.isArray(payload.familyMembers)){
+    state.familyMembers = (state.familyMembers || []).filter(function(m){
+      return m.familyId !== fam.id;
+    }).concat(payload.familyMembers.map(function(m){
+      return cleanFamilyMember(cloneData(m), fam.id, state);
+    }).filter(function(m){ return !!m; }));
+  }
+  /* Appareil resté sur l'ancienne version : ses anniversaires
+     redeviennent des fiches, sans doublon avec celles déjà là. */
+  migrateFamilyBirthdays(state);
   var shared = payload.shared || {};
   if (Array.isArray(shared.shopping)) state.shopping = cloneData(shared.shopping);
-  if (Array.isArray(shared.menus) && shared.menus.length) state.menus = cloneData(shared.menus);
-  if (WEEK_DAYS.indexOf(shared.weekStart) !== -1) state.weekStart = shared.weekStart;
+  applySharedMenus(shared);
   if (Array.isArray(shared.customRecipes)) state.customRecipes = cloneData(shared.customRecipes);
   if (Array.isArray(shared.comptineFavorites)) state.comptineFavorites = cloneData(shared.comptineFavorites);
   if (Array.isArray(shared.customComptines)) state.customComptines = cloneData(shared.customComptines);
@@ -2679,7 +3046,8 @@ function pushFamilyDoc(remoteUpdateTime, force){
       var payload = {
         kind:"nora-family-sync", version:1, savedAt:new Date().toISOString(),
         snapshotHash:hash, family:snap.family, members:snap.members,
-        familyInfos:snap.familyInfos, shared:snap.shared
+        familyInfos:snap.familyInfos, familyMembers:snap.familyMembers,
+        shared:snap.shared
       };
       return encryptPayload(payload, syncSession.familyKeyB64,
           "familles/" + fid).then(function(enc){
@@ -3278,7 +3646,7 @@ var storyUi = { placeId:COMBO_PLACES[0].id, adventureId:ADVENTURES[0].id };
 var player = null; /* {story, playing, elapsed, shuffle, finished, timer} */
 var docUi = { filename:null, preview:null, docType:"Fiche de paie", person:"Vanessa",
               format:"PDF compressé", customDest:null, done:null, error:null };
-var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null, libraryOpen:false, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"" };
+var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null, libraryOpen:false, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0 };
 var courseUi = { draft:"", error:null };
 var budgetUi = { pin:"", unlocked:false, error:null };
 var pinUi = { targetId: screen === "code" ? currentUserId : null, entered:"", error:null,
@@ -3381,6 +3749,7 @@ function go(next){
   stopPlayer();
   if (MODULE_KEYS.indexOf(next) !== -1 && !moduleEnabled(next)) next = "accueil";
   menuUi.openDay = null; menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.confirmReset=false;
+  menuUi.weekOffset = 0;
   homeEditMode = false;
   if (next === "comptines"){ comptineUi.openId = null; comptineUi.confirmDeleteId = null; }
   if (next !== "budget"){ budgetUi.unlocked = false; budgetUi.pin = ""; }
@@ -3635,10 +4004,10 @@ var TOURS = {
     ["La destination est annoncée", "Avant de ranger, Nora affiche le chemin proposé, par exemple pCloud / Famille / Santé. Tu peux le corriger avant de valider : rien ne part sans que tu voies où ça va."]
   ],
   menus: [
-    ["La semaine en un coup d'œil", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous). Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres, ingrédients compris."],
+    ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
     ["Thermomix TM6 en pleine page", "Quand un menu se fait au Thermomix, le badge bleu « Thermomix TM6 » ouvre la recette en pleine page, avec les ingrédients et les étapes. La flèche retour te ramène à la semaine."],
     ["Bibliothèque, jours vides, idées", "Le bouton « Bibliothèque de recettes », en haut, montre toutes les recettes. Touche un jour pour en choisir une ou écrire ton idée de tête. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides."],
-    ["Ajouter ta recette", "Le bouton « Ajouter une recette » range ton plat dans la bibliothèque de recettes, visible avec le bouton du même nom. Ses ingrédients partiront aux Courses comme les autres. Les aliments détestés notés dans les informations Famille sont évités dans les idées au hasard."]
+    ["Ajouter ta recette", "Le bouton « Ajouter une recette » range ton plat dans la bibliothèque de recettes, visible avec le bouton du même nom. Ses ingrédients partiront aux Courses comme les autres. Les aliments détestés notés dans les fiches Famille sont évités dans les idées au hasard."]
   ],
   courses: [
     ["Ajouter directement", "Écris l'article dans le champ sous le titre et valide : pas d'écran en plus. Nora le range toute seule dans le bon rayon, et tu peux corriger le rayon avec le petit menu à droite."],
@@ -3737,8 +4106,7 @@ function orderedModules(user){
 function viewHome(){
   var dayNames = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
   var todayLabel = dayNames[new Date().getDay()];
-  var tonight = null;
-  state.menus.forEach(function(m){ if (m.dayLabel === todayLabel) tonight = m; });
+  var tonight = findMenuDayCurrentWeek(todayLabel);
   var tonightDish = tonight ? dishForDay(tonight) : null;
   var toBuy = state.shopping.filter(function(i){ return !i.checked; }).length;
   var hour = new Date().getHours();
@@ -3759,7 +4127,7 @@ function viewHome(){
   if (moduleEnabled("menus")) shortcuts.push(
       '<button type="button" data-action="go" data-screen="menus">'
     +   '<span class="t-emoji" aria-hidden="true">'+(tonight && tonight.absent ? "🎉" : tonightDish ? esc(tonightDish.emoji||"🍽️") : "🍽️")+'</span>'
-    +   '<span class="t-label">Ce soir ('+todayLabel.toLowerCase()+')</span>'
+    +   '<span class="t-label">Ce soir ('+esc(menuDateLabelLower(todayLabel, 0))+')</span>'
     +   '<span class="t-value">'+esc(tonight && tonight.absent ? "Invités, pas de menu à la maison" : tonightDish ? tonightDish.name : "Menu à définir")+'</span>'
     + '</button>');
   if (moduleEnabled("histoires")) shortcuts.push(
@@ -4475,10 +4843,64 @@ function viewDocuments(){
 }
 
 /* ---------- Menus ---------- */
+function displayedWeekKey(){
+  return menuWeekKey(menuUi.weekOffset || 0, state.weekStart);
+}
+function displayedWeekMenus(){
+  ensureCurrentWeekMenus(state);
+  var key = displayedWeekKey();
+  if (!Array.isArray(state.menusByWeek[key]))
+    state.menusByWeek[key] = WEEK_DAYS.map(emptyMenuDay);
+  return state.menusByWeek[key];
+}
 function findMenuDay(dayLabel){
+  var found = null;
+  displayedWeekMenus().forEach(function(m){ if (m.dayLabel === dayLabel) found = m; });
+  return found;
+}
+function findMenuDayCurrentWeek(dayLabel){
+  ensureCurrentWeekMenus(state);
   var found = null;
   state.menus.forEach(function(m){ if (m.dayLabel === dayLabel) found = m; });
   return found;
+}
+function menuDateFor(dayLabel, offset){
+  var idx = weekOrder().indexOf(dayLabel);
+  var start = weekStartDate(offset == null ? (menuUi.weekOffset || 0) : offset,
+    state.weekStart);
+  return new Date(start.getFullYear(), start.getMonth(), start.getDate() + Math.max(0, idx));
+}
+function menuDateLabelLower(dayLabel, offset){
+  var d = menuDateFor(dayLabel, offset);
+  return dayLabel.toLowerCase() + " " + (d.getDate() === 1 ? "1er" : d.getDate())
+    + " " + MENU_MONTHS[d.getMonth()];
+}
+function menuDayDateLabel(dayLabel){
+  var label = menuDateLabelLower(dayLabel);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+function menuWeekRangeLabel(){
+  var order = weekOrder();
+  return "Semaine du " + menuDateLabelLower(order[0])
+    + " au " + menuDateLabelLower(order[6]);
+}
+function menuMonthHeader(){
+  var start = weekStartDate(menuUi.weekOffset || 0, state.weekStart);
+  var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear())
+    return cap(MENU_MONTHS[start.getMonth()]) + " " + start.getFullYear();
+  if (start.getFullYear() === end.getFullYear())
+    return cap(MENU_MONTHS[start.getMonth()]) + " – " + MENU_MONTHS[end.getMonth()]
+      + " " + end.getFullYear();
+  return cap(MENU_MONTHS[start.getMonth()]) + " " + start.getFullYear()
+    + " – " + MENU_MONTHS[end.getMonth()] + " " + end.getFullYear();
+}
+function isTodayMenuDay(dayLabel){
+  if ((menuUi.weekOffset || 0) !== 0) return false;
+  var d = menuDateFor(dayLabel, 0), today = new Date();
+  return d.getFullYear() === today.getFullYear()
+    && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
 }
 function weekOrder(){
   var start = WEEK_DAYS.indexOf(state.weekStart);
@@ -4546,9 +4968,24 @@ function normalizeFood(t){
     .replace(/[ôö]/g,"o").replace(/[ùûü]/g,"u").replace(/ç/g,"c").replace(/œ/g,"oe");
 }
 function avoidedFoods(){
-  return currentFamilyInfos().filter(function(f){
+  var out = [], seen = {};
+  function add(food, person){
+    food = String(food || "").trim();
+    if (!food) return;
+    var key = food.toLowerCase() + "|" + String(person || "").toLowerCase();
+    if (seen[key]) return;
+    seen[key] = true;
+    out.push({ food:food, person:person || "la famille" });
+  }
+  currentFamilyMembers().forEach(function(m){
+    String(m.dislikedFoods || "").split(/[,;\n]+/).forEach(function(food){
+      add(food, m.name);
+    });
+  });
+  currentFamilyInfos().filter(function(f){
     return f.type === "gout" && f.text && f.text.trim();
-  }).map(function(f){ return { food:f.text.trim(), person:f.person || "la famille" }; });
+  }).forEach(function(f){ add(f.text, f.person || "la famille"); });
+  return out;
 }
 function dishAvoidedBy(dish){
   var hay = normalizeFood(dish.name + " " + (dish.ingredients || []).join(" "));
@@ -4595,21 +5032,33 @@ function recipeFormHtml(){
 }
 function recipeLibraryHtml(contextDay){
   var all=allDishes();
-  var q=(menuUi.libraryQuery||"").trim().toLowerCase();
+  var qWords=normalizeFood(menuUi.libraryQuery||"").split(/\s+/).filter(Boolean);
   var html='<section class="card library-panel" aria-label="Bibliothèque de recettes">'
     +'<h2>Bibliothèque de recettes ('+all.length+')</h2>'
     +'<p class="small dim" style="margin-top:6px">'
     +(contextDay
-      ? 'Choisis la recette à mettre le '+esc(contextDay.toLowerCase())+'. Tes recettes ajoutées sont marquées « ma recette ».'
+      ? 'Choisis la recette à mettre le '+esc(menuDateLabelLower(contextDay))+'. Tes recettes ajoutées sont marquées « ma recette ».'
       : 'Toutes les recettes que Nora peut proposer, plus les tiennes. Touche une recette, puis le jour où tu veux la mettre.')
     +'</p>'
     +'<input class="field" style="margin-top:14px" data-bind="library-query" value="'+esc(menuUi.libraryQuery)+'" '
-    +'placeholder="Rechercher une recette…" aria-label="Rechercher dans la bibliothèque de recettes">'
-    +'<div class="library-list">';
+    +'placeholder="Rechercher une recette ou un ingrédient…" aria-label="Rechercher dans la bibliothèque de recettes">'
+    +'<div class="chip-row" style="margin-top:12px" role="group" aria-label="Filtrer la bibliothèque">'
+    +[["toutes","Toutes ("+all.length+")"],
+      ["thermomix","Thermomix TM6 ("+all.filter(function(d){return d.thermomix;}).length+")"],
+      ["classiques","Classiques ("+all.filter(function(d){return !d.thermomix;}).length+")"],
+      ["miennes","Mes recettes ("+all.filter(function(d){return d.custom;}).length+")"]]
+      .map(function(f){
+        return '<button type="button" class="chip" data-action="library-filter" data-filter="'+f[0]+'" '
+          +'aria-pressed="'+(menuUi.libraryFilter===f[0])+'">'+esc(f[1])+'</button>';
+      }).join("")
+    +'</div><div class="library-list">';
   var shown=0;
   all.forEach(function(dish,index){
-    var hay=(dish.name+" "+(dish.ingredients||[]).join(" ")).toLowerCase();
-    if(q && hay.indexOf(q)===-1) return;
+    var hay=normalizeFood(dish.name+" "+(dish.ingredients||[]).join(" "));
+    if(qWords.some(function(w){ return hay.indexOf(w)===-1; })) return;
+    if(menuUi.libraryFilter==="thermomix" && !dish.thermomix) return;
+    if(menuUi.libraryFilter==="classiques" && dish.thermomix) return;
+    if(menuUi.libraryFilter==="miennes" && !dish.custom) return;
     shown++;
     var key=dishKey(dish,index);
     var avoidedBy=dishAvoidedBy(dish);
@@ -4626,7 +5075,7 @@ function recipeLibraryHtml(contextDay){
     if(!contextDay && menuUi.libraryPickKey===key){
       html+='<div class="library-days" aria-label="Mettre '+esc(dish.name)+' quel jour ?">'
         +weekOrder().map(function(dayLabel){
-          return '<button type="button" class="btn-soft" data-action="menu-library-assign" data-key="'+esc(key)+'" data-daylabel="'+esc(dayLabel)+'">'+esc(dayLabel)+'</button>';
+          return '<button type="button" class="btn-soft" data-action="menu-library-assign" data-key="'+esc(key)+'" data-daylabel="'+esc(dayLabel)+'">'+esc(menuDayDateLabel(dayLabel))+'</button>';
         }).join("")+'</div>';
     }
     if(dish.custom){
@@ -4645,7 +5094,7 @@ function recipeLibraryHtml(contextDay){
 }
 function ideaFormHtml(dayLabel){
   return '<form class="idea-form" id="idea-form" data-daylabel="'+esc(dayLabel)+'">'
-    +'<h3 style="margin:0;font-size:17px">Mon idée pour le '+esc(dayLabel.toLowerCase())+'</h3>'
+    +'<h3 style="margin:0;font-size:17px">Mon idée pour le '+esc(menuDateLabelLower(dayLabel))+'</h3>'
     +'<label class="flabel"><span>Nom du plat</span>'
     +'<input class="field" id="idea-name" autocomplete="off" maxlength="80" placeholder="Ex. Restes de poulet en salade" aria-label="Nom de ton idée de plat"></label>'
     +'<label class="flabel"><span>Ingrédients, un par ligne (optionnel)</span>'
@@ -4653,7 +5102,7 @@ function ideaFormHtml(dayLabel){
     +'<label class="toggle-row" style="padding:2px 0"><span class="t-text"><span class="t-name">Garder aussi dans la bibliothèque</span>'
     +'<span class="t-desc">Tu pourras la rechoisir un autre jour. Décoche pour une idée juste pour cette semaine.</span></span>'
     +'<input type="checkbox" class="switch-input" id="idea-keep" checked aria-label="Garder cette idée dans la bibliothèque de recettes"></label>'
-    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="btn-primary">Mettre cette idée le '+esc(dayLabel.toLowerCase())+'</button>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="btn-primary">Mettre cette idée le '+esc(menuDateLabelLower(dayLabel))+'</button>'
     +'<button type="button" class="btn-soft" data-action="menu-idea-cancel">Annuler</button></div></form>';
 }
 function myRecipesHtml(){ return ""; }
@@ -4668,8 +5117,22 @@ function viewMenus(){
     var d=findMenuDay(dayLabel); return d && !d.absent && !dishForDay(d);
   }).length;
   var html = '<h1 class="page">Menus de la semaine</h1>'
-    + '<p class="sub">Touche un jour pour choisir une recette dans la bibliothèque ou écrire ton idée. '
-    + '« Trouver des idées » remplit seulement les jours vides ; « Réinitialiser » vide la semaine sans rien proposer.</p>'
+    + '<p class="sub">Ton calendrier de menus, du ' + esc(menuDateLabelLower(order[0]))
+    + ' au ' + esc(menuDateLabelLower(order[6])) + '. Touche un jour pour choisir une recette '
+    + 'dans la bibliothèque ou écrire ton idée.</p>'
+    + '<div class="cal-bar">'
+    +   '<button type="button" class="btn-soft" data-action="menu-week-prev" '
+    +     'aria-label="Semaine précédente">‹ Précédente</button>'
+    +   '<div class="cal-title"><strong>' + esc(menuMonthHeader()) + '</strong>'
+    +     '<span>' + esc(menuWeekRangeLabel())
+    +     ((menuUi.weekOffset || 0) === 0 ? ' · cette semaine' : '') + '</span></div>'
+    +   '<button type="button" class="btn-soft" data-action="menu-week-next" '
+    +     'aria-label="Semaine suivante">Suivante ›</button>'
+    + '</div>'
+    + ((menuUi.weekOffset || 0) !== 0
+        ? '<div style="margin-top:10px;text-align:center">'
+          + '<button type="button" class="btn-soft" data-action="menu-week-today">'
+          + 'Revenir à cette semaine</button></div>' : '')
     + '<div class="week-bar">'
     +   '<span class="week-label">Semaine du</span>'
     +   '<select data-bind="week-start" aria-label="Premier jour de la semaine">'
@@ -4695,14 +5158,14 @@ function viewMenus(){
   if (avoided.length){
     html += '<p class="small dim" style="margin-top:12px">Nora évite dans ses idées : '
       + avoided.map(function(a){ return esc(a.food)+' (détesté par '+esc(a.person)+')'; }).join(', ')
-      + ' — d\'après les informations Famille.</p>';
+      + ' — d\'après les fiches Famille.</p>';
   }
   if (menuUi.recipeForm) html += recipeFormHtml();
   if (menuUi.notice) html += '<p class="notice" role="status">✅ '+esc(menuUi.notice)+'</p>';
   if (menuUi.error) html += '<p class="notice" role="alert">'+esc(menuUi.error)+'</p>';
   if (menuUi.pickerDay){
-    html += '<section class="card picker-panel" aria-label="Choisir le menu du '+esc(menuUi.pickerDay.toLowerCase())+'">'
-      +'<h2>'+esc(menuUi.pickerDay)+' : que mange-t-on ?</h2>'
+    html += '<section class="card picker-panel" aria-label="Choisir le menu du '+esc(menuDateLabelLower(menuUi.pickerDay))+'">'
+      +'<h2>'+esc(menuDayDateLabel(menuUi.pickerDay))+' : que mange-t-on ?</h2>'
       +'<p class="small dim" style="margin-top:6px">Choisis dans la bibliothèque ci-dessous, ou écris ton idée de tête.</p>'
       +'<div class="menu-actions"><button type="button" class="btn-soft" data-action="menu-idea-toggle" data-daylabel="'+esc(menuUi.pickerDay)+'">'
       +icon("plus",16)+' Écrire mon idée</button>'
@@ -4726,15 +5189,18 @@ function viewMenus(){
     var day = findMenuDay(dayLabel);
     if (!day) return;
     var dish = dishForDay(day);
+    var todayCard = isTodayMenuDay(dayLabel);
+    var dateHead = '<h2>'+esc(menuDayDateLabel(dayLabel))
+      + (todayCard ? '<span class="today-badge">Aujourd\'hui</span>' : '') + '</h2>';
     if (day.absent){
-      html += '<article class="menu-card absent"><h2>'+esc(day.dayLabel)+'</h2>'
+      html += '<article class="menu-card absent'+(todayCard?' today':'')+'">'+dateHead
         + '<span class="absent-emoji" aria-hidden="true">🎉</span>'
         + '<p style="margin-top:8px;font-weight:550">Invités, pas à la maison</p>'
         + '<p class="small dim">Aucun menu, aucun ingrédient pour ce soir.</p>'
         + '<div class="menu-btns"><button type="button" class="btn-alt" data-action="menu-choose" data-daylabel="'+esc(day.dayLabel)+'">Choisir un menu</button>'
         + '<button type="button" class="btn-alt" data-action="menu-absent" data-daylabel="'+esc(day.dayLabel)+'" data-absent="0">Remettre un menu</button></div></article>';
     } else if(!dish){
-      html += '<article class="menu-card empty-day"><h2>'+esc(day.dayLabel)+'</h2>'
+      html += '<article class="menu-card empty-day'+(todayCard?' today':'')+'">'+dateHead
         + '<span class="dish-emoji" aria-hidden="true">🍽️</span>'
         + '<p style="margin-top:12px;font-weight:650">Rien pour le moment</p>'
         + '<p class="small dim">Choisis dans la bibliothèque, écris ton idée, ou laisse Nora proposer.</p>'
@@ -4745,11 +5211,11 @@ function viewMenus(){
         + '<button type="button" class="btn-alt" data-action="menu-absent" data-daylabel="'+esc(day.dayLabel)+'" data-absent="1">Absent ce soir</button>'
         + '</div></article>';
     } else {
-      html += '<article class="card menu-card openable" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'">'
-        + '<h2>'+esc(day.dayLabel)+'</h2>'
+      html += '<article class="card menu-card openable'+(todayCard?' today':'')+'" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'">'
+        + dateHead
         + '<span class="dish-emoji" aria-hidden="true">'+esc(dish.emoji||"🍽️")+'</span>'
         + '<button type="button" class="dish-name" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" '
-        +   'aria-label="Voir en grand le menu du '+day.dayLabel.toLowerCase()+' : '+esc(dish.name)+'">'+esc(dish.name)+'</button>'
+        +   'aria-label="Voir en grand le menu du '+esc(menuDateLabelLower(day.dayLabel))+' : '+esc(dish.name)+'">'+esc(dish.name)+'</button>'
         + '<p class="meta-line">'+icon("clock",14)+' '+dish.minutes+' min'
         + (dish.custom ? ' · ma recette' : '') + '</p>'
         + ((dish.ingredients||[]).length?ingredientsHtml(dish):'<p class="small dim" style="margin-top:10px">Aucun ingrédient noté.</p>');
@@ -4788,7 +5254,7 @@ function viewMenuDetail(day){
     + '<button type="button" class="card detail-hero" data-action="menu-close" '
     +   'aria-label="Réduire et revenir aux menus de la semaine">'
     +   '<span class="detail-emoji" aria-hidden="true">'+esc(dish.emoji||"🍽️")+'</span>'
-    +   '<h1>'+esc(day.dayLabel)+' · '+esc(dish.name)+'</h1>'
+    +   '<h1>'+esc(menuDayDateLabel(day.dayLabel))+' · '+esc(dish.name)+'</h1>'
     +   '<p class="meta-line" style="margin-top:8px">'+icon("clock",16)+' Environ '+dish.minutes+' minutes'
     +   (dish.thermomix ? ' · Au Thermomix TM6' : '') + '</p>'
     +   '<p class="small dim" style="margin-top:8px">Retouche cette grande carte, ou la flèche Retour, pour revenir aux 5 menus.</p>'
@@ -4884,13 +5350,13 @@ function viewCourses(){
   return html;
 }
 
-/* ---------- Informations Famille ----------
-   Partagées entre tous les utilisateurs de cet appareil : ce que Jeremy
-   remplit, Vanessa le voit aussi (et inversement). Elles vivent tout en
-   bas de la page qui s'ouvre quand on touche le nom de l'utilisateur.
-   Les modules piochent dedans : Budget provisionne les anniversaires,
-   Menus évite les aliments détestés. Ajout, modification et suppression
-   à tout moment : une naissance, un goût découvert, un sport le mercredi… */
+/* ---------- Famille : fiches membres et autres informations ----------
+   Partagées entre tous les utilisateurs de la famille : ce que Jeremy
+   remplit, Vanessa le voit aussi (et inversement), synchronisé comme
+   les anciennes informations Famille. Elles vivent tout en bas de la
+   page qui s'ouvre quand on touche le nom de l'utilisateur.
+   Les modules piochent dedans : Budget provisionne les anniversaires
+   des fiches, Menus évite les aliments détestés des fiches. */
 var FAMILY_TYPES = {
   anniversaire: "Anniversaire",
   naissance: "Naissance",
@@ -4898,7 +5364,8 @@ var FAMILY_TYPES = {
   habitude: "Habitude",
   info: "Information"
 };
-var familyUi = { editingId:null, confirmDeleteId:null, notice:null, error:null };
+var familyUi = { editingId:null, confirmDeleteId:null, notice:null, error:null,
+                 openMemberId:null, editingMemberId:null, confirmDeleteMemberId:null };
 function familyDateLabel(iso){
   var d = new Date(iso + "T12:00:00");
   if (isNaN(d)) return iso;
@@ -4912,21 +5379,78 @@ function familyNextBirthday(iso){
   if (next < today) next = new Date(today.getFullYear() + 1, base.getMonth(), base.getDate());
   return next;
 }
+function memberAge(birthDate){
+  var base = new Date(birthDate + "T12:00:00");
+  if (isNaN(base)) return null;
+  var today = new Date(); today.setHours(0,0,0,0);
+  var age = today.getFullYear() - base.getFullYear();
+  var had = new Date(today.getFullYear(), base.getMonth(), base.getDate());
+  if (had > today) age--;
+  return age;
+}
+function memberAgeLabel(birthDate){
+  var age = memberAge(birthDate);
+  if (age == null) return "";
+  if (age < 0) return "à naître";
+  if (age === 0){
+    var base = new Date(birthDate + "T12:00:00"), today = new Date();
+    var months = (today.getFullYear() - base.getFullYear()) * 12
+      + (today.getMonth() - base.getMonth())
+      - (today.getDate() < base.getDate() ? 1 : 0);
+    return Math.max(0, months) + " mois";
+  }
+  return age + (age === 1 ? " an" : " ans");
+}
+function memberNextLabel(member){
+  if (!member.birthDate) return "";
+  var next = familyNextBirthday(member.birthDate);
+  if (!next) return "";
+  var today = new Date(); today.setHours(0,0,0,0);
+  var days = Math.round((next - today) / 86400000);
+  var turning = next.getFullYear() - new Date(member.birthDate + "T12:00:00").getFullYear();
+  var when = days === 0 ? "Aujourd'hui" : days === 1 ? "Demain"
+    : next.toLocaleDateString("fr-FR", {day:"numeric", month:"long"})
+      + " · dans " + days + " jours";
+  return "Prochain anniversaire : " + when
+    + (turning > 0 ? " · " + turning + (turning === 1 ? " an" : " ans") : "");
+}
+function memberTint(member){
+  var sum = 0, name = member.name || "";
+  for (var i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+  return USER_TINTS[sum % USER_TINTS.length];
+}
+function sortedMembers(){
+  return currentFamilyMembers().slice().sort(function(a, b){
+    var na = a.birthDate ? familyNextBirthday(a.birthDate) : null;
+    var nb = b.birthDate ? familyNextBirthday(b.birthDate) : null;
+    if (na && nb && na - nb !== 0) return na - nb;
+    if (na && !nb) return -1;
+    if (!na && nb) return 1;
+    return a.name.localeCompare(b.name, "fr");
+  });
+}
 function familyReminders(){
   var today = new Date(); today.setHours(0,0,0,0);
   var out = [];
+  currentFamilyMembers().forEach(function(m){
+    if (!m.birthDate) return;
+    var next = familyNextBirthday(m.birthDate);
+    if (!next) return;
+    var days = Math.round((next - today) / 86400000);
+    if (days > 7) return;
+    var detail = "Pense au cadeau";
+    if (m.giftIdeas) detail += " · idées notées : " + m.giftIdeas.replace(/\s*\n\s*/g, ", ");
+    else if (m.interests && m.interests.length)
+      detail += " · points d’intérêt : " + m.interests.join(", ");
+    else if (m.passions) detail += " · passions : " + m.passions.replace(/\s*\n\s*/g, ", ");
+    if (m.giftBudget) detail += " (budget prévu : " + m.giftBudget + " €, provisionné dans le Budget)";
+    out.push({ days: days,
+      label: (days === 0 ? "Aujourd'hui" : days === 1 ? "Demain" : "Dans " + days + " jours")
+        + " : anniversaire de " + m.name,
+      detail: detail });
+  });
   currentFamilyInfos().forEach(function(f){
-    if (f.type === "anniversaire" && f.date){
-      var next = familyNextBirthday(f.date);
-      if (!next) return;
-      var days = Math.round((next - today) / 86400000);
-      if (days <= 7){
-        out.push({ days: days,
-          label: (days === 0 ? "Aujourd'hui" : days === 1 ? "Demain" : "Dans " + days + " jours")
-            + " : anniversaire de " + (f.person || f.text || "la famille"),
-          detail: "Pense au cadeau" + (f.budget ? " (budget prévu : " + f.budget + " €, provisionné dans le Budget)" : "") });
-      }
-    } else if (f.date && f.type !== "naissance"){
+    if (f.date && f.type !== "naissance" && f.type !== "anniversaire"){
       var d = new Date(f.date + "T00:00:00");
       if (isNaN(d)) return;
       var off = Math.round((d - today) / 86400000);
@@ -4951,115 +5475,282 @@ function familyInfoTitle(f){
 function familyInfoMeta(f){
   var bits = [];
   if (f.date) bits.push(familyDateLabel(f.date));
-  if (f.type === "anniversaire" && f.date){
-    var next = familyNextBirthday(f.date);
-    if (next) bits.push("prochain le " + next.toLocaleDateString("fr-FR", {day:"numeric", month:"long"}));
-    if (f.budget) bits.push("budget cadeau " + f.budget + " €, provisionné dans le Budget");
-  }
   if (f.type === "gout") bits.push("évité dans les propositions de Menus");
   return bits.join(" · ");
 }
+function memberRow(label, value){
+  var empty = !value;
+  return '<div class="member-row"><dt>' + esc(label) + '</dt><dd'
+    + (empty ? ' class="empty"' : '') + '>'
+    + esc(empty ? "à compléter" : value) + '</dd></div>';
+}
+function memberCardHtml(member){
+  var open = familyUi.openMemberId === member.id;
+  var meta = [];
+  if (member.relation) meta.push(member.relation);
+  if (member.birthDate)
+    meta.push(familyDateLabel(member.birthDate) + " · " + memberAgeLabel(member.birthDate));
+  var html = '<article class="card member-card">'
+    + '<button type="button" class="member-head" data-action="member-open" data-id="' + member.id + '"'
+    + ' aria-expanded="' + open + '" aria-label="' + (open ? "Fermer" : "Ouvrir")
+    + ' la fiche de ' + esc(member.name) + '">'
+    + '<span class="member-avatar" style="background:' + esc(memberTint(member)) + '" aria-hidden="true">'
+    + esc(member.name.charAt(0).toUpperCase()) + '</span>'
+    + '<span class="member-head-main"><span class="member-name">' + esc(member.name) + '</span>'
+    + (meta.length ? '<span class="member-meta">' + esc(meta.join(" · ")) + '</span>' : '')
+    + '</span><span class="member-chev" aria-hidden="true">' + (open ? "⌄" : "›") + '</span></button>';
+  if (member.birthDate)
+    html += '<p class="member-next">' + esc(memberNextLabel(member)) + '</p>';
+  if (!open){
+    if (member.passions)
+      html += '<p class="member-hint">Passions : ' + esc(member.passions) + '</p>';
+    if (member.giftIdeas)
+      html += '<p class="member-hint">Idées cadeaux : ' + esc(member.giftIdeas) + '</p>';
+    if (member.interests && member.interests.length)
+      html += '<p class="member-hint">Points d’intérêt : '
+        + esc(member.interests.join(", ")) + '</p>';
+    html += '</article>';
+    return html;
+  }
+  html += '<dl class="member-detail">'
+    + memberRow("Lien", member.relation)
+    + memberRow("Date de naissance", member.birthDate ? familyDateLabel(member.birthDate) : "")
+    + memberRow("Âge", member.birthDate ? memberAgeLabel(member.birthDate) : "")
+    + memberRow("Anniversaire", memberNextLabel(member).replace("Prochain anniversaire : ", ""))
+    + memberRow("Passions", member.passions)
+    + memberRow("Idées cadeaux", member.giftIdeas)
+    + memberRow("Tailles", member.sizes)
+    + memberRow("Aliments détestés", member.dislikedFoods)
+    + memberRow("Budget cadeau", member.giftBudget
+        ? member.giftBudget + " €, provisionné dans le Budget" : "")
+    + memberRow("Infos libres", member.notes)
+    + '</dl>'
+    + '<div class="interests"><h3>Points d’intérêt</h3>'
+    + ((member.interests && member.interests.length)
+        ? '<ul class="interest-list">' + member.interests.map(function(item, idx){
+            return '<li class="interest-item"><span>' + esc(item) + '</span>'
+              + '<button type="button" class="interest-remove" data-action="interest-remove"'
+              + ' data-id="' + member.id + '" data-index="' + idx + '"'
+              + ' aria-label="Retirer le point d’intérêt ' + esc(item)
+              + ' de la fiche de ' + esc(member.name) + '">×</button></li>';
+          }).join("") + '</ul>'
+        : '<p class="small dim">Rien pour le moment : ajoute ce qui l’intéresse, un point à la fois.</p>')
+    + '<form class="interest-add" id="member-interest-form" data-id="' + member.id + '">'
+    + '<input class="field" id="member-interest-input" autocomplete="off" maxlength="120"'
+    + ' placeholder="Ex. Lego, PSG, dinosaures…"'
+    + ' aria-label="Nouveau point d’intérêt pour ' + esc(member.name) + '">'
+    + '<button type="submit" class="btn-soft">' + icon("plus", 16) + ' Ajouter</button>'
+    + '</form></div>';
+  if (familyUi.confirmDeleteMemberId === member.id){
+    html += '<div class="member-acts">'
+      + '<button type="button" class="btn-primary" data-action="member-delete-confirm" data-id="' + member.id + '">'
+      + 'Confirmer la suppression</button>'
+      + '<button type="button" class="btn-soft" data-action="member-delete-cancel">Annuler</button></div>';
+  } else {
+    html += '<div class="member-acts">'
+      + '<button type="button" class="btn-soft" data-action="member-edit" data-id="' + member.id + '"'
+      + ' aria-label="Modifier la fiche de ' + esc(member.name) + '">Modifier la fiche</button>'
+      + '<button type="button" class="trash-btn" data-action="member-delete-ask" data-id="' + member.id + '"'
+      + ' aria-label="Supprimer la fiche de ' + esc(member.name) + '">' + icon("trash", 18) + '</button>'
+      + '</div>';
+  }
+  html += '</article>';
+  return html;
+}
+function memberFormHtml(editing){
+  var m = editing || { name:"", relation:"", birthDate:"", giftBudget:0, passions:"",
+                       giftIdeas:"", interests:[], sizes:"", dislikedFoods:"", notes:"" };
+  return '<form class="card family-form" id="family-member-form" aria-label="'
+    + (editing ? "Modifier la fiche de " + esc(m.name) : "Ajouter un membre de la famille") + '">'
+    + '<h3>' + (editing ? "Fiche de " + esc(m.name) : "Nouveau membre") + '</h3>'
+    + '<div class="family-grid">'
+    + '<label class="flabel"><span>Prénom</span>'
+    + '<input class="field" id="member-name" autocomplete="off" maxlength="60" placeholder="Ex. Cléa"'
+    + ' value="' + esc(m.name) + '" aria-label="Prénom du membre"></label>'
+    + '<label class="flabel"><span>Lien dans la famille</span>'
+    + '<input class="field" id="member-relation" list="member-relations" autocomplete="off" maxlength="60"'
+    + ' placeholder="Ex. Fille, Papy, Compagne…" value="' + esc(m.relation) + '"'
+    + ' aria-label="Lien dans la famille"><datalist id="member-relations">'
+    + ["Compagne","Compagnon","Fille","Fils","Papa","Maman","Papy","Mamy","Frère","Sœur","Filleul","Filleule","Chat"]
+        .map(function(r){ return '<option value="' + esc(r) + '"></option>'; }).join("")
+    + '</datalist></label></div>'
+    + '<div class="family-grid">'
+    + '<label class="flabel"><span>Date de naissance</span>'
+    + '<input class="field" id="member-birthdate" type="date" value="' + esc(m.birthDate) + '"'
+    + ' aria-label="Date de naissance"></label>'
+    + '<label class="flabel"><span>Budget cadeau (€)</span>'
+    + '<input class="field" id="member-budget" type="number" inputmode="decimal" min="0"'
+    + ' placeholder="Ex. 50" value="' + (m.giftBudget ? m.giftBudget : "") + '"'
+    + ' aria-label="Budget cadeau en euros"></label></div>'
+    + '<label class="flabel"><span>Passions et centres d’intérêt</span>'
+    + '<textarea class="field" id="member-passions" rows="2" maxlength="600"'
+    + ' placeholder="Ex. Lego, foot, dessins…" aria-label="Passions et centres d’intérêt">'
+    + esc(m.passions) + '</textarea></label>'
+    + '<label class="flabel"><span>Idées cadeaux</span>'
+    + '<textarea class="field" id="member-gifts" rows="2" maxlength="600"'
+    + ' placeholder="Une idée par ligne, notée quand elle te vient" aria-label="Idées cadeaux">'
+    + esc(m.giftIdeas) + '</textarea></label>'
+    + '<label class="flabel"><span>Points d’intérêt, un par ligne</span>'
+    + '<textarea class="field" id="member-interests" rows="3" maxlength="1200"'
+    + ' placeholder="Lego\nFoot\nDinosaures" aria-label="Points d’intérêt, un par ligne">'
+    + esc((m.interests || []).join("\n")) + '</textarea></label>'
+    + '<div class="family-grid">'
+    + '<label class="flabel"><span>Tailles</span>'
+    + '<input class="field" id="member-sizes" autocomplete="off" maxlength="200"'
+    + ' placeholder="Ex. vêtements 6 ans, chaussures 28" value="' + esc(m.sizes) + '"'
+    + ' aria-label="Tailles"></label>'
+    + '<label class="flabel"><span>Aliments détestés</span>'
+    + '<input class="field" id="member-disliked" autocomplete="off" maxlength="400"'
+    + ' placeholder="Ex. brocolis, champignons" value="' + esc(m.dislikedFoods) + '"'
+    + ' aria-label="Aliments détestés"></label></div>'
+    + '<label class="flabel"><span>Infos libres</span>'
+    + '<textarea class="field" id="member-notes" rows="3" maxlength="1200"'
+    + ' placeholder="Tout ce que tu veux retrouver plus tard" aria-label="Infos libres">'
+    + esc(m.notes) + '</textarea></label>'
+    + '<p class="small dim">L’anniversaire part tout seul dans le Budget et les Projets. '
+    + 'Les aliments détestés sont évités dans les idées de Menus.</p>'
+    + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
+    + '<button type="submit" class="btn-primary">' + icon(editing ? "check" : "plus", 18) + ' '
+    + (editing ? "Enregistrer la fiche" : "Ajouter ce membre") + '</button>'
+    + '<button type="button" class="btn-soft" data-action="member-edit-cancel">Annuler</button>'
+    + '</div></form>';
+}
 function familySectionHtml(){
-  var fam=currentFamily();
+  var fam = currentFamily();
+  var members = sortedMembers();
   var infos = currentFamilyInfos().slice();
-  var editing = null;
-  infos.forEach(function(f){ if (f.id === familyUi.editingId) editing = f; });
-  var html = '<section class="family-section" aria-label="Informations famille">'
-    + '<h2>Informations famille'+(fam.name?' — Famille '+esc(fam.name):'')+'</h2>'
-    + '<p class="sub">Liées à '+(fam.name?'la famille '+esc(fam.name):'ta famille')+' et à ton utilisateur : '
-    + 'si Vanessa rejoint la même famille, elle verra les mêmes informations, et inversement. '
-    + 'Anniversaires, goûts, habitudes, naissance… Ajoute une information quand tu y penses, même plus tard : '
-    + 'Nora s\'en sert dans le Budget (provisions anniversaires) et dans les Menus (aliments détestés évités).</p>'
-    + '<form class="family-name-form" id="family-name-form">'
-    + '<h3>Nom de famille</h3>'
-    + '<p class="small dim">Écris par exemple « Simon » : les informations ci-dessous appartiendront à la famille Simon. '
-    + 'À la création d’un nouvel utilisateur, Nora proposera de rejoindre une famille existante.</p>'
-    + '<label class="flabel"><span>Nom de famille</span>'
-    + '<input class="field" id="family-name-input" value="'+esc(fam.name)+'" placeholder="Ex. Simon" '
-    + 'autocomplete="family-name" maxlength="40" aria-label="Nom de famille"></label>'
-    + ((state.families||[]).filter(function(f){return f.name && f.id!==fam.id;}).length
-        ? '<label class="flabel"><span>Ou rejoindre une famille existante</span>'
-          + '<select class="field" id="family-join-select" aria-label="Rejoindre une famille existante">'
-          + '<option value="">Rester dans '+(fam.name?'la famille '+esc(fam.name):'ma famille actuelle')+'</option>'
-          + state.families.filter(function(f){return f.name && f.id!==fam.id;}).map(function(f){
-              return '<option value="'+esc(f.id)+'">Famille '+esc(f.name)+'</option>';
-            }).join("")+'</select></label>'
-        : '')
-    + '<div><button type="submit" class="btn-primary">Enregistrer la famille</button></div></form>';
-  if (familyUi.notice) html += '<p class="notice" role="status">✅ '+esc(familyUi.notice)+'</p>';
-  if (familyUi.error) html += '<p class="notice" role="alert">'+esc(familyUi.error)+'</p>';
+  var editingInfo = null;
+  infos.forEach(function(f){ if (f.id === familyUi.editingId) editingInfo = f; });
+  var editingMember = null;
+  members.forEach(function(m){ if (m.id === familyUi.editingMemberId) editingMember = m; });
+  var html = '<section class="family-section" aria-label="Famille">'
+    + '<h2>Famille' + (fam.name ? ' ' + esc(fam.name) : '') + '</h2>'
+    + '<p class="sub">Une fiche par personne : anniversaire, passions, idées cadeaux. '
+    + 'Touche une fiche pour la voir, complète-la quand tu as une info.</p>';
+  if (familyUi.notice) html += '<p class="notice" role="status">✅ ' + esc(familyUi.notice) + '</p>';
+  if (familyUi.error) html += '<p class="notice" role="alert">' + esc(familyUi.error) + '</p>';
+  if (members.length){
+    html += '<div class="member-grid">'
+      + members.map(memberCardHtml).join("") + '</div>';
+  } else {
+    html += '<p class="dim" style="margin-top:14px">Aucune fiche pour le moment. '
+      + 'Ajoute un premier membre, même juste son prénom et sa date de naissance.</p>';
+  }
+  if (familyUi.editingMemberId != null){
+    html += memberFormHtml(editingMember);
+  } else {
+    html += '<div class="family-add-row">'
+      + '<button type="button" class="btn-primary" data-action="member-add">'
+      + icon("plus", 18) + ' Ajouter un membre</button></div>';
+  }
+
+  /* Autres informations : habitudes, naissance, infos libres de la maison.
+     Les anniversaires et les goûts vivent maintenant dans les fiches. */
+  html += '<h3 class="family-subhead">Autres informations</h3>';
   if (infos.length){
     html += '<ul class="card family-list">';
     infos.forEach(function(f){
-      html += '<li><span class="family-badge">'+esc(FAMILY_TYPES[f.type] || "Information")+'</span>'
-        + '<span class="family-main"><span class="family-title">'+esc(familyInfoTitle(f))+'</span>'
-        + (familyInfoMeta(f) ? '<span class="family-meta">'+esc(familyInfoMeta(f))+'</span>' : '')
+      html += '<li><span class="family-badge">' + esc(FAMILY_TYPES[f.type] || "Information") + '</span>'
+        + '<span class="family-main"><span class="family-title">' + esc(familyInfoTitle(f)) + '</span>'
+        + (familyInfoMeta(f) ? '<span class="family-meta">' + esc(familyInfoMeta(f)) + '</span>' : '')
         + '</span>';
       if (familyUi.confirmDeleteId === f.id){
         html += '<span class="family-acts">'
-          + '<button type="button" class="btn-primary" data-action="family-delete-confirm" data-id="'+f.id+'">Confirmer la suppression</button>'
+          + '<button type="button" class="btn-primary" data-action="family-delete-confirm" data-id="' + f.id + '">Confirmer la suppression</button>'
           + '<button type="button" class="btn-soft" data-action="family-delete-cancel">Annuler</button></span>';
       } else {
         html += '<span class="family-acts">'
-          + '<button type="button" class="btn-soft" data-action="family-edit" data-id="'+f.id+'" aria-label="Modifier : '+esc(familyInfoTitle(f))+'">Modifier</button>'
-          + '<button type="button" class="trash-btn" data-action="family-delete-ask" data-id="'+f.id+'" aria-label="Supprimer : '+esc(familyInfoTitle(f))+'">'+icon("trash",18)+'</button>'
+          + '<button type="button" class="btn-soft" data-action="family-edit" data-id="' + f.id + '" aria-label="Modifier : ' + esc(familyInfoTitle(f)) + '">Modifier</button>'
+          + '<button type="button" class="trash-btn" data-action="family-delete-ask" data-id="' + f.id + '" aria-label="Supprimer : ' + esc(familyInfoTitle(f)) + '">' + icon("trash", 18) + '</button>'
           + '</span>';
       }
       html += '</li>';
     });
     html += '</ul>';
   } else {
-    html += '<p class="dim" style="margin-top:14px">Rien pour le moment. Commence par un anniversaire, '
-      + 'un aliment détesté ou une habitude de la semaine.</p>';
+    html += '<p class="dim" style="margin-top:10px">Rien d’autre pour le moment : '
+      + 'une habitude de la semaine, une naissance à noter…</p>';
   }
-  var people = state.users.map(function(u){ return u.name; }).concat(["Cléa","Lou","Famille"]);
+  var people = members.map(function(m){ return m.name; })
+    .concat(state.users.map(function(u){ return u.name; })).concat(["Famille"]);
+  people = people.filter(function(n, i){ return people.indexOf(n) === i; });
+  var infoTypes = ["gout","habitude","naissance","info"];
+  if (editingInfo && infoTypes.indexOf(editingInfo.type) === -1) infoTypes.unshift(editingInfo.type);
   html += '<form class="card family-form" id="family-form" aria-label="'
-    + (editing ? "Modifier une information famille" : "Ajouter une information famille") + '">'
-    + '<h3>'+(editing ? "Modifier l\'information" : "Ajouter une information")+'</h3>'
+    + (editingInfo ? "Modifier une information famille" : "Ajouter une information famille") + '">'
+    + '<h3>' + (editingInfo ? "Modifier l’information" : "Ajouter une information") + '</h3>'
     + '<div class="family-grid">'
-    + '<label class="flabel"><span>Type d\'information</span>'
-    + '<select class="field" id="family-type" aria-label="Type d\'information">'
-    + Object.keys(FAMILY_TYPES).map(function(k){
-        return '<option value="'+k+'"'+((editing && editing.type === k) ? " selected" : "")+'>'
+    + '<label class="flabel"><span>Type d’information</span>'
+    + '<select class="field" id="family-type" aria-label="Type d’information">'
+    + infoTypes.map(function(k){
+        return '<option value="' + k + '"' + ((editingInfo && editingInfo.type === k) ? " selected" : "") + '>'
           + FAMILY_TYPES[k] + '</option>';
       }).join("") + '</select></label>'
     + '<label class="flabel"><span>Personne concernée</span>'
     + '<input class="field" id="family-person" list="family-people" autocomplete="off" maxlength="40" '
-    + 'placeholder="Ex. Vanessa, Cléa, Famille" value="'+esc(editing ? editing.person : "")+'" '
+    + 'placeholder="Ex. Cléa, Famille" value="' + esc(editingInfo ? editingInfo.person : "") + '" '
     + 'aria-label="Personne concernée"><datalist id="family-people">'
-    + people.map(function(n){ return '<option value="'+esc(n)+'"></option>'; }).join("")
+    + people.map(function(n){ return '<option value="' + esc(n) + '"></option>'; }).join("")
     + '</datalist></label></div>'
     + '<label class="flabel"><span>Détail</span>'
     + '<input class="field" id="family-text" autocomplete="off" maxlength="140" '
-    + 'placeholder="Ex. brocolis · sport tous les mercredis soirs · née le matin, 3,2 kg" '
-    + 'value="'+esc(editing ? editing.text : "")+'" aria-label="Détail de l\'information"></label>'
-    + '<div class="family-grid">'
-    + '<label class="flabel"><span>Date (anniversaire, naissance…)</span>'
-    + '<input class="field" id="family-date" type="date" value="'+esc(editing ? editing.date : "")+'" '
-    + 'aria-label="Date de l\'information"></label>'
-    + '<label class="flabel"><span>Budget cadeau (€, anniversaires)</span>'
-    + '<input class="field" id="family-budget" type="number" inputmode="decimal" min="0" '
-    + 'placeholder="Ex. 50" value="'+(editing && editing.budget ? editing.budget : "")+'" '
-    + 'aria-label="Budget cadeau en euros"></label></div>'
-    + '<p class="small dim">Pour un anniversaire, indique la date de naissance et, si tu veux, un budget cadeau : '
-    + 'le Budget le provisionnera sur les 3 mois avant. Pour un aliment détesté, écris juste l\'aliment dans le détail.</p>'
+    + 'placeholder="Ex. sport tous les mercredis soirs · née le matin, 3,2 kg" '
+    + 'value="' + esc(editingInfo ? editingInfo.text : "") + '" aria-label="Détail de l’information"></label>'
+    + '<label class="flabel"><span>Date (naissance, rendez-vous…)</span>'
+    + '<input class="field" id="family-date" type="date" value="' + esc(editingInfo ? editingInfo.date : "") + '" '
+    + 'aria-label="Date de l’information"></label>'
+    + '<p class="small dim">Pour un anniversaire ou un aliment détesté, passe par la fiche de la personne, plus haut.</p>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
-    + '<button type="submit" class="btn-primary">'+icon(editing ? "check" : "plus",18)+' '
-    + (editing ? "Enregistrer" : "Ajouter l\'information")+'</button>'
-    + (editing ? '<button type="button" class="btn-soft" data-action="family-edit-cancel">Annuler</button>' : '')
-    + '</div></form></section>';
+    + '<button type="submit" class="btn-primary">' + icon(editingInfo ? "check" : "plus", 18) + ' '
+    + (editingInfo ? "Enregistrer" : "Ajouter l’information") + '</button>'
+    + (editingInfo ? '<button type="button" class="btn-soft" data-action="family-edit-cancel">Annuler</button>' : '')
+    + '</div></form>';
+
+  /* Nom de famille, en bas : les fiches d'abord. */
+  html += '<form class="family-name-form" id="family-name-form">'
+    + '<h3>Nom de famille</h3>'
+    + '<label class="flabel"><span>Nom de famille</span>'
+    + '<input class="field" id="family-name-input" value="' + esc(fam.name) + '" placeholder="Ex. Simon" '
+    + 'autocomplete="family-name" maxlength="40" aria-label="Nom de famille"></label>'
+    + ((state.families || []).filter(function(f){ return f.name && f.id !== fam.id; }).length
+        ? '<label class="flabel"><span>Ou rejoindre une famille existante</span>'
+          + '<select class="field" id="family-join-select" aria-label="Rejoindre une famille existante">'
+          + '<option value="">Rester dans ' + (fam.name ? 'la famille ' + esc(fam.name) : 'ma famille actuelle') + '</option>'
+          + state.families.filter(function(f){ return f.name && f.id !== fam.id; }).map(function(f){
+              return '<option value="' + esc(f.id) + '">Famille ' + esc(f.name) + '</option>';
+            }).join("") + '</select></label>'
+        : '')
+    + '<div><button type="submit" class="btn-primary">Enregistrer la famille</button></div></form>';
+  html += '</section>';
   return html;
 }
 function familyBirthdaysForBudget(){
-  return currentFamilyInfos().filter(function(f){
-    return f.type === "anniversaire" && f.date;
-  }).map(function(f){
-    var d = new Date(f.date + "T12:00:00");
-    return { id: "famille-" + f.id,
-      name: "Anniversaire de " + (f.person || f.text || "la famille"),
+  var out = [], seen = {};
+  currentFamilyMembers().forEach(function(m){
+    if (!m.birthDate) return;
+    var d = new Date(m.birthDate + "T12:00:00");
+    if (isNaN(d)) return;
+    seen[memberNameKey(m.name) + "|" + (d.getMonth() + 1) + "|" + d.getDate()] = true;
+    out.push({ id: "famille-membre-" + m.id,
+      name: "Anniversaire de " + m.name,
       day: d.getDate(), month: d.getMonth() + 1,
-      budget: Math.abs(+f.budget || 0), leadMonths: 3 };
-  }).filter(function(b){ return b.day >= 1 && b.month >= 1; });
+      budget: Math.abs(+m.giftBudget || 0), leadMonths: 3 });
+  });
+  /* Filet de sécurité : un anniversaire resté en information (ancien
+     appareil pas encore migré) compte aussi, mais jamais en double. */
+  currentFamilyInfos().forEach(function(f){
+    if (f.type !== "anniversaire" || !f.date) return;
+    var d = new Date(f.date + "T12:00:00");
+    if (isNaN(d)) return;
+    var name = f.person || f.text || "la famille";
+    var key = memberNameKey(name) + "|" + (d.getMonth() + 1) + "|" + d.getDate();
+    if (seen[key]) return;
+    seen[key] = true;
+    out.push({ id: "famille-" + f.id, name: "Anniversaire de " + name,
+      day: d.getDate(), month: d.getMonth() + 1,
+      budget: Math.abs(+f.budget || 0), leadMonths: 3 });
+  });
+  return out;
 }
 
 /* ---------- Budget : Éconora injecté, visuel Nora ---------- */
@@ -5630,13 +6321,13 @@ function viewSettings(){
     + '</form></div></section>';
 
   /* Informations famille : où les trouver */
-  html += '<section class="set-section" aria-label="Informations famille">'
-    + '<h2>'+icon("users",20)+' Informations famille</h2>'
-    + '<p class="sub">Anniversaires, goûts, habitudes, naissance : liées à ta famille (par exemple Simon). '
-    + 'Elles se remplissent tout en bas de la page qui s\'ouvre quand tu touches ton nom sur l\'accueil, '
-    + 'là où se trouvent aussi l’export et la récupération de tout ton utilisateur.</p>'
+  html += '<section class="set-section" aria-label="Famille">'
+    + '<h2>'+icon("users",20)+' Famille</h2>'
+    + '<p class="sub">Une fiche par membre : anniversaire, passions, idées cadeaux, tailles, '
+    + 'aliments détestés. Elles sont tout en bas de la page qui s\'ouvre quand tu touches ton nom '
+    + 'sur l\'accueil, là où se trouvent aussi l’export et la récupération de tout ton utilisateur.</p>'
     + '<div class="card set-card"><button type="button" class="btn-soft" data-action="switch-user">'
-    + icon("users",18)+' Ouvrir la page utilisateur et les informations famille</button></div></section>';
+    + icon("users",18)+' Ouvrir la page utilisateur et les fiches Famille</button></div></section>';
 
   /* Aides de première utilisation */
   html += '<section class="set-section" aria-label="Aides de première utilisation">'
@@ -6089,6 +6780,14 @@ app.addEventListener("click", function(e){
     menuUi.notice = null; menuUi.error = null;
     render(); window.scrollTo(0, 0);
   }
+  else if (action === "menu-week-prev" || action === "menu-week-next"
+      || action === "menu-week-today"){
+    menuUi.weekOffset = action === "menu-week-today" ? 0
+      : (menuUi.weekOffset || 0) + (action === "menu-week-next" ? 1 : -1);
+    menuUi.openDay = null; menuUi.pickerDay = null; menuUi.ideaDay = null;
+    menuUi.confirmReset = false; menuUi.notice = null; menuUi.error = null;
+    render(); window.scrollTo(0, 0);
+  }
   else if (action === "menu-close"){
     menuUi.openDay = null; menuUi.notice = null;
     render(); window.scrollTo(0, 0);
@@ -6111,7 +6810,7 @@ app.addEventListener("click", function(e){
       var d=findMenuDay(dayLabel); if(d) clearMenuDay(d);
     });
     menuUi.confirmReset=false; menuUi.openDay=null; menuUi.pickerDay=null; menuUi.ideaDay=null;
-    menuUi.notice="Semaine vidée. Écris tes menus de tête, choisis dans la bibliothèque, ou touche « Trouver des idées » pour remplir les jours vides.";
+    menuUi.notice=menuWeekRangeLabel() + " : semaine vidée. Écris tes menus de tête, choisis dans la bibliothèque, ou touche « Trouver des idées » pour remplir les jours vides.";
     menuUi.error=null; saveState(); render();
   }
   else if (action === "menu-ideas"){
@@ -6141,6 +6840,11 @@ app.addEventListener("click", function(e){
       :"Aucun jour vide à remplir : Nora n’a rien changé.";
     menuUi.error=null; saveState(); render();
   }
+  else if (action === "library-filter"){
+    menuUi.libraryFilter = btn.getAttribute("data-filter") || "toutes";
+    menuUi.libraryPickKey = null;
+    render();
+  }
   else if (action === "library-toggle"){
     menuUi.libraryOpen=!menuUi.libraryOpen; menuUi.pickerDay=null; menuUi.libraryPickKey=null;
     menuUi.notice=null; menuUi.error=null; render();
@@ -6156,7 +6860,7 @@ app.addEventListener("click", function(e){
     if(assignDay && foundDish){
       setMenuDish(assignDay,foundDish.index);
       menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.libraryPickKey=null; menuUi.openDay=null;
-      menuUi.notice="« "+foundDish.dish.name+" » mis le "+assignDay.dayLabel.toLowerCase()+".";
+      menuUi.notice="« "+foundDish.dish.name+" » mis le "+menuDateLabelLower(assignDay.dayLabel)+".";
       menuUi.error=null; saveState(); render(); window.scrollTo(0,0);
     }
   }
@@ -6180,7 +6884,7 @@ app.addEventListener("click", function(e){
     var clearDay=findMenuDay(btn.getAttribute("data-daylabel"));
     if(clearDay){
       clearMenuDay(clearDay); menuUi.openDay=null; menuUi.pickerDay=null; menuUi.ideaDay=null;
-      menuUi.notice=clearDay.dayLabel+" vidé. Choisis une recette ou écris ton idée quand tu veux.";
+      menuUi.notice=menuDayDateLabel(clearDay.dayLabel)+" vidé. Choisis une recette ou écris ton idée quand tu veux.";
       menuUi.error=null; saveState(); render();
     }
   }
@@ -6218,6 +6922,11 @@ app.addEventListener("click", function(e){
       if (r.id === recId){ removed = r; return false; }
       return true;
     });
+    Object.keys(state.menusByWeek || {}).forEach(function(k){
+      state.menusByWeek[k].forEach(function(m){
+        if (m.dishId === recId) clearMenuDay(m);
+      });
+    });
     state.menus.forEach(function(m){
       if (m.dishId === recId) clearMenuDay(m);
     });
@@ -6238,7 +6947,7 @@ app.addEventListener("click", function(e){
     var d3 = findMenuDay(btn.getAttribute("data-daylabel"));
     if (d3 && !d3.absent && dishForDay(d3)){
       var dish1 = dishForDay(d3);
-      var source1 = "Menu du " + d3.dayLabel.toLowerCase() + " · " + dish1.name;
+      var source1 = "Menu du " + menuDateLabelLower(d3.dayLabel) + " · " + dish1.name;
       var added1 = 0;
       (dish1.ingredients||[]).forEach(function(ingredient){
         var exists = state.shopping.some(function(i){
@@ -6252,7 +6961,7 @@ app.addEventListener("click", function(e){
       saveState();
       menuUi.notice = added1 === 0
         ? "Les ingrédients de ce menu sont déjà dans ta liste de courses."
-        : added1 + " ingrédient" + (added1 > 1 ? "s" : "") + " du " + d3.dayLabel.toLowerCase()
+        : added1 + " ingrédient" + (added1 > 1 ? "s" : "") + " du " + menuDateLabelLower(d3.dayLabel)
           + " déposé" + (added1 > 1 ? "s" : "") + " dans Courses.";
       render();
     }
@@ -6267,7 +6976,7 @@ app.addEventListener("click", function(e){
       var day = findMenuDay(dayLabel);
       if (!day || day.absent || !dishForDay(day)) return;
       var dish = dishForDay(day);
-      var source = "Menu du " + day.dayLabel.toLowerCase() + " · " + dish.name;
+      var source = "Menu du " + menuDateLabelLower(day.dayLabel) + " · " + dish.name;
       (dish.ingredients||[]).forEach(function(ingredient){
         var key = ingredient.toLowerCase() + "|" + source;
         if (existing[key]) return;
@@ -6291,6 +7000,64 @@ app.addEventListener("click", function(e){
     if(engKind==="group") engUi.groups[engId]=!engUi.groups[engId];
     else engUi.open[engId]=!engUi.open[engId];
     render();
+  }
+  else if (action === "interest-remove"){
+    var intMemberId = Number(btn.getAttribute("data-id"));
+    var intIndex = Number(btn.getAttribute("data-index"));
+    (state.familyMembers || []).forEach(function(m){
+      if (m.id === intMemberId && Array.isArray(m.interests))
+        m.interests.splice(intIndex, 1);
+    });
+    familyUi.error = null; familyUi.notice = null;
+    saveState(); render();
+  }
+  else if (action === "member-open"){
+    var openId = Number(btn.getAttribute("data-id"));
+    familyUi.openMemberId = familyUi.openMemberId === openId ? null : openId;
+    familyUi.confirmDeleteMemberId = null;
+    render();
+  }
+  else if (action === "member-add"){
+    familyUi.editingMemberId = "new";
+    familyUi.confirmDeleteMemberId = null; familyUi.error = null; familyUi.notice = null;
+    render();
+    var mf = document.getElementById("family-member-form");
+    if (mf){ mf.scrollIntoView({behavior:"smooth", block:"center"});
+      var mn = document.getElementById("member-name"); if (mn) mn.focus(); }
+  }
+  else if (action === "member-edit"){
+    familyUi.editingMemberId = Number(btn.getAttribute("data-id"));
+    familyUi.openMemberId = familyUi.editingMemberId;
+    familyUi.confirmDeleteMemberId = null; familyUi.error = null; familyUi.notice = null;
+    render();
+    var mf2 = document.getElementById("family-member-form");
+    if (mf2) mf2.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  else if (action === "member-edit-cancel"){
+    familyUi.editingMemberId = null; familyUi.error = null; render();
+  }
+  else if (action === "member-delete-ask"){
+    familyUi.confirmDeleteMemberId = Number(btn.getAttribute("data-id")); render();
+  }
+  else if (action === "member-delete-cancel"){
+    familyUi.confirmDeleteMemberId = null; render();
+  }
+  else if (action === "member-delete-confirm"){
+    var delMemberId = Number(btn.getAttribute("data-id"));
+    var delMember = null;
+    (state.familyMembers || []).forEach(function(m){
+      if (m.id === delMemberId) delMember = m;
+    });
+    state.familyMembers = (state.familyMembers || []).filter(function(m){
+      return m.id !== delMemberId;
+    });
+    if (familyUi.editingMemberId === delMemberId) familyUi.editingMemberId = null;
+    if (familyUi.openMemberId === delMemberId) familyUi.openMemberId = null;
+    familyUi.confirmDeleteMemberId = null;
+    familyUi.notice = delMember
+      ? "Fiche de " + delMember.name + " supprimée." : "Fiche supprimée.";
+    familyUi.error = null;
+    saveState(); render();
   }
   else if (action === "family-edit"){
     familyUi.editingId = Number(btn.getAttribute("data-id"));
@@ -6399,18 +7166,21 @@ app.addEventListener("change", function(e){
   else if (bind === "doc-type"){ docUi.docType = el.value; docUi.customDest = null; render(); }
   else if (bind === "doc-person"){ docUi.person = el.value; docUi.customDest = null; render(); }
   else if (bind === "doc-format"){ docUi.format = el.value; render(); }
-  else if (bind === "week-start"){
-    if (WEEK_DAYS.indexOf(el.value) !== -1){
-      state.weekStart = el.value; saveState();
-      menuUi.notice = "Semaine du " + state.weekStart.toLowerCase() + " au " + weekEndLabel().toLowerCase() + ".";
-      render();
-    }
-  }
-  else if (bind === "week-end"){
-    var endIdx = WEEK_DAYS.indexOf(el.value);
-    if (endIdx !== -1){
-      state.weekStart = WEEK_DAYS[(endIdx + 1) % 7]; saveState();
-      menuUi.notice = "Semaine du " + state.weekStart.toLowerCase() + " au " + weekEndLabel().toLowerCase() + ".";
+  else if (bind === "week-start" || bind === "week-end"){
+    var newStart = bind === "week-start" ? el.value
+      : WEEK_DAYS[(WEEK_DAYS.indexOf(el.value) + 1) % 7];
+    if (WEEK_DAYS.indexOf(newStart) !== -1 && newStart !== state.weekStart){
+      var shownMenus = cloneData(displayedWeekMenus());
+      state.weekStart = newStart;
+      menuUi.weekOffset = 0;
+      ensureCurrentWeekMenus(state);
+      if (menuWeekIsEmpty(state.menusByWeek[state.menusWeekKey])
+          && !menuWeekIsEmpty(shownMenus)){
+        state.menusByWeek[state.menusWeekKey] = cleanMenuWeek(shownMenus);
+        state.menus = state.menusByWeek[state.menusWeekKey];
+      }
+      saveState();
+      menuUi.notice = menuWeekRangeLabel() + ".";
       render();
     }
   }
@@ -6658,11 +7428,11 @@ app.addEventListener("submit", function(e){
       state.customRecipes.push(createdRecipe);
       ideaDay.absent=false; ideaDay.customDish=null;
       ideaDay.dishId=createdRecipe.id; ideaDay.dishIndex=allDishes().length-1;
-      menuUi.notice="« "+ideaName+" » mis le "+ideaDay.dayLabel.toLowerCase()+" et gardé dans la bibliothèque de recettes.";
+      menuUi.notice="« "+ideaName+" » mis le "+menuDateLabelLower(ideaDay.dayLabel)+" et gardé dans la bibliothèque de recettes.";
     }else{
       ideaDay.absent=false; ideaDay.dishId=null; ideaDay.dishIndex=null;
       ideaDay.customDish={name:ideaName,emoji:"🍽️",minutes:30,ingredients:ideaIng};
-      menuUi.notice="« "+ideaName+" » mis le "+ideaDay.dayLabel.toLowerCase()+" pour cette semaine seulement.";
+      menuUi.notice="« "+ideaName+" » mis le "+menuDateLabelLower(ideaDay.dayLabel)+" pour cette semaine seulement.";
     }
     menuUi.openDay=null; menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.error=null;
     saveState(); render(); window.scrollTo(0,0);
@@ -6723,19 +7493,90 @@ app.addEventListener("submit", function(e){
     }
     familyUi.error=null; saveState(); render(); return;
   }
+  if (e.target.id === "member-interest-form"){
+    e.preventDefault();
+    var intFormMemberId = Number(e.target.getAttribute("data-id"));
+    var intValue = ((document.getElementById("member-interest-input") || {}).value || "")
+      .trim().replace(/\s+/g, " ");
+    if (!intValue) return;
+    var intMember = null;
+    (state.familyMembers || []).forEach(function(m){
+      if (m.id === intFormMemberId) intMember = m;
+    });
+    if (!intMember) return;
+    if (!Array.isArray(intMember.interests)) intMember.interests = [];
+    var intExists = intMember.interests.some(function(x){
+      return memberNameKey(x) === memberNameKey(intValue);
+    });
+    if (!intExists) intMember.interests.push(intValue.slice(0, 120));
+    familyUi.openMemberId = intMember.id;
+    familyUi.error = null; familyUi.notice = null;
+    saveState(); render();
+    var intInput = document.getElementById("member-interest-input");
+    if (intInput) intInput.focus();
+    return;
+  }
+  if (e.target.id === "family-member-form"){
+    e.preventDefault();
+    function memberField(id){
+      return ((document.getElementById(id) || {}).value || "").trim();
+    }
+    var mName = memberField("member-name").replace(/\s+/g, " ");
+    var mBirth = (document.getElementById("member-birthdate") || {}).value || "";
+    var mBudget = Math.abs(parseFloat(String(
+      (document.getElementById("member-budget") || {}).value || "").replace(",", ".")) || 0);
+    familyUi.notice = null;
+    if (!mName){
+      familyUi.error = "Écris d’abord le prénom, par exemple Cléa.";
+      render(); return;
+    }
+    var duplicateMember = currentFamilyMembers().some(function(m){
+      return m.id !== familyUi.editingMemberId
+        && memberNameKey(m.name) === memberNameKey(mName)
+        && (m.birthDate || "") === mBirth;
+    });
+    if (duplicateMember){
+      familyUi.error = "Il y a déjà une fiche pour " + mName
+        + (mBirth ? " avec cette date de naissance" : "")
+        + " : modifie-la plutôt que d’en créer une deuxième, pour ne pas compter l’anniversaire deux fois.";
+      render(); return;
+    }
+    if (!Array.isArray(state.familyMembers)) state.familyMembers = [];
+    var savedMember = null;
+    if (familyUi.editingMemberId != null && familyUi.editingMemberId !== "new"){
+      state.familyMembers.forEach(function(m){
+        if (m.id === familyUi.editingMemberId) savedMember = m;
+      });
+    }
+    if (!savedMember){
+      savedMember = { id: state.nextId++, familyId: currentFamily().id };
+      state.familyMembers.push(savedMember);
+    }
+    savedMember.name = mName;
+    savedMember.relation = memberField("member-relation");
+    savedMember.birthDate = mBirth;
+    savedMember.giftBudget = mBudget;
+    savedMember.passions = memberField("member-passions");
+    savedMember.giftIdeas = memberField("member-gifts");
+    savedMember.interests = memberField("member-interests").split(/\n+/)
+      .map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 50);
+    savedMember.sizes = memberField("member-sizes");
+    savedMember.dislikedFoods = memberField("member-disliked");
+    savedMember.notes = memberField("member-notes");
+    familyUi.openMemberId = savedMember.id;
+    familyUi.editingMemberId = null;
+    familyUi.error = null;
+    familyUi.notice = "Fiche de " + mName + " enregistrée.";
+    saveState(); render();
+    return;
+  }
   if (e.target.id === "family-form"){
     e.preventDefault();
     var fType = (document.getElementById("family-type") || {}).value || "info";
     var fPerson = ((document.getElementById("family-person") || {}).value || "").trim();
     var fText = ((document.getElementById("family-text") || {}).value || "").trim();
     var fDate = (document.getElementById("family-date") || {}).value || "";
-    var fBudget = Math.abs(parseFloat(String((document.getElementById("family-budget") || {}).value || "")
-      .replace(",", ".")) || 0);
     familyUi.notice = null;
-    if (fType === "anniversaire" && !fDate){
-      familyUi.error = "Pour un anniversaire, indique la date de naissance : le Budget s'en servira pour provisionner le cadeau.";
-      render(); return;
-    }
     if (fType === "gout" && !fText){
       familyUi.error = "Écris l'aliment détesté dans le détail, par exemple « brocolis ».";
       render(); return;
@@ -6748,17 +7589,18 @@ app.addEventListener("submit", function(e){
     if (familyUi.editingId != null){
       state.familyInfos.forEach(function(f){
         if (f.id === familyUi.editingId){
-          f.type = fType; f.person = fPerson; f.text = fText;
-          f.date = fDate; f.budget = fType === "anniversaire" ? fBudget : 0;
+          f.type = fType; f.person = fPerson; f.text = fText; f.date = fDate;
         }
       });
-      familyUi.notice = "Information famille mise à jour, visible par tous les utilisateurs.";
+      familyUi.notice = "Information famille mise à jour.";
       familyUi.editingId = null;
     } else {
-      state.familyInfos.push({ id: state.nextId++, familyId: currentFamily().id, type: fType, person: fPerson,
-        text: fText, date: fDate, budget: fType === "anniversaire" ? fBudget : 0 });
-      familyUi.notice = "Information famille ajoutée : tous les utilisateurs la verront ici.";
+      state.familyInfos.push({ id: state.nextId++, familyId: currentFamily().id, type: fType,
+        person: fPerson, text: fText, date: fDate, budget: 0 });
+      familyUi.notice = "Information famille ajoutée.";
     }
+    /* Un aliment détesté pour une personne qui a sa fiche la rejoint. */
+    migrateFamilyBirthdays(state);
     familyUi.error = null;
     saveState(); render();
     return;
@@ -6962,8 +7804,8 @@ function normalize(){
   if(!state.adjustments.overrides) state.adjustments.overrides={};
   if(!state.projectionExclusions || typeof state.projectionExclusions!=="object")
     state.projectionExclusions={};
-  /* Anniversaires des informations Famille : événements virtuels, reconstruits
-     à chaque ouverture depuis les infos Famille (source unique, pas de doublon
+  /* Anniversaires des fiches Famille : événements virtuels, reconstruits
+     à chaque ouverture depuis les fiches (source unique, pas de doublon
      persisté). Provisionnés comme les événements du Calendrier, sur 3 mois. */
   var firstAccountId = state.accounts.length ? state.accounts[0].id : null;
   familyEvents = familyBirthdaysRaw.map(function(b){
@@ -8098,7 +8940,7 @@ function projectionHTML(){
        '<div class="amt num out">−'+fmt(totalOneOffs)+'</div></div>';
   cal.forEach(function(x){
     h+='<div class="flow-row"><div>'+esc(x.ev.name)+' <span class="tag cal">'+
-       (x.ev.family?'infos Famille':'fête saisie dans Charges et revenus')+'</span>'+
+       (x.ev.family?'fiche Famille':'fête saisie dans Charges et revenus')+'</span>'+
        '<div class="when">'+fmtDateLong(x.date)+
        (x.ev.budget?' · provision '+fmt(eventMonthly(x.ev))+' / mois pendant '+eventLead(x.ev)+' mois':' · sans budget cadeau')+
        '</div></div><div class="amt num out">−'+fmt(x.ev.budget||0)+'</div></div>';
@@ -8123,7 +8965,7 @@ function projectionHTML(){
      monthLabel(y,m)+', hors montant reporté et hors prélèvement de carte différée. '+
      'Le repère à suivre est ce qui te restera avant le salaire de '+monthLabel(y,m)+
      ', avant qu’il tombe. Les anniversaires viennent des '+
-     'informations Famille et des fêtes saisies plus bas dans Charges et revenus ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
+     'fiches Famille et des fêtes saisies plus bas dans Charges et revenus ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
   h+='</section>';
   if(charges.length){
     h+='<section class="card" style="margin-top:12px" aria-label="Charges de la projection">'+
@@ -8295,7 +9137,7 @@ function viewEvenementsBudget(){
     return s+(eventProvisionActiveOn(e,t)?eventMonthly(e):0); },0);
   var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires et fêtes — provisions'+
     '<span class="section-kind">Lecture Famille · saisie fêtes</span></h3>'+
-    '<p class="section-help">Les anniversaires viennent des informations Famille (touche ton nom sur l’accueil) : ils sont en lecture ici. '+
+    '<p class="section-help">Les anniversaires viennent des fiches Famille (touche ton nom sur l’accueil) : ils sont en lecture ici. '+
     'Noël et les fêtes que tu saisis ci-dessous restent modifiables ici. Provision 3 mois avant par défaut, comptée seulement pendant cette fenêtre.</p>';
   if(evs.length){
     h+='<section class="card tint-lav"><p class="free-note">Provisions cadeaux en cours ce mois-ci</p>'+
@@ -8319,7 +9161,7 @@ function viewEvenementsBudget(){
   }
   if(familyEvents.length){
     h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
-       'Anniversaires des informations Famille</h3><div class="grid cols2">';
+       'Anniversaires des fiches Famille</h3><div class="grid cols2">';
     familyEvents.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);})
     .forEach(function(ev){
       var nd=eventNextDate(ev);
@@ -8329,13 +9171,13 @@ function viewEvenementsBudget(){
         (days===0?' · aujourd\'hui !':' · dans '+days+' j')+'<br>'+
         (ev.budget
           ? 'Budget cadeau '+fmt(ev.budget)+' · '+esc(eventProvisionStatus(ev))
-          : 'Sans budget cadeau : ajoute-le dans les informations Famille pour le provisionner.')+
+          : 'Sans budget cadeau : ajoute-le dans sa fiche Famille pour le provisionner.')+
         '</div></div><div class="right"><div class="amt num">'+fmt(ev.budget||0)+'</div></div></section>';
     });
-    h+='</div><p class="sub" style="margin-top:10px">Ces anniversaires viennent des informations Famille '+
+    h+='</div><p class="sub" style="margin-top:10px">Ces anniversaires viennent des fiches Famille '+
        '(touche ton nom sur l\'accueil, tout en bas de la page) : modifie-les là-bas, pas ici. '+
        'Si un anniversaire est déjà créé ci-dessus comme fête, laisse son budget à 0 '+
-       'dans les informations Famille pour ne pas le compter deux fois.</p>';
+       'dans sa fiche Famille pour ne pas le compter deux fois.</p>';
   }
   h+='<div style="height:14px"></div><button class="btn primary block" data-add="event" type="button">+ Ajouter un événement</button>';
   return h;
