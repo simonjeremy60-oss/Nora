@@ -483,6 +483,17 @@ select.rayon{width:92px;flex:none;border:1px solid var(--border);background:tran
   --alert-bg:#fdecec;--alert-ink:#9b2c2c;--radius2:18px;margin-top:14px}
 @media(prefers-color-scheme:dark){.eco{--alert-bg:#3a2326;--alert-ink:#ff9d8f}}
 .eco .num{font-variant-numeric:tabular-nums}
+.eco-accounts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+.eco-accounts .acct-chip{flex:1 1 150px;min-width:0;text-align:left;background:var(--surface);
+  border-radius:18px;box-shadow:var(--shadow);padding:11px 14px;color:var(--text);min-height:56px}
+.eco-accounts .acct-chip .acct-name{display:block;font-weight:750;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.eco-accounts .acct-chip .acct-bal{display:block;font-size:14px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
+.eco-accounts .acct-chip[aria-current="true"]{background:var(--accent);color:var(--on-accent)}
+.eco-accounts .acct-chip[aria-current="true"] .acct-bal{color:inherit;opacity:.85}
+.eco-accounts .acct-add{flex:0 1 auto;background:transparent;border:2px dashed var(--border);
+  border-radius:18px;padding:11px 16px;font-weight:700;color:var(--accent);min-height:56px}
+.eco-accounts .acct-edit{flex:0 1 auto;background:var(--surface);border-radius:18px;
+  box-shadow:var(--shadow);padding:11px 14px;font-weight:650;color:var(--dim);min-height:56px}
 .eco-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 2px 10px}
 .eco-tabs button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--surface);border-radius:18px;padding:9px 4px;font-weight:650;font-size:14px;box-shadow:var(--shadow);min-height:56px;color:var(--dim)}
 @media(min-width:640px){.eco-tabs button{flex-direction:row;gap:7px;border-radius:999px;padding:10px 12px;font-size:16px;min-height:48px}}
@@ -676,6 +687,11 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .family-form h3{margin:0;font-size:17px;font-weight:700}
 .family-grid{display:grid;gap:14px}
 @media(min-width:640px){.family-grid{grid-template-columns:1fr 1fr}}
+.family-search{margin-top:14px;display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:999px;box-shadow:var(--shadow);padding:4px 8px 4px 18px}
+.family-search input{flex:1;min-width:0;border:0;background:transparent;padding:10px 0;font-size:16px;outline:none;color:var(--text)}
+.family-search .icon{color:var(--dim);flex:none}
+.family-search-clear[hidden]{display:none}
+.family-search-clear{flex:none;width:40px;height:40px;border-radius:999px;background:var(--surface-alt);color:var(--dim);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
 .member-grid{display:grid;gap:12px;margin-top:14px}
 @media(min-width:640px){.member-grid{grid-template-columns:1fr 1fr}}
 .member-card{padding:16px;text-align:left}
@@ -4023,7 +4039,7 @@ var TOURS = {
     ["Ton Budget", "Aucune connexion à ta banque : tu saisis tes chiffres, chiffrés avant synchronisation si ton compte est relié."],
     ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là."],
     ["Vraiment libre aujourd’hui", "Ce que tu peux dépenser maintenant, charges et carte déjà engagées déduites."],
-    ["Tes comptes", "Solde actuel de chaque compte et prélèvements de ta carte différée, à mettre à jour à chaque visite."]
+    ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Charges et revenus et Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert."]
   ]
 };
 function maybeStartTour(moduleKey){
@@ -4670,8 +4686,8 @@ function comptineIsFavorite(id){
 }
 function normalizeSearch(s){
   return String(s || "").toLowerCase()
-    .replace(/[àâä]/g,"a").replace(/[éèêë]/g,"e").replace(/[îï]/g,"i")
-    .replace(/[ôö]/g,"o").replace(/[ùûü]/g,"u").replace(/ç/g,"c")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/œ/g,"oe").replace(/æ/g,"ae")
     .replace(/[’']/g," ");
 }
 function comptineRow(c){
@@ -5365,7 +5381,8 @@ var FAMILY_TYPES = {
   info: "Information"
 };
 var familyUi = { editingId:null, confirmDeleteId:null, notice:null, error:null,
-                 openMemberId:null, editingMemberId:null, confirmDeleteMemberId:null };
+                 openMemberId:null, editingMemberId:null, confirmDeleteMemberId:null,
+                 query:"" };
 function familyDateLabel(iso){
   var d = new Date(iso + "T12:00:00");
   if (isNaN(d)) return iso;
@@ -5490,7 +5507,11 @@ function memberCardHtml(member){
   if (member.relation) meta.push(member.relation);
   if (member.birthDate)
     meta.push(familyDateLabel(member.birthDate) + " · " + memberAgeLabel(member.birthDate));
-  var html = '<article class="card member-card">'
+  var searchText = normalizeSearch(member.name + " " + (member.relation || ""));
+  var q = normalizeSearch(familyUi.query).trim();
+  var html = '<article class="card member-card" data-member-card data-member-search="'
+    + esc(searchText) + '"'
+    + (q && searchText.indexOf(q) === -1 ? ' style="display:none"' : '') + '>'
     + '<button type="button" class="member-head" data-action="member-open" data-id="' + member.id + '"'
     + ' aria-expanded="' + open + '" aria-label="' + (open ? "Fermer" : "Ouvrir")
     + ' la fiche de ' + esc(member.name) + '">'
@@ -5615,6 +5636,23 @@ function memberFormHtml(editing){
     + '<button type="button" class="btn-soft" data-action="member-edit-cancel">Annuler</button>'
     + '</div></form>';
 }
+function filterFamilyMembers(){
+  var q = normalizeSearch(familyUi.query).trim();
+  var visible = 0;
+  app.querySelectorAll("[data-member-card]").forEach(function(card){
+    var show = !q || (card.getAttribute("data-member-search") || "").indexOf(q) !== -1;
+    card.style.display = show ? "" : "none";
+    if (show) visible++;
+  });
+  var empty = document.getElementById("family-search-empty");
+  if (empty){
+    empty.hidden = visible !== 0;
+    if (!visible)
+      empty.textContent = "Aucun membre ne correspond à « " + familyUi.query.trim() + " ».";
+  }
+  var clear = app.querySelector('[data-action="family-search-clear"]');
+  if (clear) clear.hidden = !familyUi.query;
+}
 function familySectionHtml(){
   var fam = currentFamily();
   var members = sortedMembers();
@@ -5630,8 +5668,21 @@ function familySectionHtml(){
   if (familyUi.notice) html += '<p class="notice" role="status">✅ ' + esc(familyUi.notice) + '</p>';
   if (familyUi.error) html += '<p class="notice" role="alert">' + esc(familyUi.error) + '</p>';
   if (members.length){
+    var q = normalizeSearch(familyUi.query).trim();
+    var shownCount = q ? members.filter(function(m){
+      return normalizeSearch(m.name + " " + (m.relation || "")).indexOf(q) !== -1;
+    }).length : members.length;
+    html += '<div class="family-search">' + icon("search", 20)
+      + '<input data-bind="family-query" value="' + esc(familyUi.query) + '" autocomplete="off"'
+      + ' enterkeyhint="search" aria-label="Chercher un membre de la famille par son nom"'
+      + ' placeholder="Chercher un membre : Cléa, Lou, Papy…">'
+      + '<button type="button" class="family-search-clear" data-action="family-search-clear"'
+      + ' aria-label="Effacer la recherche"' + (familyUi.query ? '' : ' hidden') + '>×</button></div>';
     html += '<div class="member-grid">'
-      + members.map(memberCardHtml).join("") + '</div>';
+      + members.map(memberCardHtml).join("") + '</div>'
+      + '<p class="dim" id="family-search-empty" style="margin-top:14px"'
+      + (shownCount ? ' hidden' : '') + '>Aucun membre ne correspond à « '
+      + esc(familyUi.query.trim()) + ' ».</p>';
   } else {
     html += '<p class="dim" style="margin-top:14px">Aucune fiche pour le moment. '
       + 'Ajoute un premier membre, même juste son prénom et sa date de naissance.</p>';
@@ -5788,6 +5839,7 @@ function viewBudget(){
     + '</div>'
     + '<div id="budget-root" class="eco">'
     + '<div id="budget-banner"></div>'
+    + '<nav class="eco-accounts" id="budget-accounts" aria-label="Tes comptes"></nav>'
     + '<nav class="eco-tabs" id="budget-tabbar" aria-label="Écrans du Budget"></nav>'
     + '<div id="eco-app" aria-live="polite"></div>'
     + '<div id="modal-root"></div><div id="toast-root"></div>'
@@ -7011,6 +7063,11 @@ app.addEventListener("click", function(e){
     familyUi.error = null; familyUi.notice = null;
     saveState(); render();
   }
+  else if (action === "family-search-clear"){
+    familyUi.query = ""; render();
+    var fq = document.querySelector('[data-bind="family-query"]');
+    if (fq) fq.focus();
+  }
   else if (action === "member-open"){
     var openId = Number(btn.getAttribute("data-id"));
     familyUi.openMemberId = familyUi.openMemberId === openId ? null : openId;
@@ -7231,6 +7288,9 @@ app.addEventListener("input", function(e){
   if (el.getAttribute && el.getAttribute("data-calc")){ updateCalcs(); return; }
   if (el.getAttribute && el.getAttribute("data-bind") === "eng-query"){
     engUi.query = el.value; filterEng(); return;
+  }
+  if (el.getAttribute && el.getAttribute("data-bind") === "family-query"){
+    familyUi.query = el.value; filterFamilyMembers(); return;
   }
   var bind = el.getAttribute && el.getAttribute("data-bind");
   if (bind === "doc-dest"){ docUi.customDest = el.value; }
@@ -7723,7 +7783,7 @@ function exampleData(){
   var nextDebit=new Date(t0.getFullYear(),t0.getMonth()+1,4);
   var lastDebit=new Date(t0.getFullYear(),t0.getMonth(),4);
   return {
-    version:1, example:true, scenario:"prudent",
+    version:1, example:true, scenario:"prudent", activeAccountId:a1,
     accounts:[
       {id:a1,name:"Compte personnel",bank:"Exemple",type:"Courant",balance:2450,updatedAt:now-2*day,threshold:300,tint:"mint"},
       {id:a2,name:"Compte commun",bank:"Exemple",type:"Courant",balance:1400,updatedAt:now,threshold:400,tint:"sky"},
@@ -7776,7 +7836,7 @@ function exampleData(){
   };
 }
 function emptyData(){
-  return {version:1,example:false,scenario:"prudent",accounts:[],incomes:[],charges:[],envelopes:[],events:[],projects:[],cards:[],oneOffs:[],adjustments:{date:"",overrides:{}},projectionExclusions:{},recoveryPlans:[]};
+  return {version:1,example:false,scenario:"prudent",activeAccountId:"",accounts:[],incomes:[],charges:[],envelopes:[],events:[],projects:[],cards:[],oneOffs:[],adjustments:{date:"",overrides:{}},projectionExclusions:{},recoveryPlans:[]};
 }
 
 /* ---------- État ---------- */
@@ -7804,6 +7864,23 @@ function normalize(){
   if(!state.adjustments.overrides) state.adjustments.overrides={};
   if(!state.projectionExclusions || typeof state.projectionExclusions!=="object")
     state.projectionExclusions={};
+  /* Fenêtres par compte : chaque compte a sa fenêtre (Accueil, Charges
+     et revenus, Projets, Réglages ne montrent que lui). Migration sans
+     perte : les données existantes gardent leur compte ; un élément dont
+     le compte a disparu est rattaché au premier compte pour rester
+     visible et modifiable, jamais perdu en silence. La fenêtre ouverte
+     est mémorisée dans les données du Budget (synchronisation inchangée). */
+  if(state.accounts.length){
+    var firstId=state.accounts[0].id;
+    ["incomes","charges","envelopes","events","projects","cards","oneOffs"].forEach(function(k){
+      state[k].forEach(function(x){
+        if(!state.accounts.some(function(a){return a.id===x.accountId;}))
+          x.accountId=firstId;
+      });
+    });
+    if(!state.accounts.some(function(a){return a.id===state.activeAccountId;}))
+      state.activeAccountId=firstId;
+  }else state.activeAccountId="";
   /* Anniversaires des fiches Famille : événements virtuels, reconstruits
      à chaque ouverture depuis les fiches (source unique, pas de doublon
      persisté). Provisionnés comme les événements du Calendrier, sur 3 mois. */
@@ -7885,6 +7962,23 @@ function save(){
 }
 function accountById(id){ return state.accounts.filter(function(a){return a.id===id;})[0]||null; }
 function accountName(id){ var a=accountById(id); return a?a.name:"Compte supprimé"; }
+/* La fenêtre ouverte : le compte dont on voit l'Accueil, les Charges
+   et revenus et les Projets. */
+function activeAccount(){
+  return accountById(state.activeAccountId) || state.accounts[0] || null;
+}
+function activeAccountId(){ var a=activeAccount(); return a?a.id:null; }
+function inActiveWindow(x){ return !!x && x.accountId===activeAccountId(); }
+/* Rattache au compte donné les éléments sans compte visible (après
+   suppression d'un compte ou création du premier) : rien ne disparaît. */
+function adoptOrphans(accountId){
+  if(!accountId) return;
+  ["incomes","charges","envelopes","events","projects","cards","oneOffs"].forEach(function(k){
+    (state[k]||[]).forEach(function(x){
+      if(!accountById(x.accountId)) x.accountId=accountId;
+    });
+  });
+}
 
 /* ============================================================
    Moteur de prévision (déterministe)
@@ -8130,7 +8224,7 @@ function ensureProjectionDate(){
 function incomesInMonth(y,m){
   var t=today0();
   return state.incomes.filter(function(inc){
-    return accountById(inc.accountId) &&
+    return inActiveWindow(inc) &&
       monthlyActiveInMonth(inc.day,y,m,inc.startDate,inc.endDate);
   }).map(function(inc){
     var d=monthlyDateInMonth(inc.day,y,m,inc.startDate,inc.endDate);
@@ -8144,11 +8238,11 @@ function incomesInMonth(y,m){
 function dateProjectionHTML(){
   var selected=ensureProjectionDate(), t=today0();
   var horizon=Math.round((selected-t)/86400000);
-  var flowsWide=datedFlows(horizon+70,state.scenario,null);
+  var flowsWide=datedFlows(horizon+70,state.scenario,activeAccountId());
   var nextIncome=flowsWide.filter(function(f){
     return f.kind==="income" && f.date>selected; })[0]||null;
   var veille=nextIncome?addDays(nextIncome.date,-1):null;
-  var sim=simulate(horizon,state.scenario,null);
+  var sim=simulate(horizon,state.scenario,activeAccountId());
   var jumps=[{date:t,label:'Aujourd’hui'}];
   var cardFlow=flowsWide.filter(function(f){
     return f.kind==="card" && f.date>t &&
@@ -8190,7 +8284,7 @@ function dateProjectionHTML(){
     })())+', au soir</p>'+
     '<p class="projected num'+(sim.end<0?' neg':'')+'">'+fmt(sim.end)+'</p>';
   if(nextIncome && veille>selected){
-    var simVeille=simulate(Math.round((veille-t)/86400000),state.scenario,null);
+    var simVeille=simulate(Math.round((veille-t)/86400000),state.scenario,activeAccountId());
     h+='<p class="free-note">Avant le salaire du '+fmtDateLong(nextIncome.date)+
        ' : <strong class="num">'+fmt(simVeille.end)+'</strong></p>';
   }else if(nextIncome && isoDate(veille)===isoDate(selected)){
@@ -8225,13 +8319,13 @@ function monthNavHTML(){
 }
 function oneOffsInMonth(y,m){
   return (state.oneOffs||[]).filter(function(o){
-    var d=parseISO(o.date); return d&&d.getFullYear()===y&&d.getMonth()===m&&accountById(o.accountId);
+    var d=parseISO(o.date); return d&&d.getFullYear()===y&&d.getMonth()===m&&inActiveWindow(o);
   }).sort(function(a,b){return parseISO(a.date)-parseISO(b.date);});
 }
 function calendarEventsInMonth(y,m){
   var out=[];
   allEvents().forEach(function(ev){
-    if(ev.accountId && !accountById(ev.accountId) && !ev.family) return;
+    if(!inActiveWindow(ev)) return;
     var d=null;
     if(ev.annual){ if((ev.month||1)-1===m) d=new Date(y,m,clampDay(y,m,ev.day||1)); }
     else { var nd=parseISO(ev.date); if(nd&&nd.getFullYear()===y&&nd.getMonth()===m) d=nd; }
@@ -8256,7 +8350,7 @@ function chargeStatus(c,y,m){
 function chargeIsAdjusted(c,y,m){ return chargeStatus(c,y,m)!==chargeDefaultStatus(c,y,m); }
 function chargesInMonth(y,m){
   return state.charges.filter(function(c){
-    return accountById(c.accountId) &&
+    return inActiveWindow(c) &&
       monthlyActiveInMonth(c.day,y,m,c.startDate,c.endDate);
   }).slice().sort(function(a,b){
     return chargeDateInMonth(a,y,m)-chargeDateInMonth(b,y,m); });
@@ -8269,7 +8363,7 @@ function chargeChangesInMonth(y,m){
   var first=new Date(y,m,1), floor=new Date(y-1,m,1);
   var ended=state.charges.filter(function(c){
     var last=parseISO(c.endDate);
-    return accountById(c.accountId) && last && last<first && last>=floor;
+    return inActiveWindow(c) && last && last<first && last>=floor;
   }).slice().sort(function(a,b){ return parseISO(a.endDate)-parseISO(b.endDate); });
   return {ended:ended};
 }
@@ -8430,7 +8524,7 @@ function dailySmoothed(date, accountId){
     total += (e.monthly||0)/dim;
   });
   allEvents().forEach(function(ev){
-    if(accountId && ev.accountId && ev.accountId!==accountId) return;
+    if(accountId && ev.accountId!==accountId) return;
     /* Uniquement pendant la fenêtre choisie (ex. oct./nov./déc. pour Noël) :
        hors fenêtre, aucune déduction. */
     if(eventProvisionActiveOn(ev,date)) total += eventMonthly(ev)/dim;
@@ -8463,9 +8557,11 @@ function simulate(horizonDays, scenario, accountId, extraPlans){
 }
 /* Vraiment libre (aujourd’hui seulement) : soldes de départ − sorties prévues avant le prochain revenu
    (le revenu futur n'est pas compté). Sans revenu : 30 jours de sorties. */
-function vraimentLibre(scenario){
-  var total=state.accounts.reduce(function(s,a){return s+(a.balance||0);},0);
-  var flows=datedFlows(92,scenario,null);
+function vraimentLibre(scenario, accountId){
+  if(!accountId) accountId=activeAccountId();
+  var total=state.accounts.filter(function(a){return a.id===accountId;})
+    .reduce(function(s,a){return s+(a.balance||0);},0);
+  var flows=datedFlows(92,scenario,accountId);
   var nextIncome=null;
   for(var i=0;i<flows.length;i++){ if(flows[i].kind==="income"){ nextIncome=flows[i]; break; } }
   var horizonDate = nextIncome ? nextIncome.date : addDays(today0(),30);
@@ -8485,11 +8581,11 @@ function vraimentLibre(scenario){
     if(f.date<horizonDate) out+=-f.amount;
   });
   var d=addDays(today0(),1);
-  while(d<horizonDate){ out+=dailySmoothed(d,null); d=addDays(d,1); }
+  while(d<horizonDate){ out+=dailySmoothed(d,accountId); d=addDays(d,1); }
   var incomeAt = nextIncome ? flows.filter(function(f){
     return f.kind==="income" && isoDate(f.date)===isoDate(nextIncome.date);
   }).reduce(function(s,f){return s+f.amount;},0) : 0;
-  var cards=activeCards(null);
+  var cards=activeCards(accountId);
   /* Les deux prélèvements connus sont déjà dépensés : déduits dès
      maintenant, même si le second tombe après le prochain salaire. */
   var cardFirst=cards.reduce(function(s,c){return s+(c.current||0);},0);
@@ -8512,7 +8608,7 @@ function vraimentLibre(scenario){
 }
 function accountAlerts(scenario){
   var alerts=[];
-  state.accounts.forEach(function(a){
+  state.accounts.filter(function(a){return a.id===activeAccountId();}).forEach(function(a){
     var sim=simulate(60,scenario,a.id);
     if(sim.low.balance < (a.threshold||0)){
       alerts.push({account:a,low:sim.low});
@@ -8529,6 +8625,29 @@ var TABS=[
   {id:"reglages",label:"Réglages",pip:"#7c6bd9",icon:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'}
 ];
 var currentTab="accueil";
+/* En haut du Budget : une fenêtre par compte. Toucher un compte ouvre
+   sa fenêtre, l'onglet en cours reste le même. */
+function renderAccountNav(){
+  var el=$("#budget-accounts"); if(!el) return;
+  if(!state.accounts.length){ el.innerHTML=""; return; }
+  var act=activeAccount();
+  el.innerHTML=state.accounts.map(function(a){
+    var on=act&&a.id===act.id;
+    return '<button type="button" class="acct-chip" data-open-account="'+a.id+'"'+
+      (on?' aria-current="true"':'')+' aria-label="Ouvrir le compte '+esc(a.name)+'">'+
+      '<span class="acct-name">'+esc(a.name)+'</span>'+
+      '<span class="acct-bal num">'+fmt(a.balance||0)+'</span></button>';
+  }).join("")+
+  '<button type="button" class="acct-add" data-add="account">+ Ajouter un compte</button>'+
+  (act?'<button type="button" class="acct-edit" data-edit="account:'+act.id+
+    '" aria-label="Renommer le compte '+esc(act.name)+'">Renommer</button>':"");
+  Array.prototype.forEach.call(el.querySelectorAll("[data-open-account]"),function(b){
+    b.addEventListener("click",function(){
+      state.activeAccountId=b.getAttribute("data-open-account");
+      save(); renderEco(); window.scrollTo(0,0);
+    });
+  });
+}
 function renderTabs(){
   $("#budget-tabbar").innerHTML=TABS.map(function(t){
     return '<button type="button" data-tab="'+t.id+'" style="--pip:'+t.pip+'" '+
@@ -8560,7 +8679,7 @@ function renderBanner(){
 function giftRemindersHTML(){
   var t=today0(), items=[];
   allEvents().forEach(function(ev){
-    if(ev.accountId && !accountById(ev.accountId) && !ev.family) return;
+    if(!inActiveWindow(ev)) return;
     var nd=eventNextDate(ev);
     if(!nd||nd<t) return;
     var w=eventWindow(ev,nd);
@@ -8642,7 +8761,8 @@ function recoveryProposalsFor(def){
   return props;
 }
 function recoveryHTML(){
-  var defs=state.accounts.map(accountDeficit).filter(Boolean);
+  var act=activeAccount();
+  var defs=act?[accountDeficit(act)].filter(Boolean):[];
   recoveryProposals={};
   if(!defs.length) return "";
   var h='<section class="budget-section tint-rose" aria-label="Redresser">'+
@@ -8694,7 +8814,13 @@ function planLabel(pl){
     (pl.months>1?" chaque mois pendant "+pl.months+" mois":"");
 }
 function recoveryPlansHTML(){
-  var plans=state.recoveryPlans||[];
+  var actId=activeAccountId();
+  var plans=(state.recoveryPlans||[]).filter(function(pl){
+    if(pl.type==="transfer")
+      return pl.fromAccountId===actId || pl.toAccountId===actId;
+    var c=state.charges.filter(function(x){return x.id===pl.chargeId;})[0];
+    return (c&&c.accountId===actId) || pl.accountId===actId;
+  });
   if(!plans.length) return "";
   var h='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
     'Plan de redressement<span class="section-kind">Suivi</span></h3><div class="grid cols2">';
@@ -8830,10 +8956,11 @@ function accountEditorHTML(a){
   return h+'</section>';
 }
 function startPointHTML(){
-  var h='<section class="budget-section tint-mint start-point" aria-label="Tes comptes">'+
-    '<h3 class="section"><span class="dot" style="background:var(--mint)"></span>Tes comptes</h3>'+
+  var a=activeAccount(); if(!a) return "";
+  var h='<section class="budget-section tint-mint start-point" aria-label="Solde de '+esc(a.name)+'">'+
+    '<h3 class="section"><span class="dot" style="background:var(--mint)"></span>'+esc(a.name)+'</h3>'+
     '<div class="grid cols2">';
-  state.accounts.forEach(function(a){ h+=accountEditorHTML(a); });
+  h+=accountEditorHTML(a);
   h+='</div><div style="height:16px"></div>'+
      '<button class="btn primary block" id="save-balances" type="button">Enregistrer</button></section>';
   return h;
@@ -8900,7 +9027,7 @@ function mensualitesHTML(){
 function projectionHTML(){
   var y=viewYear, m=viewMonth, sc=state.scenario;
   var incomes=state.incomes.filter(function(inc){
-    return accountById(inc.accountId) &&
+    return inActiveWindow(inc) &&
       monthlyActiveInMonth(inc.day,y,m,inc.startDate,inc.endDate);
   });
   var totalIncomes=incomes.reduce(function(sum,inc){return sum+incomeAmount(inc,sc);},0);
@@ -8908,7 +9035,7 @@ function projectionHTML(){
   var excluded=function(c){ return !!(state.projectionExclusions||{})[overrideKey(c.id,y,m)]; };
   var totalCharges=charges.filter(function(c){return !excluded(c);})
     .reduce(function(sum,c){return sum+chargeAmountInMonth(c,y,m);},0);
-  var totalEnvelopes=state.envelopes.filter(function(e){return accountById(e.accountId);})
+  var totalEnvelopes=state.envelopes.filter(function(e){return inActiveWindow(e);})
     .reduce(function(sum,e){return sum+(e.monthly||0);},0);
   var totalOneOffs=oneOffsInMonth(y,m).reduce(function(sum,o){return sum+o.amount;},0);
   var cal=calendarEventsInMonth(y,m);
@@ -8951,7 +9078,7 @@ function projectionHTML(){
   if(_me2>=today0()){
     var _v2=veilleSalaireInMonth(y,m);
     var _target2=_v2?_v2.veille:_me2;
-    var _endBal=simulate(Math.round((_target2-today0())/86400000),sc,null).end;
+    var _endBal=simulate(Math.round((_target2-today0())/86400000),sc,activeAccountId()).end;
     h+='<div class="flow-row total" style="font-weight:800"><div>'+
        (_v2?'Avant le salaire du '+fmtDateLong(_v2.income.date)
            :'Solde projeté fin '+monthLabel(y,m))+
@@ -9030,11 +9157,12 @@ function viewCharges(){
      '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Tes charges'+
      '<span class="section-kind">Saisie</span></h3>'+
      '<p class="section-help">Touche une charge pour la modifier et dire si elle est obligatoire ou ajustable.</p>';
-  if(state.charges.length){
+  var myCharges=state.charges.filter(inActiveWindow);
+  if(myCharges.length){
     var totalCharges=chargesInMonth(viewYear,viewMonth).reduce(function(sum,c){
       return sum+chargeAmountInMonth(c,viewYear,viewMonth); },0);
     h+='<div class="grid cols2">';
-    state.charges.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(c){
+    myCharges.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(c){
       var last=parseISO(c.endDate), first=parseISO(c.startDate);
       var status=!accountById(c.accountId)
           ? " · compte à resélectionner (Modifier), pas comptée"
@@ -9055,13 +9183,16 @@ function viewCharges(){
     h+='</div><p class="sub" style="margin:12px 0 10px">Total en '+monthLabel(viewYear,viewMonth)+
        ' : <strong class="num">'+fmt(totalCharges)+'</strong></p>';
   }else{
-    h+='<section class="card empty"><p>Aucune charge pour l\'instant.</p></section><div style="height:12px"></div>';
+    h+='<section class="card empty"><p>Aucune charge sur ce compte pour l\'instant.</p></section><div style="height:12px"></div>';
   }
   h+='<button class="btn primary block" data-add="charge" type="button">+ Ajouter une charge</button></section>';
 
   h+='<section class="budget-section tint-mint"><h3 class="section"><span class="dot" style="background:var(--mint)"></span>Revenus récurrents'+
      '<span class="section-kind">Saisie</span></h3><div class="grid cols2">';
-  state.incomes.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(i){
+  var myIncomes=state.incomes.filter(inActiveWindow);
+  if(!myIncomes.length)
+    h+='<section class="card empty"><p>Aucun revenu sur ce compte pour l\'instant.</p></section>';
+  myIncomes.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(i){
     h+=itemCard(i.name,"Le "+i.day+" de chaque mois · "+esc(accountName(i.accountId))+
       (i.startDate?" · premier versement le "+fmtDateLong(parseISO(i.startDate)):"")+
       (i.endDate?" · dernier versement le "+fmtDateLong(parseISO(i.endDate)):"")+
@@ -9073,7 +9204,10 @@ function viewCharges(){
   h+='<section class="budget-section tint-turq"><h3 class="section"><span class="dot" style="background:var(--turq)"></span>Enveloppes mensuelles estimées'+
      '<span class="section-kind">Saisie estimée</span></h3>'+
      '<p class="section-help">Courses, essence… sans date fixe, réparties sur le mois.</p><div class="grid cols2">';
-  state.envelopes.forEach(function(e){
+  var myEnvelopes=state.envelopes.filter(inActiveWindow);
+  if(!myEnvelopes.length)
+    h+='<section class="card empty"><p>Aucune enveloppe sur ce compte pour l\'instant.</p></section>';
+  myEnvelopes.forEach(function(e){
     h+=itemCard(e.name,"Répartie sur le mois · "+esc(accountName(e.accountId)),
       "−"+fmt(e.monthly)+" / mois","envelope",e.id);
   });
@@ -9082,7 +9216,7 @@ function viewCharges(){
   h+='<section class="budget-section tint-rose"><h3 class="section"><span class="dot" style="background:var(--rose)"></span>Carte à débit différée'+
      '<span class="section-kind">Lecture · réglages</span></h3>'+
      '<p class="section-help">Montants à recopier sur <strong>l’Accueil</strong>, avec ton solde. Ici : compte et jour de prélèvement (Modifier).</p>';
-  var cards=activeCards(null);
+  var cards=activeCards(activeAccountId());
   if(cards.length){
     h+='<div class="grid cols2">';
     cards.forEach(function(c){
@@ -9114,10 +9248,10 @@ function viewCharges(){
     h+='</div><p class="sub" style="margin-top:10px">Si tes enveloppes courses/essence sont payées par cette carte, '+
        'baisse-les d\'autant, sinon elles seraient comptées deux fois.</p>';
   }else{
-    h+='<section class="card empty"><p>Aucune carte à débit différé.</p></section>';
+    h+='<section class="card empty"><p>Aucune carte à débit différé sur ce compte.</p></section>';
   }
-  if(state.accounts.some(function(a){return !activeCards(a.id).length;})){
-    h+='<div style="height:12px"></div><button class="btn block" data-add="card" type="button">+ Ajouter une carte à débit différé</button>';
+  if(!cards.length){
+    h+='<div style="height:12px"></div><button class="btn block" data-add-card="'+activeAccountId()+'" type="button">+ Ajouter une carte à débit différé</button>';
   }
   h+='</section>';
 
@@ -9131,15 +9265,17 @@ function viewCharges(){
 /* ---------- Anniversaires et fêtes (provisions, dans Charges) ---------- */
 function viewEvenementsBudget(){
   if(!state.accounts.length) return emptyState();
-  var evs=state.events.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);});
+  var evs=state.events.filter(inActiveWindow)
+    .slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);});
+  var famHere=familyEvents.filter(inActiveWindow);
   var t=today0();
-  var totalMonthly=allEvents().reduce(function(s,e){
+  var totalMonthly=allEvents().filter(inActiveWindow).reduce(function(s,e){
     return s+(eventProvisionActiveOn(e,t)?eventMonthly(e):0); },0);
   var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires et fêtes — provisions'+
     '<span class="section-kind">Lecture Famille · saisie fêtes</span></h3>'+
     '<p class="section-help">Les anniversaires viennent des fiches Famille (touche ton nom sur l’accueil) : ils sont en lecture ici. '+
     'Noël et les fêtes que tu saisis ci-dessous restent modifiables ici. Provision 3 mois avant par défaut, comptée seulement pendant cette fenêtre.</p>';
-  if(evs.length){
+  if(evs.length||famHere.length){
     h+='<section class="card tint-lav"><p class="free-note">Provisions cadeaux en cours ce mois-ci</p>'+
        '<p class="free-amount num" style="font-size:2.2rem">'+fmt(totalMonthly)+' <span style="font-size:1.1rem;color:var(--soft)">/ mois</span></p>'+
        '<p class="free-note">Hors de leur fenêtre, les événements ne déduisent rien : leur provision démarrera au mois indiqué sur chaque carte.</p></section>'+
@@ -9156,13 +9292,13 @@ function viewEvenementsBudget(){
     });
     h+='</div>';
   }else{
-    h+='<section class="card empty"><p>Aucun événement pour l\'instant. Ajoute Noël et les anniversaires '+
+    h+='<section class="card empty"><p>Aucun événement sur ce compte pour l\'instant. Ajoute Noël et les anniversaires '+
        'pour ne plus jamais être pris au dépourvu.</p></section>';
   }
-  if(familyEvents.length){
+  if(famHere.length){
     h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
        'Anniversaires des fiches Famille</h3><div class="grid cols2">';
-    familyEvents.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);})
+    famHere.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);})
     .forEach(function(ev){
       var nd=eventNextDate(ev);
       var days=Math.ceil((nd-today0())/86400000);
@@ -9178,6 +9314,10 @@ function viewEvenementsBudget(){
        '(touche ton nom sur l\'accueil, tout en bas de la page) : modifie-les là-bas, pas ici. '+
        'Si un anniversaire est déjà créé ci-dessus comme fête, laisse son budget à 0 '+
        'dans sa fiche Famille pour ne pas le compter deux fois.</p>';
+  }
+  if(familyEvents.length && !famHere.length && state.accounts.length){
+    h+='<p class="sub" style="margin-top:10px">Les anniversaires des fiches Famille sont provisionnés sur « '+
+       esc(state.accounts[0].name)+' ».</p>';
   }
   h+='<div style="height:14px"></div><button class="btn primary block" data-add="event" type="button">+ Ajouter un événement</button>';
   return h;
@@ -9199,7 +9339,7 @@ function viewProjets(){
      rajouter en projet et les compter deux fois. */
   var provisions=[];
   allEvents().forEach(function(ev){
-    if(ev.accountId && !accountById(ev.accountId) && !ev.family) return;
+    if(!inActiveWindow(ev)) return;
     /* Occurrences de l'année précédente, en cours et suivante : un
        anniversaire de janvier se provisionne dès novembre/décembre. */
     var years=ev.annual?[y-1,y,y+1]:[y], chosen=null;
@@ -9219,7 +9359,8 @@ function viewProjets(){
   });
   provisions.sort(function(a,b){return a.occ-b.occ;});
   var provTotal=provisions.reduce(function(s,x){return s+x.monthly;},0);
-  var projTotal=state.projects.filter(function(p){
+  var myProjects=state.projects.filter(inActiveWindow);
+  var projTotal=myProjects.filter(function(p){
     var td=parseISO(p.targetDate); return !td || td>=monthStart;
   }).reduce(function(s,p){return s+projectMonthly(p);},0);
   h+='<section class="card tint-rose"><p class="free-note">Mis de côté en '+monthLabel(y,m)+
@@ -9256,9 +9397,9 @@ function viewProjets(){
   }
   h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Tes projets datés'+
      '<span class="section-kind">Saisie</span></h3>';
-  if(state.projects.length){
+  if(myProjects.length){
     h+='<div class="grid cols2">';
-    state.projects.slice().sort(function(a,b){return (parseISO(a.targetDate)||0)-(parseISO(b.targetDate)||0);})
+    myProjects.slice().sort(function(a,b){return (parseISO(a.targetDate)||0)-(parseISO(b.targetDate)||0);})
     .forEach(function(p){
       var pct=p.cost>0?Math.min(100,Math.round(100*(p.saved||0)/p.cost)):0;
       var td=parseISO(p.targetDate);
@@ -9276,7 +9417,7 @@ function viewProjets(){
     });
     h+='</div>';
   }else{
-    h+='<section class="card empty"><p>Aucun projet pour l\'instant.</p></section>';
+    h+='<section class="card empty"><p>Aucun projet sur ce compte pour l\'instant.</p></section>';
   }
   h+='<div style="height:14px"></div><button class="btn primary block" data-add="project" type="button">+ Ajouter un projet daté (Noël, vacances, terrasse…)</button>';
   return h;
@@ -9291,9 +9432,12 @@ function viewReglages(){
 
   h+='<h3 class="section"><span class="dot" style="background:var(--mint)"></span>Comptes</h3><div class="grid cols2">';
   state.accounts.forEach(function(a){
-    h+=itemCard(a.name,esc([a.bank,a.type].filter(Boolean).join(" · "))+
-      "<br>Solde "+fmt(a.balance)+" · seuil de sécurité "+fmt(a.threshold||0)+"<br>"+ageLabel(a.updatedAt),
-      fmt(a.balance),"account",a.id);
+    h+=itemCard(a.name,
+      esc([a.bank,a.type].filter(Boolean).join(" · "))+
+      "<br>Solde "+fmt(a.balance)+" · seuil de sécurité "+fmt(a.threshold||0)+"<br>"+ageLabel(a.updatedAt)+
+      (activeCards(a.id).length?"<br>Carte à débit différé":"<br>Sans carte à débit différé"),
+      fmt(a.balance),"account",a.id,
+      a.id===activeAccountId()?' <span class="tag cal">fenêtre ouverte</span>':'');
   });
   h+='</div><div style="height:12px"></div><button class="btn block" data-add="account" type="button">+ Ajouter un compte</button>';
 
@@ -9350,18 +9494,36 @@ function formModal(title, fieldsHtml, onSubmit, submitLabel){
 var TINTS=["mint","sky","rose","lav","turq"];
 var FORMS={
   account:{title:"Compte",collection:"accounts",
-    fields:function(o){ return field("Nom du compte",textIn("name",o.name,"Ex. Compte personnel"))+
+    fields:function(o){ var hasCard=activeCards(o.id).length>0;
+      return field("Nom du compte",textIn("name",o.name,"Ex. Compte commun, Vanessa, Épargne Cléa…"))+
       '<div class="row2">'+field("Banque",textIn("bank",o.bank,"Ex. Caisse d'Épargne"))+
       field("Type",'<select name="type">'+["Courant","Épargne","Placement","Autre"].map(function(t){
         return '<option'+(o.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select>')+'</div>'+
       '<div class="row2">'+field("Solde de départ (€) — solde actuel de ta banque",moneyIn("balance",o.balance))+
-      field("Seuil de sécurité (€)",moneyIn("threshold",o.threshold==null?200:o.threshold))+'</div>'; },
+      field("Seuil de sécurité (€)",moneyIn("threshold",o.threshold==null?200:o.threshold))+'</div>'+
+      (hasCard
+        ? '<p class="free-note">Carte à débit différé déjà sur ce compte : ses montants se recopient sur l’Accueil, son jour de prélèvement se règle dans Charges et revenus.</p>'
+        : '<div class="row2">'+field("Carte à débit différé sur ce compte ?",
+            '<select name="hasCard"><option value="non">Non</option>'+
+            '<option value="oui">Oui</option></select>')+
+          field("Jour de prélèvement (si carte différée)",dayIn("debitDay",4))+'</div>'); },
     apply:function(o,d){ o.name=d.name.trim()||"Compte"; o.bank=d.bank.trim(); o.type=d.type;
       var b=parseAmt(d.balance);
       if(b!==o.balance){ o.balance=b; o.updatedAt=Date.now(); }
       o.threshold=Math.abs(parseAmt(d.threshold));
       if(!o.tint) o.tint=TINTS[state.accounts.length%TINTS.length];
-      if(o.updatedAt==null) o.updatedAt=Date.now(); }},
+      if(o.updatedAt==null) o.updatedAt=Date.now();
+      var isNew=!state.accounts.some(function(a){return a.id===o.id;});
+      if(d.hasCard==="oui" && !activeCards(o.id).length){
+        var dd=Math.min(31,Math.max(1,parseInt(d.debitDay,10)||4));
+        state.cards.push({id:uid(),name:"Carte à débit différé",accountId:o.id,
+          current:0,secondEnabled:false,secondAmount:0,secondOps:[],
+          debitDay:dd,nextDebitDate:isoDate(computeNextDebitDate(dd)),
+          updatedAt:Date.now()});
+      }
+      /* Nouveau compte : sa fenêtre s'ouvre tout de suite. Premier
+         compte créé : il adopte les éléments en attente, sans perte. */
+      if(isNew){ state.activeAccountId=o.id; adoptOrphans(o.id); } }},
   income:{title:"Revenu récurrent",collection:"incomes",
     fields:function(o){ return field("Nom",textIn("name",o.name,"Ex. Salaire"))+
       '<div class="row2">'+field("Jour du mois",dayIn("day",o.day||28))+
@@ -9493,13 +9655,22 @@ var FORMS={
 };
 function openForm(kind, existing, preset){
   var def=FORMS[kind]; if(!def) return;
+  /* Tout nouvel élément naît sur le compte ouvert ; le champ Compte du
+     formulaire permet toujours de le déplacer vers une autre fenêtre. */
+  if(!existing && kind!=="account" && !(preset&&preset.accountId))
+    preset=Object.assign({},preset||{},{accountId:activeAccountId()});
   var obj=existing||Object.assign({id:uid()},preset||{});
   formModal((existing?"Modifier — ":"Ajouter — ")+def.title, def.fields(obj), function(data){
     if(def.apply(obj,data)===false) return false;
     if(!existing) state[def.collection].push(obj);
     if(kind==="card" && !existing) currentTab="accueil";
+    if(kind==="account" && !existing) currentTab="accueil";
     if(state.example && kind!=="account"){ /* on garde l'étiquette exemple tant que non effacé */ }
-    toast(existing?"Modification enregistrée.":"Ajouté au Budget.");
+    if(obj.accountId && obj.accountId!==activeAccountId())
+      toast("Enregistré sur « "+accountName(obj.accountId)+" ».");
+    else if(kind==="account" && !existing)
+      toast("Compte « "+obj.name+" » ajouté : sa fenêtre est ouverte.");
+    else toast(existing?"Modification enregistrée.":"Ajouté au Budget.");
   });
 }
 function confirmModal(title, body, confirmLabel, onConfirm, danger){
@@ -9609,7 +9780,10 @@ var VIEWS={accueil:viewAccueil,
   charges:viewCharges,projets:viewProjets,reglages:viewReglages};
 function renderEco(){
   if(!VIEWS[currentTab]) currentTab="accueil";
-  renderTabs(); renderBanner();
+  if(state.accounts.length &&
+     !state.accounts.some(function(a){return a.id===state.activeAccountId;}))
+    state.activeAccountId=state.accounts[0].id;
+  renderAccountNav(); renderTabs(); renderBanner();
   try{
     $("#eco-app").innerHTML=VIEWS[currentTab]();
   }catch(e){
@@ -9859,12 +10033,21 @@ function bind(){
       var p=b.getAttribute("data-del").split(":"), def=FORMS[p[0]];
       var obj=state[def.collection].filter(function(x){return x.id===p[1];})[0];
       if(!obj) return;
+      var otherAccount=p[0]==="account"
+        ? state.accounts.filter(function(a){return a.id!==p[1];})[0] : null;
       confirmModal("Supprimer « "+obj.name+" » ?",
         p[0]==="account"
-          ? "Le compte sera supprimé. Ses charges, revenus et sa carte différée resteront mais ne seront plus rattachés à un compte visible : pense à les réaffecter ou les supprimer."
+          ? (otherAccount
+              ? "Le compte sera supprimé. Ses charges, revenus, projets et sa carte différée passeront sur « "+esc(otherAccount.name)+" » pour ne rien perdre : tu pourras les y supprimer ou les déplacer."
+              : "Le compte sera supprimé. Ses charges, revenus et projets resteront en attente et passeront sur le prochain compte que tu créeras.")
           : "Cet élément ne sera plus compté dans la projection.",
         "Supprimer", function(){
           state[def.collection]=state[def.collection].filter(function(x){return x.id!==p[1];});
+          if(p[0]==="account"){
+            if(otherAccount) adoptOrphans(otherAccount.id);
+            if(state.activeAccountId===p[1])
+              state.activeAccountId=otherAccount?otherAccount.id:"";
+          }
           save(); renderEco(); toast("Supprimé.");
         }, true);
     });
