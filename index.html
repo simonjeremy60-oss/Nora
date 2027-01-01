@@ -913,6 +913,8 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .move-btns button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;background:var(--surface-alt);font-size:17px;font-weight:700}
 .move-btns button:disabled{opacity:.35}
 .family-section{margin-top:26px;text-align:left;border-top:1px solid var(--border);padding-top:8px}
+.family-section.contact-section{margin-top:6px;border-top:0;padding-top:0}
+.switch-input:disabled{opacity:.55;cursor:default}
 .family-section h2{font-size:22px;font-weight:700;margin-top:20px}
 .family-list{margin-top:14px;overflow:hidden}
 .family-list li{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
@@ -2498,12 +2500,33 @@ function freqOptionsHtml(currentDays){
 
 /* ---------- État local (sur l'appareil uniquement) ---------- */
 var STORAGE_KEY = "nora-safari-v1";
-var MODULE_KEYS = ["histoires","comptines","documents","menus","courses","budget","ingenierie"];
+var MODULE_KEYS = ["histoires","comptines","documents","menus","courses","contact","budget","ingenierie"];
 var USER_TINTS = ["#bcd8f2","#f6c6d8","#b7e0c0","#f9d976","#ddd3f2","#f7c59f","#c9d9ec","#cfe3d8"];
 function defaultModules(withIngenierie){
   var m = {};
   MODULE_KEYS.forEach(function(k){ m[k] = k !== "ingenierie" || !!withIngenierie; });
   return m;
+}
+/* Ordre des modules d'un accueil déjà réglé : un nouveau module
+   (Comptines, puis Contact qui regroupe les fiches Famille et Amis)
+   s'insère à sa place logique, sans déplacer ceux déjà rangés à la
+   main. Un ancien appareil qui ne connaît pas encore Contact ne
+   peut donc pas le faire disparaître de l'accueil. */
+function completeModuleOrder(order){
+  var anchors = { comptines:"histoires", contact:"courses" };
+  var seen = {}, out = [];
+  (Array.isArray(order) ? order : []).forEach(function(k){
+    if (MODULE_KEYS.indexOf(k) === -1 || seen[k]) return;
+    seen[k] = true; out.push(k);
+  });
+  MODULE_KEYS.forEach(function(k){
+    if (seen[k]) return;
+    var after = anchors[k] ? out.indexOf(anchors[k]) : -1;
+    if (after !== -1) out.splice(after + 1, 0, k);
+    else out.push(k);
+    seen[k] = true;
+  });
+  return out;
 }
 function makeUser(id, name, tint, withIngenierie){
   return { id:id, name:name, initial:name.charAt(0).toUpperCase(), tint:tint,
@@ -2727,8 +2750,12 @@ function seedState(){
    la fiche devient la source unique, donc aucun double comptage dans
    le Budget. La migration tourne à chaque chargement et après chaque
    récupération (fichier ou synchronisation d'un ancien appareil). */
+/* Comparaison des prénoms de fiches : accents, casse et ponctuation
+   ignorés, comme pour les profils (Jeremy = Jérémy). Une initiale
+   ajoutée distingue en revanche deux homonymes : « Jérémy.C » ne
+   vaut pas « Jérémy ». */
 function memberNameKey(name){
-  return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+  return userNameKey(name);
 }
 /* Budget cadeau en fourchette min–max. La provision du Budget est
    calculée sur le maximum (prudent, et affiché comme tel partout).
@@ -2801,6 +2828,124 @@ function findMemberFor(s, familyId, name, birthDate){
   });
   return found;
 }
+/* ---------- Homonymes : le Jérémy de Laure n'est pas Jeremy ----------
+   À l'import des fiches du côté de Vanessa, son mari s'appelle aussi
+   Jérémy : la recherche par prénom l'a confondu avec la fiche de
+   Jeremy (relation « Moi », en couple avec Vanessa), sa clé
+   d'import a écrasé celle de Jeremy, Laure s'est retrouvée en
+   couple avec Jeremy et leurs enfants Tom et Théo rattachés à
+   Jeremy, donc frères et sœurs de Cléa et Lou dans les fiches.
+   Réparation : le mari de Laure devient une fiche distincte,
+   « Jérémy.C » comme demandé, Laure et ses enfants lui sont
+   rattachés, et la fiche de Jeremy retrouve sa clé. Elle tourne
+   avec la migration des fiches (chargement, synchronisation,
+   import) et ne fait rien quand tout est déjà en ordre : un
+   appareil resté sur l'ancienne version ne peut pas réintroduire
+   la confusion. Sans la fiche de Laure, elle n'invente personne. */
+function repairJeremyHomonym(s){
+  if (!s || !Array.isArray(s.familyMembers)) return;
+  if (typeof s.nextId !== "number") s.nextId = 100;
+  var familyIds = [];
+  s.familyMembers.forEach(function(m){
+    if (m && familyIds.indexOf(m.familyId) === -1) familyIds.push(m.familyId);
+  });
+  familyIds.forEach(function(familyId){
+    var members = s.familyMembers.filter(function(m){
+      return m.familyId === familyId;
+    });
+    function bySeed(key){
+      var found = null;
+      members.forEach(function(m){ if (!found && m.seedKey === key) found = m; });
+      return found;
+    }
+    function byId(id){
+      var found = null;
+      members.forEach(function(m){ if (m.id === id) found = m; });
+      return found;
+    }
+    var laure = bySeed("laure-sylvie");
+    if (!laure) return;
+    /* La fiche de Jeremy lui-même : relation « Moi », sa clé
+       d'import, ou la clé du mari de Laure portée par une fiche en
+       couple avec quelqu'un d'autre que Laure (Vanessa). */
+    function isMe(m){
+      return !!m && (m.seedKey === "jeremy"
+        || memberNameKey(m.relation) === "moi"
+        || (m.seedKey === "jeremy-laure" && m.partnerId != null
+            && m.partnerId !== laure.id));
+    }
+    var me = null;
+    members.forEach(function(m){ if (!me && isMe(m)) me = m; });
+    /* La fiche distincte du mari de Laure, si elle existe déjà :
+       sa clé d'import, le nom « Jérémy.C », ou le conjoint de
+       Laure quand ce n'est pas Jeremy. */
+    var other = null;
+    members.forEach(function(m){
+      if (other || m === laure || isMe(m)) return;
+      if (m.seedKey === "jeremy-laure"
+          || memberNameKey(m.name) === "jeremy c") other = m;
+    });
+    if (!other && laure.partnerId != null){
+      var partner = byId(laure.partnerId);
+      if (partner && partner !== me && !isMe(partner)
+          && memberNameKey(partner.name) === "jeremy") other = partner;
+    }
+    var misplacedChildren = members.filter(function(m){
+      return !!me && Array.isArray(m.parentIds)
+        && m.parentIds.indexOf(laure.id) !== -1
+        && m.parentIds.indexOf(me.id) !== -1;
+    });
+    if (!other){
+      var confused = (me && laure.partnerId === me.id)
+        || misplacedChildren.length > 0
+        || (me && me.seedKey === "jeremy-laure");
+      if (!confused) return;
+      other = { id: s.nextId++, familyId: familyId, name: "Jérémy.C",
+        birthDate: "", birthDayMonth: "", circle: "famille",
+        partnerId: laure.id, parentIds: [], seedKey: "jeremy-laure",
+        relation: "Mari de " + laure.name, passions: "", giftIdeas: "",
+        interests: [], sizes: "", dislikedFoods: "", notes: "",
+        giftBudgetMin: 0, giftBudgetMax: 0, giftBudget: 0 };
+      s.familyMembers.push(other);
+      members.push(other);
+    }
+    if (memberNameKey(other.name) === "jeremy"
+        || memberNameKey(other.name) === "jeremy c")
+      other.name = "Jérémy.C";
+    other.seedKey = "jeremy-laure";
+    if (!other.relation || memberNameKey(other.relation) === "moi")
+      other.relation = "Mari de " + laure.name;
+    /* Le couple Laure / Jérémy.C, sans écraser un autre conjoint
+       choisi à la main entre-temps. */
+    if (laure.partnerId == null || laure.partnerId === other.id
+        || (me && laure.partnerId === me.id))
+      laure.partnerId = other.id;
+    if (other.partnerId == null || other.partnerId === laure.id
+        || (me && other.partnerId === me.id))
+      other.partnerId = laure.id;
+    /* Les enfants de Laure (Tom et Théo) : leur père redevient
+       Jérémy.C, et le lien écrit dans leur fiche suit. */
+    members.forEach(function(m){
+      if (!Array.isArray(m.parentIds)) return;
+      var isChild = m.parentIds.indexOf(laure.id) !== -1
+        || m.seedKey === "theo" || m.seedKey === "tom";
+      if (!isChild) return;
+      if (me && me !== other && m.parentIds.indexOf(me.id) !== -1)
+        m.parentIds = cleanMemberIdList(m.parentIds.map(function(pid){
+          return pid === me.id ? other.id : pid;
+        }));
+      if (m.relation && m.relation.indexOf("Jérémy.C") === -1){
+        if (me && me.name && m.relation.indexOf(me.name) !== -1)
+          m.relation = m.relation.split(me.name).join("Jérémy.C");
+        else
+          m.relation = m.relation.replace(/J[ée]r[ée]my(?!\.C)/g, "Jérémy.C");
+      }
+    });
+    /* La fiche de Jeremy retrouve sa clé d'import. */
+    if (me && me !== other && me.seedKey === "jeremy-laure")
+      me.seedKey = bySeed("jeremy") ? "" : "jeremy";
+  });
+}
 function migrateFamilyBirthdays(s){
   if (!Array.isArray(s.familyMembers)) s.familyMembers = [];
   if (!Array.isArray(s.familyInfos)) s.familyInfos = [];
@@ -2851,6 +2996,10 @@ function migrateFamilyBirthdays(s){
     kept.push(f);
   });
   s.familyInfos = kept;
+  /* 3) Homonymes confondus à l'import (le Jérémy de Laure pris
+        pour Jeremy) : fiches séparées, enfants rattachés au bon
+        père, à chaque chargement et chaque récupération. */
+  repairJeremyHomonym(s);
 }
 
 
@@ -2862,6 +3011,9 @@ function migrateFamilyBirthdays(s){
    dans les données de la famille, chiffrées à la synchronisation.
    Une fiche déjà saisie (même prénom, ou surnom connu) est
    complétée, jamais doublée, et sa date déjà saisie fait foi.
+   Deux homonymes de clés différentes restent deux personnes :
+   le prénom seul ne fusionne jamais une fiche qui porte déjà
+   la clé d'une autre personne.
    Le champ "group" (ou "circle") vaut "amis" pour créer la fiche
    dans l'onglet Amis, "famille" pour l'onglet Famille ; absent, une
    fiche existante reste dans son onglet. Les "notes" (ou "note")
@@ -2914,13 +3066,20 @@ function importFamilyFiches(list){
     var names = [def.name].concat(def.aliases || []).map(memberNameKey);
     inFamily.forEach(function(m){
       if (found || claimed[m.id]) return;
+      /* Homonymes : une fiche qui porte déjà la clé d'une autre
+         personne n'est jamais prise pour celle-ci sous prétexte
+         qu'elles partagent le même prénom. C'est ce qui avait
+         confondu le Jérémy de Laure avec Jeremy. */
+      if (def.key && m.seedKey && m.seedKey !== def.key) return;
       if (names.indexOf(memberNameKey(m.name)) === -1) return;
       var context = contextOf(m);
-      if ((def.avoidIfContains || []).some(function(w){ return context.indexOf(w) !== -1; }))
-        return;
+      if ((def.avoidIfContains || []).some(function(w){
+        return context.indexOf(memberNameKey(w)) !== -1;
+      })) return;
       if ((def.matchIfContains || []).length
-          && !def.matchIfContains.some(function(w){ return context.indexOf(w) !== -1; }))
-        return;
+          && !def.matchIfContains.some(function(w){
+            return context.indexOf(memberNameKey(w)) !== -1;
+          })) return;
       found = m;
     });
     return found;
@@ -2981,6 +3140,10 @@ function importFamilyFiches(list){
       if (m.parentIds.indexOf(parent.id) === -1) m.parentIds.push(parent.id);
     });
   });
+  /* Homonymes : si le texte collé reparle du Jérémy de Laure, sa
+     fiche distincte « Jérémy.C » est créée ou retrouvée tout de
+     suite, enfants rattachés à lui et non à Jeremy. */
+  repairJeremyHomonym(state);
   return { created:created, completed:completed };
 }
 /* ---------- Menus en calendrier : une semaine datée par clé ----------
@@ -3125,20 +3288,11 @@ function loadState(){
       MODULE_KEYS.forEach(function(k){
         if (typeof u.modules[k] !== "boolean") u.modules[k] = k !== "ingenierie" || u.name === "Jeremy";
       });
-      var seenOrder = {};
-      u.moduleOrder = (Array.isArray(u.moduleOrder) ? u.moduleOrder : []).filter(function(k){
-        if (MODULE_KEYS.indexOf(k) === -1 || seenOrder[k]) return false;
-        seenOrder[k] = true; return true;
-      });
-      MODULE_KEYS.forEach(function(k){
-        if (seenOrder[k]) return;
-        /* Nouveau module Comptines : il arrive juste après Histoires sur
-           les accueils déjà réglés, pas tout au bout. */
-        var after = k === "comptines" ? u.moduleOrder.indexOf("histoires") : -1;
-        if (after !== -1) u.moduleOrder.splice(after + 1, 0, k);
-        else u.moduleOrder.push(k);
-        seenOrder[k] = true;
-      });
+      u.modules.contact = true; /* Contact : obligatoire, pour tous */
+      /* Nouveau module (Comptines après Histoires, Contact après
+         Courses) : il arrive à sa place sur les accueils déjà
+         réglés, pas tout au bout, et il est affiché par défaut. */
+      u.moduleOrder = completeModuleOrder(u.moduleOrder);
       if (typeof u.pinHash !== "string") u.pinHash = null;
       if (typeof u.pinSalt !== "string") u.pinSalt = null;
       u.pinOnOpen = !!u.pinOnOpen && !!u.pinHash;
@@ -3296,6 +3450,12 @@ function getUser(id){
 var currentUserId = state.deviceUserId || state.users[0].id;
 function currentUser(){ return getUser(currentUserId) || state.users[0]; }
 function moduleEnabled(key, user){
+  /* Contact est obligatoire dans Nora : les fiches Famille et Amis
+     y vivent, il est donc visible pour tous les utilisateurs,
+     Vanessa comprise, dès la première utilisation, et il ne peut
+     pas être masqué, ni à la création du profil, ni dans les
+     Réglages, ni par un ancien appareil qui l'aurait éteint. */
+  if (key === "contact") return true;
   user = user || currentUser();
   return !user || !user.modules || user.modules[key] !== false;
 }
@@ -3495,18 +3655,8 @@ function applyPendingImport(){
   imported.pinOnOpen=!!imported.pinOnOpen && !!imported.pinHash;
   if(!imported.modules || typeof imported.modules!=="object") imported.modules=defaultModules(false);
   MODULE_KEYS.forEach(function(k){ if(typeof imported.modules[k]!=="boolean") imported.modules[k]=true; });
-  var seenImportedOrder={};
-  imported.moduleOrder=(Array.isArray(imported.moduleOrder)?imported.moduleOrder:[]).filter(function(k){
-    if(MODULE_KEYS.indexOf(k)===-1 || seenImportedOrder[k]) return false;
-    seenImportedOrder[k]=true; return true;
-  });
-  MODULE_KEYS.forEach(function(k){
-    if(seenImportedOrder[k]) return;
-    var after=k==="comptines"?imported.moduleOrder.indexOf("histoires"):-1;
-    if(after!==-1) imported.moduleOrder.splice(after+1,0,k);
-    else imported.moduleOrder.push(k);
-    seenImportedOrder[k]=true;
-  });
+  imported.modules.contact=true; /* Contact : obligatoire, pour tous */
+  imported.moduleOrder=completeModuleOrder(imported.moduleOrder);
   if(!imported.tours || typeof imported.tours!=="object") imported.tours={};
 
   var importedFamily=payload.family && typeof payload.family==="object"
@@ -4198,11 +4348,20 @@ function applyRemoteFamilyPayload(payload){
     if (!existing){
       var copy = cloneData(member);
       copy.familyId = fam.id; copy.pinHash = null; copy.pinSalt = null; copy.pinOnOpen = false;
+      /* Appareil resté sur l'ancienne version : Contact, qui regroupe
+         les fiches Famille et Amis, arrive quand même sur l'accueil. */
+      if (!copy.modules || typeof copy.modules !== "object") copy.modules = defaultModules(false);
+      copy.modules.contact = true; /* Contact : obligatoire, pour tous */
+      copy.moduleOrder = completeModuleOrder(copy.moduleOrder);
       state.users.push(copy);
     } else if (existing.id !== (syncSession && syncSession.ownerUserId)){
       existing.name = member.name; existing.initial = member.initial;
       existing.tint = member.tint; existing.modules = cloneData(member.modules || existing.modules);
-      existing.moduleOrder = cloneData(member.moduleOrder || existing.moduleOrder);
+      existing.moduleOrder = completeModuleOrder(
+        cloneData(member.moduleOrder || existing.moduleOrder));
+      if (!existing.modules || typeof existing.modules !== "object")
+        existing.modules = defaultModules(false);
+      existing.modules.contact = true; /* Contact : obligatoire, pour tous */
       existing.familyId = fam.id;
     }
   });
@@ -5126,7 +5285,22 @@ function viewProfiles(){
   html += '<p class="small dim" style="margin-top:20px">Les histoires, les menus et les courses sont communs à la maison. '
     + 'Si un utilisateur a un code, Nora le demande quand on bascule vers lui.</p>';
   html += accountPanelHtml();
-  html += familySectionHtml();
+  /* Les fiches Famille et Amis ne vivent plus ici : elles sont
+     uniquement dans le module Contact. Depuis le nom de
+     l'utilisateur, on garde juste l'accès qui y mène. */
+  if (!firstUse){
+    var contactCount = currentFamilyMembers().length;
+    html += '<section class="family-section" aria-label="Contact">'
+      + '<h2>Contact</h2>'
+      + '<p class="dim" style="margin-top:8px">Les fiches Famille et Amis'
+      + (contactCount
+          ? ' (' + contactCount + ' fiche' + (contactCount > 1 ? 's' : '') + ')'
+          : '')
+      + ' sont dans le module Contact, sur l’accueil.</p>'
+      + '<div style="margin-top:14px"><button type="button" class="btn-primary" '
+      + 'data-action="go" data-screen="contact" aria-label="Ouvrir le module Contact, fiches Famille et Amis">'
+      + icon("users",18)+' Ouvrir Contact</button></div></section>';
+  }
   html += '</div>';
   return html;
 }
@@ -5250,6 +5424,7 @@ function render(){
   else if (screen === "documents") app.innerHTML = viewDocuments();
   else if (screen === "menus") app.innerHTML = viewMenus();
   else if (screen === "courses") app.innerHTML = viewCourses();
+  else if (screen === "contact") app.innerHTML = viewContact();
   else if (screen === "budget"){ app.innerHTML = viewBudget(); mountBudget(); }
   else if (screen === "ingenierie"){ app.innerHTML = viewIngenierie(); updateCalcs(); filterEng(); }
   else if (screen === "reglages") app.innerHTML = viewSettings();
@@ -5339,21 +5514,28 @@ function viewModuleChoice(){
     onboardUi.selected = {};
     MODULE_KEYS.forEach(function(k){ onboardUi.selected[k] = true; });
   }
+  onboardUi.selected.contact = true; /* Contact : obligatoire, dès le départ */
   var name = onboardUi.name.trim();
   var html = '<div class="onboard-wrap">'
     + '<div class="onboard-steps" aria-hidden="true"><span class="on"></span><span class="on"></span></div>'
     + '<h1 class="page">Sélectionner les modules</h1>'
     + '<p class="sub">Coche ce que '+esc(name || "tu")+' veut voir sur son accueil, décoche le reste. '
-    + 'Rien n\'est définitif : ça se change dans les Réglages.</p>'
+    + 'Contact, avec les fiches Famille et Amis, reste toujours affiché. '
+    + 'Le reste se change dans les Réglages.</p>'
     + '<div class="module-pick" role="group" aria-label="Choisir les modules">';
   MODULES.forEach(function(m){
-    var on = onboardUi.selected[m.screen] !== false;
+    var mandatory = m.screen === "contact";
+    var on = mandatory || onboardUi.selected[m.screen] !== false;
     html += '<label>'
       + '<span class="mod-icon" style="background:'+m.tint+'">'+icon(m.icon,26)+'</span>'
       + '<span class="mp-text"><span class="mp-name">'+m.name+'</span>'
-      + '<span class="mp-desc">'+esc(m.desc)+'</span></span>'
+      + '<span class="mp-desc">'+esc(m.desc)
+      + (mandatory ? ' · toujours affiché' : '')+'</span></span>'
       + '<input type="checkbox" data-bind="onboard-module" data-module="'+m.screen+'"'
-      + (on ? " checked" : "")+' aria-label="Afficher '+m.name+' sur l\'accueil">'
+      + (on ? " checked" : "") + (mandatory ? " disabled" : "")
+      + ' aria-label="'+(mandatory
+          ? m.name+' est toujours affiché sur l\'accueil'
+          : 'Afficher '+m.name+' sur l\'accueil')+'">'
       + '</label>';
   });
   html += '</div>';
@@ -5381,6 +5563,7 @@ function finishOnboarding(){
   var user = makeUser("u-" + Date.now().toString(36), name,
     USER_TINTS[state.users.length % USER_TINTS.length], false);
   MODULE_KEYS.forEach(function(k){ user.modules[k] = chosen.indexOf(k) !== -1; });
+  user.modules.contact = true; /* Contact : obligatoire, dès la première utilisation */
   var chosenFamily=getFamily(onboardUi.familyId);
   var newFamilyName=(onboardUi.familyName||"").trim().replace(/\s+/g," ");
   if(chosenFamily){
@@ -5457,6 +5640,10 @@ var TOURS = {
     ["Rangée par rayon", "Légumes, crémerie, boissons, maison… la liste suit l'ordre du magasin. Les ingrédients venus des Menus affichent le plat pour lequel ils servent."],
     ["Cocher au fur et à mesure", "En magasin, coche ce que tu mets dans le caddie : l'article descend tout en bas, dans « Dans le caddie », barré. À la fin, « Courses terminées, vider » fait le ménage."],
     ["Tout vider et les habituels", "« Tout vider », sous le champ d'ajout, retire toute la liste d'un coup, après confirmation, sans toucher à tes habituels. En bas, « Habituels » garde les produits que tu rachètes souvent : Un produit y entre après trois achats cochés dans le caddie, à des jours différents : Nora estime alors sa fréquence, chaque semaine, une fois par mois, et propose le rachat quand l'échéance approche, ici et sur l'accueil. Les ingrédients des recettes ne comptent jamais. Tu peux aussi rentrer un habituel toi-même avec ta propre fréquence, chaque semaine, chaque mois, tous les deux mois : elle prime sur l'estimation et se modifie sur la ligne du produit. « Ajouter » remet le produit dans la liste, la croix le retire."]
+  ],
+  contact: [
+    ["Toutes les fiches au même endroit", "Famille d'un côté, Amis de l'autre, avec les onglets en haut. Chaque fiche garde l'anniversaire, le lien avec vous, les passions, les idées cadeaux, les tailles et les aliments détestés. Touche une fiche pour l'ouvrir, et les noms en pastilles pour passer d'une personne à l'autre : parents, enfants, frères et sœurs."],
+    ["Ce que les autres modules en font", "Les rappels d'anniversaire arrivent sur l'accueil. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée dans la fiche sont provisionnés et listés : sans fourchette, aucun montant là-bas. Les aliments détestés de la famille sont évités dans les idées de Menus. Tu peux aussi importer des fiches préparées avec Muse, en bas de la liste."]
   ],
   ingenierie: [
     ["Trois ensembles repliables", "Assemblage (couples de serrage, filetages métriques), Procédés de fabrication (usinage, tolérances) et Calculateurs. Touche un ensemble, puis une fiche : le tableau ne s'affiche que lorsque tu le demandes."],
@@ -5535,6 +5722,7 @@ var MODULES = [
   {screen:"documents", name:"Documents", desc:"Photographier et ranger tes papiers au bon endroit", icon:"scan", badge:"Privé", tint:"#c9d9ec"},
   {screen:"menus", name:"Menus", desc:"Les repas de la semaine, sans te creuser la tête", icon:"utensils", badge:"Famille", tint:"#f9d976"},
   {screen:"courses", name:"Courses", desc:"Ta liste rangée par rayon, alimentée par les menus", icon:"cart", badge:"Famille", tint:"#b7e0c0"},
+  {screen:"contact", name:"Contact", desc:"Les fiches de la famille et des amis : anniversaires, liens, idées cadeaux", icon:"users", badge:"Famille", tint:"#f3d9cf"},
   {screen:"budget", name:"Budget", desc:"Savoir ce qu'il te reste vraiment, sans accès bancaire", icon:"coins", badge:"Privé", tint:"#ddd3f2"},
   {screen:"ingenierie", name:"Ingénierie", desc:"Ton carnet mécanique de poche, hors ligne", icon:"wrench", badge:"IA autorisée", tint:"#cfe3d8"}
 ];
@@ -5826,8 +6014,8 @@ function viewHome(){
   var reminders = familyReminders();
   if (reminders.length){
     var onlyBirthdays = reminders.every(function(r){ return r.kind === "anniversaire"; });
-    var bCard = '<button type="button" class="moment-card" data-action="switch-user"'
-      + ' aria-label="Voir les fiches Famille et Amis">'
+    var bCard = '<button type="button" class="moment-card" data-action="go" data-screen="contact"'
+      + ' aria-label="Voir les fiches Famille et Amis dans le module Contact">'
       + '<span class="moment-head">'+icon("gift",18)
       + (onlyBirthdays
           ? (reminders.length > 1 ? "Anniversaires à venir" : "Anniversaire à venir")
@@ -5841,7 +6029,7 @@ function viewHome(){
     bCard += '</span>';
     if (reminders.length > 3)
       bCard += '<span class="moment-more">+ '+(reminders.length - 3)
-        +' autre'+(reminders.length - 3 > 1 ? "s" : "")+' dans les fiches Famille et Amis</span>';
+        +' autre'+(reminders.length - 3 > 1 ? "s" : "")+' dans Contact</span>';
     cards.push(bCard + '</button>');
   }
 
@@ -7257,7 +7445,7 @@ function viewMenus(){
   var avoidedHtml = avoided.length
     ? '<p class="small dim" style="margin-top:12px">Nora évite dans ses idées : '
       + avoided.map(function(a){ return esc(a.food)+' (détesté par '+esc(a.person)+')'; }).join(', ')
-      + ' — d\'après les fiches Famille.</p>' : '';
+      + ' — d\'après les fiches Famille du module Contact.</p>' : '';
   var noticeHtml = (menuUi.notice ? '<p class="notice" role="status">✅ '+esc(menuUi.notice)+'</p>' : '')
     + (menuUi.error ? '<p class="notice" role="alert">'+esc(menuUi.error)+'</p>' : '');
   if (onLibrary){
@@ -7617,13 +7805,18 @@ function viewCourses(){
   return html;
 }
 
-/* ---------- Famille : fiches membres et autres informations ----------
-   Partagées entre tous les utilisateurs de la famille : ce que Jeremy
-   remplit, Vanessa le voit aussi (et inversement), synchronisé comme
-   les anciennes informations Famille. Elles vivent tout en bas de la
-   page qui s'ouvre quand on touche le nom de l'utilisateur.
-   Les modules piochent dedans : Budget provisionne les anniversaires
-   des fiches, Menus évite les aliments détestés des fiches. */
+/* ---------- Contact : fiches Famille et Amis ----------
+   Toutes les fiches vivent dans le module Contact, onglets Famille
+   et Amis, et nulle part ailleurs : plus en bas de la page
+   utilisateur ni dans les Réglages, qui ne gardent qu'un accès vers
+   Contact. Partagées entre tous les utilisateurs de la famille :
+   ce que Jeremy remplit, Vanessa le voit aussi (et inversement),
+   synchronisé comme les anciennes informations Famille, sans
+   déplacement de données : ce sont les mêmes fiches, seul l'écran
+   qui les montre a changé. Les autres modules piochent dedans :
+   Budget provisionne les anniversaires des fiches, Menus évite les
+   aliments détestés des fiches, l'accueil rappelle les
+   anniversaires proches et renvoie ici. */
 var FAMILY_TYPES = {
   anniversaire: "Anniversaire",
   naissance: "Naissance",
@@ -7906,7 +8099,7 @@ function memberCardHtml(member){
     + memberRow("Aliments détestés", member.dislikedFoods)
     + memberRow("Budget cadeau", (function(){
         var r = giftRangeOf(member);
-        if (!r.max) return "";
+        if (!r.max) return "Non indiqué : aucun montant dans le Budget";
         return giftRangeLabel(r) + ", provisionné dans le Budget"
           + (r.min < r.max ? " sur le maximum (" + giftNumLabel(r.max) + " €)" : "");
       })())
@@ -8049,8 +8242,8 @@ function memberFormHtml(editing){
     + '<textarea class="field" id="member-notes" rows="3" maxlength="1200"'
     + ' placeholder="Tout ce que tu veux retrouver plus tard" aria-label="Infos libres">'
     + esc(m.notes) + '</textarea></label>'
-    + '<p class="small dim">L’anniversaire part tout seul dans le Budget et les Projets, famille comme amis. '
-    + 'La fourchette du budget cadeau peut aussi s’indiquer dans le Budget : c’est la même des deux côtés, provisionnée sur le maximum. '
+    + '<p class="small dim">L’anniversaire n’entre dans le Budget et les Projets que si la fourchette du budget cadeau est indiquée ici, famille comme amis, provisionnée sur le maximum. '
+    + 'Sans fourchette, il reste visible dans Contact et sur l’accueil, sans aucun montant dans le Budget. Une fois indiquée, la fourchette peut aussi s’ajuster dans le Budget : c’est la même des deux côtés. '
     + 'Les aliments détestés de la famille sont évités dans les idées de Menus.</p>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
     + '<button type="submit" class="btn-primary">' + icon(editing ? "check" : "plus", 18) + ' '
@@ -8078,7 +8271,23 @@ function filterFamilyMembers(){
   var clear = app.querySelector('[data-action="family-search-clear"]');
   if (clear) clear.hidden = !familyUi.query;
 }
-function familySectionHtml(){
+/* L'écran du module Contact : titre, puis les fiches Famille et
+   Amis avec leurs onglets, la recherche, l'import et les autres
+   informations de la maison, exactement comme avant. */
+function viewContact(){
+  var fam = currentFamily();
+  return '<div class="narrow">'
+    + '<h1 class="page">Contact</h1>'
+    + '<p class="sub">Les fiches de la famille'
+    + (fam.name ? ' ' + esc(fam.name) : '')
+    + ' et des amis : anniversaires, liens entre vous, passions, '
+    + 'idées cadeaux et budget cadeau. Les rappels d’anniversaire '
+    + 'arrivent sur l’accueil ; dans le Budget, seuls ceux avec une '
+    + 'fourchette cadeau indiquée sont provisionnés.</p>'
+    + familySectionHtml(true)
+    + '</div>';
+}
+function familySectionHtml(inContactModule){
   var fam = currentFamily();
   var tab = familyUi.tab === "amis" ? "amis" : "famille";
   var familleCount = sortedMembers("famille").length;
@@ -8091,8 +8300,11 @@ function familySectionHtml(){
   currentFamilyMembers().forEach(function(m){
     if (m.id === familyUi.editingMemberId) editingMember = m;
   });
-  var html = '<section class="family-section" aria-label="Famille et amis">'
-    + '<h2>Famille' + (fam.name ? ' ' + esc(fam.name) : '') + ' et amis</h2>'
+  var html = '<section class="family-section'
+    + (inContactModule ? ' contact-section' : '')
+    + '" aria-label="Contact : fiches Famille et Amis">'
+    + (inContactModule ? ''
+        : '<h2>Famille' + (fam.name ? ' ' + esc(fam.name) : '') + ' et amis</h2>')
     + '<div class="people-tabs" role="tablist" aria-label="Famille ou Amis">'
     + '<button type="button" role="tab" data-action="family-tab" data-tab="famille"'
     + ' aria-selected="' + (tab === "famille") + '">' + icon("users", 17)
@@ -8105,8 +8317,9 @@ function familySectionHtml(){
   if (tab === "amis")
     html += '<p class="dim" style="margin-top:14px">Tes amis et leurs enfants, '
       + 'avec les mêmes fiches que la famille : anniversaires, idées cadeaux, '
-      + 'points d’intérêt, budget cadeau. Leurs anniversaires partent aussi '
-      + 'dans le Budget et les rappels.</p>';
+      + 'points d’intérêt, budget cadeau. Leurs anniversaires arrivent '
+      + 'dans les rappels, et dans le Budget seulement si la fourchette '
+      + 'du cadeau est indiquée dans leur fiche.</p>';
   if (members.length){
     var q = normalizeSearch(familyUi.query).trim();
     var shownCount = q ? members.filter(function(m){
@@ -8249,20 +8462,31 @@ function familySectionHtml(){
   html += '</section>';
   return html;
 }
+/* Anniversaires pris en compte par le Budget : uniquement les
+   personnes dont la fourchette de prix du cadeau est indiquée dans
+   leur fiche Contact. Sans fourchette, l'anniversaire reste visible
+   dans Contact et dans les rappels de l'accueil, mais il ne part
+   pas vers le Budget : aucune provision, aucun montant, et il
+   n'apparaît ni dans les listes du Budget ni dans Projets. Dès
+   qu'une fourchette est indiquée dans la fiche, il y entre,
+   provisionné sur le maximum, et la fourchette peut ensuite
+   s'ajuster depuis le Budget comme depuis la fiche. */
 function familyBirthdaysForBudget(){
   var out = [], seen = {};
   currentFamilyMembers().forEach(function(m){
     var parts = memberBirthParts(m);
     if (!parts) return;
-    seen[memberNameKey(m.name) + "|" + parts.month + "|" + parts.day] = true;
     var r = giftRangeOf(m);
+    if (!r.max) return; /* pas de fourchette : rien dans le Budget */
+    seen[memberNameKey(m.name) + "|" + parts.month + "|" + parts.day] = true;
     out.push({ id: "famille-membre-" + m.id, memberId: m.id,
       name: "Anniversaire de " + m.name,
       day: parts.day, month: parts.month,
       budget: r.max, budgetMin: r.min, budgetMax: r.max, leadMonths: 3 });
   });
   /* Filet de sécurité : un anniversaire resté en information (ancien
-     appareil pas encore migré) compte aussi, mais jamais en double. */
+     appareil pas encore migré) compte aussi s'il porte une
+     fourchette, mais jamais en double avec la fiche. */
   currentFamilyInfos().forEach(function(f){
     if (f.type !== "anniversaire" || !f.date) return;
     var d = new Date(f.date + "T12:00:00");
@@ -8270,8 +8494,9 @@ function familyBirthdaysForBudget(){
     var name = f.person || f.text || "la famille";
     var key = memberNameKey(name) + "|" + (d.getMonth() + 1) + "|" + d.getDate();
     if (seen[key]) return;
-    seen[key] = true;
     var fr = giftRangeOf(f);
+    if (!fr.max) return; /* pas de fourchette : rien dans le Budget */
+    seen[key] = true;
     out.push({ id: "famille-" + f.id, infoId: f.id, name: "Anniversaire de " + name,
       day: d.getDate(), month: d.getMonth() + 1,
       budget: fr.max, budgetMin: fr.min, budgetMax: fr.max, leadMonths: 3 });
@@ -8751,12 +8976,15 @@ function viewSettings(){
         + 'et l\'ordre est mémorisé pour '+esc(u.name)+'.</p>';
       var ordered = orderedModules(u);
       ordered.forEach(function(m, idx){
+        var mandatory = m.screen === "contact";
         var on = moduleEnabled(m.screen, u);
         html += '<div class="toggle-row">'
           + '<label class="t-main" for="mod-toggle-'+esc(u.id)+'-'+m.screen+'">'
           + '<span class="t-icon" style="background:'+m.tint+'">'+icon(m.icon,20)+'</span>'
           + '<span class="t-text"><span class="t-name">'+m.name+'</span>'
-          + '<span class="t-desc">'+esc(m.desc)+'</span></span></label>'
+          + '<span class="t-desc">'+esc(m.desc)
+          + (mandatory ? ' · toujours affiché, non masquable' : '')
+          + '</span></span></label>'
           + '<span class="move-btns">'
           + '<button type="button" data-action="module-move" data-user="'+esc(u.id)+'" data-module="'+m.screen+'" data-dir="-1"'
           + (idx === 0 ? " disabled" : "")
@@ -8766,8 +8994,11 @@ function viewSettings(){
           + ' aria-label="Descendre '+m.name+' sur l\'accueil de '+esc(u.name)+'">↓</button>'
           + '</span>'
           + '<input type="checkbox" class="switch-input" id="mod-toggle-'+esc(u.id)+'-'+m.screen+'" data-bind="module-toggle" data-user="'+esc(u.id)+'" '
-          + 'data-module="'+m.screen+'"'+(on?" checked":"")+' '
-          + 'aria-label="Afficher '+m.name+' sur l\'accueil de '+esc(u.name)+'">'
+          + 'data-module="'+m.screen+'"'+(on?" checked":"")
+          + (mandatory ? " disabled" : "")+' '
+          + 'aria-label="'+(mandatory
+              ? m.name+' est toujours affiché sur l\'accueil de '+esc(u.name)
+              : 'Afficher '+m.name+' sur l\'accueil de '+esc(u.name))+'">'
           + '</div>';
       });
       html += '</div>'
@@ -8904,12 +9135,13 @@ function viewSettings(){
     + '<div><button type="submit" class="btn-primary">'+icon("plus",18)+' Partager ce calendrier avec Nora</button></div>'
     + '</form></div></section>';
 
-  /* Informations famille : où les trouver */
-  html += '<section class="set-section" aria-label="Famille">'
-    + '<h2>'+icon("users",20)+' Famille et amis</h2>'
-    + '<p class="sub">Anniversaires, passions, idées cadeaux, tailles, aliments détestés, pour la famille comme pour les amis et leurs enfants.</p>'
-    + '<div class="card set-card"><button type="button" class="btn-soft" data-action="switch-user">'
-    + icon("users",18)+' Ouvrir la page utilisateur et les fiches Famille et Amis</button></div></section>';
+  /* Fiches Famille et Amis : uniquement dans le module Contact,
+     les Réglages ne gardent que l'accès qui y mène. */
+  html += '<section class="set-section" aria-label="Contact">'
+    + '<h2>'+icon("users",20)+' Contact</h2>'
+    + '<p class="sub">Anniversaires, passions, idées cadeaux, tailles, aliments détestés, pour la famille comme pour les amis et leurs enfants : tout est dans le module Contact, toujours affiché sur l\'accueil de chacun.</p>'
+    + '<div class="card set-card"><button type="button" class="btn-soft" data-action="go" data-screen="contact">'
+    + icon("users",18)+' Ouvrir Contact</button></div></section>';
 
   /* Aides de première utilisation */
   html += '<section class="set-section" aria-label="Aides de première utilisation">'
@@ -10060,14 +10292,17 @@ app.addEventListener("change", function(e){
   }
   else if (bind === "onboard-module"){
     if (!onboardUi.selected) onboardUi.selected = {};
-    onboardUi.selected[el.getAttribute("data-module")] = el.checked;
+    var onboardKey = el.getAttribute("data-module");
+    onboardUi.selected[onboardKey] = onboardKey === "contact" ? true : el.checked;
     onboardUi.error = null;
   }
   else if (bind === "module-toggle"){
     var mUser = getUser(el.getAttribute("data-user"));
     var mKey = el.getAttribute("data-module");
     if (mUser && MODULE_KEYS.indexOf(mKey) !== -1){
-      mUser.modules[mKey] = el.checked;
+      /* Contact ne se masque pas, même si l'interrupteur verrouillé
+         était contourné. */
+      mUser.modules[mKey] = mKey === "contact" ? true : el.checked;
       settingsUi.notice = null; settingsUi.error = null;
       saveState(); render();
     }
@@ -10966,9 +11201,11 @@ function normalize(){
     if(!state.accounts.some(function(a){return a.id===state.activeAccountId;}))
       state.activeAccountId=firstId;
   }else state.activeAccountId="";
-  /* Anniversaires des fiches Famille : événements virtuels, reconstruits
-     à chaque ouverture depuis les fiches (source unique, pas de doublon
-     persisté). Provisionnés comme les événements du Calendrier, sur 3 mois. */
+  /* Anniversaires des fiches Contact avec fourchette cadeau indiquée
+     (les autres n'arrivent pas jusqu'ici) : événements virtuels,
+     reconstruits à chaque ouverture depuis les fiches (source unique,
+     pas de doublon persisté). Provisionnés comme les événements du
+     Calendrier, sur 3 mois, sur le maximum de la fourchette. */
   var firstAccountId = state.accounts.length ? state.accounts[0].id : null;
   familyEvents = familyBirthdaysRaw.map(function(b){
     return {id:b.id, memberId:b.memberId, infoId:b.infoId, name:b.name,
@@ -12370,36 +12607,35 @@ function evRangeLabel(ev){
     ? String(r.min).replace(".",",")+"–"+String(r.max).replace(".",",")+" €"
     : fmt(r.max);
 }
-/* Carte d'un anniversaire Famille dans le Budget : la date vient de la
-   fiche membre, mais la fourchette du budget cadeau peut s'indiquer ici
-   même si elle n'est pas dans la fiche — elle s'y enregistre, même
-   fourchette des deux côtés, provision sur le maximum. */
+/* Carte d'un anniversaire Famille dans le Budget : seuls ceux dont
+   la fourchette cadeau est indiquée dans la fiche Contact arrivent
+   ici. La fourchette peut s'ajuster ici, elle s'enregistre dans la
+   fiche, même fourchette des deux côtés, provision sur le maximum.
+   La retirer (min et max à zéro) fait sortir l'anniversaire du
+   Budget : il reste visible dans Contact et sur l'accueil. */
 function familyBirthdayCard(ev){
+  var r=evRange(ev);
+  if(!r.max) return ""; /* sans fourchette : aucun montant dans le Budget */
   var nd=eventNextDate(ev);
   var days=Math.ceil((nd-today0())/86400000);
   var person=ev.name.replace(/^Anniversaire de /,"");
-  var r=evRange(ev);
   return '<section class="card"><div class="item"><div><div class="t">'+esc(ev.name)+'</div>'+
     '<div class="d">Chaque année le '+fmtDateLong(nd)+
     (days===0?' · aujourd\'hui !':' · dans '+days+' j')+'<br>'+
-    (r.max
-      ? 'Budget cadeau '+esc(evRangeLabel(ev))+
-        (r.min<r.max?' · provision calculée sur le maximum ('+fmt(r.max)+')':'')+
-        ' · '+esc(eventProvisionStatus(ev))
-      : 'Sans budget cadeau : indique sa fourchette ci-dessous pour le provisionner '+
-        '(sur le maximum), elle s\'enregistrera aussi dans sa fiche.')+
+    'Budget cadeau '+esc(evRangeLabel(ev))+
+    (r.min<r.max?' · provision calculée sur le maximum ('+fmt(r.max)+')':'')+
+    ' · '+esc(eventProvisionStatus(ev))+
     '</div></div><div class="right"><div class="amt num">'+esc(evRangeLabel(ev))+'</div></div></div>'+
     '<form class="gift-budget-form" data-family-budget="'+esc(ev.id)+'">'+
     '<label class="field"><span>Budget cadeau min (€)</span>'+
     '<input type="text" inputmode="decimal" name="amountMin" autocomplete="off" placeholder="Ex. 50"'+
-    ' value="'+(r.max?String(r.min).replace(".",","):"")+'"'+
+    ' value="'+String(r.min).replace(".",",")+'"'+
     ' aria-label="Budget cadeau minimum pour l\'anniversaire de '+esc(person)+' en euros"></label>'+
     '<label class="field"><span>Budget cadeau max (€)</span>'+
     '<input type="text" inputmode="decimal" name="amountMax" autocomplete="off" placeholder="Ex. 80"'+
-    ' value="'+(r.max?String(r.max).replace(".",","):"")+'"'+
+    ' value="'+String(r.max).replace(".",",")+'"'+
     ' aria-label="Budget cadeau maximum pour l\'anniversaire de '+esc(person)+' en euros"></label>'+
-    '<button class="btn primary" type="submit">'+
-    (r.max?"Enregistrer la fourchette":"Indiquer la fourchette")+'</button></form></section>';
+    '<button class="btn primary" type="submit">Enregistrer la fourchette</button></form></section>';
 }
 function viewEvenementsBudget(){
   if(!state.accounts.length) return emptyState();
@@ -12411,8 +12647,8 @@ function viewEvenementsBudget(){
     return s+(eventProvisionActiveOn(e,t)?eventMonthly(e):0); },0);
   var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires et fêtes — provisions'+
     '<span class="section-kind">Budget cadeau modifiable ici</span></h3>'+
-    '<p class="section-help">Les dates d’anniversaire viennent des fiches Famille et Amis (touche ton nom sur l’accueil), '+
-    'mais la fourchette du budget cadeau (min–max) peut s’indiquer ici même si elle n’est pas dans la fiche : elle s’y enregistrera, c’est la même des deux côtés, et la provision est calculée sur le maximum. '+
+    '<p class="section-help">Seuls les anniversaires dont la fourchette du budget cadeau (min–max) est indiquée dans la fiche Contact apparaissent ici et sont provisionnés, sur le maximum. '+
+    'Sans fourchette, l’anniversaire reste visible dans Contact et sur l’accueil, sans aucun montant dans le Budget : indique sa fourchette dans sa fiche pour le faire entrer ici, elle pourra ensuite s’ajuster ici comme dans la fiche. '+
     'Noël et les fêtes que tu saisis ci-dessous restent modifiables ici. Provision 3 mois avant par défaut, comptée seulement pendant cette fenêtre.</p>';
   if(evs.length||famHere.length){
     h+='<section class="card tint-lav"><p class="free-note">Provisions cadeaux en cours ce mois-ci</p>'+
@@ -12433,20 +12669,20 @@ function viewEvenementsBudget(){
   }else{
     h+='<section class="card empty"><p>'+(familyEvents.length
        ? 'Aucune fête saisie sur ce compte pour l\'instant.'
-       : 'Aucun événement sur ce compte pour l\'instant. Ajoute Noël et les anniversaires '+
-         'pour ne plus jamais être pris au dépourvu.')+'</p></section>';
+       : 'Aucune fête saisie sur ce compte, et aucun anniversaire avec fourchette cadeau indiquée dans Contact pour l\'instant. '+
+         'Les anniversaires sans fourchette restent visibles dans Contact et sur l\'accueil, sans montant ici.')+'</p></section>';
   }
   if(familyEvents.length){
-    /* Toujours visibles ici, même si un autre compte est ouvert : le
-       budget cadeau doit pouvoir s'indiquer depuis le Budget sans
-       changer de fenêtre. La provision, elle, reste sur le premier
-       compte, comme avant. */
+    /* Anniversaires avec fourchette indiquée, toujours visibles ici
+       même si un autre compte est ouvert : la fourchette doit pouvoir
+       s'ajuster depuis le Budget sans changer de fenêtre. La
+       provision, elle, reste sur le premier compte, comme avant. */
     h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
-       'Anniversaires des fiches Famille et Amis</h3><div class="grid cols2">';
+       'Anniversaires avec budget cadeau (fiches Contact)</h3><div class="grid cols2">';
     familyEvents.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);})
     .forEach(function(ev){ h+=familyBirthdayCard(ev); });
     h+='</div><p class="sub" style="margin-top:10px">Ces anniversaires viennent des fiches Famille et Amis '+
-       '(touche ton nom sur l\'accueil, tout en bas de la page) : la date se modifie là-bas, '+
+       'du module Contact : la date se modifie là-bas, '+
        'la fourchette du budget cadeau se règle ici ou dans la fiche, c\'est la même, provisionnée sur le maximum.'+
        (famHere.length?'':' Ils sont provisionnés sur « '+esc(state.accounts[0].name)+' ».')+
        ' Si un anniversaire est déjà créé ci-dessus comme fête, laisse son budget à 0 '+
@@ -13175,18 +13411,27 @@ function bind(){
         return;
       }
       if(!onFamilyBudgetCb || !onFamilyBudgetCb(ev,min,max)){
-        toast("Budget non enregistré : réessaie depuis sa fiche.");
+        toast("Budget non enregistré : réessaie depuis sa fiche Contact.");
         return;
       }
-      ev.budget=max; ev.budgetMin=min; ev.budgetMax=max;
-      familyBirthdaysRaw.forEach(function(b){
-        if(b.id===id){ b.budget=max; b.budgetMin=min; b.budgetMax=max; }
-      });
+      if(max>0){
+        ev.budget=max; ev.budgetMin=min; ev.budgetMax=max;
+        familyBirthdaysRaw.forEach(function(b){
+          if(b.id===id){ b.budget=max; b.budgetMin=min; b.budgetMax=max; }
+        });
+      }else{
+        /* Fourchette retirée : l'anniversaire sort du Budget tout de
+           suite (provision et listes), il reste visible dans Contact
+           et sur l'accueil, sans aucun montant ici. */
+        familyEvents=familyEvents.filter(function(x){return x.id!==id;});
+        familyBirthdaysRaw=familyBirthdaysRaw.filter(function(b){return b.id!==id;});
+      }
       renderEco();
       toast(max>0
         ? ev.name+" : budget cadeau "+evRangeLabel(ev)+
-          ", provision sur le maximum, enregistré aussi dans sa fiche."
-        : ev.name+" : budget cadeau retiré, ici et dans sa fiche.");
+          ", provision sur le maximum, enregistré aussi dans sa fiche Contact."
+        : ev.name+" : budget cadeau retiré, ici et dans sa fiche Contact. "+
+          "L'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget.");
     });
   });
   Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-add]"),function(b){
