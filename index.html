@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01g">
+<meta name="nora-build" content="2027-01-01h">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -22,7 +22,7 @@
      « Mettre à jour », rien n'est rechargé sans toucher le bouton.
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01g";
+  var BUILD = "2027-01-01h";
   var interacted = false, checking = false, lastCheck = 0;
   ["pointerdown","keydown","input"].forEach(function(ev){
     document.addEventListener(ev, function(){ interacted = true; }, true);
@@ -957,6 +957,21 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .member-row dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
 .member-row dd.empty{color:var(--dim)}
 .member-acts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.people-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-alt);
+  border-radius:999px;padding:3px;margin-top:14px}
+.people-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:999px;min-height:42px;padding:6px 10px;font-weight:650;font-size:15px;
+  color:var(--dim);line-height:1.15;white-space:nowrap}
+.people-tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.people-tabs button:active{transform:scale(.98)}
+.people-tabs .tab-count{background:var(--accent-soft);color:var(--accent);border-radius:999px;
+  padding:1px 8px;font-size:13px;font-weight:750}
+.people-tabs button[aria-selected="true"] .tab-count{background:var(--accent);color:var(--on-accent)}
+.member-next.unknown{background:var(--surface-alt);color:var(--dim)}
+.member-links{display:flex;flex-wrap:wrap;gap:6px}
+.member-link-btn{background:var(--accent-soft);color:var(--accent);border-radius:999px;
+  padding:5px 12px;font-size:14px;font-weight:650;min-height:34px}
+.member-link-btn:active{transform:scale(.97)}
 .family-subhead{margin-top:34px;font-size:18px;font-weight:700}
 .family-add-row{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 textarea.field{resize:vertical;min-height:64px}
@@ -2738,6 +2753,14 @@ function giftRangeLabel(r){
     ? giftNumLabel(r.min) + "–" + giftNumLabel(r.max) + " €"
     : giftNumLabel(r.max) + " €";
 }
+function cleanMemberIdList(v){
+  var out = [], seen = {};
+  (Array.isArray(v) ? v : []).forEach(function(x){
+    var n = Number(x);
+    if (isFinite(n) && !seen[n]){ seen[n] = true; out.push(n); }
+  });
+  return out.slice(0, 4);
+}
 function cleanFamilyMember(m, familyId, container){
   if (!m || typeof m !== "object") return null;
   var name = typeof m.name === "string" ? m.name.trim().replace(/\s+/g, " ") : "";
@@ -2749,6 +2772,13 @@ function cleanFamilyMember(m, familyId, container){
     familyId: familyId || m.familyId || "famille-principale",
     name: name.slice(0, 60),
     birthDate: /^\d{4}-\d{2}-\d{2}$/.test(m.birthDate || "") ? m.birthDate : "",
+    birthDayMonth: /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(m.birthDayMonth || "")
+      ? m.birthDayMonth : "",
+    circle: m.circle === "amis" ? "amis" : "famille",
+    partnerId: isFinite(Number(m.partnerId)) && m.partnerId != null && m.partnerId !== ""
+      ? Number(m.partnerId) : null,
+    parentIds: cleanMemberIdList(m.parentIds),
+    seedKey: txt(m.seedKey).slice(0, 40),
     relation: txt(m.relation).slice(0, 60),
     passions: txt(m.passions).slice(0, 600),
     giftIdeas: txt(m.giftIdeas).slice(0, 600),
@@ -2795,7 +2825,9 @@ function migrateFamilyBirthdays(s){
         existing.notes = (existing.notes ? existing.notes + "\n" : "") + extra;
     } else {
       s.familyMembers.push({ id: s.nextId++, familyId: f.familyId, name: name,
-        birthDate: f.date || "", relation: "", passions: "", giftIdeas: "", interests: [],
+        birthDate: f.date || "", birthDayMonth: "", circle: "famille",
+        partnerId: null, parentIds: [], seedKey: "",
+        relation: "", passions: "", giftIdeas: "", interests: [],
         sizes: "", dislikedFoods: "", notes: extra,
         giftBudgetMin: fRange.min, giftBudgetMax: fRange.max, giftBudget: fRange.max });
     }
@@ -2821,6 +2853,103 @@ function migrateFamilyBirthdays(s){
   s.familyInfos = kept;
 }
 
+
+/* ---------- Import de fiches Famille / Amis ----------
+   Jeremy colle une fois le texte des fiches (préparé avec Muse dans
+   la conversation) : Nora crée ou complète les fiches, sans doublon,
+   et relie conjoints et parents. Aucune donnée personnelle n'est
+   écrite dans le code de Nora, qui est public : les fiches vivent
+   dans les données de la famille, chiffrées à la synchronisation.
+   Une fiche déjà saisie (même prénom, ou surnom connu) est
+   complétée, jamais doublée, et sa date déjà saisie fait foi. */
+function importFamilyFiches(list){
+  if (!Array.isArray(list) || !list.length) return null;
+  var fam = currentFamily();
+  if (!Array.isArray(state.familyMembers)) state.familyMembers = [];
+  var inFamily = state.familyMembers.filter(function(m){ return m.familyId === fam.id; });
+  var claimed = {}, byKey = {}, created = 0, completed = 0;
+  function contextOf(m){
+    return memberNameKey((m.relation || "") + " " + (m.notes || ""));
+  }
+  function findExisting(def){
+    var found = null;
+    inFamily.forEach(function(m){
+      if (!found && !claimed[m.id] && def.key && m.seedKey === def.key) found = m;
+    });
+    if (found) return found;
+    var names = [def.name].concat(def.aliases || []).map(memberNameKey);
+    inFamily.forEach(function(m){
+      if (found || claimed[m.id]) return;
+      if (names.indexOf(memberNameKey(m.name)) === -1) return;
+      var context = contextOf(m);
+      if ((def.avoidIfContains || []).some(function(w){ return context.indexOf(w) !== -1; }))
+        return;
+      if ((def.matchIfContains || []).length
+          && !def.matchIfContains.some(function(w){ return context.indexOf(w) !== -1; }))
+        return;
+      found = m;
+    });
+    return found;
+  }
+  var defs = list.filter(function(d){
+    return d && typeof d.name === "string" && d.name.trim();
+  }).slice(0, 200);
+  defs.forEach(function(def){
+    var m = findExisting(def);
+    if (!m){
+      m = { id: state.nextId++, familyId: fam.id,
+        name: String(def.name).trim().replace(/\s+/g, " ").slice(0, 60),
+        birthDate: "", birthDayMonth: "", circle: "famille",
+        partnerId: null, parentIds: [], seedKey: "", relation: "",
+        passions: "", giftIdeas: "", interests: [], sizes: "",
+        dislikedFoods: "", notes: "",
+        giftBudgetMin: 0, giftBudgetMax: 0, giftBudget: 0 };
+      state.familyMembers.push(m);
+      inFamily.push(m);
+      created++;
+    } else completed++;
+    claimed[m.id] = true;
+    if (def.key){
+      m.seedKey = String(def.key).slice(0, 40);
+      byKey[def.key] = m;
+    }
+    m.circle = def.circle === "amis" ? "amis" : "famille";
+    if (!m.relation && def.relation) m.relation = String(def.relation).slice(0, 60);
+    var birthDate = /^\d{4}-\d{2}-\d{2}$/.test(def.birthDate || "") ? def.birthDate : "";
+    var birthDayMonth = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(def.birthDayMonth || "")
+      ? def.birthDayMonth : "";
+    if (birthDate){
+      if (!m.birthDate){ m.birthDate = birthDate; m.birthDayMonth = ""; }
+      else if (m.birthDate !== birthDate){
+        var noteDate = "Autre date notée à l’import : " + birthDate + " (à vérifier).";
+        if ((m.notes || "").indexOf(noteDate) === -1)
+          m.notes = (m.notes ? m.notes + "\n" : "") + noteDate;
+      }
+    } else if (birthDayMonth && !m.birthDate && !m.birthDayMonth){
+      m.birthDayMonth = birthDayMonth;
+    }
+    if (def.passions && !m.passions) m.passions = String(def.passions).slice(0, 600);
+    if (def.note){
+      var note = String(def.note).slice(0, 600);
+      if ((m.notes || "").indexOf(note.slice(0, 24)) === -1)
+        m.notes = (m.notes ? m.notes + "\n" : "") + note;
+    }
+  });
+  /* Liens de parenté, une fois toutes les fiches en place. */
+  defs.forEach(function(def){
+    var m = def.key ? byKey[def.key] : null;
+    if (!m) return;
+    if (def.partner && byKey[def.partner] && m.partnerId == null)
+      m.partnerId = byKey[def.partner].id;
+    (def.parents || []).forEach(function(pk){
+      var parent = byKey[pk];
+      if (!parent) return;
+      if (!Array.isArray(m.parentIds)) m.parentIds = [];
+      if (m.parentIds.indexOf(parent.id) === -1) m.parentIds.push(parent.id);
+    });
+  });
+  return { created:created, completed:completed };
+}
 /* ---------- Menus en calendrier : une semaine datée par clé ----------
    state.menus reste la semaine en cours (compatibilité anciens
    appareils), state.menusByWeek garde chaque semaine sous la date de
@@ -5665,7 +5794,7 @@ function viewHome(){
   if (reminders.length){
     var onlyBirthdays = reminders.every(function(r){ return r.kind === "anniversaire"; });
     var bCard = '<button type="button" class="moment-card" data-action="switch-user"'
-      + ' aria-label="Voir les fiches Famille">'
+      + ' aria-label="Voir les fiches Famille et Amis">'
       + '<span class="moment-head">'+icon("gift",18)
       + (onlyBirthdays
           ? (reminders.length > 1 ? "Anniversaires à venir" : "Anniversaire à venir")
@@ -5679,7 +5808,7 @@ function viewHome(){
     bCard += '</span>';
     if (reminders.length > 3)
       bCard += '<span class="moment-more">+ '+(reminders.length - 3)
-        +' autre'+(reminders.length - 3 > 1 ? "s" : "")+' dans les fiches Famille</span>';
+        +' autre'+(reminders.length - 3 > 1 ? "s" : "")+' dans les fiches Famille et Amis</span>';
     cards.push(bCard + '</button>');
   }
 
@@ -6597,6 +6726,7 @@ function avoidedFoods(){
     out.push({ food:food, person:person || "la famille" });
   }
   currentFamilyMembers().forEach(function(m){
+    if (memberCircle(m) === "amis") return;
     String(m.dislikedFoods || "").split(/[,;\n]+/).forEach(function(food){
       add(food, m.name);
     });
@@ -7470,7 +7600,7 @@ var FAMILY_TYPES = {
 };
 var familyUi = { editingId:null, confirmDeleteId:null, notice:null, error:null,
                  openMemberId:null, editingMemberId:null, confirmDeleteMemberId:null,
-                 query:"" };
+                 query:"", tab:"famille", draftCircle:null, draftParents:null, importOpen:false };
 function familyDateLabel(iso){
   var d = new Date(iso + "T12:00:00");
   if (isNaN(d)) return iso;
@@ -7506,33 +7636,108 @@ function memberAgeLabel(birthDate){
   }
   return age + (age === 1 ? " an" : " ans");
 }
+/* Jour et mois d'anniversaire, avec l'année si elle est connue :
+   « 25 avril, année à définir » compte comme un vrai anniversaire
+   (rappels, Budget), seule l'âge reste inconnu. */
+function memberBirthParts(member){
+  if (member.birthDate){
+    var d = new Date(member.birthDate + "T12:00:00");
+    if (!isNaN(d)) return { day:d.getDate(), month:d.getMonth() + 1, year:d.getFullYear() };
+  }
+  var m = /^(\d{2})-(\d{2})$/.exec(member.birthDayMonth || "");
+  if (m) return { day:Number(m[2]), month:Number(m[1]), year:null };
+  return null;
+}
+function nextBirthdayDate(parts){
+  var today = new Date(); today.setHours(0,0,0,0);
+  var next = new Date(today.getFullYear(), parts.month - 1, parts.day);
+  if (next < today) next = new Date(today.getFullYear() + 1, parts.month - 1, parts.day);
+  return next;
+}
+function memberBirthLabel(member){
+  var parts = memberBirthParts(member);
+  if (!parts) return "Anniversaire à définir";
+  if (parts.year)
+    return familyDateLabel(member.birthDate) + " · " + memberAgeLabel(member.birthDate);
+  return new Date(2000, parts.month - 1, parts.day)
+    .toLocaleDateString("fr-FR", {day:"numeric", month:"long"}) + " · année à définir";
+}
 function memberNextLabel(member){
-  if (!member.birthDate) return "";
-  var next = familyNextBirthday(member.birthDate);
-  if (!next) return "";
+  var parts = memberBirthParts(member);
+  if (!parts) return "";
+  var next = nextBirthdayDate(parts);
   var today = new Date(); today.setHours(0,0,0,0);
   var days = Math.round((next - today) / 86400000);
-  var turning = next.getFullYear() - new Date(member.birthDate + "T12:00:00").getFullYear();
+  var turning = parts.year ? next.getFullYear() - parts.year : 0;
   var when = days === 0 ? "Aujourd'hui" : days === 1 ? "Demain"
     : next.toLocaleDateString("fr-FR", {day:"numeric", month:"long"})
       + " · dans " + days + " jours";
   return "Prochain anniversaire : " + when
     + (turning > 0 ? " · " + turning + (turning === 1 ? " an" : " ans") : "");
 }
+function memberCircle(member){
+  return member && member.circle === "amis" ? "amis" : "famille";
+}
+function memberById(id){
+  var found = null;
+  currentFamilyMembers().forEach(function(m){ if (m.id === id) found = m; });
+  return found;
+}
+function linkedMembers(ids){
+  return (ids || []).map(memberById).filter(function(m){ return !!m; });
+}
+function childrenOf(member){
+  return currentFamilyMembers()
+    .filter(function(m){ return (m.parentIds || []).indexOf(member.id) !== -1; })
+    .sort(function(a, b){ return a.name.localeCompare(b.name, "fr"); });
+}
+/* Frères et sœurs : même parent. Par alliance : enfant du conjoint
+   d'un parent (Stéphane, Cindy et Lauriane pour Jeremy). */
+function siblingsOf(member){
+  var parents = linkedMembers(member.parentIds);
+  var parentIds = parents.map(function(p){ return p.id; });
+  var full = [], step = [];
+  currentFamilyMembers().forEach(function(m){
+    if (m.id === member.id) return;
+    var shared = (m.parentIds || []).some(function(pid){
+      return parentIds.indexOf(pid) !== -1;
+    });
+    if (shared){ full.push(m); return; }
+    var byAlliance = parents.some(function(p){
+      return p.partnerId != null
+        && (m.parentIds || []).indexOf(p.partnerId) !== -1;
+    });
+    if (byAlliance) step.push(m);
+  });
+  var byName = function(a, b){ return a.name.localeCompare(b.name, "fr"); };
+  return { full:full.sort(byName), step:step.sort(byName) };
+}
+function memberLinkRow(label, list){
+  if (!list.length) return "";
+  return '<div class="member-row"><dt>' + esc(label) + '</dt><dd>'
+    + '<span class="member-links">' + list.map(function(m){
+        return '<button type="button" class="member-link-btn" data-action="member-jump"'
+          + ' data-id="' + m.id + '" aria-label="Ouvrir la fiche de ' + esc(m.name) + '">'
+          + esc(m.name) + '</button>';
+      }).join("") + '</span></dd></div>';
+}
 function memberTint(member){
   var sum = 0, name = member.name || "";
   for (var i = 0; i < name.length; i++) sum += name.charCodeAt(i);
   return USER_TINTS[sum % USER_TINTS.length];
 }
-function sortedMembers(){
-  return currentFamilyMembers().slice().sort(function(a, b){
-    var na = a.birthDate ? familyNextBirthday(a.birthDate) : null;
-    var nb = b.birthDate ? familyNextBirthday(b.birthDate) : null;
-    if (na && nb && na - nb !== 0) return na - nb;
-    if (na && !nb) return -1;
-    if (!na && nb) return 1;
-    return a.name.localeCompare(b.name, "fr");
-  });
+function sortedMembers(circle){
+  return currentFamilyMembers()
+    .filter(function(m){ return memberCircle(m) === circle; })
+    .sort(function(a, b){
+      var pa = memberBirthParts(a), pb = memberBirthParts(b);
+      var na = pa ? nextBirthdayDate(pa) : null;
+      var nb = pb ? nextBirthdayDate(pb) : null;
+      if (na && nb && na - nb !== 0) return na - nb;
+      if (na && !nb) return -1;
+      if (!na && nb) return 1;
+      return a.name.localeCompare(b.name, "fr");
+    });
 }
 /* Anniversaires du moment : aujourd'hui ou dans les semaines à
    venir (6 semaines), depuis les fiches Famille. Assez tôt pour
@@ -7541,18 +7746,18 @@ function familyReminders(){
   var today = new Date(); today.setHours(0,0,0,0);
   var out = [];
   currentFamilyMembers().forEach(function(m){
-    if (!m.birthDate) return;
-    var next = familyNextBirthday(m.birthDate);
-    if (!next) return;
+    var parts = memberBirthParts(m);
+    if (!parts) return;
+    var next = nextBirthdayDate(parts);
     var days = Math.round((next - today) / 86400000);
     if (days > 42) return;
-    var turning = next.getFullYear()
-      - new Date(m.birthDate + "T12:00:00").getFullYear();
+    var turning = parts.year ? next.getFullYear() - parts.year : 0;
     var when = days === 0 ? "Aujourd'hui" : days === 1 ? "Demain"
       : frDayLabel(next).replace(/^./, function(c){ return c.toUpperCase(); })
         + " · dans " + days + " jours";
     var detail = when + (turning > 0
-      ? " · " + turning + (turning === 1 ? " an" : " ans") : "");
+      ? " · " + turning + (turning === 1 ? " an" : " ans") : "")
+      + (memberCircle(m) === "amis" ? " · ami" : "");
     if (days <= 21){
       if (m.giftIdeas)
         detail += " · idées notées : " + m.giftIdeas.replace(/\s*\n\s*/g, ", ");
@@ -7603,13 +7808,20 @@ function memberRow(label, value){
 }
 function memberCardHtml(member){
   var open = familyUi.openMemberId === member.id;
+  var parts = memberBirthParts(member);
+  var partner = member.partnerId != null ? memberById(member.partnerId) : null;
+  var parents = linkedMembers(member.parentIds);
+  var children = childrenOf(member);
   var meta = [];
   if (member.relation) meta.push(member.relation);
-  if (member.birthDate)
-    meta.push(familyDateLabel(member.birthDate) + " · " + memberAgeLabel(member.birthDate));
-  var searchText = normalizeSearch(member.name + " " + (member.relation || ""));
+  meta.push(memberBirthLabel(member));
+  var searchText = normalizeSearch([member.name, member.relation || "",
+    partner ? partner.name : ""]
+    .concat(parents.map(function(p){ return p.name; }))
+    .concat(children.map(function(c){ return c.name; })).join(" "));
   var q = normalizeSearch(familyUi.query).trim();
-  var html = '<article class="card member-card" data-member-card data-member-search="'
+  var html = '<article class="card member-card" id="member-card-' + member.id
+    + '" data-member-card data-member-search="'
     + esc(searchText) + '"'
     + (q && searchText.indexOf(q) === -1 ? ' style="display:none"' : '') + '>'
     + '<button type="button" class="member-head" data-action="member-open" data-id="' + member.id + '"'
@@ -7618,11 +7830,16 @@ function memberCardHtml(member){
     + '<span class="member-avatar" style="background:' + esc(memberTint(member)) + '" aria-hidden="true">'
     + esc(member.name.charAt(0).toUpperCase()) + '</span>'
     + '<span class="member-head-main"><span class="member-name">' + esc(member.name) + '</span>'
-    + (meta.length ? '<span class="member-meta">' + esc(meta.join(" · ")) + '</span>' : '')
+    + '<span class="member-meta">' + esc(meta.join(" · ")) + '</span>'
     + '</span><span class="member-chev" aria-hidden="true">' + (open ? "⌄" : "›") + '</span></button>';
-  if (member.birthDate)
+  if (parts)
     html += '<p class="member-next">' + esc(memberNextLabel(member)) + '</p>';
+  else
+    html += '<p class="member-next unknown">Anniversaire à définir</p>';
   if (!open){
+    if (children.length)
+      html += '<p class="member-hint">Enfants : '
+        + esc(children.map(function(c){ return c.name; }).join(", ")) + '</p>';
     if (member.passions)
       html += '<p class="member-hint">Passions : ' + esc(member.passions) + '</p>';
     if (member.giftIdeas)
@@ -7633,11 +7850,23 @@ function memberCardHtml(member){
     html += '</article>';
     return html;
   }
+  var siblings = siblingsOf(member);
   html += '<dl class="member-detail">'
     + memberRow("Lien", member.relation)
-    + memberRow("Date de naissance", member.birthDate ? familyDateLabel(member.birthDate) : "")
-    + memberRow("Âge", member.birthDate ? memberAgeLabel(member.birthDate) : "")
-    + memberRow("Anniversaire", memberNextLabel(member).replace("Prochain anniversaire : ", ""))
+    + memberLinkRow("En couple avec", partner ? [partner] : [])
+    + memberLinkRow("Parents", parents)
+    + memberLinkRow("Enfants", children)
+    + memberLinkRow("Frères et sœurs", siblings.full)
+    + memberLinkRow("Par alliance", siblings.step)
+    + memberRow("Date de naissance", parts && parts.year
+        ? familyDateLabel(member.birthDate)
+        : parts ? memberBirthLabel(member).replace(" · année à définir", "")
+          + " (année à définir)" : "à définir")
+    + memberRow("Âge", parts && parts.year ? memberAgeLabel(member.birthDate)
+        : parts ? "année à définir" : "à définir")
+    + memberRow("Anniversaire", parts
+        ? memberNextLabel(member).replace("Prochain anniversaire : ", "")
+        : "à définir")
     + memberRow("Passions", member.passions)
     + memberRow("Idées cadeaux", member.giftIdeas)
     + memberRow("Tailles", member.sizes)
@@ -7675,6 +7904,9 @@ function memberCardHtml(member){
     html += '<div class="member-acts">'
       + '<button type="button" class="btn-soft" data-action="member-edit" data-id="' + member.id + '"'
       + ' aria-label="Modifier la fiche de ' + esc(member.name) + '">Modifier la fiche</button>'
+      + '<button type="button" class="btn-soft" data-action="member-add-child" data-id="' + member.id + '"'
+      + ' aria-label="Ajouter un enfant à ' + esc(member.name) + '">'
+      + icon("plus", 16) + ' Ajouter un enfant</button>'
       + '<button type="button" class="trash-btn" data-action="member-delete-ask" data-id="' + member.id + '"'
       + ' aria-label="Supprimer la fiche de ' + esc(member.name) + '">' + icon("trash", 18) + '</button>'
       + '</div>';
@@ -7683,26 +7915,71 @@ function memberCardHtml(member){
   return html;
 }
 function memberFormHtml(editing){
-  var m = editing || { name:"", relation:"", birthDate:"", giftBudget:0, passions:"",
-                       giftIdeas:"", interests:[], sizes:"", dislikedFoods:"", notes:"" };
+  var m = editing || { name:"", relation:"", birthDate:"", birthDayMonth:"",
+                       giftBudget:0, passions:"", giftIdeas:"", interests:[],
+                       sizes:"", dislikedFoods:"", notes:"",
+                       circle:familyUi.draftCircle || familyUi.tab,
+                       partnerId:null, parentIds:familyUi.draftParents || [] };
   var mRange = giftRangeOf(m);
+  var circle = memberCircle(m);
+  var dm = /^(\d{2})-(\d{2})$/.exec(m.birthDayMonth || "");
+  var dmValue = dm ? dm[2] + "/" + dm[1] : "";
+  var others = currentFamilyMembers()
+    .filter(function(x){ return !editing || x.id !== editing.id; })
+    .sort(function(a, b){ return a.name.localeCompare(b.name, "fr"); });
+  function peopleOptions(selectedId, emptyLabel){
+    return '<option value="">' + esc(emptyLabel) + '</option>'
+      + others.map(function(x){
+          return '<option value="' + x.id + '"'
+            + (selectedId != null && x.id === selectedId ? " selected" : "") + '>'
+            + esc(x.name + (x.relation ? " — " + x.relation : "")
+              + (memberCircle(x) === "amis" ? " (ami)" : "")) + '</option>';
+        }).join("");
+  }
+  var parentIds = m.parentIds || [];
   return '<form class="card family-form" id="family-member-form" aria-label="'
-    + (editing ? "Modifier la fiche de " + esc(m.name) : "Ajouter un membre de la famille") + '">'
-    + '<h3>' + (editing ? "Fiche de " + esc(m.name) : "Nouveau membre") + '</h3>'
+    + (editing ? "Modifier la fiche de " + esc(m.name)
+       : circle === "amis" ? "Ajouter un ami" : "Ajouter un membre de la famille") + '">'
+    + '<h3>' + (editing ? "Fiche de " + esc(m.name)
+       : circle === "amis" ? "Nouvel ami" : "Nouveau membre") + '</h3>'
     + '<div class="family-grid">'
     + '<label class="flabel"><span>Prénom</span>'
     + '<input class="field" id="member-name" autocomplete="off" maxlength="60" placeholder="Ex. Cléa"'
-    + ' value="' + esc(m.name) + '" aria-label="Prénom du membre"></label>'
-    + '<label class="flabel"><span>Lien dans la famille</span>'
+    + ' value="' + esc(m.name) + '" aria-label="Prénom"></label>'
+    + '<label class="flabel"><span>Fiche dans</span>'
+    + '<select class="field" id="member-circle" aria-label="Fiche dans Famille ou Amis">'
+    + '<option value="famille"' + (circle === "famille" ? " selected" : "") + '>Famille</option>'
+    + '<option value="amis"' + (circle === "amis" ? " selected" : "") + '>Amis</option>'
+    + '</select></label></div>'
+    + '<label class="flabel"><span>Lien</span>'
     + '<input class="field" id="member-relation" list="member-relations" autocomplete="off" maxlength="60"'
-    + ' placeholder="Ex. Fille, Papy, Compagne…" value="' + esc(m.relation) + '"'
-    + ' aria-label="Lien dans la famille"><datalist id="member-relations">'
-    + ["Compagne","Compagnon","Fille","Fils","Papa","Maman","Papy","Mamy","Frère","Sœur","Filleul","Filleule","Chat"]
+    + ' placeholder="Ex. Fille, Papy, Ami, Fils d\'amis…" value="' + esc(m.relation) + '"'
+    + ' aria-label="Lien"><datalist id="member-relations">'
+    + ["Compagne","Compagnon","Femme","Mari","Fille","Fils","Papa","Maman","Papy","Mamy",
+       "Frère","Sœur","Beau-frère","Belle-sœur","Oncle","Tante","Neveu","Nièce",
+       "Filleul","Filleule","Ami","Amie","Fils d'amis","Fille d'amis","Chat"]
         .map(function(r){ return '<option value="' + esc(r) + '"></option>'; }).join("")
-    + '</datalist></label></div>'
+    + '</datalist></label>'
+    + '<div class="family-grid">'
     + '<label class="flabel"><span>Date de naissance</span>'
     + '<input class="field" id="member-birthdate" type="date" value="' + esc(m.birthDate) + '"'
     + ' aria-label="Date de naissance"></label>'
+    + '<label class="flabel"><span>Ou jour et mois, si année inconnue</span>'
+    + '<input class="field" id="member-birthday-dm" inputmode="numeric" autocomplete="off" maxlength="5"'
+    + ' placeholder="Ex. 25/04" value="' + esc(dmValue) + '"'
+    + ' aria-label="Jour et mois d’anniversaire, si l’année est inconnue"></label></div>'
+    + '<div class="family-grid">'
+    + '<label class="flabel"><span>En couple avec</span>'
+    + '<select class="field" id="member-partner" aria-label="En couple avec">'
+    + peopleOptions(m.partnerId, "— personne / à définir —") + '</select></label>'
+    + '<label class="flabel"><span>Parent 1</span>'
+    + '<select class="field" id="member-parent-1" aria-label="Premier parent">'
+    + peopleOptions(parentIds[0], "— à définir —") + '</select></label></div>'
+    + '<label class="flabel"><span>Parent 2</span>'
+    + '<select class="field" id="member-parent-2" aria-label="Deuxième parent">'
+    + peopleOptions(parentIds[1], "— à définir —") + '</select></label>'
+    + '<p class="small dim">Les enfants se déduisent des parents : pour un ami qui a des enfants, '
+    + 'crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur sa fiche.</p>'
     + '<div class="family-grid">'
     + '<label class="flabel"><span>Budget cadeau min (€)</span>'
     + '<input class="field" id="member-budget-min" type="number" inputmode="decimal" min="0"'
@@ -7739,12 +8016,13 @@ function memberFormHtml(editing){
     + '<textarea class="field" id="member-notes" rows="3" maxlength="1200"'
     + ' placeholder="Tout ce que tu veux retrouver plus tard" aria-label="Infos libres">'
     + esc(m.notes) + '</textarea></label>'
-    + '<p class="small dim">L’anniversaire part tout seul dans le Budget et les Projets. '
+    + '<p class="small dim">L’anniversaire part tout seul dans le Budget et les Projets, famille comme amis. '
     + 'La fourchette du budget cadeau peut aussi s’indiquer dans le Budget : c’est la même des deux côtés, provisionnée sur le maximum. '
-    + 'Les aliments détestés sont évités dans les idées de Menus.</p>'
+    + 'Les aliments détestés de la famille sont évités dans les idées de Menus.</p>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
     + '<button type="submit" class="btn-primary">' + icon(editing ? "check" : "plus", 18) + ' '
-    + (editing ? "Enregistrer la fiche" : "Ajouter ce membre") + '</button>'
+    + (editing ? "Enregistrer la fiche"
+       : circle === "amis" ? "Ajouter cet ami" : "Ajouter ce membre") + '</button>'
     + '<button type="button" class="btn-soft" data-action="member-edit-cancel">Annuler</button>'
     + '</div></form>';
 }
@@ -7760,40 +8038,67 @@ function filterFamilyMembers(){
   if (empty){
     empty.hidden = visible !== 0;
     if (!visible)
-      empty.textContent = "Aucun membre ne correspond à « " + familyUi.query.trim() + " ».";
+      empty.textContent = (familyUi.tab === "amis"
+        ? "Aucun ami ne correspond à « " : "Aucun membre ne correspond à « ")
+        + familyUi.query.trim() + " ».";
   }
   var clear = app.querySelector('[data-action="family-search-clear"]');
   if (clear) clear.hidden = !familyUi.query;
 }
 function familySectionHtml(){
   var fam = currentFamily();
-  var members = sortedMembers();
+  var tab = familyUi.tab === "amis" ? "amis" : "famille";
+  var familleCount = sortedMembers("famille").length;
+  var amisCount = sortedMembers("amis").length;
+  var members = sortedMembers(tab);
   var infos = currentFamilyInfos().slice();
   var editingInfo = null;
   infos.forEach(function(f){ if (f.id === familyUi.editingId) editingInfo = f; });
   var editingMember = null;
-  members.forEach(function(m){ if (m.id === familyUi.editingMemberId) editingMember = m; });
-  var html = '<section class="family-section" aria-label="Famille">'
-    + '<h2>Famille' + (fam.name ? ' ' + esc(fam.name) : '') + '</h2>'
-    + '';
+  currentFamilyMembers().forEach(function(m){
+    if (m.id === familyUi.editingMemberId) editingMember = m;
+  });
+  var html = '<section class="family-section" aria-label="Famille et amis">'
+    + '<h2>Famille' + (fam.name ? ' ' + esc(fam.name) : '') + ' et amis</h2>'
+    + '<div class="people-tabs" role="tablist" aria-label="Famille ou Amis">'
+    + '<button type="button" role="tab" data-action="family-tab" data-tab="famille"'
+    + ' aria-selected="' + (tab === "famille") + '">' + icon("users", 17)
+    + ' Famille <span class="tab-count">' + familleCount + '</span></button>'
+    + '<button type="button" role="tab" data-action="family-tab" data-tab="amis"'
+    + ' aria-selected="' + (tab === "amis") + '">' + icon("star", 17)
+    + ' Amis <span class="tab-count">' + amisCount + '</span></button></div>';
   if (familyUi.notice) html += '<p class="notice" role="status">✅ ' + esc(familyUi.notice) + '</p>';
   if (familyUi.error) html += '<p class="notice" role="alert">' + esc(familyUi.error) + '</p>';
+  if (tab === "amis")
+    html += '<p class="dim" style="margin-top:14px">Tes amis et leurs enfants, '
+      + 'avec les mêmes fiches que la famille : anniversaires, idées cadeaux, '
+      + 'points d’intérêt, budget cadeau. Leurs anniversaires partent aussi '
+      + 'dans le Budget et les rappels.</p>';
   if (members.length){
     var q = normalizeSearch(familyUi.query).trim();
     var shownCount = q ? members.filter(function(m){
-      return normalizeSearch(m.name + " " + (m.relation || "")).indexOf(q) !== -1;
+      return normalizeSearch(m.name + " " + (m.relation || "")).indexOf(q) !== -1
+        || memberCardHtml(m).indexOf('style="display:none"') === -1;
     }).length : members.length;
     html += '<div class="family-search">' + icon("search", 20)
       + '<input data-bind="family-query" value="' + esc(familyUi.query) + '" autocomplete="off"'
-      + ' enterkeyhint="search" aria-label="Chercher un membre de la famille par son nom"'
-      + ' placeholder="Chercher un membre : Cléa, Lou, Papy…">'
+      + ' enterkeyhint="search" aria-label="Chercher '
+      + (tab === "amis" ? "un ami" : "un membre de la famille") + ' par son nom"'
+      + ' placeholder="' + (tab === "amis"
+          ? "Chercher un ami ou un enfant…"
+          : "Chercher un membre : Cléa, Lou, Papy…") + '">'
       + '<button type="button" class="family-search-clear" data-action="family-search-clear"'
       + ' aria-label="Effacer la recherche"' + (familyUi.query ? '' : ' hidden') + '>×</button></div>';
     html += '<div class="member-grid">'
       + members.map(memberCardHtml).join("") + '</div>'
       + '<p class="dim" id="family-search-empty" style="margin-top:14px"'
-      + (shownCount ? ' hidden' : '') + '>Aucun membre ne correspond à « '
+      + (shownCount ? ' hidden' : '') + '>'
+      + (tab === "amis" ? "Aucun ami ne correspond à « " : "Aucun membre ne correspond à « ")
       + esc(familyUi.query.trim()) + ' ».</p>';
+  } else if (tab === "amis") {
+    html += '<p class="dim" style="margin-top:14px">Aucun ami pour le moment. '
+      + 'Ajoute un premier ami, même juste son prénom et son anniversaire ; '
+      + 'ses enfants auront leur fiche, reliée à lui.</p>';
   } else {
     html += '<p class="dim" style="margin-top:14px">Aucune fiche pour le moment. '
       + 'Ajoute un premier membre, même juste son prénom et sa date de naissance.</p>';
@@ -7803,7 +8108,31 @@ function familySectionHtml(){
   } else {
     html += '<div class="family-add-row">'
       + '<button type="button" class="btn-primary" data-action="member-add">'
-      + icon("plus", 18) + ' Ajouter un membre</button></div>';
+      + icon("plus", 18) + (tab === "amis" ? ' Ajouter un ami' : ' Ajouter un membre')
+      + '</button>'
+      + '<button type="button" class="btn-soft" data-action="family-import-toggle"'
+      + ' aria-expanded="' + !!familyUi.importOpen + '">'
+      + icon("download", 16) + ' Importer des fiches</button></div>';
+    if (familyUi.importOpen){
+      html += '<form class="card family-form" id="family-import-form"'
+        + ' aria-label="Importer des fiches Famille et Amis">'
+        + '<h3>Importer des fiches</h3>'
+        + '<p class="small dim">Colle le texte des fiches préparé avec Muse dans la conversation, '
+        + 'puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, '
+        + 'jamais doublées, et les dates déjà saisies sont gardées.</p>'
+        + '<label class="flabel"><span>Texte des fiches</span>'
+        + '<textarea class="field" id="family-import-text" rows="6" autocomplete="off"'
+        + ' placeholder="Colle le texte ici" aria-label="Texte des fiches à importer"></textarea></label>'
+        + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
+        + '<button type="submit" class="btn-primary">' + icon("check", 18)
+        + ' Importer ces fiches</button>'
+        + '<button type="button" class="btn-soft" data-action="family-import-toggle">Annuler</button>'
+        + '</div></form>';
+    }
+  }
+  if (tab === "amis"){
+    html += '</section>';
+    return html;
   }
 
   /* Autres informations : habitudes, naissance, infos libres de la maison.
@@ -7833,7 +8162,7 @@ function familySectionHtml(){
     html += '<p class="dim" style="margin-top:10px">Rien d’autre pour le moment : '
       + 'une habitude de la semaine, une naissance à noter…</p>';
   }
-  var people = members.map(function(m){ return m.name; })
+  var people = currentFamilyMembers().map(function(m){ return m.name; })
     .concat(state.users.map(function(u){ return u.name; })).concat(["Famille"]);
   people = people.filter(function(n, i){ return people.indexOf(n) === i; });
   var infoTypes = ["gout","habitude","naissance","info"];
@@ -7889,14 +8218,13 @@ function familySectionHtml(){
 function familyBirthdaysForBudget(){
   var out = [], seen = {};
   currentFamilyMembers().forEach(function(m){
-    if (!m.birthDate) return;
-    var d = new Date(m.birthDate + "T12:00:00");
-    if (isNaN(d)) return;
-    seen[memberNameKey(m.name) + "|" + (d.getMonth() + 1) + "|" + d.getDate()] = true;
+    var parts = memberBirthParts(m);
+    if (!parts) return;
+    seen[memberNameKey(m.name) + "|" + parts.month + "|" + parts.day] = true;
     var r = giftRangeOf(m);
     out.push({ id: "famille-membre-" + m.id, memberId: m.id,
       name: "Anniversaire de " + m.name,
-      day: d.getDate(), month: d.getMonth() + 1,
+      day: parts.day, month: parts.month,
       budget: r.max, budgetMin: r.min, budgetMax: r.max, leadMonths: 3 });
   });
   /* Filet de sécurité : un anniversaire resté en information (ancien
@@ -8544,10 +8872,10 @@ function viewSettings(){
 
   /* Informations famille : où les trouver */
   html += '<section class="set-section" aria-label="Famille">'
-    + '<h2>'+icon("users",20)+' Famille</h2>'
-    + '<p class="sub">Anniversaires, passions, idées cadeaux, tailles, aliments détestés.</p>'
+    + '<h2>'+icon("users",20)+' Famille et amis</h2>'
+    + '<p class="sub">Anniversaires, passions, idées cadeaux, tailles, aliments détestés, pour la famille comme pour les amis et leurs enfants.</p>'
     + '<div class="card set-card"><button type="button" class="btn-soft" data-action="switch-user">'
-    + icon("users",18)+' Ouvrir la page utilisateur et les fiches Famille</button></div></section>';
+    + icon("users",18)+' Ouvrir la page utilisateur et les fiches Famille et Amis</button></div></section>';
 
   /* Aides de première utilisation */
   html += '<section class="set-section" aria-label="Aides de première utilisation">'
@@ -9390,6 +9718,50 @@ app.addEventListener("click", function(e){
     var fq = document.querySelector('[data-bind="family-query"]');
     if (fq) fq.focus();
   }
+  else if (action === "family-import-toggle"){
+    familyUi.importOpen = !familyUi.importOpen;
+    familyUi.error = null;
+    render();
+    if (familyUi.importOpen){
+      var importText = document.getElementById("family-import-text");
+      if (importText){ importText.scrollIntoView({behavior:"smooth", block:"center"});
+        importText.focus(); }
+    }
+  }
+  else if (action === "family-tab"){
+    familyUi.tab = btn.getAttribute("data-tab") === "amis" ? "amis" : "famille";
+    familyUi.query = ""; familyUi.openMemberId = null;
+    familyUi.confirmDeleteMemberId = null;
+    if (familyUi.editingMemberId === "new") familyUi.editingMemberId = null;
+    render();
+  }
+  else if (action === "member-jump"){
+    var jumpId = Number(btn.getAttribute("data-id"));
+    var jumpMember = memberById(jumpId);
+    if (jumpMember){
+      familyUi.tab = memberCircle(jumpMember);
+      familyUi.query = "";
+      familyUi.openMemberId = jumpId;
+      familyUi.confirmDeleteMemberId = null;
+      render();
+      var jumpCard = document.getElementById("member-card-" + jumpId);
+      if (jumpCard) jumpCard.scrollIntoView({behavior:"smooth", block:"center"});
+    }
+  }
+  else if (action === "member-add-child"){
+    var parentMember = memberById(Number(btn.getAttribute("data-id")));
+    familyUi.editingMemberId = "new";
+    familyUi.draftCircle = parentMember ? memberCircle(parentMember) : familyUi.tab;
+    familyUi.draftParents = parentMember
+      ? [parentMember.id].concat(parentMember.partnerId != null
+          ? [parentMember.partnerId] : [])
+      : [];
+    familyUi.confirmDeleteMemberId = null; familyUi.error = null; familyUi.notice = null;
+    render();
+    var cf = document.getElementById("family-member-form");
+    if (cf){ cf.scrollIntoView({behavior:"smooth", block:"center"});
+      var cn = document.getElementById("member-name"); if (cn) cn.focus(); }
+  }
   else if (action === "member-open"){
     var openId = Number(btn.getAttribute("data-id"));
     familyUi.openMemberId = familyUi.openMemberId === openId ? null : openId;
@@ -9398,6 +9770,7 @@ app.addEventListener("click", function(e){
   }
   else if (action === "member-add"){
     familyUi.editingMemberId = "new";
+    familyUi.draftCircle = familyUi.tab; familyUi.draftParents = [];
     familyUi.confirmDeleteMemberId = null; familyUi.error = null; familyUi.notice = null;
     render();
     var mf = document.getElementById("family-member-form");
@@ -9413,7 +9786,8 @@ app.addEventListener("click", function(e){
     if (mf2) mf2.scrollIntoView({behavior:"smooth", block:"center"});
   }
   else if (action === "member-edit-cancel"){
-    familyUi.editingMemberId = null; familyUi.error = null; render();
+    familyUi.editingMemberId = null; familyUi.draftCircle = null;
+    familyUi.draftParents = null; familyUi.error = null; render();
   }
   else if (action === "member-delete-ask"){
     familyUi.confirmDeleteMemberId = Number(btn.getAttribute("data-id")); render();
@@ -9429,6 +9803,11 @@ app.addEventListener("click", function(e){
     });
     state.familyMembers = (state.familyMembers || []).filter(function(m){
       return m.id !== delMemberId;
+    });
+    state.familyMembers.forEach(function(m){
+      if (m.partnerId === delMemberId) m.partnerId = null;
+      if (Array.isArray(m.parentIds))
+        m.parentIds = m.parentIds.filter(function(pid){ return pid !== delMemberId; });
     });
     if (familyUi.editingMemberId === delMemberId) familyUi.editingMemberId = null;
     if (familyUi.openMemberId === delMemberId) familyUi.openMemberId = null;
@@ -10097,7 +10476,22 @@ app.addEventListener("submit", function(e){
       return ((document.getElementById(id) || {}).value || "").trim();
     }
     var mName = memberField("member-name").replace(/\s+/g, " ");
+    var mCircle = memberField("member-circle") === "amis" ? "amis" : "famille";
     var mBirth = (document.getElementById("member-birthdate") || {}).value || "";
+    var mDmRaw = memberField("member-birthday-dm");
+    var mBirthDayMonth = "";
+    if (!mBirth && mDmRaw){
+      var dmMatch = /^(\d{1,2})[\/\-.](\d{1,2})$/.exec(mDmRaw);
+      var dmDay = dmMatch ? Number(dmMatch[1]) : 0;
+      var dmMonth = dmMatch ? Number(dmMatch[2]) : 0;
+      var dmCheck = new Date(2000, dmMonth - 1, dmDay);
+      if (!dmMatch || dmCheck.getDate() !== dmDay || dmCheck.getMonth() !== dmMonth - 1){
+        familyUi.error = "Jour et mois d’anniversaire illisibles : écris-les comme 25/04, ou laisse le champ vide.";
+        render(); return;
+      }
+      mBirthDayMonth = String(dmMonth).padStart(2, "0") + "-"
+        + String(dmDay).padStart(2, "0");
+    }
     function memberAmount(id){
       return Math.round(Math.abs(parseFloat(String(
         (document.getElementById(id) || {}).value || "").replace(",", ".")) || 0) * 100) / 100;
@@ -10118,13 +10512,17 @@ app.addEventListener("submit", function(e){
     }
     var duplicateMember = currentFamilyMembers().some(function(m){
       return m.id !== familyUi.editingMemberId
+        && memberCircle(m) === mCircle
         && memberNameKey(m.name) === memberNameKey(mName)
-        && (m.birthDate || "") === mBirth;
+        && (m.birthDate || "") === mBirth
+        && (m.birthDayMonth || "") === mBirthDayMonth;
     });
     if (duplicateMember){
-      familyUi.error = "Il y a déjà une fiche pour " + mName
-        + (mBirth ? " avec cette date de naissance" : "")
-        + " : modifie-la plutôt que d’en créer une deuxième, pour ne pas compter l’anniversaire deux fois.";
+      familyUi.error = "Il y a déjà une fiche pour " + mName + " dans "
+        + (mCircle === "amis" ? "les Amis" : "la Famille")
+        + (mBirth || mBirthDayMonth ? " avec cet anniversaire" : "")
+        + " : modifie-la plutôt que d’en créer une deuxième, pour ne pas compter l’anniversaire deux fois."
+        + " S’il s’agit d’une autre personne du même prénom, ajoute son nom de famille.";
       render(); return;
     }
     if (!Array.isArray(state.familyMembers)) state.familyMembers = [];
@@ -10135,12 +10533,31 @@ app.addEventListener("submit", function(e){
       });
     }
     if (!savedMember){
-      savedMember = { id: state.nextId++, familyId: currentFamily().id };
+      savedMember = { id: state.nextId++, familyId: currentFamily().id,
+        seedKey: "", interests: [] };
       state.familyMembers.push(savedMember);
     }
+    var oldPartnerId = savedMember.partnerId != null ? savedMember.partnerId : null;
     savedMember.name = mName;
+    savedMember.circle = mCircle;
     savedMember.relation = memberField("member-relation");
     savedMember.birthDate = mBirth;
+    savedMember.birthDayMonth = mBirth ? "" : mBirthDayMonth;
+    var partnerRaw = memberField("member-partner");
+    savedMember.partnerId = partnerRaw ? Number(partnerRaw) : null;
+    if (savedMember.partnerId === savedMember.id) savedMember.partnerId = null;
+    savedMember.parentIds = cleanMemberIdList([
+      memberField("member-parent-1") ? Number(memberField("member-parent-1")) : null,
+      memberField("member-parent-2") ? Number(memberField("member-parent-2")) : null
+    ]).filter(function(pid){ return pid !== savedMember.id; });
+    /* Le lien de couple va dans les deux sens. */
+    state.familyMembers.forEach(function(m){
+      if (m.id === oldPartnerId && m.partnerId === savedMember.id
+          && savedMember.partnerId !== m.id)
+        m.partnerId = null;
+      if (savedMember.partnerId != null && m.id === savedMember.partnerId)
+        m.partnerId = savedMember.id;
+    });
     savedMember.giftBudgetMin = mBudgetMin;
     savedMember.giftBudgetMax = mBudgetMax;
     savedMember.giftBudget = mBudgetMax;
@@ -10151,14 +10568,52 @@ app.addEventListener("submit", function(e){
     savedMember.sizes = memberField("member-sizes");
     savedMember.dislikedFoods = memberField("member-disliked");
     savedMember.notes = memberField("member-notes");
+    familyUi.tab = mCircle;
     familyUi.openMemberId = savedMember.id;
     familyUi.editingMemberId = null;
+    familyUi.draftCircle = null; familyUi.draftParents = null;
     familyUi.error = null;
-    familyUi.notice = "Fiche de " + mName + " enregistrée."
+    familyUi.notice = "Fiche de " + mName + " enregistrée"
+      + (mCircle === "amis" ? " dans les Amis." : " dans la Famille.")
       + (mRangeSwapped
         ? " Fourchette remise dans l’ordre : " + giftRangeLabel({min:mBudgetMin, max:mBudgetMax})
           + ", provision sur le maximum."
         : "");
+    saveState(); render();
+    return;
+  }
+  if (e.target.id === "family-import-form"){
+    e.preventDefault();
+    var importRaw = ((document.getElementById("family-import-text") || {}).value || "").trim();
+    var importList = null;
+    try {
+      var importParsed = JSON.parse(importRaw);
+      importList = Array.isArray(importParsed) ? importParsed
+        : (importParsed && Array.isArray(importParsed.members)
+            ? importParsed.members : null);
+    } catch (err) { importList = null; }
+    if (!importList || !importList.length){
+      familyUi.error = "Ce texte n’est pas reconnu : colle le texte complet des fiches, "
+        + "sans rien retirer, puis réessaie.";
+      familyUi.notice = null;
+      render(); return;
+    }
+    var importResult = importFamilyFiches(importList);
+    if (!importResult){
+      familyUi.error = "Aucune fiche lisible dans ce texte : vérifie le collage et réessaie.";
+      familyUi.notice = null;
+      render(); return;
+    }
+    familyUi.importOpen = false;
+    familyUi.error = null;
+    familyUi.notice = "Fiches importées : " + importResult.created + " créée"
+      + (importResult.created > 1 ? "s" : "")
+      + (importResult.completed
+          ? ", " + importResult.completed + " déjà présente"
+            + (importResult.completed > 1 ? "s" : "") + " complétée"
+            + (importResult.completed > 1 ? "s" : "")
+          : "")
+      + ". Vérifie les anniversaires marqués « à définir » quand tu les connaîtras.";
     saveState(); render();
     return;
   }
@@ -11684,7 +12139,7 @@ function projectionHTML(){
      monthLabel(y,m)+', hors montant reporté et hors prélèvement de carte différée. '+
      'Le repère à suivre est ce qui te restera avant le salaire de '+monthLabel(y,m)+
      ', avant qu’il tombe. Les anniversaires viennent des '+
-     'fiches Famille et des fêtes saisies plus bas dans Charges et revenus ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
+     'fiches Famille et Amis et des fêtes saisies plus bas dans Charges et revenus ; leur provision mensuelle est déjà comptée dans le « vraiment libre ».</p>';
   h+='</section>';
   if(charges.length){
     h+='<section class="card" style="margin-top:12px" aria-label="Charges de la projection">'+
@@ -11887,7 +12342,7 @@ function familyBirthdayCard(ev){
         (r.min<r.max?' · provision calculée sur le maximum ('+fmt(r.max)+')':'')+
         ' · '+esc(eventProvisionStatus(ev))
       : 'Sans budget cadeau : indique sa fourchette ci-dessous pour le provisionner '+
-        '(sur le maximum), elle s\'enregistrera aussi dans sa fiche Famille.')+
+        '(sur le maximum), elle s\'enregistrera aussi dans sa fiche.')+
     '</div></div><div class="right"><div class="amt num">'+esc(evRangeLabel(ev))+'</div></div></div>'+
     '<form class="gift-budget-form" data-family-budget="'+esc(ev.id)+'">'+
     '<label class="field"><span>Budget cadeau min (€)</span>'+
@@ -11911,7 +12366,7 @@ function viewEvenementsBudget(){
     return s+(eventProvisionActiveOn(e,t)?eventMonthly(e):0); },0);
   var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires et fêtes — provisions'+
     '<span class="section-kind">Budget cadeau modifiable ici</span></h3>'+
-    '<p class="section-help">Les dates d’anniversaire viennent des fiches Famille (touche ton nom sur l’accueil), '+
+    '<p class="section-help">Les dates d’anniversaire viennent des fiches Famille et Amis (touche ton nom sur l’accueil), '+
     'mais la fourchette du budget cadeau (min–max) peut s’indiquer ici même si elle n’est pas dans la fiche : elle s’y enregistrera, c’est la même des deux côtés, et la provision est calculée sur le maximum. '+
     'Noël et les fêtes que tu saisis ci-dessous restent modifiables ici. Provision 3 mois avant par défaut, comptée seulement pendant cette fenêtre.</p>';
   if(evs.length||famHere.length){
@@ -11942,10 +12397,10 @@ function viewEvenementsBudget(){
        changer de fenêtre. La provision, elle, reste sur le premier
        compte, comme avant. */
     h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
-       'Anniversaires des fiches Famille</h3><div class="grid cols2">';
+       'Anniversaires des fiches Famille et Amis</h3><div class="grid cols2">';
     familyEvents.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);})
     .forEach(function(ev){ h+=familyBirthdayCard(ev); });
-    h+='</div><p class="sub" style="margin-top:10px">Ces anniversaires viennent des fiches Famille '+
+    h+='</div><p class="sub" style="margin-top:10px">Ces anniversaires viennent des fiches Famille et Amis '+
        '(touche ton nom sur l\'accueil, tout en bas de la page) : la date se modifie là-bas, '+
        'la fourchette du budget cadeau se règle ici ou dans la fiche, c\'est la même, provisionnée sur le maximum.'+
        (famHere.length?'':' Ils sont provisionnés sur « '+esc(state.accounts[0].name)+' ».')+
@@ -12675,7 +13130,7 @@ function bind(){
         return;
       }
       if(!onFamilyBudgetCb || !onFamilyBudgetCb(ev,min,max)){
-        toast("Budget non enregistré : réessaie depuis sa fiche Famille.");
+        toast("Budget non enregistré : réessaie depuis sa fiche.");
         return;
       }
       ev.budget=max; ev.budgetMin=min; ev.budgetMax=max;
@@ -12685,8 +13140,8 @@ function bind(){
       renderEco();
       toast(max>0
         ? ev.name+" : budget cadeau "+evRangeLabel(ev)+
-          ", provision sur le maximum, enregistré aussi dans sa fiche Famille."
-        : ev.name+" : budget cadeau retiré, ici et dans sa fiche Famille.");
+          ", provision sur le maximum, enregistré aussi dans sa fiche."
+        : ev.name+" : budget cadeau retiré, ici et dans sa fiche.");
     });
   });
   Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-add]"),function(b){
