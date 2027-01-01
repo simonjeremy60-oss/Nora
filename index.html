@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01k">
+<meta name="nora-build" content="2027-01-01l">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -22,7 +22,7 @@
      « Mettre à jour », rien n'est rechargé sans toucher le bouton.
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01k";
+  var BUILD = "2027-01-01l";
   var interacted = false, checking = false, lastCheck = 0;
   ["pointerdown","keydown","input"].forEach(function(ev){
     document.addEventListener(ev, function(){ interacted = true; }, true);
@@ -884,8 +884,6 @@ select.habit-freq{border:1px solid var(--border);background:var(--surface);borde
 .eco .item-main .t{display:block}
 .eco .item-main .d{display:block}
 .eco .item-main:active{opacity:.65}
-.eco .recovery-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 2px;border-top:1px solid var(--border)}
-.eco .recovery-row .when{color:var(--soft);font-size:14px;margin-top:2px}
 .eco .lock-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:var(--radius2);padding:12px 16px;margin-bottom:14px}
 .eco .lock-bar p{margin:0;font-size:15px;flex:1;min-width:200px;line-height:1.5}
 .eco .mensu-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--border);flex-wrap:wrap}
@@ -1004,6 +1002,36 @@ textarea.field{resize:vertical;min-height:64px}
 .eco .proj-check input{width:24px;height:24px;accent-color:var(--accent);margin:0;flex:none}
 .eco .mensu-row.excluded{opacity:.5}
 .eco .mensu-row.excluded .proj-name{text-decoration:line-through}
+/* Simulation en direct : décocher = ça ne sortirait pas du compte.
+   En mémoire seulement, jamais enregistré ni synchronisé. */
+.eco .sim-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  background:var(--accent-soft);border:2px solid var(--accent);border-radius:var(--radius2);
+  padding:12px 14px;margin:0 0 12px}
+.eco .sim-banner p{margin:0;flex:1;min-width:210px;line-height:1.5}
+.eco .sim-panel{margin-top:18px}
+.eco .sim-summary{display:grid;gap:10px;margin:12px 0}
+@media(min-width:640px){.eco .sim-summary{grid-template-columns:1fr 1fr}}
+.eco .sim-summary .sim-fig{background:var(--surface);border-radius:14px;padding:12px 14px}
+.eco .sim-summary .sim-fig span{display:block;color:var(--soft);font-size:14px}
+.eco .sim-summary .sim-fig strong{display:block;font-size:28px;font-weight:800;line-height:1.15;margin-top:2px}
+.eco .sim-summary .sim-fig strong.neg{color:var(--alert-ink)}
+.eco .sim-actions{display:flex;flex-wrap:wrap;gap:8px}
+.eco .sim-group{margin:16px 0 4px;font-size:15px;font-weight:750}
+.eco .sim-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 2px;
+  border-bottom:1px solid var(--border);cursor:pointer}
+.eco .sim-row:last-child{border-bottom:none}
+.eco .sim-row input{width:26px;height:26px;flex:none;accent-color:var(--accent);margin:0}
+.eco .sim-row .sim-main{flex:1;min-width:0}
+.eco .sim-row .sim-name{display:block;font-weight:700;overflow-wrap:anywhere}
+.eco .sim-row .sim-detail{display:block;color:var(--soft);font-size:14px;line-height:1.4}
+.eco .sim-row .amt{font-weight:800;white-space:nowrap;font-size:15px}
+.eco .sim-row.excluded{opacity:.55}
+.eco .sim-row.excluded .sim-name{text-decoration:line-through}
+.eco .sim-check{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;
+  font-weight:600;border-top:1px dashed var(--border);margin-top:10px;padding-top:8px}
+.eco .sim-check input{width:24px;height:24px;flex:none;accent-color:var(--accent);margin:0}
+.eco .card.sim-off .t{text-decoration:line-through}
+.eco .tag.sim{background:var(--accent);color:var(--on-accent)}
 
 
 /* ---------- Compte, famille, bibliothèque, ingénierie repliable ---------- */
@@ -6138,6 +6166,7 @@ var TOURS = {
     ["Ton Budget", "Aucune connexion à ta banque : tu saisis tes chiffres, chiffrés avant synchronisation si ton compte est relié."],
     ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là."],
     ["Vraiment libre aujourd’hui", "Ce que tu peux dépenser maintenant, charges et carte déjà engagées déduites."],
+    ["Simuler en cochant / décochant", "Dans le bandeau Simulation de l’Accueil (et dans Charges et Projets), décoche une charge, un anniversaire ou de l’argent mis de côté : ça ne sortirait pas du compte et tous les chiffres se recalculent en direct. Rien n’est enregistré : « Tout recocher » revient en arrière."],
     ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Charges et revenus et Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert."],
     ["Partager le compte commun", "Ouvre le compte commun, puis active l’interrupteur « Partagé avec la famille », juste sous tes comptes. Vanessa le voit alors dans son Budget, dès qu’elle a rejoint la famille Simon avec le code famille, et vous modifiez le même compte, synchronisé et chiffré sur le serveur. Tes comptes personnels restent privés : personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."]
   ]
@@ -11807,6 +11836,155 @@ var state;
 var familyBirthdaysRaw = [];
 var familyEvents = [];
 function allEvents(){ return (state.events || []).concat(familyEvents); }
+/* ---------- Simulation en direct, par cases à cocher ----------
+   Décocher une charge, un anniversaire, un projet ou de l'argent mis
+   de côté = « ça ne sortirait pas du compte ». Tous les chiffres
+   (vraiment libre, solde à la date choisie, projections, totaux)
+   se recalculent tout de suite. Simulation seulement : en mémoire,
+   jamais enregistrée, jamais synchronisée, jamais partagée avec la
+   famille. Recocher, ou « Tout recocher », revient en arrière. */
+var simOff = {};
+var simOpen = false;
+function simKey(kind,id){ return kind+":"+id; }
+function simIsOff(kind,id){ return !!simOff[simKey(kind,id)]; }
+function simOffItems(){
+  var out=[], t=today0();
+  (state.charges||[]).forEach(function(c){
+    if(simIsOff("charge",c.id)) out.push({kind:"charge",id:c.id,name:c.name,
+      accountId:c.accountId,monthly:Math.abs(c.amount||0)}); });
+  (state.envelopes||[]).forEach(function(e){
+    if(simIsOff("envelope",e.id)) out.push({kind:"envelope",id:e.id,name:e.name,
+      accountId:e.accountId,monthly:Math.abs(e.monthly||0)}); });
+  allEvents().forEach(function(ev){
+    if(simIsOff("event",ev.id)) out.push({kind:"event",id:ev.id,name:ev.name,
+      accountId:ev.accountId,
+      monthly:eventProvisionActiveOn(ev,t)?eventMonthly(ev):0}); });
+  (state.projects||[]).forEach(function(pr){
+    if(simIsOff("project",pr.id)) out.push({kind:"project",id:pr.id,name:pr.name,
+      accountId:pr.accountId,monthly:projectMonthly(pr)}); });
+  (state.oneOffs||[]).forEach(function(o){
+    if(simIsOff("oneoff",o.id)) out.push({kind:"oneoff",id:o.id,name:o.name,
+      accountId:o.accountId,monthly:0}); });
+  return out;
+}
+function simActive(){ return simOffItems().length>0; }
+function simTagHTML(){
+  return simActive()?' <span class="tag sim">simulation</span>':"";
+}
+function simBannerHTML(){
+  var items=simOffItems();
+  if(!items.length) return "";
+  var monthly=items.reduce(function(sum,x){return sum+x.monthly;},0);
+  var names=items.slice(0,3).map(function(x){return x.name;}).join(", ");
+  if(items.length>3) names+=" et "+(items.length-3)+" autre"+(items.length-3>1?"s":"");
+  return '<div class="sim-banner" role="status"><p><strong>Simulation en cours :</strong> '+
+    items.length+' décoché'+(items.length>1?"s":"")+' ('+esc(names)+')'+
+    (monthly>0?' · environ <strong class="num">'+fmt(monthly)+
+      ' / mois</strong> ne sortiraient pas du compte':'')+
+    '. Les chiffres ci-dessous sont simulés, tes vraies charges n’ont pas changé.</p>'+
+    '<button class="btn small primary" type="button" data-sim-reset>Tout recocher</button></div>';
+}
+function simCheckHTML(kind,id,name){
+  var off=simIsOff(kind,id);
+  return '<label class="sim-check"><input type="checkbox" data-sim="'+
+    esc(simKey(kind,id))+'"'+(off?"":" checked")+
+    ' aria-label="Compter '+esc(name)+' dans la simulation">'+
+    '<span>'+(off
+      ? 'Décoché en simulation : ça ne sortirait pas du compte'
+      : 'Compté — décoche pour simuler sans cette sortie')+'</span></label>';
+}
+function simRowHTML(kind,id,name,detail,amountLabel){
+  var off=simIsOff(kind,id);
+  return '<label class="sim-row'+(off?' excluded':'')+'">'+
+    '<input type="checkbox" data-sim="'+esc(simKey(kind,id))+'"'+(off?"":" checked")+
+    ' aria-label="Compter '+esc(name)+' dans la simulation">'+
+    '<span class="sim-main"><span class="sim-name">'+esc(name)+'</span>'+
+    '<span class="sim-detail">'+detail+(off?' · décoché : ne sortirait pas du compte':'')+
+    '</span></span><span class="amt num">'+amountLabel+'</span></label>';
+}
+/* Le panneau Simulation : même liste sur l’Accueil, dans Charges et
+   dans Projets, pour le compte ouvert. Replié par défaut pour ne pas
+   charger l’écran ; les deux gros chiffres y sont répétés en direct,
+   juste au-dessus des cases. */
+function simulationHTML(){
+  if(!state.accounts.length) return "";
+  var t=today0(), groups=[];
+  var charges=state.charges.filter(inActiveWindow)
+    .slice().sort(function(a,b){return a.day-b.day;});
+  if(charges.length) groups.push({title:"Charges",rows:charges.map(function(c){
+    return simRowHTML("charge",c.id,c.name,
+      "Le "+c.day+" de chaque mois · "+esc(accountName(c.accountId))+
+      (c.endDate?" · dernière mensualité le "+fmtDateLong(parseISO(c.endDate)):""),
+      "−"+fmt(Math.abs(c.amount||0))+" / mois"); }).join("")});
+  var evs=allEvents().filter(function(ev){
+    return inActiveWindow(ev) && (ev.budget||0)>0;
+  }).slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);});
+  if(evs.length) groups.push({title:"Anniversaires et fêtes — argent mis de côté",
+    rows:evs.map(function(ev){
+      var nd=eventNextDate(ev);
+      return simRowHTML("event",ev.id,ev.name,
+        (nd?fmtDateLong(nd)+" · ":"")+esc(eventProvisionStatus(ev)),
+        "−"+fmt(eventMonthly(ev))+" / mois"); }).join("")});
+  var projects=state.projects.filter(function(pr){
+    var td=parseISO(pr.targetDate);
+    return inActiveWindow(pr) && (!td || td>=t) && projectMonthly(pr)>0;
+  });
+  if(projects.length) groups.push({title:"Projets — argent mis de côté",
+    rows:projects.map(function(pr){
+      var td=parseISO(pr.targetDate);
+      return simRowHTML("project",pr.id,pr.name,
+        (td?"Échéance "+fmtDateLong(td)+" · ":"")+"reste "+
+        fmt(Math.max(0,(pr.cost||0)-(pr.saved||0)))+" à mettre de côté",
+        "−"+fmt(projectMonthly(pr))+" / mois"); }).join("")});
+  var envelopes=state.envelopes.filter(inActiveWindow);
+  if(envelopes.length) groups.push({title:"Enveloppes mensuelles",
+    rows:envelopes.map(function(e){
+      return simRowHTML("envelope",e.id,e.name,
+        "Répartie sur le mois · "+esc(accountName(e.accountId)),
+        "−"+fmt(e.monthly||0)+" / mois"); }).join("")});
+  var oneOffs=(state.oneOffs||[]).filter(function(o){
+    var d=parseISO(o.date);
+    return inActiveWindow(o) && d && (d>t || o.kind==="avenir");
+  }).slice().sort(function(a,b){return parseISO(a.date)-parseISO(b.date);});
+  if(oneOffs.length) groups.push({title:"Dépenses ponctuelles à venir",
+    rows:oneOffs.map(function(o){
+      return simRowHTML("oneoff",o.id,o.name,
+        fmtDateLong(parseISO(o.date))+" · "+esc(accountName(o.accountId)),
+        "−"+fmt(o.amount||0)); }).join("")});
+  if(!groups.length) return "";
+  var libre=vraimentLibre(state.scenario);
+  var selected=ensureProjectionDate();
+  var sim=simulate(Math.max(0,Math.round((selected-t)/86400000)),
+    state.scenario,activeAccountId());
+  var count=simOffItems().length;
+  var h='<section class="budget-section tint-lav sim-panel" aria-label="Simulation par cases à cocher">'+
+    '<h3 class="section"><span class="dot" style="background:var(--lav)"></span>'+
+    'Simulation — cocher / décocher'+simTagHTML()+
+    '<span class="section-kind">En direct · rien n’est modifié</span></h3>'+
+    '<p class="section-help">Décoche une charge, un anniversaire ou de l’argent mis de côté : '+
+    'ça ne sortirait pas du compte, et les chiffres se recalculent tout de suite. '+
+    'Tes vraies charges ne changent pas, rien n’est enregistré ni synchronisé.</p>'+
+    '<div class="sim-summary">'+
+    '<div class="sim-fig"><span>Vraiment libre aujourd’hui'+
+      (count?' (simulation)':'')+'</span>'+
+      '<strong class="num'+(libre.amount<0?' neg':'')+'">'+fmt(libre.amount)+'</strong></div>'+
+    '<div class="sim-fig"><span>Sur le compte le '+fmtDateLong(selected)+' au soir'+
+      (count?' (simulation)':'')+'</span>'+
+      '<strong class="num'+(sim.end<0?' neg':'')+'">'+fmt(sim.end)+'</strong></div>'+
+    '</div><div class="sim-actions">'+
+    '<button class="btn small'+(simOpen?'':' primary')+'" type="button" data-sim-toggle '+
+      'aria-expanded="'+simOpen+'">'+
+      (simOpen?'Masquer la liste':'Voir les charges à cocher / décocher')+'</button>'+
+    (count?'<button class="btn small primary" type="button" data-sim-reset>'+
+      'Tout recocher ('+count+')</button>':'')+
+    '</div>';
+  if(simOpen){
+    groups.forEach(function(g){
+      h+='<h4 class="sim-group">'+esc(g.title)+'</h4>'+g.rows;
+    });
+  }
+  return h+'</section>';
+}
 function mountEco(root, data, onSave, resetTab, familyBirthdays, onFamilyBudget, shareContext){
   budgetRootEl = root; onSaveCb = onSave; onFamilyBudgetCb = onFamilyBudget || null;
   shareCtx = shareContext || { userName:"", familyName:"", familyLinked:false };
@@ -11826,8 +12004,9 @@ function normalize(){
   });
   if(!state.adjustments || typeof state.adjustments!=="object") state.adjustments={date:"",overrides:{}};
   if(!state.adjustments.overrides) state.adjustments.overrides={};
-  if(!state.projectionExclusions || typeof state.projectionExclusions!=="object")
-    state.projectionExclusions={};
+  /* Anciennes cases de projection enregistrées : la simulation est
+     maintenant en mémoire seulement, on repart tout coché. */
+  state.projectionExclusions={};
   /* Fenêtres par compte : chaque compte a sa fenêtre (Accueil, Charges
      et revenus, Projets, Réglages ne montrent que lui). Migration sans
      perte : les données existantes gardent leur compte ; un élément dont
@@ -11892,7 +12071,7 @@ function normalize(){
   });
   /* Obligatoire ou ajustable : défini par Jeremy, charge par charge
      (télé = obligatoire, livret A = ajustable). Pas encore défini = null,
-     Nora ne devine jamais et ne propose de réduire que les ajustables. */
+     Nora ne devine jamais : c’est un repère pour Jeremy quand il simule. */
   state.charges.forEach(function(c){
     if(c.adjustable!==true && c.adjustable!==false) c.adjustable=null;
     /* « Encore à venir ce mois-ci » : mois concerné au format AAAA-MM.
@@ -12239,7 +12418,7 @@ function dateProjectionHTML(){
   });
   var h='<section class="budget-section tint-sky date-projection" aria-label="Combien sur le compte à une date ?">'+
     '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>'+
-    'Combien sur le compte à une date ?</h3>'+
+    'Combien sur le compte à une date ?'+simTagHTML()+'</h3>'+
     '<div class="date-row">'+
     '<button type="button" class="date-step" data-projection-step="-1"'+
       (selected<=t?' disabled':'')+' aria-label="Jour précédent">‹</button>'+
@@ -12348,16 +12527,23 @@ function chargeChangesInMonth(y,m){
 function ponctuellesHTML(){
   var manual=oneOffsInMonth(viewYear,viewMonth);
   var cal=calendarEventsInMonth(viewYear,viewMonth);
-  var total=manual.reduce(function(s,o){return s+o.amount;},0)+
-    cal.reduce(function(s,x){return s+(x.ev.budget||0);},0);
+  var total=manual.filter(function(o){return !simIsOff("oneoff",o.id);})
+      .reduce(function(s,o){return s+o.amount;},0)+
+    cal.filter(function(x){return !simIsOff("event",x.ev.id);})
+      .reduce(function(s,x){return s+(x.ev.budget||0);},0);
   var h='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
     'Dépenses ponctuelles — '+monthLabel(viewYear,viewMonth)+'</h3>';
   if(manual.length||cal.length){
     h+='<section class="card">';
     manual.forEach(function(o){
       var d=parseISO(o.date);
-      h+='<div class="mensu-row"><div><div style="font-weight:700">'+esc(o.name)+'</div>'+
-        '<div class="when">'+fmtDateLong(d)+' · '+esc(accountName(o.accountId))+'</div></div>'+
+      h+='<div class="mensu-row'+(simIsOff("oneoff",o.id)?' excluded':'')+'"><div>'+
+        '<label class="proj-check"><input type="checkbox" data-sim="'+esc(simKey("oneoff",o.id))+'"'+
+        (simIsOff("oneoff",o.id)?'':' checked')+
+        ' aria-label="Compter '+esc(o.name)+' dans la simulation">'+
+        '<span class="proj-name" style="font-weight:700">'+esc(o.name)+'</span></label>'+
+        '<div class="when">'+fmtDateLong(d)+' · '+esc(accountName(o.accountId))+
+        (simIsOff("oneoff",o.id)?' · décochée en simulation':'')+'</div></div>'+
         '<div style="text-align:right"><div class="amt num">−'+fmt(o.amount)+'</div>'+
         '<div class="acts" style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">'+
         '<button class="icon-btn" type="button" data-edit="oneoff:'+o.id+'">Modifier</button>'+
@@ -12365,8 +12551,13 @@ function ponctuellesHTML(){
         '</div></div></div>';
     });
     cal.forEach(function(x){
-      h+='<div class="mensu-row"><div><div style="font-weight:700">'+esc(x.ev.name)+'</div>'+
+      h+='<div class="mensu-row'+(simIsOff("event",x.ev.id)?' excluded':'')+'"><div>'+
+        '<label class="proj-check"><input type="checkbox" data-sim="'+esc(simKey("event",x.ev.id))+'"'+
+        (simIsOff("event",x.ev.id)?'':' checked')+
+        ' aria-label="Compter '+esc(x.ev.name)+' dans la simulation">'+
+        '<span class="proj-name" style="font-weight:700">'+esc(x.ev.name)+'</span></label>'+
         '<div class="when">'+fmtDateLong(x.date)+' · anniversaire / fête'+
+        (simIsOff("event",x.ev.id)?' · décoché en simulation, provision arrêtée':'')+
         (evRange(x.ev).min<evRange(x.ev).max
           ? ' · budget '+esc(evRangeLabel(x.ev))+', compté au maximum' : '')+
         '</div></div>'+
@@ -12407,6 +12598,7 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
   var flows=[];
   state.charges.forEach(function(c){
     if(accountId && c.accountId!==accountId) return;
+    if(simIsOff("charge",c.id)) return; /* décochée en simulation */
     monthlyOccurrences(c.day,c.endDate,horizonDays,c.startDate).forEach(function(d){
       /* Déplacée en « déjà passée » aujourd'hui : déjà dans le solde de départ, on ne la redéduit pas. */
       if(chargeStatus(c,d.getFullYear(),d.getMonth())==="passed" &&
@@ -12437,6 +12629,7 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
   });
   (state.oneOffs||[]).forEach(function(o){
     if(accountId && o.accountId!==accountId) return;
+    if(simIsOff("oneoff",o.id)) return; /* décochée en simulation */
     if(!accountById(o.accountId)) return;
     var d=parseISO(o.date); if(!d) return;
     /* Ponctuelle passée : déjà dans le solde. « À venir » passé : toujours
@@ -12502,16 +12695,19 @@ function dailySmoothed(date, accountId){
   var dim=daysInMonth(date.getFullYear(),date.getMonth()), total=0;
   state.envelopes.forEach(function(e){
     if(accountId && e.accountId!==accountId) return;
+    if(simIsOff("envelope",e.id)) return;
     total += (e.monthly||0)/dim;
   });
   allEvents().forEach(function(ev){
     if(accountId && ev.accountId!==accountId) return;
+    if(simIsOff("event",ev.id)) return; /* anniversaire décoché en simulation */
     /* Uniquement pendant la fenêtre choisie (ex. oct./nov./déc. pour Noël) :
        hors fenêtre, aucune déduction. */
     if(eventProvisionActiveOn(ev,date)) total += eventMonthly(ev)/dim;
   });
   state.projects.forEach(function(p){
     if(accountId && p.accountId!==accountId) return;
+    if(simIsOff("project",p.id)) return;
     var td=parseISO(p.targetDate); if(td && date>td) return;
     total += projectMonthly(p)/dim;
   });
@@ -12737,7 +12933,7 @@ function renderBanner(){
 function giftRemindersHTML(){
   var t=today0(), items=[];
   allEvents().forEach(function(ev){
-    if(!inActiveWindow(ev)) return;
+    if(!inActiveWindow(ev) || simIsOff("event",ev.id)) return;
     var nd=eventNextDate(ev);
     if(!nd||nd<t) return;
     var w=eventWindow(ev,nd);
@@ -12752,104 +12948,10 @@ function giftRemindersHTML(){
   }).join("");
 }
 
-/* ---------- Redresser un compte déficitaire ----------
-   Détection : le solde projeté du compte passe sous 0 avant le prochain
-   salaire versé sur ce compte. Propositions simples, sans IA : réduire
-   une charge ajustable pendant quelques mois, ou virement d'un autre
-   compte. Effet chiffré avant le salaire, validation par Jeremy,
-   rien ne s'applique tout seul. Plan suivi dans Projets. */
-var recoveryProposals={};
-function nextChargeOccurrence(c){
-  var t=today0();
-  for(var i=0;i<15;i++){
-    var base=new Date(t.getFullYear(),t.getMonth()+i,1);
-    var y=base.getFullYear(), m=base.getMonth();
-    if(!monthlyActiveInMonth(c.day,y,m,c.startDate,c.endDate)) continue;
-    var d=chargeDateInMonth(c,y,m);
-    if(d>t) return d;
-  }
-  return null;
-}
-function accountDeficit(a){
-  var flows=datedFlows(120,state.scenario,a.id);
-  var inc=flows.filter(function(f){
-    return f.kind==="income" && addDays(f.date,-1)>today0(); })[0]||null;
-  var target=inc?addDays(inc.date,-1):addDays(today0(),30);
-  var horizon=Math.max(0,Math.round((target-today0())/86400000));
-  var sim=simulate(horizon,state.scenario,a.id);
-  if(sim.low.balance>=-0.5) return null;
-  return {account:a,low:sim.low,target:target,income:inc,
-    targetBalance:sim.end,needed:Math.ceil(-sim.low.balance/10)*10};
-}
-function recoveryEffect(def,plan,accountId){
-  var horizon=Math.max(0,Math.round((def.target-today0())/86400000));
-  return simulate(horizon,state.scenario,accountId||def.account.id,[plan]).end;
-}
-function recoveryProposalsFor(def){
-  var props=[];
-  state.charges.filter(function(c){
-    return c.accountId===def.account.id && c.adjustable===true && Math.abs(c.amount)>0;
-  }).map(function(c){ return {c:c,next:nextChargeOccurrence(c)}; })
-    .filter(function(x){ return x.next && x.next<=def.target; })
-    .sort(function(a,b){ return Math.abs(b.c.amount)-Math.abs(a.c.amount); })
-    .slice(0,2)
-    .forEach(function(x){
-      var amount=Math.min(Math.abs(x.c.amount),def.needed);
-      var plan={type:"reduction",chargeId:x.c.id,accountId:def.account.id,
-        amount:amount,months:3,startDate:isoDate(x.next)};
-      props.push({kind:"reduction",def:def,plan:plan,charge:x.c,
-        title:"« "+x.c.name+" » : −"+fmt(amount)+" / mois pendant 3 mois",
-        effect:recoveryEffect(def,plan)});
-    });
-  var horizon=Math.max(0,Math.round((def.target-today0())/86400000));
-  var sources=state.accounts.filter(function(a){ return a.id!==def.account.id; })
-    .map(function(a){ return {a:a,low:simulate(horizon,state.scenario,a.id).low.balance}; })
-    .sort(function(a,b){ return b.low-a.low; });
-  if(sources.length){
-    var amount=Math.min(def.needed,Math.floor(Math.max(0,sources[0].low)/10)*10);
-    if(amount>=10){
-      var plan={type:"transfer",fromAccountId:sources[0].a.id,
-        toAccountId:def.account.id,amount:amount,months:1,
-        date:isoDate(addDays(today0(),1))};
-      props.push({kind:"transfer",def:def,plan:plan,
-        title:"Virement de "+fmt(amount)+" depuis « "+sources[0].a.name+" »",
-        effect:recoveryEffect(def,plan)});
-    }
-  }
-  return props;
-}
-function recoveryHTML(){
-  var act=activeAccount();
-  var defs=act?[accountDeficit(act)].filter(Boolean):[];
-  recoveryProposals={};
-  if(!defs.length) return "";
-  var h='<section class="budget-section tint-rose" aria-label="Redresser">'+
-    '<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Redresser</h3>';
-  defs.forEach(function(def){
-    var props=recoveryProposalsFor(def);
-    h+='<p class="free-note"><strong>'+esc(def.account.name)+' : '+
-      fmt(def.low.balance)+' le '+fmtDate(def.low.date)+'</strong>'+
-      (def.income?' avant le salaire du '+fmtDate(def.income.date):'')+'.</p>';
-    props.forEach(function(prop){
-      var key=uid(); recoveryProposals[key]=prop;
-      h+='<div class="recovery-row"><div><div style="font-weight:700">'+
-        esc(prop.title)+'</div><div class="when">Avant le salaire : '+
-        fmt(def.targetBalance)+' → <strong>'+fmt(prop.effect)+'</strong></div></div>'+
-        '<button class="btn small primary" type="button" data-recovery="'+key+'">Choisir</button></div>';
-    });
-    var hasAdjustable=state.charges.some(function(c){
-      return c.accountId===def.account.id && c.adjustable===true; });
-    if(!hasAdjustable){
-      h+='<p class="free-note" style="margin-top:10px">Dis quelles charges sont ajustables '+
-        '(livret A, épargne…) : Nora pourra proposer de les réduire quelques mois.</p>'+
-        '<div style="height:8px"></div><button class="btn small" type="button" '+
-        'data-goto-tab="charges">Définir mes charges</button>';
-    }else if(!props.length){
-      h+='<p class="free-note" style="margin-top:10px">Aucune réduction possible avant le salaire.</p>';
-    }
-  });
-  return h+'</section>';
-}
+/* Plans déjà validés autrefois (réduction temporaire ou virement) :
+   ils continuent d’être suivis dans Projets et peuvent y être arrêtés.
+   Il n’y a plus de propositions automatiques : Jeremy trouve ses
+   solutions lui-même, avec les cases de simulation. */
 function planScheduleDates(pl){
   var dates=[], first=parseISO(pl.type==="reduction"?pl.startDate:pl.date);
   if(!first) return dates;
@@ -12911,13 +13013,13 @@ function viewAccueil(){
   var h='<h2 class="screen">Accueil</h2>';
   h+=dateProjectionHTML();
   h+='<section class="card" style="margin-top:12px" aria-label="Vraiment libre aujourd’hui">'+
-     '<p class="free-label">Vraiment libre aujourd’hui</p>'+
+     '<p class="free-label">Vraiment libre aujourd’hui'+simTagHTML()+'</p>'+
      '<p class="free-amount num'+(libre.amount<0?" neg":"")+'">'+fmt(libre.amount)+'</p>'+
      '<p class="free-note">'+(libre.nextIncome
        ? 'Après les charges et la carte déjà engagées, avant le prochain revenu du '+
          fmtDateLong(libre.nextIncome.date)+'.'
        : 'Après les charges et la carte déjà engagées.')+'</p></section>';
-  h+=recoveryHTML();
+  h+=simulationHTML();
   h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Points à surveiller</h3>';
   if(alerts.length){
     alerts.forEach(function(al){
@@ -13032,13 +13134,20 @@ function mensualitesHTML(){
   var adjCount=list.filter(function(c){return chargeIsAdjusted(c,viewYear,viewMonth);}).length;
   function rows(items,target,label){
     if(!items.length) return '<section class="card empty"><p>Aucune mensualité ici pour '+monthLabel(viewYear,viewMonth)+'.</p></section>';
-    var total=items.reduce(function(s,c){return s+chargeAmountInMonth(c,viewYear,viewMonth);},0);
+    var total=items.filter(function(c){return !simIsOff("charge",c.id);})
+      .reduce(function(s,c){return s+chargeAmountInMonth(c,viewYear,viewMonth);},0);
     return '<section class="card">'+items.map(function(c){
       var d=chargeDateInMonth(c,viewYear,viewMonth);
       var adj=chargeIsAdjusted(c,viewYear,viewMonth);
-      return '<div class="mensu-row'+(target==="upcoming"?" passed":"")+'"><div>'+
-        '<div style="font-weight:700">'+esc(c.name)+(adj?' <span class="tag adj">ajusté aujourd\'hui</span>':'')+
-        (chargePendingInMonth(c,viewYear,viewMonth)?' <span class="tag avenir">à venir à la banque</span>':'')+'</div>'+
+      return '<div class="mensu-row'+(target==="upcoming"?" passed":"")+
+        (simIsOff("charge",c.id)?' excluded':'')+'"><div>'+
+        '<label class="proj-check"><input type="checkbox" data-sim="'+esc(simKey("charge",c.id))+'"'+
+        (simIsOff("charge",c.id)?'':' checked')+
+        ' aria-label="Compter '+esc(c.name)+' dans la simulation">'+
+        '<span class="proj-name" style="font-weight:700">'+esc(c.name)+'</span></label>'+
+        '<div>'+(adj?' <span class="tag adj">ajusté aujourd\'hui</span>':'')+
+        (chargePendingInMonth(c,viewYear,viewMonth)?' <span class="tag avenir">à venir à la banque</span>':'')+
+        (simIsOff("charge",c.id)?' <span class="tag sim">simulation : décochée</span>':'')+'</div>'+
         '<div class="when">Prévue le '+fmtDateLong(d)+' · '+esc(accountName(c.accountId))+
         (c.endDate?' · dernière mensualité le '+fmtDateLong(parseISO(c.endDate)):'')+'</div></div>'+
         '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+
@@ -13076,11 +13185,11 @@ function mensualitesHTML(){
   return h;
 }
 
-/* Projection du mois choisi : revenus, charges (cochables pour simuler),
-   enveloppes, ponctuelles et anniversaires. Cocher/décocher une charge ne
-   touche que cette projection : le mois en cours et le « vraiment libre »
-   ne bougent pas. Une charge à durée limitée disparaît après sa dernière
-   mensualité (chargesInMonth). */
+/* Projection du mois choisi : revenus, charges, enveloppes, ponctuelles
+   et anniversaires. Les cases sont celles de la simulation en direct :
+   décocher retire la sortie de partout (vraiment libre, solde à date,
+   cette projection), sans rien enregistrer. Une charge à durée limitée
+   disparaît après sa dernière mensualité (chargesInMonth). */
 function projectionHTML(){
   var y=viewYear, m=viewMonth, sc=state.scenario;
   var incomes=state.incomes.filter(function(inc){
@@ -13089,19 +13198,23 @@ function projectionHTML(){
   });
   var totalIncomes=incomes.reduce(function(sum,inc){return sum+incomeAmount(inc,sc);},0);
   var charges=chargesInMonth(y,m);
-  var excluded=function(c){ return !!(state.projectionExclusions||{})[overrideKey(c.id,y,m)]; };
+  var excluded=function(c){ return simIsOff("charge",c.id); };
   var totalCharges=charges.filter(function(c){return !excluded(c);})
     .reduce(function(sum,c){return sum+chargeAmountInMonth(c,y,m);},0);
-  var totalEnvelopes=state.envelopes.filter(function(e){return inActiveWindow(e);})
+  var totalEnvelopes=state.envelopes.filter(function(e){
+      return inActiveWindow(e) && !simIsOff("envelope",e.id); })
     .reduce(function(sum,e){return sum+(e.monthly||0);},0);
-  var totalOneOffs=oneOffsInMonth(y,m).reduce(function(sum,o){return sum+o.amount;},0);
+  var totalOneOffs=oneOffsInMonth(y,m)
+    .filter(function(o){return !simIsOff("oneoff",o.id);})
+    .reduce(function(sum,o){return sum+o.amount;},0);
   var cal=calendarEventsInMonth(y,m);
-  var totalCal=cal.reduce(function(sum,x){return sum+(x.ev.budget||0);},0);
+  var totalCal=cal.filter(function(x){return !simIsOff("event",x.ev.id);})
+    .reduce(function(sum,x){return sum+(x.ev.budget||0);},0);
   var net=totalIncomes-totalCharges-totalEnvelopes-totalOneOffs-totalCal;
   var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>'+
     'Projection du mois entier — '+monthLabel(y,m)+
     '<span class="section-kind">Lecture · simulation</span></h3>'+
-    '<p class="section-help">Lecture seule, sauf les cases à cocher plus bas pour simuler l’absence d’une charge. Rien n’est modifié dans tes vraies charges.</p>';
+    '<p class="section-help">Les cases plus bas sont la simulation en direct : décocher une charge la retire aussi du « vraiment libre » et du solde à date. Rien n’est modifié dans tes vraies charges, rien n’est enregistré.</p>';
   h+='<section class="card" aria-label="Projection du mois choisi">';
   var incList=incomesInMonth(y,m);
   if(incList.length){
@@ -13123,7 +13236,12 @@ function projectionHTML(){
     h+='<div class="flow-row"><div>Dépenses ponctuelles du mois</div>'+
        '<div class="amt num out">−'+fmt(totalOneOffs)+'</div></div>';
   cal.forEach(function(x){
-    h+='<div class="flow-row"><div>'+esc(x.ev.name)+' <span class="tag cal">'+
+    h+='<div class="flow-row'+(simIsOff("event",x.ev.id)?' excluded':'')+'"'+
+       (simIsOff("event",x.ev.id)?' style="opacity:.55"':'')+'><div>'+
+       '<label class="proj-check"><input type="checkbox" data-sim="'+esc(simKey("event",x.ev.id))+'"'+
+       (simIsOff("event",x.ev.id)?'':' checked')+
+       ' aria-label="Compter '+esc(x.ev.name)+' dans la simulation">'+
+       '<span class="proj-name">'+esc(x.ev.name)+'</span></label> <span class="tag cal">'+
        (x.ev.family?'fiche Famille':'fête saisie dans Charges et revenus')+'</span>'+
        '<div class="when">'+fmtDateLong(x.date)+
        (x.ev.budget
@@ -13146,7 +13264,7 @@ function projectionHTML(){
        '<div class="when">le '+fmtDateLong(_target2)+' au soir'+
        (_v2?' · charges et prélèvement carte de '+monthLabel(y,m)+
              ' déjà retirés, nouveau salaire pas encore compté':'')+
-       ' (hors simulation des cases décochées ci-dessous)</div></div>'+
+       (simActive()?' · simulation en cours, cases décochées comprises':'')+'</div></div>'+
        '<div class="amt num'+(_endBal<0?' out':' in')+'">'+fmt(_endBal)+'</div></div>';
   }
   h+='<p class="free-note" style="margin-top:8px">Le résultat du mois compare seulement les revenus et sorties de '+
@@ -13158,17 +13276,18 @@ function projectionHTML(){
   if(charges.length){
     h+='<section class="card" style="margin-top:12px" aria-label="Charges de la projection">'+
        '<p class="free-note" style="margin-bottom:6px"><strong>Charges de '+monthLabel(y,m)+' :</strong> '+
-       'décoche une charge pour la retirer de la projection et simuler son absence. '+
-       'Ça ne change ni la charge, ni le mois en cours, ni le « vraiment libre ».</p>';
+       'décoche une charge pour simuler qu’elle ne sort pas du compte : '+
+       'la projection, le « vraiment libre » et le solde à date se recalculent en direct. '+
+       'La vraie charge ne change pas.</p>';
     charges.forEach(function(c){
       var d=chargeDateInMonth(c,y,m), ex=excluded(c);
       h+='<div class="mensu-row'+(ex?' excluded':'')+'">'+
-        '<label class="proj-check"><input type="checkbox" data-proj="'+c.id+'"'+(ex?'':' checked')+
-        ' aria-label="Inclure '+esc(c.name)+' dans la projection de '+monthLabel(y,m)+'">'+
+        '<label class="proj-check"><input type="checkbox" data-sim="'+esc(simKey("charge",c.id))+'"'+(ex?'':' checked')+
+        ' aria-label="Compter '+esc(c.name)+' dans la simulation">'+
         '<span><span class="proj-name" style="font-weight:700">'+esc(c.name)+'</span>'+
         '<span class="when" style="display:block">Le '+fmtDateLong(d)+' · '+esc(accountName(c.accountId))+
         (c.endDate?' · dernière mensualité le '+fmtDateLong(parseISO(c.endDate)):'')+
-        (ex?' · retirée de la projection':'')+'</span></span></label>'+
+        (ex?' · décochée en simulation : ne sortirait pas du compte':'')+'</span></span></label>'+
         '<span class="amt num">−'+fmt(chargeAmountInMonth(c,y,m))+'</span></div>';
     });
     h+='</section>';
@@ -13198,14 +13317,16 @@ function chargeTag(c){
   if(c.adjustable===false) return ' <span class="tag oblig">Obligatoire</span>';
   return ' <span class="tag todefine">Obligatoire ou ajustable ?</span>';
 }
-function itemCard(title, detail, amountLabel, editAttr, id, tagHtml){
-  return '<section class="card item">'+
+function itemCard(title, detail, amountLabel, editAttr, id, tagHtml, simKind){
+  var off=simKind && simIsOff(simKind,id);
+  return '<section class="card'+(off?' sim-off':'')+'"><div class="item">'+
     '<button type="button" class="item-main" data-edit="'+editAttr+':'+id+
     '" aria-label="Modifier '+esc(title)+'"><span class="t">'+esc(title)+(tagHtml||'')+'</span>'+
     '<span class="d">'+detail+'</span></button>'+
     '<div class="right"><div class="amt num">'+amountLabel+'</div>'+
     '<div class="acts"><button class="icon-btn" type="button" data-edit="'+editAttr+':'+id+'">Modifier</button>'+
-    '<button class="icon-btn" type="button" data-del="'+editAttr+':'+id+'" aria-label="Supprimer '+esc(title)+'">Supprimer</button></div></div></section>';
+    '<button class="icon-btn" type="button" data-del="'+editAttr+':'+id+'" aria-label="Supprimer '+esc(title)+'">Supprimer</button></div></div></div>'+
+    (simKind?simCheckHTML(simKind,id,title):'')+'</section>';
 }
 function viewCharges(){
   if(!state.accounts.length) return emptyState();
@@ -13213,14 +13334,17 @@ function viewCharges(){
      commençait par la même projection que l'Accueil et les charges
      saisies étaient tout en bas, invisibles. Flèches de mois gardées. */
   var h='<h2 class="screen">Charges et revenus</h2>'+monthNavHTML();
+  h+=simulationHTML();
 
   h+='<section class="budget-section tint-sky" style="margin-top:6px">'+
      '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Tes charges'+
      '<span class="section-kind">Saisie</span></h3>'+
-     '<p class="section-help">Touche une charge pour la modifier et dire si elle est obligatoire ou ajustable.</p>';
+     '<p class="section-help">Touche une charge pour la modifier et dire si elle est obligatoire ou ajustable. La case sous chaque charge sert à simuler en direct : décochée, elle ne sortirait pas du compte.</p>';
   var myCharges=state.charges.filter(inActiveWindow);
   if(myCharges.length){
-    var totalCharges=chargesInMonth(viewYear,viewMonth).reduce(function(sum,c){
+    var totalCharges=chargesInMonth(viewYear,viewMonth)
+      .filter(function(c){return !simIsOff("charge",c.id);})
+      .reduce(function(sum,c){
       return sum+chargeAmountInMonth(c,viewYear,viewMonth); },0);
     h+='<div class="grid cols2">';
     myCharges.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(c){
@@ -13239,7 +13363,7 @@ function viewCharges(){
           ?" · encore à venir ce mois-ci":"")+status+
         (planReductionFor(c,chargeDateInMonth(c,viewYear,viewMonth),state.recoveryPlans||[])>0
           ?" · plan de redressement ce mois-ci":""),
-        "−"+fmt(Math.abs(c.amount)),"charge",c.id,chargeTag(c));
+        "−"+fmt(Math.abs(c.amount)),"charge",c.id,chargeTag(c),"charge");
     });
     h+='</div><p class="sub" style="margin:12px 0 10px">Total en '+monthLabel(viewYear,viewMonth)+
        ' : <strong class="num">'+fmt(totalCharges)+'</strong></p>';
@@ -13270,7 +13394,7 @@ function viewCharges(){
     h+='<section class="card empty"><p>Aucune enveloppe sur ce compte pour l\'instant.</p></section>';
   myEnvelopes.forEach(function(e){
     h+=itemCard(e.name,"Répartie sur le mois · "+esc(accountName(e.accountId)),
-      "−"+fmt(e.monthly)+" / mois","envelope",e.id);
+      "−"+fmt(e.monthly)+" / mois","envelope",e.id,"","envelope");
   });
   h+='</div><div style="height:12px"></div><button class="btn block" data-add="envelope" type="button">+ Ajouter une enveloppe (courses, essence…)</button></section>';
 
@@ -13351,7 +13475,7 @@ function familyBirthdayCard(ev){
   var nd=eventNextDate(ev);
   var days=Math.ceil((nd-today0())/86400000);
   var person=ev.name.replace(/^Anniversaire de /,"");
-  return '<section class="card"><div class="item"><div><div class="t">'+esc(ev.name)+'</div>'+
+  return '<section class="card'+(simIsOff("event",ev.id)?' sim-off':'')+'"><div class="item"><div><div class="t">'+esc(ev.name)+'</div>'+
     '<div class="d">Chaque année le '+fmtDateLong(nd)+
     (days===0?' · aujourd\'hui !':' · dans '+days+' j')+'<br>'+
     'Budget cadeau '+esc(evRangeLabel(ev))+
@@ -13367,7 +13491,8 @@ function familyBirthdayCard(ev){
     '<input type="text" inputmode="decimal" name="amountMax" autocomplete="off" placeholder="Ex. 80"'+
     ' value="'+String(r.max).replace(".",",")+'"'+
     ' aria-label="Budget cadeau maximum pour l\'anniversaire de '+esc(person)+' en euros"></label>'+
-    '<button class="btn primary" type="submit">Enregistrer la fourchette</button></form></section>';
+    '<button class="btn primary" type="submit">Enregistrer la fourchette</button></form>'+
+    simCheckHTML("event",ev.id,ev.name)+'</section>';
 }
 function viewEvenementsBudget(){
   if(!state.accounts.length) return emptyState();
@@ -13375,7 +13500,8 @@ function viewEvenementsBudget(){
     .slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);});
   var famHere=familyEvents.filter(inActiveWindow);
   var t=today0();
-  var totalMonthly=allEvents().filter(inActiveWindow).reduce(function(s,e){
+  var totalMonthly=allEvents().filter(function(e){
+      return inActiveWindow(e) && !simIsOff("event",e.id); }).reduce(function(s,e){
     return s+(eventProvisionActiveOn(e,t)?eventMonthly(e):0); },0);
   var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires et fêtes — provisions'+
     '<span class="section-kind">Budget cadeau modifiable ici</span></h3>'+
@@ -13395,7 +13521,7 @@ function viewEvenementsBudget(){
         "<br>"+esc(accountName(ev.accountId))+(ev.gifts?" · "+ev.gifts+" cadeau"+(ev.gifts>1?"x":""):"")+
         "<br>Commencer à provisionner : "+eventLead(ev)+" mois avant ("+eventWindowLabel(ev)+")"+
         "<br>"+esc(eventProvisionStatus(ev)),
-        fmt(ev.budget),"event",ev.id);
+        fmt(ev.budget),"event",ev.id,"","event");
     });
     h+='</div>';
   }else{
@@ -13432,6 +13558,7 @@ function viewProjets(){
   monthStart.setHours(0,0,0,0); monthEnd.setHours(0,0,0,0);
   var h='<h2 class="screen">Projets</h2>'+
     monthNavHTML();
+  h+=simulationHTML();
   /* Anniversaires et fêtes (Famille + calendrier) dont la provision
      court ce mois-ci : déjà pris en compte dans le vraiment libre et
      le solde projeté, affichés ici en lecture pour ne pas les
@@ -13457,10 +13584,12 @@ function viewProjets(){
     if(chosen) provisions.push(chosen);
   });
   provisions.sort(function(a,b){return a.occ-b.occ;});
-  var provTotal=provisions.reduce(function(s,x){return s+x.monthly;},0);
+  var provTotal=provisions.filter(function(x){return !simIsOff("event",x.ev.id);})
+    .reduce(function(s,x){return s+x.monthly;},0);
   var myProjects=state.projects.filter(inActiveWindow);
   var projTotal=myProjects.filter(function(p){
-    var td=parseISO(p.targetDate); return !td || td>=monthStart;
+    var td=parseISO(p.targetDate);
+    return (!td || td>=monthStart) && !simIsOff("project",p.id);
   }).reduce(function(s,p){return s+projectMonthly(p);},0);
   h+='<section class="card tint-rose"><p class="free-note">Mis de côté en '+monthLabel(y,m)+
      ' — projets + anniversaires/fêtes déjà provisionnés</p>'+
@@ -13478,7 +13607,7 @@ function viewProjets(){
     h+='<div class="grid cols2">';
     provisions.forEach(function(x){
       var isEventMonth=x.occ>=monthStart && x.occ<=monthEnd;
-      h+='<section class="card"><div class="item"><div><div class="t">🎁 '+esc(x.ev.name)+
+      h+='<section class="card'+(simIsOff("event",x.ev.id)?' sim-off':'')+'"><div class="item"><div><div class="t">🎁 '+esc(x.ev.name)+
         (isEventMonth?' <span class="tag cal">c\'est ce mois-ci</span>':'')+'</div>'+
         '<div class="d">'+fmtDateLong(x.occ)+' · '+
         esc(x.ev.family?"infos Famille":accountName(x.ev.accountId))+
@@ -13487,7 +13616,8 @@ function viewProjets(){
         ' sur '+eventLead(x.ev)+' mois ('+eventWindowLabel(x.ev)+')</div></div>'+
         '<div class="right"><div class="amt num">'+fmt(x.monthly)+' / mois</div></div></div>'+
         '<p class="free-note">Déjà provisionné ce mois-ci : compté dans le « vraiment libre » '+
-        'et le solde projeté, sans double comptage.</p></section>';
+        'et le solde projeté, sans double comptage.</p>'+
+        simCheckHTML("event",x.ev.id,x.ev.name)+'</section>';
     });
     h+='</div>';
   }else{
@@ -13504,7 +13634,7 @@ function viewProjets(){
       var pct=p.cost>0?Math.min(100,Math.round(100*(p.saved||0)/p.cost)):0;
       var td=parseISO(p.targetDate);
       var dueThisMonth=td && td>=monthStart && td<=monthEnd;
-      h+='<section class="card"><div class="item"><div><div class="t">'+esc(p.name)+
+      h+='<section class="card'+(simIsOff("project",p.id)?' sim-off':'')+'"><div class="item"><div><div class="t">'+esc(p.name)+
         (dueThisMonth?' <span class="tag avenir">échéance ce mois-ci</span>':'')+'</div>'+
         '<div class="d">Échéance '+(td?fmtDateLong(td):"—")+' · '+esc(accountName(p.accountId))+'</div></div>'+
         '<div class="right"><div class="amt num">'+fmt(p.cost)+'</div>'+
@@ -13513,7 +13643,8 @@ function viewProjets(){
         '<div class="progress" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Avancement '+esc(p.name)+'"><i style="width:'+pct+'%"></i></div>'+
         '<p class="free-note">Déjà mis de côté : <strong class="num">'+fmt(p.saved||0)+'</strong> ('+pct+' %) · '+
         'reste <strong class="num">'+fmt(Math.max(0,p.cost-(p.saved||0)))+'</strong>, soit '+
-        '<strong class="num">'+fmt(projectMonthly(p))+' / mois</strong> d\'ici l\'échéance.</p></section>';
+        '<strong class="num">'+fmt(projectMonthly(p))+' / mois</strong> d\'ici l\'échéance.</p>'+
+        simCheckHTML("project",p.id,p.name)+'</section>';
     });
     h+='</div>';
   }else{
@@ -13661,7 +13792,7 @@ var FORMS={
         '> Encore à venir ce mois-ci (programmé à la banque, pas encore débité)</label>'+
       '<div class="row2">'+field("Première mensualité (optionnel)",'<input type="date" name="startDate" value="'+esc(o.startDate||"")+'">')+
       field("Date d'arrêt — dernière mensualité incluse (optionnel)",'<input type="date" name="endDate" value="'+esc(o.endDate||"")+'">')+'</div>'+
-      '<p class="free-note">Nora ne proposera de réduire que les charges ajustables, jamais les obligatoires. '+
+      '<p class="free-note">Repère pour toi quand tu simules en décochant des charges : ajustable = tu peux t’en passer un temps, obligatoire = ça doit sortir. '+
       'Tu as arrêté un virement mais celui de ce mois-ci est déjà à venir à la banque ? Coche la case : '+
       'il reste déduit ce mois-ci. Date d\'arrêt : déduit jusqu\'à cette date incluse, plus après — '+
       'arrêt après janvier = janvier déduit, février non.</p>'; },
@@ -13821,90 +13952,6 @@ function confirmErase(fromSettings){
     }, true);
 }
 
-/* Ajuster puis valider une proposition de redressement : montant et
-   durée modifiables, effet recalculé en direct, rien sans validation. */
-function openRecoveryModal(prop){
-  var def=prop.def;
-  var plan=JSON.parse(JSON.stringify(prop.plan));
-  var monthsOpts=[1,2,3,4,5,6].map(function(n){
-    return '<option value="'+n+'"'+(plan.months===n?" selected":"")+'>'+
-      n+(n>1?" mois":" mois")+'</option>'; }).join("");
-  var fields='<p class="free-note">'+esc(def.account.name)+' : '+fmt(def.low.balance)+
-    ' le '+fmtDate(def.low.date)+
-    (def.income?' avant le salaire du '+fmtDate(def.income.date):'')+'.</p><div style="height:12px"></div>';
-  if(plan.type==="reduction"){
-    fields+=field("Réduction chaque mois (€)",
-      '<input type="text" inputmode="decimal" id="rec-amount" value="'+
-      String(plan.amount).replace(".",",")+'" autocomplete="off">')+
-      field("Pendant combien de mois ?",'<select id="rec-months">'+monthsOpts+'</select>')+
-      '<p class="free-note">Première mensualité réduite : '+
-      fmtDateLong(parseISO(plan.startDate))+'.</p>';
-  }else{
-    fields+=field("Montant du virement (€)",
-      '<input type="text" inputmode="decimal" id="rec-amount" value="'+
-      String(plan.amount).replace(".",",")+'" autocomplete="off">')+
-      field("Depuis quel compte ?",'<select id="rec-source">'+
-        state.accounts.filter(function(a){return a.id!==def.account.id;})
-          .map(function(a){ return '<option value="'+a.id+'"'+
-            (a.id===plan.fromAccountId?" selected":"")+'>'+esc(a.name)+'</option>'; })
-          .join("")+'</select>')+
-      '<div class="row2">'+field("Date du virement",
-        '<input type="date" id="rec-date" min="'+isoDate(addDays(today0(),1))+
-        '" value="'+esc(plan.date)+'">')+
-      field("Échelonné sur",'<select id="rec-months">'+monthsOpts+'</select>')+'</div>'+
-      '<p class="free-note">1 mois = un seul virement. Plus : le même montant chaque mois.</p>';
-  }
-  fields+='<p class="free-note" id="rec-preview" style="margin-top:12px"></p>'+
-    '<div class="acts"><button class="btn ghost" type="button" id="rec-cancel">Annuler</button>'+
-    '<button class="btn primary" type="button" id="rec-ok">Valider le plan</button></div>';
-  openModal('<h3>Redresser — '+esc(prop.title)+'</h3>'+fields);
-  function readPlan(){
-    plan.amount=Math.abs(parseAmt($("#rec-amount").value));
-    plan.months=parseInt($("#rec-months").value,10)||1;
-    if(plan.type==="reduction" && prop.charge)
-      plan.amount=Math.min(plan.amount,Math.abs(prop.charge.amount));
-    if(plan.type==="transfer"){
-      plan.fromAccountId=$("#rec-source").value;
-      var d=parseISO($("#rec-date").value);
-      plan.date=isoDate(d&&d>today0()?d:addDays(today0(),1));
-    }
-    return plan;
-  }
-  function refresh(){
-    readPlan();
-    var txt="Avant le salaire"+(def.income?" du "+fmtDate(def.income.date):"")+
-      ", sur « "+esc(def.account.name)+" » : "+fmt(def.targetBalance)+
-      " → <strong>"+fmt(recoveryEffect(def,plan))+"</strong>.";
-    if(plan.type==="reduction" && prop.charge)
-      txt+="<br>« "+esc(prop.charge.name)+" » passerait de "+
-        fmt(Math.abs(prop.charge.amount))+" à "+
-        fmt(Math.max(0,Math.abs(prop.charge.amount)-plan.amount))+" / mois.";
-    if(plan.type==="transfer"){
-      var horizon=Math.max(0,Math.round((def.target-today0())/86400000));
-      var srcBase=simulate(horizon,state.scenario,plan.fromAccountId).end;
-      txt+="<br>Sur « "+esc(accountName(plan.fromAccountId))+" » : "+
-        fmt(srcBase)+" → <strong>"+
-        fmt(recoveryEffect(def,plan,plan.fromAccountId))+"</strong>.";
-    }
-    $("#rec-preview").innerHTML=txt;
-  }
-  ["#rec-amount","#rec-months","#rec-source","#rec-date"].forEach(function(sel){
-    var el=$(sel);
-    if(el){ el.addEventListener("input",refresh); el.addEventListener("change",refresh); }
-  });
-  refresh();
-  $("#rec-cancel").addEventListener("click",closeModal);
-  $("#rec-ok").addEventListener("click",function(){
-    readPlan();
-    if(!(plan.amount>0)){ toast("Indique un montant supérieur à 0."); return; }
-    plan.id=uid(); plan.createdAt=Date.now();
-    if(!Array.isArray(state.recoveryPlans)) state.recoveryPlans=[];
-    state.recoveryPlans.push(plan);
-    closeModal(); save(); renderEco();
-    toast("Plan enregistré. Suivi dans Projets.");
-  });
-}
-
 /* ---------- Rendu + événements ---------- */
 var VIEWS={accueil:viewAccueil,
   charges:viewCharges,projets:viewProjets,reglages:viewReglages};
@@ -13915,7 +13962,7 @@ function renderEco(){
     state.activeAccountId=state.accounts[0].id;
   renderAccountNav(); renderTabs(); renderBanner();
   try{
-    $("#eco-app").innerHTML=VIEWS[currentTab]();
+    $("#eco-app").innerHTML=simBannerHTML()+VIEWS[currentTab]();
   }catch(e){
     /* Jamais d'écran bloqué en silence : on le dit, les données restent. */
     $("#eco-app").innerHTML='<section class="card empty"><p>Cet écran n\'a pas pu s\'afficher. '+
@@ -14095,13 +14142,26 @@ function bind(){
       if(d) setVisionDate(d);
     });
   });
-  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-proj]"),function(box){
+  /* Simulation en direct : cocher/décocher recalcule tout, sans
+     enregistrer quoi que ce soit. */
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-sim]"),function(box){
     box.addEventListener("change",function(){
-      var key=overrideKey(box.getAttribute("data-proj"),viewYear,viewMonth);
-      if(!state.projectionExclusions) state.projectionExclusions={};
-      if(box.checked) delete state.projectionExclusions[key];
-      else state.projectionExclusions[key]=true;
-      save(); renderEco();
+      var key=box.getAttribute("data-sim");
+      if(box.checked) delete simOff[key];
+      else simOff[key]=true;
+      simOpen=true;
+      renderEco();
+      var again=budgetRoot().querySelector('[data-sim="'+key+'"]');
+      if(again) again.focus({preventScroll:true});
+    });
+  });
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-sim-toggle]"),function(b){
+    b.addEventListener("click",function(){ simOpen=!simOpen; renderEco(); });
+  });
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-sim-reset]"),function(b){
+    b.addEventListener("click",function(){
+      simOff={}; renderEco();
+      toast("Simulation terminée : tout est recoché, chiffres réels.");
     });
   });
   Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-month-nav]"),function(b){
@@ -14251,12 +14311,6 @@ function bind(){
     });
   });
 
-  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-recovery]"),function(b){
-    b.addEventListener("click",function(){
-      var prop=recoveryProposals[b.getAttribute("data-recovery")];
-      if(prop) openRecoveryModal(prop);
-    });
-  });
   Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-goto-tab]"),function(b){
     b.addEventListener("click",function(){
       currentTab=b.getAttribute("data-goto-tab"); renderEco(); window.scrollTo(0,0);
