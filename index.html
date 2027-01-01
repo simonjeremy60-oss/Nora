@@ -789,6 +789,11 @@ select.habit-freq{border:1px solid var(--border);background:var(--surface);borde
 .eco .debit-amount.unknown{font-size:16px;color:var(--soft);white-space:normal}
 .eco .debit-ops{margin-top:6px;font-size:13px;color:var(--soft);line-height:1.45;overflow-wrap:anywhere}
 .eco .card-acts{display:flex;gap:6px;margin-top:12px;justify-content:flex-end}
+/* Fourchette du budget cadeau d'un anniversaire Famille, saisissable
+   depuis le Budget quand elle n'est pas (encore) dans la fiche membre. */
+.eco .gift-budget-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.eco .gift-budget-form label.field{margin-bottom:0;min-width:0}
+.eco .gift-budget-form .btn{min-height:50px;grid-column:1/-1}
 .eco .debit-box h5{margin:0 0 3px;font-size:16px;display:flex;align-items:center;gap:9px}
 .eco .debit-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:800;flex:none}
 .eco .debit-box .free-note{font-size:14px}
@@ -2677,11 +2682,35 @@ function seedState(){
 function memberNameKey(name){
   return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
 }
+/* Budget cadeau en fourchette min–max. La provision du Budget est
+   calculée sur le maximum (prudent, et affiché comme tel partout).
+   L'ancien montant unique (giftBudget, ou budget des anciennes infos)
+   vaut min = max : sa provision ne change pas. giftBudget reste
+   synchronisé sur le maximum pour les anciens appareils. */
+function giftRangeOf(o){
+  o = o || {};
+  var max = Math.abs(+o.giftBudgetMax || +o.budgetMax || 0);
+  var min = Math.abs(+o.giftBudgetMin || +o.budgetMin || 0);
+  var single = Math.abs(+o.giftBudget || +o.budget || 0);
+  if (!max) max = single;
+  if (!min || min > max) min = max;
+  return { min: min, max: max };
+}
+function giftNumLabel(n){
+  return String(Math.round((+n || 0) * 100) / 100).replace(".", ",");
+}
+function giftRangeLabel(r){
+  if (!r || !r.max) return "";
+  return r.min < r.max
+    ? giftNumLabel(r.min) + "–" + giftNumLabel(r.max) + " €"
+    : giftNumLabel(r.max) + " €";
+}
 function cleanFamilyMember(m, familyId, container){
   if (!m || typeof m !== "object") return null;
   var name = typeof m.name === "string" ? m.name.trim().replace(/\s+/g, " ") : "";
   if (!name) return null;
   function txt(v){ return typeof v === "string" ? v : ""; }
+  var range = giftRangeOf(m);
   return {
     id: m.id == null ? container.nextId++ : m.id,
     familyId: familyId || m.familyId || "famille-principale",
@@ -2696,7 +2725,8 @@ function cleanFamilyMember(m, familyId, container){
     sizes: txt(m.sizes).slice(0, 200),
     dislikedFoods: txt(m.dislikedFoods).slice(0, 400),
     notes: txt(m.notes).slice(0, 1200),
-    giftBudget: Math.abs(+m.giftBudget || 0)
+    giftBudgetMin: range.min, giftBudgetMax: range.max,
+    giftBudget: range.max
   };
 }
 function findMemberFor(s, familyId, name, birthDate){
@@ -2721,17 +2751,20 @@ function migrateFamilyBirthdays(s){
     var extra = f.text && memberNameKey(f.text) !== memberNameKey(name)
       ? String(f.text).trim() : "";
     var existing = findMemberFor(s, f.familyId, name, f.date || "");
+    var fRange = giftRangeOf(f);
     if (existing){
-      if (!existing.giftBudget && f.budget) existing.giftBudget = Math.abs(+f.budget || 0);
-      else if (f.budget && Math.abs(+f.budget) !== existing.giftBudget)
-        extra = (extra ? extra + " · " : "") + "Budget cadeau noté avant : " + f.budget + " €";
+      if (!giftRangeOf(existing).max && fRange.max){
+        existing.giftBudgetMin = fRange.min; existing.giftBudgetMax = fRange.max;
+        existing.giftBudget = fRange.max;
+      } else if (fRange.max && fRange.max !== giftRangeOf(existing).max)
+        extra = (extra ? extra + " · " : "") + "Budget cadeau noté avant : " + giftRangeLabel(fRange);
       if (extra && (existing.notes || "").indexOf(extra) === -1)
         existing.notes = (existing.notes ? existing.notes + "\n" : "") + extra;
     } else {
       s.familyMembers.push({ id: s.nextId++, familyId: f.familyId, name: name,
         birthDate: f.date || "", relation: "", passions: "", giftIdeas: "", interests: [],
         sizes: "", dislikedFoods: "", notes: extra,
-        giftBudget: Math.abs(+f.budget || 0) });
+        giftBudgetMin: fRange.min, giftBudgetMax: fRange.max, giftBudget: fRange.max });
     }
   });
   s.familyInfos = kept;
@@ -7563,8 +7596,12 @@ function memberCardHtml(member){
     + memberRow("Idées cadeaux", member.giftIdeas)
     + memberRow("Tailles", member.sizes)
     + memberRow("Aliments détestés", member.dislikedFoods)
-    + memberRow("Budget cadeau", member.giftBudget
-        ? member.giftBudget + " €, provisionné dans le Budget" : "")
+    + memberRow("Budget cadeau", (function(){
+        var r = giftRangeOf(member);
+        if (!r.max) return "";
+        return giftRangeLabel(r) + ", provisionné dans le Budget"
+          + (r.min < r.max ? " sur le maximum (" + giftNumLabel(r.max) + " €)" : "");
+      })())
     + memberRow("Infos libres", member.notes)
     + '</dl>'
     + '<div class="interests"><h3>Points d’intérêt</h3>'
@@ -7602,6 +7639,7 @@ function memberCardHtml(member){
 function memberFormHtml(editing){
   var m = editing || { name:"", relation:"", birthDate:"", giftBudget:0, passions:"",
                        giftIdeas:"", interests:[], sizes:"", dislikedFoods:"", notes:"" };
+  var mRange = giftRangeOf(m);
   return '<form class="card family-form" id="family-member-form" aria-label="'
     + (editing ? "Modifier la fiche de " + esc(m.name) : "Ajouter un membre de la famille") + '">'
     + '<h3>' + (editing ? "Fiche de " + esc(m.name) : "Nouveau membre") + '</h3>'
@@ -7616,14 +7654,20 @@ function memberFormHtml(editing){
     + ["Compagne","Compagnon","Fille","Fils","Papa","Maman","Papy","Mamy","Frère","Sœur","Filleul","Filleule","Chat"]
         .map(function(r){ return '<option value="' + esc(r) + '"></option>'; }).join("")
     + '</datalist></label></div>'
-    + '<div class="family-grid">'
     + '<label class="flabel"><span>Date de naissance</span>'
     + '<input class="field" id="member-birthdate" type="date" value="' + esc(m.birthDate) + '"'
     + ' aria-label="Date de naissance"></label>'
-    + '<label class="flabel"><span>Budget cadeau (€)</span>'
-    + '<input class="field" id="member-budget" type="number" inputmode="decimal" min="0"'
-    + ' placeholder="Ex. 50" value="' + (m.giftBudget ? m.giftBudget : "") + '"'
-    + ' aria-label="Budget cadeau en euros"></label></div>'
+    + '<div class="family-grid">'
+    + '<label class="flabel"><span>Budget cadeau min (€)</span>'
+    + '<input class="field" id="member-budget-min" type="number" inputmode="decimal" min="0"'
+    + ' placeholder="Ex. 50" value="' + (mRange.max ? mRange.min : "") + '"'
+    + ' aria-label="Budget cadeau minimum en euros"></label>'
+    + '<label class="flabel"><span>Budget cadeau max (€)</span>'
+    + '<input class="field" id="member-budget-max" type="number" inputmode="decimal" min="0"'
+    + ' placeholder="Ex. 80" value="' + (mRange.max ? mRange.max : "") + '"'
+    + ' aria-label="Budget cadeau maximum en euros"></label></div>'
+    + '<p class="small dim">Fourchette de prix du cadeau : la provision du Budget est calculée sur le maximum. '
+    + 'Un seul montant rempli suffit si le prix est fixe.</p>'
     + '<label class="flabel"><span>Passions et centres d’intérêt</span>'
     + '<textarea class="field" id="member-passions" rows="2" maxlength="600"'
     + ' placeholder="Ex. Lego, foot, dessins…" aria-label="Passions et centres d’intérêt">'
@@ -7650,6 +7694,7 @@ function memberFormHtml(editing){
     + ' placeholder="Tout ce que tu veux retrouver plus tard" aria-label="Infos libres">'
     + esc(m.notes) + '</textarea></label>'
     + '<p class="small dim">L’anniversaire part tout seul dans le Budget et les Projets. '
+    + 'La fourchette du budget cadeau peut aussi s’indiquer dans le Budget : c’est la même des deux côtés, provisionnée sur le maximum. '
     + 'Les aliments détestés sont évités dans les idées de Menus.</p>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
     + '<button type="submit" class="btn-primary">' + icon(editing ? "check" : "plus", 18) + ' '
@@ -7802,10 +7847,11 @@ function familyBirthdaysForBudget(){
     var d = new Date(m.birthDate + "T12:00:00");
     if (isNaN(d)) return;
     seen[memberNameKey(m.name) + "|" + (d.getMonth() + 1) + "|" + d.getDate()] = true;
-    out.push({ id: "famille-membre-" + m.id,
+    var r = giftRangeOf(m);
+    out.push({ id: "famille-membre-" + m.id, memberId: m.id,
       name: "Anniversaire de " + m.name,
       day: d.getDate(), month: d.getMonth() + 1,
-      budget: Math.abs(+m.giftBudget || 0), leadMonths: 3 });
+      budget: r.max, budgetMin: r.min, budgetMax: r.max, leadMonths: 3 });
   });
   /* Filet de sécurité : un anniversaire resté en information (ancien
      appareil pas encore migré) compte aussi, mais jamais en double. */
@@ -7817,9 +7863,10 @@ function familyBirthdaysForBudget(){
     var key = memberNameKey(name) + "|" + (d.getMonth() + 1) + "|" + d.getDate();
     if (seen[key]) return;
     seen[key] = true;
-    out.push({ id: "famille-" + f.id, name: "Anniversaire de " + name,
+    var fr = giftRangeOf(f);
+    out.push({ id: "famille-" + f.id, infoId: f.id, name: "Anniversaire de " + name,
       day: d.getDate(), month: d.getMonth() + 1,
-      budget: Math.abs(+f.budget || 0), leadMonths: 3 });
+      budget: fr.max, budgetMin: fr.min, budgetMax: fr.max, leadMonths: 3 });
   });
   return out;
 }
@@ -7871,7 +7918,30 @@ function mountBudget(){
   BudgetEco.mount(root, state.budgets[me.id] || null, function(data){
     state.budgets[me.id] = data;
     saveState();
-  }, resetTab, familyBirthdaysForBudget());
+  }, resetTab, familyBirthdaysForBudget(), function(ev, min, max){
+    /* Fourchette du budget cadeau indiquée depuis le Budget : elle
+       s'enregistre dans la fiche membre (ou l'ancienne information
+       Famille), source unique. Même fourchette des deux côtés,
+       synchronisée comme le reste ; provision sur le maximum. */
+    var done = false;
+    if (ev.memberId != null){
+      (state.familyMembers || []).forEach(function(m){
+        if (m.id === ev.memberId){
+          m.giftBudgetMin = min; m.giftBudgetMax = max; m.giftBudget = max;
+          done = true;
+        }
+      });
+    } else if (ev.infoId != null){
+      (state.familyInfos || []).forEach(function(f){
+        if (f.id === ev.infoId){
+          f.budgetMin = min; f.budgetMax = max; f.budget = max;
+          done = true;
+        }
+      });
+    }
+    if (done) saveState();
+    return done;
+  });
 }
 
 /* ---------- Ingénierie (profil Jeremy) : carnet mécanique hors ligne,
@@ -9981,8 +10051,19 @@ app.addEventListener("submit", function(e){
     }
     var mName = memberField("member-name").replace(/\s+/g, " ");
     var mBirth = (document.getElementById("member-birthdate") || {}).value || "";
-    var mBudget = Math.abs(parseFloat(String(
-      (document.getElementById("member-budget") || {}).value || "").replace(",", ".")) || 0);
+    function memberAmount(id){
+      return Math.round(Math.abs(parseFloat(String(
+        (document.getElementById(id) || {}).value || "").replace(",", ".")) || 0) * 100) / 100;
+    }
+    var mBudgetMin = memberAmount("member-budget-min");
+    var mBudgetMax = memberAmount("member-budget-max");
+    var mRangeSwapped = false;
+    if (mBudgetMin && !mBudgetMax) mBudgetMax = mBudgetMin;
+    if (mBudgetMax && !mBudgetMin) mBudgetMin = mBudgetMax;
+    if (mBudgetMin > mBudgetMax){
+      var mTmp = mBudgetMin; mBudgetMin = mBudgetMax; mBudgetMax = mTmp;
+      mRangeSwapped = true;
+    }
     familyUi.notice = null;
     if (!mName){
       familyUi.error = "Écris d’abord le prénom, par exemple Cléa.";
@@ -10013,7 +10094,9 @@ app.addEventListener("submit", function(e){
     savedMember.name = mName;
     savedMember.relation = memberField("member-relation");
     savedMember.birthDate = mBirth;
-    savedMember.giftBudget = mBudget;
+    savedMember.giftBudgetMin = mBudgetMin;
+    savedMember.giftBudgetMax = mBudgetMax;
+    savedMember.giftBudget = mBudgetMax;
     savedMember.passions = memberField("member-passions");
     savedMember.giftIdeas = memberField("member-gifts");
     savedMember.interests = memberField("member-interests").split(/\n+/)
@@ -10024,7 +10107,11 @@ app.addEventListener("submit", function(e){
     familyUi.openMemberId = savedMember.id;
     familyUi.editingMemberId = null;
     familyUi.error = null;
-    familyUi.notice = "Fiche de " + mName + " enregistrée.";
+    familyUi.notice = "Fiche de " + mName + " enregistrée."
+      + (mRangeSwapped
+        ? " Fourchette remise dans l’ordre : " + giftRangeLabel({min:mBudgetMin, max:mBudgetMax})
+          + ", provision sur le maximum."
+        : "");
     saveState(); render();
     return;
   }
@@ -10181,7 +10268,7 @@ var BudgetEco = (function(){
    calendrier, projets, prévision 60 jours, sauvegarde JSON). Aucun appel
    réseau ; données dans l'espace de l'utilisateur Nora, sur cet appareil. */
 var storageOK = true;
-var budgetRootEl = null, onSaveCb = null;
+var budgetRootEl = null, onSaveCb = null, onFamilyBudgetCb = null;
 function budgetRoot(){ return budgetRootEl || document; }
 
 /* ---------- Utilitaires ---------- */
@@ -10295,8 +10382,8 @@ var state;
 var familyBirthdaysRaw = [];
 var familyEvents = [];
 function allEvents(){ return (state.events || []).concat(familyEvents); }
-function mountEco(root, data, onSave, resetTab, familyBirthdays){
-  budgetRootEl = root; onSaveCb = onSave;
+function mountEco(root, data, onSave, resetTab, familyBirthdays, onFamilyBudget){
+  budgetRootEl = root; onSaveCb = onSave; onFamilyBudgetCb = onFamilyBudget || null;
   familyBirthdaysRaw = Array.isArray(familyBirthdays) ? familyBirthdays : [];
   if (resetTab) currentTab = "accueil";
   state = data ? JSON.parse(JSON.stringify(data)) : exampleData();
@@ -10337,8 +10424,10 @@ function normalize(){
      persisté). Provisionnés comme les événements du Calendrier, sur 3 mois. */
   var firstAccountId = state.accounts.length ? state.accounts[0].id : null;
   familyEvents = familyBirthdaysRaw.map(function(b){
-    return {id:b.id, name:b.name, accountId:firstAccountId, month:b.month, day:b.day,
-      annual:true, budget:b.budget||0, gifts:1, date:"", leadMonths:b.leadMonths||3, family:true};
+    return {id:b.id, memberId:b.memberId, infoId:b.infoId, name:b.name,
+      accountId:firstAccountId, month:b.month, day:b.day,
+      annual:true, budget:b.budget||0, budgetMin:b.budgetMin||0, budgetMax:b.budgetMax||b.budget||0,
+      gifts:1, date:"", leadMonths:b.leadMonths||3, family:true};
   });
   /* Ajustements manuels : valables aujourd'hui seulement. Un autre jour,
      la répartition repart des dates réelles. */
@@ -10839,7 +10928,10 @@ function ponctuellesHTML(){
     });
     cal.forEach(function(x){
       h+='<div class="mensu-row"><div><div style="font-weight:700">'+esc(x.ev.name)+'</div>'+
-        '<div class="when">'+fmtDateLong(x.date)+' · anniversaire / fête</div></div>'+
+        '<div class="when">'+fmtDateLong(x.date)+' · anniversaire / fête'+
+        (evRange(x.ev).min<evRange(x.ev).max
+          ? ' · budget '+esc(evRangeLabel(x.ev))+', compté au maximum' : '')+
+        '</div></div>'+
         '<div class="amt num">−'+fmt(x.ev.budget||0)+'</div></div>';
     });
     h+='<div class="flow-row total" style="font-weight:800"><div>Total</div>'+
@@ -11518,7 +11610,11 @@ function projectionHTML(){
     h+='<div class="flow-row"><div>'+esc(x.ev.name)+' <span class="tag cal">'+
        (x.ev.family?'fiche Famille':'fête saisie dans Charges et revenus')+'</span>'+
        '<div class="when">'+fmtDateLong(x.date)+
-       (x.ev.budget?' · provision '+fmt(eventMonthly(x.ev))+' / mois pendant '+eventLead(x.ev)+' mois':' · sans budget cadeau')+
+       (x.ev.budget
+         ? ' · budget '+esc(evRangeLabel(x.ev))+
+           (evRange(x.ev).min<evRange(x.ev).max?' (provision sur le maximum)':'')+
+           ' · provision '+fmt(eventMonthly(x.ev))+' / mois pendant '+eventLead(x.ev)+' mois'
+         : ' · sans budget cadeau')+
        '</div></div><div class="amt num out">−'+fmt(x.ev.budget||0)+'</div></div>';
   });
   h+='<div class="flow-row total" style="font-weight:800"><div>Résultat du mois (revenus − sorties ci-dessus)</div>'+
@@ -11712,6 +11808,52 @@ function viewCharges(){
 }
 
 /* ---------- Anniversaires et fêtes (provisions, dans Charges) ---------- */
+/* Fourchette min–max d'un budget cadeau ; ev.budget = le maximum,
+   sur lequel la provision est calculée (affiché comme tel). */
+function evRange(ev){
+  var max=Math.abs(+ev.budgetMax||+ev.budget||0);
+  var min=Math.abs(+ev.budgetMin||0);
+  if(!min||min>max) min=max;
+  return {min:min,max:max};
+}
+function evRangeLabel(ev){
+  var r=evRange(ev);
+  if(!r.max) return fmt(0);
+  return r.min<r.max
+    ? String(r.min).replace(".",",")+"–"+String(r.max).replace(".",",")+" €"
+    : fmt(r.max);
+}
+/* Carte d'un anniversaire Famille dans le Budget : la date vient de la
+   fiche membre, mais la fourchette du budget cadeau peut s'indiquer ici
+   même si elle n'est pas dans la fiche — elle s'y enregistre, même
+   fourchette des deux côtés, provision sur le maximum. */
+function familyBirthdayCard(ev){
+  var nd=eventNextDate(ev);
+  var days=Math.ceil((nd-today0())/86400000);
+  var person=ev.name.replace(/^Anniversaire de /,"");
+  var r=evRange(ev);
+  return '<section class="card"><div class="item"><div><div class="t">'+esc(ev.name)+'</div>'+
+    '<div class="d">Chaque année le '+fmtDateLong(nd)+
+    (days===0?' · aujourd\'hui !':' · dans '+days+' j')+'<br>'+
+    (r.max
+      ? 'Budget cadeau '+esc(evRangeLabel(ev))+
+        (r.min<r.max?' · provision calculée sur le maximum ('+fmt(r.max)+')':'')+
+        ' · '+esc(eventProvisionStatus(ev))
+      : 'Sans budget cadeau : indique sa fourchette ci-dessous pour le provisionner '+
+        '(sur le maximum), elle s\'enregistrera aussi dans sa fiche Famille.')+
+    '</div></div><div class="right"><div class="amt num">'+esc(evRangeLabel(ev))+'</div></div></div>'+
+    '<form class="gift-budget-form" data-family-budget="'+esc(ev.id)+'">'+
+    '<label class="field"><span>Budget cadeau min (€)</span>'+
+    '<input type="text" inputmode="decimal" name="amountMin" autocomplete="off" placeholder="Ex. 50"'+
+    ' value="'+(r.max?String(r.min).replace(".",","):"")+'"'+
+    ' aria-label="Budget cadeau minimum pour l\'anniversaire de '+esc(person)+' en euros"></label>'+
+    '<label class="field"><span>Budget cadeau max (€)</span>'+
+    '<input type="text" inputmode="decimal" name="amountMax" autocomplete="off" placeholder="Ex. 80"'+
+    ' value="'+(r.max?String(r.max).replace(".",","):"")+'"'+
+    ' aria-label="Budget cadeau maximum pour l\'anniversaire de '+esc(person)+' en euros"></label>'+
+    '<button class="btn primary" type="submit">'+
+    (r.max?"Enregistrer la fourchette":"Indiquer la fourchette")+'</button></form></section>';
+}
 function viewEvenementsBudget(){
   if(!state.accounts.length) return emptyState();
   var evs=state.events.filter(inActiveWindow)
@@ -11721,8 +11863,9 @@ function viewEvenementsBudget(){
   var totalMonthly=allEvents().filter(inActiveWindow).reduce(function(s,e){
     return s+(eventProvisionActiveOn(e,t)?eventMonthly(e):0); },0);
   var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires et fêtes — provisions'+
-    '<span class="section-kind">Lecture Famille · saisie fêtes</span></h3>'+
-    '<p class="section-help">Les anniversaires viennent des fiches Famille (touche ton nom sur l’accueil) : ils sont en lecture ici. '+
+    '<span class="section-kind">Budget cadeau modifiable ici</span></h3>'+
+    '<p class="section-help">Les dates d’anniversaire viennent des fiches Famille (touche ton nom sur l’accueil), '+
+    'mais la fourchette du budget cadeau (min–max) peut s’indiquer ici même si elle n’est pas dans la fiche : elle s’y enregistrera, c’est la même des deux côtés, et la provision est calculée sur le maximum. '+
     'Noël et les fêtes que tu saisis ci-dessous restent modifiables ici. Provision 3 mois avant par défaut, comptée seulement pendant cette fenêtre.</p>';
   if(evs.length||famHere.length){
     h+='<section class="card tint-lav"><p class="free-note">Provisions cadeaux en cours ce mois-ci</p>'+
@@ -11741,32 +11884,26 @@ function viewEvenementsBudget(){
     });
     h+='</div>';
   }else{
-    h+='<section class="card empty"><p>Aucun événement sur ce compte pour l\'instant. Ajoute Noël et les anniversaires '+
-       'pour ne plus jamais être pris au dépourvu.</p></section>';
+    h+='<section class="card empty"><p>'+(familyEvents.length
+       ? 'Aucune fête saisie sur ce compte pour l\'instant.'
+       : 'Aucun événement sur ce compte pour l\'instant. Ajoute Noël et les anniversaires '+
+         'pour ne plus jamais être pris au dépourvu.')+'</p></section>';
   }
-  if(famHere.length){
+  if(familyEvents.length){
+    /* Toujours visibles ici, même si un autre compte est ouvert : le
+       budget cadeau doit pouvoir s'indiquer depuis le Budget sans
+       changer de fenêtre. La provision, elle, reste sur le premier
+       compte, comme avant. */
     h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
        'Anniversaires des fiches Famille</h3><div class="grid cols2">';
-    famHere.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);})
-    .forEach(function(ev){
-      var nd=eventNextDate(ev);
-      var days=Math.ceil((nd-today0())/86400000);
-      h+='<section class="card item"><div><div class="t">'+esc(ev.name)+'</div>'+
-        '<div class="d">Chaque année le '+fmtDateLong(nd)+
-        (days===0?' · aujourd\'hui !':' · dans '+days+' j')+'<br>'+
-        (ev.budget
-          ? 'Budget cadeau '+fmt(ev.budget)+' · '+esc(eventProvisionStatus(ev))
-          : 'Sans budget cadeau : ajoute-le dans sa fiche Famille pour le provisionner.')+
-        '</div></div><div class="right"><div class="amt num">'+fmt(ev.budget||0)+'</div></div></section>';
-    });
+    familyEvents.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);})
+    .forEach(function(ev){ h+=familyBirthdayCard(ev); });
     h+='</div><p class="sub" style="margin-top:10px">Ces anniversaires viennent des fiches Famille '+
-       '(touche ton nom sur l\'accueil, tout en bas de la page) : modifie-les là-bas, pas ici. '+
-       'Si un anniversaire est déjà créé ci-dessus comme fête, laisse son budget à 0 '+
-       'dans sa fiche Famille pour ne pas le compter deux fois.</p>';
-  }
-  if(familyEvents.length && !famHere.length && state.accounts.length){
-    h+='<p class="sub" style="margin-top:10px">Les anniversaires des fiches Famille sont provisionnés sur « '+
-       esc(state.accounts[0].name)+' ».</p>';
+       '(touche ton nom sur l\'accueil, tout en bas de la page) : la date se modifie là-bas, '+
+       'la fourchette du budget cadeau se règle ici ou dans la fiche, c\'est la même, provisionnée sur le maximum.'+
+       (famHere.length?'':' Ils sont provisionnés sur « '+esc(state.accounts[0].name)+' ».')+
+       ' Si un anniversaire est déjà créé ci-dessus comme fête, laisse son budget à 0 '+
+       'pour ne pas le compter deux fois.</p>';
   }
   h+='<div style="height:14px"></div><button class="btn primary block" data-add="event" type="button">+ Ajouter un événement</button>';
   return h;
@@ -11830,8 +11967,9 @@ function viewProjets(){
         (isEventMonth?' <span class="tag cal">c\'est ce mois-ci</span>':'')+'</div>'+
         '<div class="d">'+fmtDateLong(x.occ)+' · '+
         esc(x.ev.family?"infos Famille":accountName(x.ev.accountId))+
-        ' · budget '+fmt(x.ev.budget||0)+
-        ' provisionné sur '+eventLead(x.ev)+' mois ('+eventWindowLabel(x.ev)+')</div></div>'+
+        ' · budget '+esc(evRangeLabel(x.ev))+
+        (evRange(x.ev).min<evRange(x.ev).max?' provisionné sur le maximum':' provisionné')+
+        ' sur '+eventLead(x.ev)+' mois ('+eventWindowLabel(x.ev)+')</div></div>'+
         '<div class="right"><div class="amt num">'+fmt(x.monthly)+' / mois</div></div></div>'+
         '<p class="free-note">Déjà provisionné ce mois-ci : compté dans le « vraiment libre » '+
         'et le solde projeté, sans double comptage.</p></section>';
@@ -12459,6 +12597,49 @@ function bind(){
       toast(parts[1]==="upcoming"
         ? c.name+" remise en « À venir » : déduite du vraiment libre aujourd'hui."
         : c.name+" marquée déjà débitée : non redéduite aujourd'hui.");
+    });
+  });
+  /* Fourchette du budget cadeau d'un anniversaire Famille, indiquée
+     depuis le Budget : écrite dans la fiche membre via le rappel de
+     Nora (source unique), provision sur le maximum, puis la carte et
+     les provisions se recalculent tout de suite. */
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-family-budget]"),function(form){
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      var id=form.getAttribute("data-family-budget");
+      var ev=familyEvents.filter(function(x){return x.id===id;})[0];
+      if(!ev) return;
+      var minInput=form.querySelector('input[name="amountMin"]');
+      var maxInput=form.querySelector('input[name="amountMax"]');
+      function amt(input){
+        return Math.round(Math.abs(parseAmt(input?input.value:""))*100)/100;
+      }
+      var min=amt(minInput), max=amt(maxInput);
+      if(min && !max) max=min;
+      if(max && !min) min=max;
+      if(!max && !(ev.budget>0)){
+        toast("Indique une fourchette, par exemple 50 à 80.");
+        if(minInput) minInput.focus();
+        return;
+      }
+      if(min>max){
+        toast("Le minimum doit être inférieur ou égal au maximum.");
+        if(minInput) minInput.focus();
+        return;
+      }
+      if(!onFamilyBudgetCb || !onFamilyBudgetCb(ev,min,max)){
+        toast("Budget non enregistré : réessaie depuis sa fiche Famille.");
+        return;
+      }
+      ev.budget=max; ev.budgetMin=min; ev.budgetMax=max;
+      familyBirthdaysRaw.forEach(function(b){
+        if(b.id===id){ b.budget=max; b.budgetMin=min; b.budgetMax=max; }
+      });
+      renderEco();
+      toast(max>0
+        ? ev.name+" : budget cadeau "+evRangeLabel(ev)+
+          ", provision sur le maximum, enregistré aussi dans sa fiche Famille."
+        : ev.name+" : budget cadeau retiré, ici et dans sa fiche Famille.");
     });
   });
   Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-add]"),function(b){
