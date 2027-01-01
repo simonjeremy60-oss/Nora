@@ -100,11 +100,11 @@ select.field{appearance:none;-webkit-appearance:none;background-image:url("data:
 /* ---------- Accueil ---------- */
 .greeting{font-size:24px;font-weight:650;letter-spacing:-.02em}
 .greeting-sub{display:none;color:var(--dim);margin-top:2px}
-.today{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.today button{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;text-align:left;min-height:44px}
-.today .t-emoji{font-size:20px;line-height:1.2}
-.today .t-label{display:block;margin-top:6px;font-size:12px;font-weight:550;color:var(--dim)}
-.today .t-value{display:block;font-size:14px;font-weight:650;line-height:1.3}
+.today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.today-grid button{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;text-align:left;min-height:44px}
+.today-grid .t-emoji{font-size:20px;line-height:1.2}
+.today-grid .t-label{display:block;margin-top:6px;font-size:12px;font-weight:550;color:var(--dim)}
+.today-grid .t-value{display:block;font-size:14px;font-weight:650;line-height:1.3}
 .modules{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
 .modules button{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;text-align:left;transition:transform .12s}
 .modules button:active{transform:scale(.98)}
@@ -115,8 +115,8 @@ select.field{appearance:none;-webkit-appearance:none;background-image:url("data:
 .home-note{margin-top:20px;text-align:center;font-size:12px;color:var(--dim)}
 @media(min-width:640px){
   .greeting{font-size:30px}.greeting-sub{display:block}
-  .today{gap:12px}.today button{padding:16px}.today .t-emoji{font-size:24px}
-  .today .t-label{font-size:14px}.today .t-value{font-size:16px}
+  .today-grid{gap:12px}.today-grid button{padding:16px}.today-grid .t-emoji{font-size:24px}
+  .today-grid .t-label{font-size:14px}.today-grid .t-value{font-size:16px}
   .modules{gap:12px}.modules button{padding:20px}
   .mod-icon{width:56px;height:56px;border-radius:16px}
   .mod-name{margin-top:12px;font-size:18px}
@@ -234,6 +234,20 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
 
 /* ---------- Menus ---------- */
 .menu-actions{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+/* Onglets Menus de la semaine / Bibliothèque de recettes :
+   un seul des deux s'affiche, on passe de l'un à l'autre en touchant l'onglet. */
+.menu-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-alt);
+  border-radius:999px;padding:4px;margin-top:16px}
+.menu-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:999px;min-height:50px;padding:10px 12px;font-weight:650;color:var(--dim);line-height:1.2}
+.menu-tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.menu-tabs button:active{transform:scale(.98)}
+@media(max-width:479px){.menu-tabs button{gap:6px;padding:10px 6px;font-size:15px}}
+.library-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.library-head h2{flex:1;min-width:180px}
+.library-head .btn-primary{flex:none}
+.library-panel .recipe-form{margin-top:16px;background:var(--surface-alt);box-shadow:none}
+.courses-back{margin-bottom:14px}
 .week-bar{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 16px}
 .week-bar .week-label{font-weight:650}
 .week-bar select{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:7px 30px 7px 10px;font-weight:600;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
@@ -267,6 +281,30 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
 @media(max-width:639px){.cal-bar{gap:6px;padding:10px}.cal-title strong{font-size:17px}.cal-title span{font-size:12px}.cal-bar .btn-soft{padding:8px 10px;font-size:14px}}
 .today-badge{display:inline-flex;margin-left:8px;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;vertical-align:2px}
 .menu-card.today{outline:2px solid var(--accent);outline-offset:-2px}
+/* Jour sélectionné au doigt : violet, bien différent du bleu
+   d'aujourd'hui. Les deux ensemble : contour violet + anneau bleu
+   intérieur, et les deux pastilles côte à côte. */
+.selected-badge{display:inline-flex;margin-left:8px;background:#7c6bd9;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;vertical-align:2px}
+.menu-card.selectable{cursor:pointer}
+.day-select{display:flex;flex-wrap:wrap;align-items:center;text-align:left;font:inherit;
+  font-weight:inherit;padding:2px 0;min-height:38px}
+.menu-card.selected{outline:3px solid #7c6bd9;outline-offset:-3px;
+  background:color-mix(in srgb,#7c6bd9 11%,var(--surface))}
+.menu-card.absent.selected,.menu-card.empty-day.selected{
+  background:color-mix(in srgb,#7c6bd9 14%,var(--surface-alt))}
+.menu-card.today.selected{box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--accent) 38%,transparent),var(--shadow)}
+.selection-bar{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+  background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 16px}
+.selection-bar .sel-text{flex:1;min-width:210px;line-height:1.4}
+.selection-bar .sel-text strong{color:#6a58c9}
+@media(prefers-color-scheme:dark){.selection-bar .sel-text strong{color:#b7a9f2}}
+.selection-bar .sel-legend{display:block;margin-top:3px;font-size:13px;color:var(--dim)}
+.sel-dot{display:inline-block;width:10px;height:10px;border-radius:999px;margin:0 3px 0 8px;vertical-align:-1px}
+.sel-dot:first-child{margin-left:0}
+.sel-dot.today-dot{background:var(--accent)}
+.sel-dot.selected-dot{background:#7c6bd9}
+.btn-selected-idea{background:#7c6bd9;color:#fff}
+.btn-alt.btn-selected-idea{background:#7c6bd9;color:#fff}
 .menu-card{display:flex;flex-direction:column;padding:16px}
 .menu-card h2{font-size:17px;font-weight:650}
 .menu-card.openable{cursor:pointer}
@@ -3708,8 +3746,8 @@ var storyUi = { placeId:COMBO_PLACES[0].id, adventureId:ADVENTURES[0].id };
 var player = null; /* {story, playing, elapsed, shuffle, finished, timer} */
 var docUi = { filename:null, preview:null, docType:"Fiche de paie", person:"Vanessa",
               format:"PDF compressé", customDest:null, done:null, error:null };
-var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null, libraryOpen:false, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0 };
-var courseUi = { draft:"", error:null };
+var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null, tab:"semaine", selectedDay:null, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0 };
+var courseUi = { draft:"", error:null, returnToMenus:false };
 var budgetUi = { pin:"", unlocked:false, error:null };
 var pinUi = { targetId: screen === "code" ? currentUserId : null, entered:"", error:null,
               purpose: screen === "code" ? "open" : "switch" };
@@ -3811,7 +3849,10 @@ function go(next){
   stopPlayer();
   if (MODULE_KEYS.indexOf(next) !== -1 && !moduleEnabled(next)) next = "accueil";
   menuUi.openDay = null; menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.confirmReset=false;
+  menuUi.tab = "semaine"; menuUi.selectedDay = null; menuUi.recipeForm = false; menuUi.recipeError = null;
+  menuUi.libraryPickKey = null; menuUi.confirmRecipeId = null;
   menuUi.weekOffset = 0;
+  courseUi.returnToMenus = false;
   homeEditMode = false;
   if (next === "comptines"){ comptineUi.openId = null; comptineUi.confirmDeleteId = null; }
   if (next !== "budget"){ budgetUi.unlocked = false; budgetUi.pin = ""; }
@@ -3832,6 +3873,7 @@ document.getElementById("logo-home").addEventListener("click", function(){
 function backTarget(){
   if (screen === "histoires" && player) return {label:"Retour au choix des histoires"};
   if (screen === "menus" && menuUi.openDay) return {label:"Retour aux menus de la semaine"};
+  if (screen === "courses" && courseUi.returnToMenus) return {label:"Retour aux menus de la semaine"};
   if (screen === "comptines" && comptineUi.openId) return {label:"Retour aux comptines"};
   if (screen === "code" && pinUi.purpose !== "open") return {label:"Retour"};
   if (screen === "profils" && state.deviceUserId) return {label:"Retour à l'accueil"};
@@ -3853,6 +3895,7 @@ function updateHeaderBack(){
 document.getElementById("header-back").addEventListener("click", function(){
   if (screen === "histoires" && player){ stopPlayer(); render(); window.scrollTo(0, 0); return; }
   if (screen === "menus" && menuUi.openDay){ menuUi.openDay = null; render(); window.scrollTo(0, 0); return; }
+  if (screen === "courses" && courseUi.returnToMenus){ courseUi.returnToMenus = false; screen = "menus"; render(); window.scrollTo(0, 0); return; }
   if (screen === "comptines" && comptineUi.openId){ comptineUi.openId = null; comptineUi.confirmDeleteId = null; render(); window.scrollTo(0, 0); return; }
   if (screen === "code" && pinUi.purpose === "device"){ screen = "reglages"; render(); window.scrollTo(0,0); return; }
   if (screen === "code"){ screen = "profils"; render(); window.scrollTo(0,0); return; }
@@ -4066,10 +4109,10 @@ var TOURS = {
     ["La destination est annoncée", "Avant de ranger, Nora affiche le chemin proposé, par exemple pCloud / Famille / Santé. Tu peux le corriger avant de valider : rien ne part sans que tu voies où ça va."]
   ],
   menus: [
-    ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
+    ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Le jour d'aujourd'hui est en bleu ; touche un jour pour le sélectionner, il passe en violet, puis « Trouver une idée pour ce jour » ne remplit que lui. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
     ["Thermomix TM6 en pleine page", "Quand un menu se fait au Thermomix, le badge bleu « Thermomix TM6 » ouvre la recette en pleine page, avec les ingrédients et les étapes. La flèche retour te ramène à la semaine."],
-    ["Bibliothèque, jours vides, idées", "Le bouton « Bibliothèque de recettes », en haut, montre toutes les recettes. Touche une recette pour voir ses ingrédients, puis le jour où la mettre ; la corbeille à côté d'une recette la retire de la bibliothèque, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides."],
-    ["Ajouter ta recette", "Le bouton « Ajouter une recette » range ton plat dans la bibliothèque de recettes, visible avec le bouton du même nom. Ses ingrédients partiront aux Courses comme les autres. Les aliments détestés notés dans les fiches Famille sont évités dans les idées au hasard."]
+    ["Deux onglets : semaine et bibliothèque", "En haut, deux onglets : « Menus de la semaine » pour ton calendrier, « Bibliothèque de recettes » pour toutes les recettes. Touche un onglet pour passer de l'un à l'autre. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
+    ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans l'onglet Bibliothèque de recettes, en haut de la liste : il range ton plat dans la bibliothèque et ses ingrédients partiront aux Courses comme les autres. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil. Les aliments détestés notés dans les fiches Famille sont évités dans les idées au hasard."]
   ],
   courses: [
     ["Ajouter directement", "Écris l'article dans le champ sous le titre et valide : pas d'écran en plus. Nora le range toute seule dans le bon rayon, et tu peux corriger le rayon avec le petit menu à droite."],
@@ -4205,7 +4248,7 @@ function viewHome(){
     +   '<span class="t-value">'+(toBuy === 0 ? "Rien à acheter, tout est dans le caddie" : toBuy+" article"+(toBuy>1?"s":"")+" à acheter")+'</span>'
     + '</button>');
   if (shortcuts.length){
-    html += '<section class="today" style="grid-template-columns:repeat('+shortcuts.length+',1fr)" aria-label="Aujourd\'hui">'
+    html += '<section class="today-grid" style="grid-template-columns:repeat('+shortcuts.length+',1fr)" aria-label="Aujourd\'hui">'
       + shortcuts.join("") + '</section>';
   }
 
@@ -5108,12 +5151,15 @@ function recipeLibraryHtml(contextDay){
   var all=allDishes();
   var qWords=normalizeFood(menuUi.libraryQuery||"").split(/\s+/).filter(Boolean);
   var html='<section class="card library-panel" aria-label="Bibliothèque de recettes">'
-    +'<h2>Bibliothèque de recettes ('+all.length+')</h2>'
+    +'<div class="library-head"><h2>Bibliothèque de recettes ('+all.length+')</h2>'
+    +'<button type="button" class="btn-primary" data-action="recipe-toggle" aria-expanded="'+menuUi.recipeForm+'">'
+    +icon("plus",18)+' Ajouter une recette</button></div>'
     +'<p class="small dim" style="margin-top:6px">'
     +(contextDay
       ? 'Touche une recette pour voir ses ingrédients, puis mets-la le '+esc(menuDateLabelLower(contextDay))+'. Tes recettes ajoutées sont marquées « ma recette ».'
       : 'Toutes les recettes que Nora peut proposer, plus les tiennes. Touche une recette pour voir ses ingrédients, puis choisis le jour où la mettre.')
     +' La corbeille retire une recette de la bibliothèque : elle ne sera plus proposée dans les menus.</p>'
+    +(menuUi.recipeForm?recipeFormHtml():'')
     +'<input class="field" style="margin-top:14px" data-bind="library-query" value="'+esc(menuUi.libraryQuery)+'" '
     +'placeholder="Rechercher une recette ou un ingrédient…" aria-label="Rechercher dans la bibliothèque de recettes">'
     +'<div class="chip-row" style="margin-top:12px" role="group" aria-label="Filtrer la bibliothèque">'
@@ -5219,6 +5265,32 @@ function ideaFormHtml(dayLabel){
     +'<button type="button" class="btn-soft" data-action="menu-idea-cancel">Annuler</button></div></form>';
 }
 function myRecipesHtml(){ return ""; }
+function selectionBarHtml(){
+  var legend = '<span class="sel-legend"><span class="sel-dot today-dot" aria-hidden="true"></span>'
+    + 'Aujourd\'hui, en bleu<span class="sel-dot selected-dot" aria-hidden="true"></span>'
+    + 'Jour sélectionné, en violet</span>';
+  var day = menuUi.selectedDay ? findMenuDay(menuUi.selectedDay) : null;
+  if (!day){
+    return '<div class="selection-bar"><p class="sel-text">Touche un jour du calendrier pour le '
+      + '<strong>sélectionner</strong>, puis « Trouver une idée pour ce jour » ne remplira que lui.'
+      + legend + '</p></div>';
+  }
+  var label = menuDayDateLabel(day.dayLabel);
+  if (day.absent){
+    return '<div class="selection-bar"><p class="sel-text">Jour sélectionné : <strong>'
+      + esc(label) + '</strong> — absent ce soir, pas d\'idée à trouver pour ce jour.'
+      + legend + '</p>'
+      + '<button type="button" class="btn-soft" data-action="menu-deselect-day">Désélectionner</button></div>';
+  }
+  return '<div class="selection-bar"><p class="sel-text">Jour sélectionné : <strong>'
+    + esc(label) + '</strong>' + (isTodayMenuDay(day.dayLabel) ? ' (c\'est aujourd\'hui)' : '')
+    + legend + '</p>'
+    + '<button type="button" class="btn-primary btn-selected-idea" data-action="menu-idea-selected" '
+    +   'data-daylabel="'+esc(day.dayLabel)+'" aria-label="Trouver une idée pour le '
+    +   esc(menuDateLabelLower(day.dayLabel))+' seulement">'
+    +   icon("sparkles",18)+' Trouver une idée pour ce jour</button>'
+    + '<button type="button" class="btn-soft" data-action="menu-deselect-day">Désélectionner</button></div>';
+}
 function viewMenus(){
   if (menuUi.openDay){
     var open = findMenuDay(menuUi.openDay);
@@ -5229,10 +5301,44 @@ function viewMenus(){
   var emptyCount=order.filter(function(dayLabel){
     var d=findMenuDay(dayLabel); return d && !d.absent && !dishForDay(d);
   }).length;
+  var onLibrary = menuUi.tab === "bibliotheque";
+  var tabsHtml = '<div class="menu-tabs" role="tablist" aria-label="Menus de la semaine ou bibliothèque de recettes">'
+    + '<button type="button" role="tab" data-action="menu-tab" data-tab="semaine" aria-selected="'+(!onLibrary)+'">'
+    +   icon("calendar",18)+' Menus de la semaine</button>'
+    + '<button type="button" role="tab" data-action="menu-tab" data-tab="bibliotheque" aria-selected="'+onLibrary+'">'
+    +   icon("book",18)+' Bibliothèque de recettes ('+allDishes().length+')</button>'
+    + '</div>';
+  var avoided = avoidedFoods();
+  var avoidedHtml = avoided.length
+    ? '<p class="small dim" style="margin-top:12px">Nora évite dans ses idées : '
+      + avoided.map(function(a){ return esc(a.food)+' (détesté par '+esc(a.person)+')'; }).join(', ')
+      + ' — d\'après les fiches Famille.</p>' : '';
+  var noticeHtml = (menuUi.notice ? '<p class="notice" role="status">✅ '+esc(menuUi.notice)+'</p>' : '')
+    + (menuUi.error ? '<p class="notice" role="alert">'+esc(menuUi.error)+'</p>' : '');
+  if (onLibrary){
+    var libHtml = '<h1 class="page">Bibliothèque de recettes</h1>'
+      + '<p class="sub">Toutes les recettes que Nora peut proposer, plus les tiennes. '
+      + 'Touche l\'onglet « Menus de la semaine » pour revoir ton calendrier.</p>'
+      + tabsHtml + avoidedHtml + noticeHtml;
+    if (menuUi.pickerDay){
+      libHtml += '<section class="card picker-panel" aria-label="Choisir le menu du '+esc(menuDateLabelLower(menuUi.pickerDay))+'">'
+        +'<h2>'+esc(menuDayDateLabel(menuUi.pickerDay))+' : que mange-t-on ?</h2>'
+        +'<p class="small dim" style="margin-top:6px">Choisis dans la bibliothèque ci-dessous, ou écris ton idée de tête.</p>'
+        +'<div class="menu-actions"><button type="button" class="btn-soft" data-action="menu-idea-toggle" data-daylabel="'+esc(menuUi.pickerDay)+'">'
+        +icon("plus",16)+' Écrire mon idée</button>'
+        +'<button type="button" class="btn-soft" data-action="menu-other" data-daylabel="'+esc(menuUi.pickerDay)+'">'
+        +icon("refresh",16)+' Une idée au hasard</button>'
+        +'<button type="button" class="btn-soft" data-action="menu-picker-close">Retour aux menus</button></div>'
+        +(menuUi.ideaDay===menuUi.pickerDay?ideaFormHtml(menuUi.pickerDay):'')
+        +'</section>';
+    }
+    return libHtml + recipeLibraryHtml(menuUi.pickerDay);
+  }
   var html = '<h1 class="page">Menus de la semaine</h1>'
     + '<p class="sub">Ton calendrier de menus, du ' + esc(menuDateLabelLower(order[0]))
-    + ' au ' + esc(menuDateLabelLower(order[6])) + '. Touche un jour pour choisir une recette '
-    + 'dans la bibliothèque ou écrire ton idée.</p>'
+    + ' au ' + esc(menuDateLabelLower(order[6])) + '. Touche un jour pour le sélectionner (en violet), '
+    + 'puis trouve une idée pour ce jour-là, choisis dans la bibliothèque ou écris ton idée.</p>'
+    + tabsHtml
     + '<div class="cal-bar">'
     +   '<button type="button" class="btn-soft" data-action="menu-week-prev" '
     +     'aria-label="Semaine précédente">‹ Précédente</button>'
@@ -5257,40 +5363,14 @@ function viewMenus(){
     +   '<button type="button" class="btn-soft" data-action="menu-reset" aria-label="Réinitialiser : vider toute la semaine">'
     +     icon("refresh",16) + (menuUi.confirmReset?' Confirmer : vider la semaine':' Réinitialiser')+'</button>'
     + '</div>'
+    + selectionBarHtml()
     + '<div class="menu-actions">'
-    +   '<button type="button" class="btn-primary" data-action="menu-ideas" '+(emptyCount?'':'disabled')+'>'
-    +     icon("sparkles",18)+' Trouver des idées'+(emptyCount?' ('+emptyCount+' jour'+(emptyCount>1?'s':'')+' vide'+(emptyCount>1?'s':'')+')':'')+'</button>'
-    +   '<button type="button" class="btn-soft" data-action="library-toggle" aria-expanded="'+menuUi.libraryOpen+'">'
-    +     icon("book",18)+' Bibliothèque de recettes ('+allDishes().length+')</button>'
-    +   '<button type="button" class="btn-soft" data-action="recipe-toggle" aria-expanded="'+menuUi.recipeForm+'">'
-    +     icon("plus",16)+' Ajouter une recette</button>'
+    +   '<button type="button" class="btn-soft" data-action="menu-ideas" '+(emptyCount?'':'disabled')+'>'
+    +     icon("sparkles",18)+' Trouver des idées pour les jours vides'+(emptyCount?' ('+emptyCount+')':'')+'</button>'
     +   '<button type="button" class="btn-soft" data-action="menu-send">'+icon("cart",18)+' Envoyer aux Courses</button>'
-    +   '<button type="button" class="btn-soft" data-action="go" data-screen="courses">Voir les courses</button>'
-    + '</div>';
-  var avoided = avoidedFoods();
-  if (avoided.length){
-    html += '<p class="small dim" style="margin-top:12px">Nora évite dans ses idées : '
-      + avoided.map(function(a){ return esc(a.food)+' (détesté par '+esc(a.person)+')'; }).join(', ')
-      + ' — d\'après les fiches Famille.</p>';
-  }
-  if (menuUi.recipeForm) html += recipeFormHtml();
-  if (menuUi.notice) html += '<p class="notice" role="status">✅ '+esc(menuUi.notice)+'</p>';
-  if (menuUi.error) html += '<p class="notice" role="alert">'+esc(menuUi.error)+'</p>';
-  if (menuUi.pickerDay){
-    html += '<section class="card picker-panel" aria-label="Choisir le menu du '+esc(menuDateLabelLower(menuUi.pickerDay))+'">'
-      +'<h2>'+esc(menuDayDateLabel(menuUi.pickerDay))+' : que mange-t-on ?</h2>'
-      +'<p class="small dim" style="margin-top:6px">Choisis dans la bibliothèque ci-dessous, ou écris ton idée de tête.</p>'
-      +'<div class="menu-actions"><button type="button" class="btn-soft" data-action="menu-idea-toggle" data-daylabel="'+esc(menuUi.pickerDay)+'">'
-      +icon("plus",16)+' Écrire mon idée</button>'
-      +'<button type="button" class="btn-soft" data-action="menu-other" data-daylabel="'+esc(menuUi.pickerDay)+'">'
-      +icon("refresh",16)+' Une idée au hasard</button>'
-      +'<button type="button" class="btn-soft" data-action="menu-picker-close">Fermer</button></div>'
-      +(menuUi.ideaDay===menuUi.pickerDay?ideaFormHtml(menuUi.pickerDay):'')
-      +'</section>'
-      +recipeLibraryHtml(menuUi.pickerDay);
-  }else if(menuUi.libraryOpen){
-    html += recipeLibraryHtml(null);
-  }
+    +   '<button type="button" class="btn-soft" data-action="menu-see-courses">Voir les courses</button>'
+    + '</div>'
+    + avoidedHtml + noticeHtml;
   html += '<div class="swipe-hint"><span>5 jours affichés : glisse vers la gauche ou la droite pour voir les autres.</span>'
     + '<span class="swipe-btns">'
     + '<button type="button" data-action="menu-scroll" data-dir="-1" aria-label="Voir les jours précédents">'+icon("chevleft",20)+'</button>'
@@ -5303,28 +5383,38 @@ function viewMenus(){
     if (!day) return;
     var dish = dishForDay(day);
     var todayCard = isTodayMenuDay(dayLabel);
-    var dateHead = '<h2>'+esc(menuDayDateLabel(dayLabel))
-      + (todayCard ? '<span class="today-badge">Aujourd\'hui</span>' : '') + '</h2>';
+    var selectedCard = menuUi.selectedDay === dayLabel;
+    var cardCls = (todayCard?' today':'') + (selectedCard?' selected':'');
+    var dateHead = '<h2><button type="button" class="day-select" data-action="menu-select-day" '
+      + 'data-daylabel="'+esc(dayLabel)+'" aria-pressed="'+selectedCard+'" '
+      + 'aria-label="Sélectionner le '+esc(menuDateLabelLower(dayLabel))+'">'
+      + esc(menuDayDateLabel(dayLabel))
+      + (todayCard ? '<span class="today-badge">Aujourd\'hui</span>' : '')
+      + (selectedCard ? '<span class="selected-badge">Sélectionné</span>' : '')
+      + '</button></h2>';
+    var selectedIdeaBtn = (selectedCard && !day.absent)
+      ? '<button type="button" class="btn-alt btn-selected-idea" data-action="menu-idea-selected" data-daylabel="'+esc(day.dayLabel)+'">'
+        + icon("sparkles",14)+' Trouver une idée pour ce jour</button>' : '';
     if (day.absent){
-      html += '<article class="menu-card absent'+(todayCard?' today':'')+'">'+dateHead
+      html += '<article class="menu-card absent selectable'+cardCls+'" data-action="menu-select-day" data-daylabel="'+esc(day.dayLabel)+'">'+dateHead
         + '<span class="absent-emoji" aria-hidden="true">🎉</span>'
         + '<p style="margin-top:8px;font-weight:550">Invités, pas à la maison</p>'
         + '<p class="small dim">Aucun menu, aucun ingrédient pour ce soir.</p>'
         + '<div class="menu-btns"><button type="button" class="btn-alt" data-action="menu-choose" data-daylabel="'+esc(day.dayLabel)+'">Choisir un menu</button>'
         + '<button type="button" class="btn-alt" data-action="menu-absent" data-daylabel="'+esc(day.dayLabel)+'" data-absent="0">Remettre un menu</button></div></article>';
     } else if(!dish){
-      html += '<article class="menu-card empty-day'+(todayCard?' today':'')+'">'+dateHead
+      html += '<article class="menu-card empty-day selectable'+cardCls+'" data-action="menu-select-day" data-daylabel="'+esc(day.dayLabel)+'">'+dateHead
         + '<span class="dish-emoji" aria-hidden="true">🍽️</span>'
         + '<p style="margin-top:12px;font-weight:650">Rien pour le moment</p>'
         + '<p class="small dim">Choisis dans la bibliothèque, écris ton idée, ou laisse Nora proposer.</p>'
-        + '<div class="menu-btns">'
+        + '<div class="menu-btns">' + selectedIdeaBtn
         + '<button type="button" class="btn-alt" data-action="menu-choose" data-daylabel="'+esc(day.dayLabel)+'">Choisir une recette</button>'
         + '<button type="button" class="btn-alt" data-action="menu-idea-toggle" data-daylabel="'+esc(day.dayLabel)+'">Mon idée</button>'
         + '<button type="button" class="btn-alt" data-action="menu-other" data-daylabel="'+esc(day.dayLabel)+'">'+icon("refresh",14)+' Idée au hasard</button>'
         + '<button type="button" class="btn-alt" data-action="menu-absent" data-daylabel="'+esc(day.dayLabel)+'" data-absent="1">Absent ce soir</button>'
         + '</div></article>';
     } else {
-      html += '<article class="card menu-card openable'+(todayCard?' today':'')+'" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'">'
+      html += '<article class="card menu-card openable selectable'+cardCls+'" data-action="menu-select-day" data-daylabel="'+esc(day.dayLabel)+'">'
         + dateHead
         + '<span class="dish-emoji" aria-hidden="true">'+esc(dish.emoji||"🍽️")+'</span>'
         + '<button type="button" class="dish-name" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" '
@@ -5343,7 +5433,7 @@ function viewMenus(){
       } else {
         html += '<button type="button" class="see-big" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'">Voir en grand →</button>';
       }
-      html += '<div class="menu-btns">'
+      html += '<div class="menu-btns">' + selectedIdeaBtn
         + '<button type="button" class="btn-alt" data-action="menu-choose" data-daylabel="'+esc(day.dayLabel)+'">Changer / bibliothèque</button>'
         + '<button type="button" class="btn-alt" data-action="menu-other" data-daylabel="'+esc(day.dayLabel)+'" '
         +   'aria-label="Autre idée de plat pour le '+day.dayLabel.toLowerCase()+'">'+icon("refresh",14)+' Autre idée</button>'
@@ -5355,7 +5445,8 @@ function viewMenus(){
   });
   html += '</div>'
     + '<p class="small dim" style="margin-top:24px">« Réinitialiser » vide la semaine sans proposer de plats. '
-    + '« Trouver des idées » remplit uniquement les jours vides et ne touche jamais à un menu déjà choisi.</p>';
+    + '« Trouver des idées pour les jours vides » ne touche jamais à un menu déjà choisi ; '
+    + '« Trouver une idée pour ce jour » ne remplace que le jour sélectionné en violet.</p>';
   return html;
 }
 function viewMenuDetail(day){
@@ -5424,6 +5515,9 @@ function viewCourses(){
   var toBuy = state.shopping.filter(function(i){ return !i.checked; });
   var inCart = state.shopping.filter(function(i){ return i.checked; });
   var html = '<div class="narrow">'
+    + (courseUi.returnToMenus
+        ? '<button type="button" class="back-btn courses-back" data-action="courses-back-menus" '
+          + 'aria-label="Retour aux menus de la semaine">'+icon("chevleft",20)+' Retour aux menus</button>' : '')
     + '<h1 class="page">Liste de courses</h1>'
     + '<p class="sub">Les menus déposent ici leurs ingrédients, rangés par rayon comme au magasin. '
     + 'Tu peux aussi ajouter ce qui te vient, de la salle de bain ou d\'ailleurs.</p>'
@@ -6924,8 +7018,34 @@ app.addEventListener("click", function(e){
     render();
   }
 
+  else if (action === "menu-select-day"){
+    menuUi.selectedDay = btn.getAttribute("data-daylabel");
+    menuUi.notice = null; menuUi.error = null;
+    render();
+  }
+  else if (action === "menu-deselect-day"){
+    menuUi.selectedDay = null; render();
+  }
+  else if (action === "menu-idea-selected"){
+    var selDay = findMenuDay(btn.getAttribute("data-daylabel") || menuUi.selectedDay);
+    if (selDay && !selDay.absent){
+      var selCurrent = dishForDay(selDay);
+      var selIdx = pickDishIndex(selCurrent ? allDishes().indexOf(selCurrent) : -1);
+      if (selIdx === -1){
+        menuUi.notice = "La bibliothèque est vide : remets les recettes retirées ou ajoute la tienne.";
+        menuUi.error = null; render(); return;
+      }
+      setMenuDish(selDay, selIdx);
+      menuUi.selectedDay = selDay.dayLabel;
+      menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.tab="semaine";
+      menuUi.notice="« "+allDishes()[selIdx].name+" » mis le "+menuDateLabelLower(selDay.dayLabel)
+        +" (jour sélectionné). Les autres jours n'ont pas bougé.";
+      menuUi.error=null; saveState(); render();
+    }
+  }
   else if (action === "menu-open"){
     menuUi.openDay = btn.getAttribute("data-daylabel");
+    menuUi.selectedDay = menuUi.openDay;
     menuUi.notice = null; menuUi.error = null;
     render(); window.scrollTo(0, 0);
   }
@@ -6934,6 +7054,7 @@ app.addEventListener("click", function(e){
     menuUi.weekOffset = action === "menu-week-today" ? 0
       : (menuUi.weekOffset || 0) + (action === "menu-week-next" ? 1 : -1);
     menuUi.openDay = null; menuUi.pickerDay = null; menuUi.ideaDay = null;
+    menuUi.selectedDay = null;
     menuUi.confirmReset = false; menuUi.notice = null; menuUi.error = null;
     render(); window.scrollTo(0, 0);
   }
@@ -6958,7 +7079,7 @@ app.addEventListener("click", function(e){
     weekOrder().forEach(function(dayLabel){
       var d=findMenuDay(dayLabel); if(d) clearMenuDay(d);
     });
-    menuUi.confirmReset=false; menuUi.openDay=null; menuUi.pickerDay=null; menuUi.ideaDay=null;
+    menuUi.confirmReset=false; menuUi.openDay=null; menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.tab="semaine";
     menuUi.notice=menuWeekRangeLabel() + " : semaine vidée. Écris tes menus de tête, choisis dans la bibliothèque, ou touche « Trouver des idées » pour remplir les jours vides.";
     menuUi.error=null; saveState(); render();
   }
@@ -6984,7 +7105,7 @@ app.addEventListener("click", function(e){
         setMenuDish(d,pool[filled%pool.length]); filled++;
       }
     });
-    menuUi.confirmReset=false; menuUi.pickerDay=null; menuUi.ideaDay=null;
+    menuUi.confirmReset=false; menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.tab="semaine";
     menuUi.notice=!pool.length
       ?"La bibliothèque est vide : remets les recettes retirées ou ajoute la tienne, Nora n’a rien à proposer."
       :filled?("Nora a rempli "+filled+" jour"+(filled>1?"s":"")+" vide"+(filled>1?"s":"")+". Les menus déjà choisis n’ont pas bougé.")
@@ -6996,9 +7117,28 @@ app.addEventListener("click", function(e){
     menuUi.libraryPickKey = null; menuUi.confirmRecipeId = null;
     render();
   }
-  else if (action === "library-toggle"){
-    menuUi.libraryOpen=!menuUi.libraryOpen; menuUi.pickerDay=null; menuUi.libraryPickKey=null; menuUi.confirmRecipeId=null;
-    menuUi.notice=null; menuUi.error=null; render();
+  else if (action === "menu-tab"){
+    var wantedTab = btn.getAttribute("data-tab") === "bibliotheque" ? "bibliotheque" : "semaine";
+    if (wantedTab !== menuUi.tab){
+      menuUi.tab = wantedTab;
+      /* Passer d'un onglet à l'autre repart en navigation libre :
+         plus de jour en cours de choix, on revoit la semaine ou
+         toute la bibliothèque. */
+      menuUi.pickerDay=null; menuUi.ideaDay=null;
+      menuUi.libraryPickKey=null; menuUi.confirmRecipeId=null;
+      menuUi.notice=null; menuUi.error=null;
+    }
+    render(); window.scrollTo(0,0);
+  }
+  else if (action === "menu-see-courses"){
+    /* On garde les menus tels quels (semaine affichée comprise) :
+       Retour depuis Courses ramènera ici, pas à l'accueil. */
+    courseUi.returnToMenus = true;
+    screen = "courses"; render(); window.scrollTo(0,0);
+  }
+  else if (action === "courses-back-menus"){
+    courseUi.returnToMenus = false;
+    screen = "menus"; render(); window.scrollTo(0,0);
   }
   else if (action === "menu-library-pick"){
     var pickKey=btn.getAttribute("data-key");
@@ -7011,22 +7151,24 @@ app.addEventListener("click", function(e){
     var foundDish=dishByKey(btn.getAttribute("data-key"));
     if(assignDay && foundDish){
       setMenuDish(assignDay,foundDish.index);
-      menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.libraryPickKey=null; menuUi.openDay=null; menuUi.confirmRecipeId=null;
+      menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.libraryPickKey=null; menuUi.openDay=null; menuUi.confirmRecipeId=null; menuUi.tab="semaine"; menuUi.selectedDay=assignDay.dayLabel;
       menuUi.notice="« "+foundDish.dish.name+" » mis le "+menuDateLabelLower(assignDay.dayLabel)+".";
       menuUi.error=null; saveState(); render(); window.scrollTo(0,0);
     }
   }
   else if (action === "menu-choose"){
-    menuUi.openDay=null; menuUi.libraryOpen=false;
+    menuUi.openDay=null; menuUi.tab="bibliotheque";
     menuUi.pickerDay=btn.getAttribute("data-daylabel");
+    menuUi.selectedDay=menuUi.pickerDay;
     menuUi.notice=null; menuUi.error=null; render(); window.scrollTo(0,0);
   }
   else if (action === "menu-picker-close"){
-    menuUi.pickerDay=null; menuUi.ideaDay=null; render();
+    menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.tab="semaine";
+    render(); window.scrollTo(0,0);
   }
   else if (action === "menu-idea-toggle"){
     var ideaLabel=btn.getAttribute("data-daylabel");
-    if(menuUi.openDay!==ideaLabel){ menuUi.openDay=null; menuUi.pickerDay=ideaLabel; }
+    if(menuUi.openDay!==ideaLabel){ menuUi.openDay=null; menuUi.pickerDay=ideaLabel; menuUi.tab="bibliotheque"; }
     menuUi.ideaDay=menuUi.ideaDay===ideaLabel?null:ideaLabel;
     menuUi.notice=null; menuUi.error=null; render();
     var ideaInput=document.getElementById("idea-name"); if(ideaInput) ideaInput.focus();
@@ -7035,7 +7177,7 @@ app.addEventListener("click", function(e){
   else if (action === "menu-clear"){
     var clearDay=findMenuDay(btn.getAttribute("data-daylabel"));
     if(clearDay){
-      clearMenuDay(clearDay); menuUi.openDay=null; menuUi.pickerDay=null; menuUi.ideaDay=null;
+      clearMenuDay(clearDay); menuUi.openDay=null; menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.tab="semaine";
       menuUi.notice=menuDayDateLabel(clearDay.dayLabel)+" vidé. Choisis une recette ou écris ton idée quand tu veux.";
       menuUi.error=null; saveState(); render();
     }
@@ -7050,10 +7192,19 @@ app.addEventListener("click", function(e){
         menuUi.notice = "La bibliothèque est vide : remets les recettes retirées ou ajoute la tienne.";
         menuUi.error = null; render(); return;
       }
+      var wasPicking = menuUi.pickerDay === day.dayLabel;
+      menuUi.selectedDay = day.dayLabel;
       setMenuDish(day, nextIdx);
       menuUi.pickerDay=null; menuUi.ideaDay=null;
       if(menuUi.openDay===day.dayLabel) menuUi.openDay=day.dayLabel;
-      menuUi.notice = null; menuUi.error=null; saveState(); render();
+      if (wasPicking){
+        /* Idée au hasard demandée depuis l'onglet Bibliothèque :
+           retour à la semaine, où le plat choisi se voit. */
+        menuUi.tab="semaine";
+        menuUi.notice="« "+allDishes()[nextIdx].name+" » mis le "+menuDateLabelLower(day.dayLabel)+".";
+      } else menuUi.notice = null;
+      menuUi.error=null; saveState(); render();
+      if (wasPicking) window.scrollTo(0,0);
     }
   }
   else if (action === "recipe-toggle"){
@@ -7365,7 +7516,7 @@ app.addEventListener("change", function(e){
     if (WEEK_DAYS.indexOf(newStart) !== -1 && newStart !== state.weekStart){
       var shownMenus = cloneData(displayedWeekMenus());
       state.weekStart = newStart;
-      menuUi.weekOffset = 0;
+      menuUi.weekOffset = 0; menuUi.selectedDay = null;
       ensureCurrentWeekMenus(state);
       if (menuWeekIsEmpty(state.menusByWeek[state.menusWeekKey])
           && !menuWeekIsEmpty(shownMenus)){
@@ -7630,7 +7781,7 @@ app.addEventListener("submit", function(e){
       ideaDay.customDish={name:ideaName,emoji:"🍽️",minutes:30,ingredients:ideaIng};
       menuUi.notice="« "+ideaName+" » mis le "+menuDateLabelLower(ideaDay.dayLabel)+" pour cette semaine seulement.";
     }
-    menuUi.openDay=null; menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.error=null;
+    menuUi.openDay=null; menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.error=null; menuUi.tab="semaine"; menuUi.selectedDay=ideaDay.dayLabel;
     saveState(); render(); window.scrollTo(0,0);
     return;
   }
@@ -7654,14 +7805,19 @@ app.addEventListener("submit", function(e){
       render(); return;
     }
     if (!Array.isArray(state.customRecipes)) state.customRecipes = [];
-    state.customRecipes.push({ id: "recette-" + (state.nextId++), name: rName,
+    var newRecipeId = "recette-" + (state.nextId++);
+    state.customRecipes.push({ id: newRecipeId, name: rName,
       emoji: rEmoji || "🍽️", minutes: Math.min(600, Math.max(1, rMinutes || 30)),
       thermomix: rTm6 ? "Au Thermomix TM6." : null,
       ingredients: rIng, steps: rSteps, custom: true });
     menuUi.recipeForm = false; menuUi.recipeError = null;
-    menuUi.notice = "« " + rName + " » est rangée dans la bibliothèque de recettes : touche « Bibliothèque de recettes » pour la voir, ou touche un jour pour la choisir."; menuUi.libraryOpen=true;
+    menuUi.notice = "« " + rName + " » est rangée dans la bibliothèque de recettes, la voici ci-dessous dans « Mes recettes », ouverte sur ses ingrédients : touche un jour pour la mettre.";
+    /* On reste dans l'onglet Bibliothèque, sur « Mes recettes »,
+       avec la nouvelle recette ouverte et visible tout de suite. */
+    menuUi.tab = "bibliotheque"; menuUi.libraryFilter = "miennes"; menuUi.libraryQuery = "";
+    menuUi.libraryPickKey = newRecipeId; menuUi.confirmRecipeId = null;
     menuUi.error = null;
-    saveState(); render();
+    saveState(); render(); window.scrollTo(0,0);
     return;
   }
   if (e.target.id === "family-name-form"){
