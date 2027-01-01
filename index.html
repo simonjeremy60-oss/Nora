@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01o">
+<meta name="nora-build" content="2027-01-01p">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -33,7 +33,7 @@
    c'est le geste « donne-moi la dernière version, maintenant ».
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01o";
+  var BUILD = "2027-01-01p";
   var checking = false, lastCheck = 0, lastInput = 0;
   var bannerRemote = "", snoozeRemote = "", snoozeUntil = 0;
   function isField(el){
@@ -6375,7 +6375,8 @@ var TOURS = {
   ],
   budget: [
     ["Ton Budget", "Aucune connexion à ta banque : tu saisis tes chiffres, chiffrés avant synchronisation si ton compte est relié."],
-    ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là. Il ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus une seule fois par mois pour les enveloppes, projets et provisions, nommés sous le chiffre — jamais une baisse chaque jour."],
+    ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là. Il ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions, nommés sous le chiffre — jamais une baisse chaque jour."],
+    ["Enveloppes mensuelles estimées", "Courses, essence… : dans Charges et revenus, touche Modifier sur une enveloppe et choisis sa date de prélèvement, comme une dépense ponctuelle. Le montant entier sort ce jour-là, puis le même jour chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie et le prochain prélèvement tombe le mois suivant. Sans date, l’enveloppe reste comptée en une fois pour le mois."],
     ["Vraiment libre aujourd’hui", "Ce que tu peux dépenser maintenant, charges et carte déjà engagées déduites."],
     ["Cocher / décocher les charges", "Dans Charges et Projets, coche ou décoche directement une charge ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le vraiment libre se recalcule tout de suite. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité dans le vraiment libre. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
     ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Charges et revenus et Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert."],
@@ -12011,8 +12012,8 @@ function exampleData(){
       {id:uid(),name:"Électricité (exemple)",accountId:a2,day:23,amount:120,endDate:"",adjustable:false}
     ],
     envelopes:[
-      {id:uid(),name:"Courses (exemple)",accountId:a2,monthly:550},
-      {id:uid(),name:"Essence / déplacements (exemple)",accountId:a1,monthly:180}
+      {id:uid(),name:"Courses (exemple)",accountId:a2,monthly:550,date:inMonthsDay(0,15)},
+      {id:uid(),name:"Essence / déplacements (exemple)",accountId:a1,monthly:180,date:inMonthsDay(0,20)}
     ],
     events:[
       {id:uid(),name:"Noël (exemple)",accountId:a2,month:12,day:25,annual:true,budget:600,gifts:8,date:"",leadMonths:3},
@@ -12386,6 +12387,12 @@ function normalize(){
   /* Ajustements manuels : valables aujourd'hui seulement. Un autre jour,
      la répartition repart des dates réelles. */
   if(state.adjustments.date!==isoDate(today0())) state.adjustments={date:isoDate(today0()),overrides:{}};
+  /* Enveloppes : date de prélèvement optionnelle (comme une
+     ponctuelle, même jour chaque mois ensuite). Sans date valide,
+     l'enveloppe garde l'ancien comptage en une fois pour le mois. */
+  state.envelopes.forEach(function(e){
+    if(e.date && !parseISO(e.date)) e.date="";
+  });
   state.oneOffs.forEach(function(o){
     o.amount=Math.abs(+o.amount||0);
     if(o.kind!=="avenir") o.kind="ponctuelle";
@@ -12514,9 +12521,14 @@ function adoptOrphans(accountId){
    Moteur de prévision (déterministe)
    - charges/revenus : chaque mois au jour dit, borné au dernier
      jour des mois courts (31 → 28/29/30 selon le mois)
-   - enveloppes, provisions (calendrier/projets) : montant du mois
-     compté en une fois (demain pour le reste du mois en cours,
-     le 1er pour les mois suivants), jamais étalé jour par jour :
+   - enveloppes avec date de prélèvement (comme les ponctuelles) :
+     montant entier ce jour-là, même jour chaque mois ensuite
+     (31 → dernier jour des mois courts) ; date du mois déjà
+     passée = déjà sortie, prochain prélèvement le mois suivant
+   - enveloppes sans date, provisions (calendrier/projets) :
+     montant du mois compté en une fois (demain pour le reste du
+     mois en cours, le 1er pour les mois suivants), jamais étalé
+     jour par jour :
      le solde à une date ne bouge que les jours de vraie sortie
      (charge, carte, anniversaire, revenu) et le jour de cette
      sortie mensuelle unique, affichée sous le solde à date
@@ -12548,6 +12560,30 @@ function monthlyOccurrences(day, endDateISO, horizonDays, startDateISO){
     if(new Date(y,m,1)>end) break;
   }
   return out;
+}
+/* Enveloppe mensuelle estimée avec date de prélèvement, comme une
+   dépense ponctuelle : la date choisie est le premier prélèvement,
+   puis le même jour chaque mois (borné au dernier jour des mois
+   courts). Sans date : null, ancien comptage en une fois par mois. */
+function envelopeFirstDebit(e){ return e ? parseISO(e.date) : null; }
+function envelopeDateInMonth(e,y,m){
+  var first=envelopeFirstDebit(e); if(!first) return null;
+  if(y*12+m < first.getFullYear()*12+first.getMonth()) return null;
+  var d=new Date(y,m,clampDay(y,m,first.getDate()));
+  d.setHours(0,0,0,0); return d;
+}
+function envelopeNextDebit(e){
+  var first=envelopeFirstDebit(e); if(!first) return null;
+  var t=today0(), y=t.getFullYear(), m=t.getMonth();
+  if(first.getFullYear()*12+first.getMonth() > y*12+m){
+    y=first.getFullYear(); m=first.getMonth();
+  }
+  for(var i=0;i<24;i++){
+    var d=envelopeDateInMonth(e,y,m);
+    if(d && d>t) return d;
+    m++; if(m>11){ m=0; y++; }
+  }
+  return null;
 }
 function eventNextDate(ev){
   if(!ev.annual){ return parseISO(ev.date); }
@@ -12816,11 +12852,12 @@ function dateProjectionHTML(){
       return x.charAt(0).toUpperCase()+x.slice(1);
     })())+', au soir</p>'+
     '<p class="projected num'+(sim.end<0?' neg':'')+'">'+fmt(sim.end)+'</p>';
-  /* Ce qui est compté en une fois par mois (enveloppes, projets,
-     provisions) est nommé ici : plus de baisse quotidienne
-     inexpliquée en changeant de jour. Sans rien de ce type — par
-     exemple seulement un anniversaire proche ce mois-ci et les
-     projets décochés — le solde ne bouge que les jours de charge,
+  /* Ce qui est compté en une fois par mois (enveloppes à leur
+     date de prélèvement, projets, provisions) est nommé ici,
+     chacun avec sa date : plus de baisse quotidienne inexpliquée
+     en changeant de jour. Sans rien de ce type — par exemple
+     seulement un anniversaire proche ce mois-ci et les projets
+     décochés — le solde ne bouge que les jours de charge,
      prélèvement carte, anniversaire ou revenu. */
   var monthReserves=flowsWide.filter(function(f){
     return f.kind==="reserve" &&
@@ -12829,16 +12866,15 @@ function dateProjectionHTML(){
   if(monthReserves.length){
     h+='<p class="free-note">Enveloppes, projets et provisions de '+
        monthLabel(selected.getFullYear(),selected.getMonth())+
-       ' comptés en une fois le '+fmtDateLong(monthReserves[0].date)+
-       ', pas jour par jour : '+
+       ' comptés en une fois chacun, pas jour par jour : '+
        monthReserves.map(function(f){
          return esc(f.label.replace(/ — (enveloppe|provision) du mois$| — mettre de côté ce mois-ci$/,""))+
-           ' −'+fmtC(-f.amount); }).join(' · ')+
+           ' −'+fmtC(-f.amount)+' le '+fmtDateLong(f.date); }).join(' · ')+
        '. Les autres jours, le solde ne bouge que les jours de charge, '+
        'prélèvement carte, anniversaire ou revenu.</p>';
   }else{
     h+='<p class="free-note">Aucune enveloppe, aucun projet ni provision '+
-       'comptés en '+monthLabel(selected.getFullYear(),selected.getMonth())+
+       'encore à compter en '+monthLabel(selected.getFullYear(),selected.getMonth())+
        ' : le solde ne bouge que les jours de charge, prélèvement carte, '+
        'anniversaire ou revenu.</p>';
   }
@@ -13190,7 +13226,9 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
   return flows;
 }
 /* Enveloppes, projets et provisions de fêtes : une seule sortie
-   par mois, jamais un étalement jour par jour. Avant, ces montants
+   par mois, jamais un étalement jour par jour. Une enveloppe avec
+   date de prélèvement sort en entier ce jour-là, chaque mois.
+   Sans date (et pour les projets/provisions) : avant, ces montants
    mensuels étaient répartis sur chaque jour : en changeant de jour
    dans « Combien sur le compte à une date ? », le solde baissait
    chaque jour comme une dépense quotidienne, même avec seulement
@@ -13241,6 +13279,26 @@ function monthlyReserveFlows(horizonDays, accountId){
   state.envelopes.forEach(function(e){
     if(accountId && e.accountId!==accountId) return;
     if(notCounted("envelope",e)) return; /* décochée : pas comptée */
+    if(!(e.monthly>0)) return;
+    if(envelopeFirstDebit(e)){
+      /* Date de prélèvement choisie, comme une ponctuelle : montant
+         entier ce jour-là, même jour chaque mois ensuite. Date du
+         mois déjà passée (ou aujourd'hui) : déjà sortie, donc pas
+         redéduite ce mois-ci — prochain prélèvement le mois suivant. */
+      var y=t.getFullYear(), m=t.getMonth();
+      for(var i=0;i<40;i++){
+        var d=envelopeDateInMonth(e,y,m);
+        if(d && d>endDate) break;
+        if(d && d>t)
+          flows.push({date:d,label:e.name+" — enveloppe du mois",
+            amount:-Math.round(e.monthly*100)/100,
+            accountId:e.accountId,kind:"reserve",sourceId:e.id});
+        m++; if(m>11){ m=0; y++; }
+        if(new Date(y,m,1)>endDate) break;
+      }
+      return;
+    }
+    /* Sans date : ancien comptage, en une fois pour le mois. */
     addMonthly(e.name+" — enveloppe du mois", e.monthly||0,
       e.accountId, e.id, function(y,m){
         return monthFraction(y,m,null,null); });
@@ -13789,8 +13847,10 @@ function projectionHTML(){
   var excluded=function(c){ return notCounted("charge",c); };
   var totalCharges=charges.filter(function(c){return !excluded(c);})
     .reduce(function(sum,c){return sum+chargeAmountInMonth(c,y,m);},0);
-  var totalEnvelopes=state.envelopes.filter(function(e){
-      return inActiveWindow(e) && !notCounted("envelope",e); })
+  var monthEnvelopes=state.envelopes.filter(function(e){
+      return inActiveWindow(e) && !notCounted("envelope",e) &&
+        (!envelopeFirstDebit(e) || envelopeDateInMonth(e,y,m)); });
+  var totalEnvelopes=monthEnvelopes
     .reduce(function(sum,e){return sum+(e.monthly||0);},0);
   var totalOneOffs=oneOffsInMonth(y,m)
     .filter(function(o){return !notCounted("oneoff",o);})
@@ -13817,7 +13877,12 @@ function projectionHTML(){
   h+='<div class="flow-row"><div>Charges du mois cochées ci-dessous</div>'+
      '<div class="amt num out">−'+fmt(totalCharges)+'</div></div>';
   if(totalEnvelopes>0)
-    h+='<div class="flow-row"><div>Enveloppes estimées (courses, essence…)</div>'+
+    h+='<div class="flow-row"><div>Enveloppes estimées (courses, essence…)' +
+       '<div class="when">'+monthEnvelopes.map(function(e){
+         var d=envelopeDateInMonth(e,y,m);
+         return esc(e.name)+(d ? ' · prélèvement le '+fmtDateLong(d)
+           : ' · sans date de prélèvement');
+       }).join(' · ')+'</div></div>'+
        '<div class="amt num out">−'+fmt(totalEnvelopes)+'</div></div>';
   if(totalOneOffs>0)
     h+='<div class="flow-row"><div>Dépenses ponctuelles du mois</div>'+
@@ -13997,12 +14062,20 @@ function viewCharges(){
 
   h+='<section class="budget-section tint-turq"><h3 class="section"><span class="dot" style="background:var(--turq)"></span>Enveloppes mensuelles estimées'+
      '<span class="section-kind">Saisie estimée</span></h3>'+
-     '<p class="section-help">Courses, essence… sans date fixe : comptées en une fois pour le mois, pas jour par jour. Décoche une enveloppe pour ne plus la compter.</p><div class="grid cols2">';
+     '<p class="section-help">Courses, essence… Choisis une date de prélèvement pour chaque enveloppe (Modifier), comme une dépense ponctuelle : le montant entier sort ce jour-là, chaque mois. Sans date, comptée en une fois pour le mois. Décoche une enveloppe pour ne plus la compter.</p><div class="grid cols2">';
   var myEnvelopes=state.envelopes.filter(inActiveWindow);
   if(!myEnvelopes.length)
     h+='<section class="card empty"><p>Aucune enveloppe sur ce compte pour l\'instant.</p></section>';
   myEnvelopes.forEach(function(e){
-    h+=itemCard(e.name,"Comptée en une fois pour le mois · "+esc(accountName(e.accountId)),
+    var first=envelopeFirstDebit(e), next=envelopeNextDebit(e);
+    var detail=first
+      ? "Prélèvement le "+first.getDate()+" de chaque mois"+
+        (next ? " · prochain le "+fmtDateLong(next) : "")+
+        " · "+esc(accountName(e.accountId))
+      : "Sans date de prélèvement : comptée en une fois pour le mois · "+
+        esc(accountName(e.accountId))+
+        " · Modifier pour choisir une date";
+    h+=itemCard(e.name,detail,
       "−"+fmt(e.monthly)+" / mois","envelope",e.id,"","envelope");
   });
   h+='</div><div style="height:12px"></div><button class="btn block" data-add="envelope" type="button">+ Ajouter une enveloppe (courses, essence…)</button></section>';
@@ -14468,9 +14541,15 @@ var FORMS={
   envelope:{title:"Enveloppe mensuelle",collection:"envelopes",
     fields:function(o){ return field("Nom",textIn("name",o.name,"Ex. Courses, essence…"))+
       '<div class="row2">'+field("Budget estimé (€ / mois)",moneyIn("monthly",o.monthly))+
-      field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+'</div>'+
-      '<p class="free-note">L\'enveloppe est comptée en une fois pour le mois dans la projection et le vraiment libre, pas étalée jour par jour : le solde à date ne baisse pas chaque jour.</p>'; },
-    apply:function(o,d){ o.name=d.name.trim()||"Enveloppe"; o.monthly=Math.abs(parseAmt(d.monthly)); o.accountId=d.accountId; }},
+      field("Date de prélèvement",'<input type="date" name="date" value="'+esc(o.date||"")+'">')+'</div>'+
+      field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+
+      '<p class="free-note">Comme une dépense ponctuelle, choisis la date de prélèvement : '+
+      'le montant entier sort ce jour-là dans la projection et le vraiment libre, puis le même jour '+
+      'chaque mois (le 31 devient le dernier jour des mois courts). Si la date de ce mois est déjà '+
+      'passée, elle est considérée comme déjà sortie : prochain prélèvement le mois suivant. '+
+      'Sans date : comptée en une fois pour le mois, pas étalée jour par jour.</p>'; },
+    apply:function(o,d){ o.name=d.name.trim()||"Enveloppe"; o.monthly=Math.abs(parseAmt(d.monthly));
+      o.date=d.date && parseISO(d.date) ? d.date : ""; o.accountId=d.accountId; }},
   event:{title:"Fête à provisionner",collection:"events",
     fields:function(o){ var annual=o.annual!==false;
       return field("Nom",textIn("name",o.name,"Ex. Noël, fête des mères…"))+
