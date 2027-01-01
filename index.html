@@ -4,7 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
+     appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
+<meta name="nora-build" content="2027-01-01a">
 <title>Nora</title>
+<script>
+/* ---------- Mise à jour de l'app installée ----------
+   Sur l'écran d'accueil iOS, Nora peut rouvrir sa copie en cache sans
+   jamais recharger la page : les modifications n'apparaissent pas,
+   alors que le même lien dans Safari est à jour. À l'ouverture et à
+   chaque retour dans l'app, on relit donc le début de la page sur le
+   serveur (sans cache) et on compare son numéro de version.
+   - Version plus récente et aucune saisie en cours : rechargement
+     automatique une seule fois, avec un paramètre qui force iOS à
+     prendre la nouvelle page.
+   - Saisie en cours ou retour dans l'app déjà ouverte : bandeau
+     « Mettre à jour », rien n'est rechargé sans toucher le bouton.
+   La synchronisation des données n'est pas concernée. */
+(function(){
+  var BUILD = "2027-01-01a";
+  var interacted = false, checking = false, lastCheck = 0;
+  ["pointerdown","keydown","input"].forEach(function(ev){
+    document.addEventListener(ev, function(){ interacted = true; }, true);
+  });
+  function reloadFor(remote){
+    location.replace(location.pathname + "?nora=" + encodeURIComponent(remote));
+  }
+  function banner(remote){
+    if (!document.body || document.getElementById("nora-update")) return;
+    var bar = document.createElement("div");
+    bar.id = "nora-update";
+    bar.setAttribute("role","status");
+    bar.style.cssText = "position:fixed;left:12px;right:12px;z-index:9999;display:flex;gap:10px;align-items:center;"
+      + "bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));"
+      + "background:var(--surface,#fff);color:var(--text,#23272e);border:1px solid var(--border,#d8dee6);"
+      + "border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 14px;font-size:15px";
+    var txt = document.createElement("span");
+    txt.textContent = "Nouvelle version de Nora disponible.";
+    txt.style.cssText = "flex:1;font-weight:600";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Mettre à jour";
+    btn.style.cssText = "background:var(--accent,#2f7fc4);color:var(--on-accent,#fff);border-radius:999px;"
+      + "padding:8px 16px;font-weight:700;min-height:40px";
+    btn.addEventListener("click", function(){ reloadFor(remote); });
+    var close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "Plus tard";
+    close.style.cssText = "color:var(--dim,#5d6875);padding:8px 4px;min-height:40px";
+    close.addEventListener("click", function(){ bar.remove(); });
+    bar.appendChild(txt); bar.appendChild(btn); bar.appendChild(close);
+    document.body.appendChild(bar);
+  }
+  function check(autoReload){
+    var now = Date.now();
+    if (checking || now - lastCheck < 30000) return;
+    if (navigator.onLine === false) return;
+    checking = true; lastCheck = now;
+    fetch(location.pathname + "?nora-check=" + now, {
+      cache: "no-store", credentials: "same-origin",
+      headers: { "Range": "bytes=0-4095" }
+    }).then(function(r){ return r.ok ? r.text() : ""; })
+    .then(function(t){
+      var m = t.match(/name="nora-build" content="([^"]+)"/);
+      if (!m || m[1] === BUILD) return;
+      var remote = m[1];
+      var already = new URLSearchParams(location.search).get("nora");
+      if (autoReload && !interacted && already !== remote) reloadFor(remote);
+      else banner(remote);
+    }).catch(function(){}).then(function(){ checking = false; });
+  }
+  check(true);
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible") check(false);
+  });
+  window.addEventListener("pageshow", function(e){ if (e.persisted) check(false); });
+  window.addEventListener("online", function(){ check(false); });
+})();
+</script>
 <meta name="description" content="Nora, l'application de la maison : histoires, comptines, documents, menus, courses, budget et ingénierie.">
 <!-- Ajout à l'écran d'accueil iOS : vrai plein écran, sans barre Safari -->
 <meta name="apple-mobile-web-app-capable" content="yes">
