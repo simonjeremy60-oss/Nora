@@ -6,32 +6,67 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01l">
+<meta name="nora-build" content="2027-01-01n">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
    Sur l'écran d'accueil iOS, Nora peut rouvrir sa copie en cache sans
    jamais recharger la page : les modifications n'apparaissent pas,
-   alors que le même lien dans Safari est à jour. À l'ouverture et à
-   chaque retour dans l'app, on relit donc le début de la page sur le
-   serveur (sans cache) et on compare son numéro de version.
+   alors que le même lien dans Safari est à jour. On relit donc le
+   début de la page sur le serveur (sans cache) et on compare son
+   numéro de version : à l'ouverture (avec un second contrôle après
+   15 secondes, le temps que la publication arrive), à chaque retour
+   dans l'app (onglet de nouveau visible, fenêtre reprise, page
+   restaurée, retour du réseau), puis chaque minute tant que l'app
+   est affichée.
    - Version plus récente et aucune saisie en cours : rechargement
-     automatique une seule fois, avec un paramètre qui force iOS à
-     prendre la nouvelle page.
-   - Saisie en cours ou retour dans l'app déjà ouverte : bandeau
-     « Mettre à jour », rien n'est rechargé sans toucher le bouton.
+     automatique, avec un paramètre qui force iOS à prendre la
+     nouvelle page. Une simple navigation ne bloque plus rien.
+   - Saisie en cours (champ actif ou rempli à l'instant, fenêtre de
+     saisie ouverte, histoire en lecture, synchronisation en cours) :
+     bandeau « Mettre à jour », rien n'est rechargé sans toucher le
+     bouton. Au contrôle suivant, si la saisie est terminée, le
+     rechargement se fait tout seul. « Plus tard » repousse cette
+     version d'un quart d'heure.
+   Sur l'accueil, tirer vers le bas en haut de page force le contrôle
+   et recharge aussitôt, même si la version est déjà la bonne :
+   c'est le geste « donne-moi la dernière version, maintenant ».
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01l";
-  var interacted = false, checking = false, lastCheck = 0;
-  ["pointerdown","keydown","input"].forEach(function(ev){
-    document.addEventListener(ev, function(){ interacted = true; }, true);
+  var BUILD = "2027-01-01n";
+  var checking = false, lastCheck = 0, lastInput = 0;
+  var bannerRemote = "", snoozeRemote = "", snoozeUntil = 0;
+  function isField(el){
+    if (!el || !el.tagName) return false;
+    if (el.isContentEditable) return true;
+    if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return false;
+    return !/^(checkbox|radio|button|submit|reset|range|color)$/
+      .test((el.type || "").toLowerCase());
+  }
+  ["input","change"].forEach(function(ev){
+    document.addEventListener(ev, function(e){
+      if (isField(e.target)) lastInput = Date.now();
+    }, true);
   });
-  function reloadFor(remote){
-    location.replace(location.pathname + "?nora=" + encodeURIComponent(remote));
+  function busyNow(){
+    if (document.querySelector(".modal-back,[role='dialog']")) return true;
+    if (isField(document.activeElement)) return true;
+    if (Date.now() - lastInput < 30000) return true;
+    var audio = document.getElementById("story-audio");
+    if (audio && !audio.paused && !audio.ended) return true;
+    if (document.querySelector(".sync-pill.busy")) return true;
+    return false;
+  }
+  function reloadFor(remote, fresh){
+    location.replace(location.pathname + "?nora=" + encodeURIComponent(remote)
+      + (fresh ? "&t=" + Date.now() : ""));
   }
   function banner(remote){
-    if (!document.body || document.getElementById("nora-update")) return;
+    if (!document.body) return;
+    var old = document.getElementById("nora-update");
+    if (old && bannerRemote === remote) return;
+    if (old) old.remove();
+    bannerRemote = remote;
     var bar = document.createElement("div");
     bar.id = "nora-update";
     bar.setAttribute("role","status");
@@ -52,34 +87,213 @@
     close.type = "button";
     close.textContent = "Plus tard";
     close.style.cssText = "color:var(--dim,#5d6875);padding:8px 4px;min-height:40px";
-    close.addEventListener("click", function(){ bar.remove(); });
+    close.addEventListener("click", function(){
+      snoozeRemote = remote; snoozeUntil = Date.now() + 15 * 60 * 1000;
+      bannerRemote = ""; bar.remove();
+    });
     bar.appendChild(txt); bar.appendChild(btn); bar.appendChild(close);
     document.body.appendChild(bar);
   }
-  function check(autoReload){
+  /* On ne lit que le début de la réponse, le temps de trouver le
+     numéro de version, même si le serveur ignore l'en-tête Range :
+     le contrôle chaque minute ne télécharge pas toute l'app. */
+  function readHead(r){
+    if (!r.ok) return Promise.resolve("");
+    if (!r.body || !r.body.getReader) return r.text();
+    var reader = r.body.getReader(), decoder = new TextDecoder(), text = "";
+    function step(){
+      return reader.read().then(function(res){
+        if (res.done) return text;
+        text += decoder.decode(res.value, { stream: true });
+        if (text.length >= 8192 ||
+            /name="nora-build" content="[^"]+"/.test(text)){
+          try { reader.cancel(); } catch (e) {}
+          return text;
+        }
+        return step();
+      });
+    }
+    return step();
+  }
+  var checkPromise = null;
+  /* manual : geste tirer-vers-le-bas, on recharge dans tous les cas
+     dès que le serveur a répondu, sans tenir compte du report
+     « Plus tard » ni d'une saisie. Renvoie la version distante,
+     ou null si le contrôle n'a pas pu se faire. */
+  function check(force, manual){
     var now = Date.now();
-    if (checking || now - lastCheck < 30000) return;
-    if (navigator.onLine === false) return;
+    if (checking) return checkPromise;
+    if (!manual && now - lastCheck < (force ? 5000 : 30000))
+      return Promise.resolve(null);
+    if (navigator.onLine === false) return Promise.resolve(null);
+    if (document.visibilityState === "hidden") return Promise.resolve(null);
     checking = true; lastCheck = now;
-    fetch(location.pathname + "?nora-check=" + now, {
+    checkPromise = fetch(location.pathname + "?nora-check=" + now, {
       cache: "no-store", credentials: "same-origin",
       headers: { "Range": "bytes=0-4095" }
-    }).then(function(r){ return r.ok ? r.text() : ""; })
+    }).then(readHead)
     .then(function(t){
       var m = t.match(/name="nora-build" content="([^"]+)"/);
-      if (!m || m[1] === BUILD) return;
+      if (!m) return null;
       var remote = m[1];
+      if (manual){ reloadFor(remote, true); return remote; }
+      if (remote === BUILD){
+        var bar = document.getElementById("nora-update");
+        if (bar) bar.remove();
+        bannerRemote = "";
+        return remote;
+      }
+      if (remote === snoozeRemote && Date.now() < snoozeUntil) return remote;
       var already = new URLSearchParams(location.search).get("nora");
-      if (autoReload && !interacted && already !== remote) reloadFor(remote);
+      if (!busyNow() && already !== remote) reloadFor(remote);
       else banner(remote);
-    }).catch(function(){}).then(function(){ checking = false; });
+      return remote;
+    }).catch(function(){ return null; })
+    .then(function(remote){ checking = false; return remote; });
+    return checkPromise;
   }
+  /* ---------- Tirer vers le bas pour actualiser (accueil) ----------
+     Geste tactile seulement, en haut de l'accueil : on tire, un
+     indicateur suit le doigt, passé le seuil on relâche et Nora
+     vérifie la version puis recharge. Le défilement normal n'est
+     jamais gêné : tant que le geste n'est pas franchement vers le
+     bas depuis le haut de la page, on ne touche à rien ; un geste
+     vers le haut ou de côté annule le suivi. En mode déplacement
+     des modules (appui long) ou fenêtre ouverte, pas de geste. */
+  var ptr = null, ptrEl = null, ptrIcon = null, ptrLabel = null;
+  var suppressClickUntil = 0;
+  function ptrEnsure(){
+    if (ptrEl || !document.body) return;
+    var style = document.createElement("style");
+    style.textContent = "#nora-ptr .ptr-spin{animation:nora-ptr-spin .8s linear infinite}"
+      + "@keyframes nora-ptr-spin{to{transform:rotate(360deg)}}"
+      + "@media (prefers-reduced-motion:reduce){#nora-ptr .ptr-spin{animation-duration:2s}}";
+    document.head.appendChild(style);
+    ptrEl = document.createElement("div");
+    ptrEl.id = "nora-ptr";
+    ptrEl.setAttribute("role", "status");
+    ptrEl.style.cssText = "position:fixed;left:50%;z-index:9998;display:flex;gap:8px;"
+      + "align-items:center;pointer-events:none;opacity:0;"
+      + "top:calc(env(safe-area-inset-top,0px) + 62px);"
+      + "transform:translate(-50%,-56px);"
+      + "background:var(--surface,#fff);color:var(--text,#23272e);"
+      + "border:1px solid var(--border,#d8dee6);border-radius:999px;"
+      + "box-shadow:0 8px 28px rgba(0,0,0,.18);padding:8px 14px;"
+      + "font-size:14px;font-weight:600;white-space:nowrap";
+    ptrIcon = document.createElement("span");
+    ptrIcon.style.cssText = "display:flex;color:var(--accent,#2f7fc4)";
+    ptrIcon.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"'
+      + ' stroke="currentColor" stroke-width="2.4" stroke-linecap="round"'
+      + ' stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/>'
+      + '<path d="M21 3v6h-6"/></svg>';
+    ptrLabel = document.createElement("span");
+    ptrEl.appendChild(ptrIcon);
+    ptrEl.appendChild(ptrLabel);
+    document.body.appendChild(ptrEl);
+  }
+  function ptrShow(dy, ready){
+    ptrEnsure();
+    if (!ptrEl) return;
+    var pull = Math.min(56, Math.max(0, dy) * 0.55);
+    ptrEl.style.transition = "none";
+    ptrEl.style.opacity = String(Math.min(1, Math.max(0, dy) / 40));
+    ptrEl.style.transform = "translate(-50%," + (pull - 56) + "px)";
+    ptrIcon.className = "";
+    ptrIcon.style.transform = "rotate(" + Math.min(270, Math.max(0, dy) * 2.2) + "deg)";
+    ptrLabel.textContent = ready ? "Relâcher pour actualiser" : "Tirer pour actualiser";
+  }
+  function ptrHide(){
+    if (!ptrEl) return;
+    ptrEl.style.transition = "transform .25s ease,opacity .25s ease";
+    ptrEl.style.opacity = "0";
+    ptrEl.style.transform = "translate(-50%,-56px)";
+    ptrIcon.className = "";
+  }
+  function ptrRefreshing(){
+    ptrEnsure();
+    if (!ptrEl) return;
+    ptrEl.style.transition = "transform .2s ease,opacity .2s ease";
+    ptrEl.style.opacity = "1";
+    ptrEl.style.transform = "translate(-50%,0)";
+    ptrIcon.style.transform = "";
+    ptrIcon.className = "ptr-spin";
+    ptrLabel.textContent = "Vérification de la version…";
+  }
+  function ptrMessage(msg){
+    if (!ptrEl) return;
+    ptrIcon.className = "";
+    ptrIcon.style.transform = "";
+    ptrLabel.textContent = msg;
+    setTimeout(ptrHide, 1400);
+  }
+  document.addEventListener("touchstart", function(e){
+    if (e.touches.length !== 1){ ptr = null; return; }
+    if (ptr || window.scrollY > 0) return;
+    if (!document.querySelector(".home-top")) return;
+    if (document.querySelector(".modules.editing,.modal-back,[role='dialog']")) return;
+    var t = e.touches[0];
+    ptr = { x: t.clientX, y: t.clientY, engaged: false, ready: false };
+  }, { passive: true });
+  document.addEventListener("touchmove", function(e){
+    if (!ptr) return;
+    if (e.touches.length !== 1){
+      if (ptr.engaged) ptrHide();
+      ptr = null;
+      return;
+    }
+    var t = e.touches[0], dx = t.clientX - ptr.x, dy = t.clientY - ptr.y;
+    if (!ptr.engaged){
+      if (dy < -6 || (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy))){
+        ptr = null;
+        return;
+      }
+      if (dy > 12 && dy > Math.abs(dx) * 1.4){
+        if (window.scrollY > 0){ ptr = null; return; }
+        ptr.engaged = true;
+      } else return;
+    }
+    e.preventDefault();
+    var ready = dy >= 80;
+    if (ready && !ptr.ready && navigator.vibrate) navigator.vibrate(10);
+    ptr.ready = ready;
+    ptrShow(dy, ready);
+  }, { passive: false });
+  document.addEventListener("touchend", function(e){
+    if (!ptr) return;
+    var engaged = ptr.engaged, ready = ptr.ready;
+    ptr = null;
+    if (!engaged) return;
+    e.preventDefault();
+    suppressClickUntil = Date.now() + 450;
+    if (!ready){ ptrHide(); return; }
+    ptrRefreshing();
+    check(true, true).then(function(remote){
+      if (!remote)
+        ptrMessage(navigator.onLine === false ? "Hors ligne" : "Actualisation impossible");
+    });
+  }, { passive: false });
+  document.addEventListener("touchcancel", function(){
+    if (ptr && ptr.engaged) ptrHide();
+    ptr = null;
+  }, { passive: true });
+  /* Le relâchement après un tirage ne doit pas ouvrir le module
+     qui se trouvait sous le doigt. */
+  document.addEventListener("click", function(e){
+    if (Date.now() < suppressClickUntil){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
   check(true);
+  setTimeout(function(){ check(true); }, 15000);
+  setInterval(function(){ check(false); }, 60000);
   document.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "visible") check(false);
+    if (document.visibilityState === "visible") check(true);
   });
-  window.addEventListener("pageshow", function(e){ if (e.persisted) check(false); });
-  window.addEventListener("online", function(){ check(false); });
+  window.addEventListener("pageshow", function(){ check(true); });
+  window.addEventListener("focus", function(){ check(true); });
+  window.addEventListener("online", function(){ check(true); });
 })();
 </script>
 <meta name="description" content="Nora, l'application de la maison : histoires, comptines, documents, menus, courses, budget et ingénierie.">
