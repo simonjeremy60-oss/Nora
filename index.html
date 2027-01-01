@@ -6375,7 +6375,7 @@ var TOURS = {
   ],
   budget: [
     ["Ton Budget", "Aucune connexion à ta banque : tu saisis tes chiffres, chiffrés avant synchronisation si ton compte est relié."],
-    ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là."],
+    ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là. Il ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus une seule fois par mois pour les enveloppes, projets et provisions, nommés sous le chiffre — jamais une baisse chaque jour."],
     ["Vraiment libre aujourd’hui", "Ce que tu peux dépenser maintenant, charges et carte déjà engagées déduites."],
     ["Cocher / décocher les charges", "Dans Charges et Projets, coche ou décoche directement une charge ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le vraiment libre se recalcule tout de suite. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité dans le vraiment libre. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
     ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Charges et revenus et Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert."],
@@ -12514,9 +12514,12 @@ function adoptOrphans(accountId){
    Moteur de prévision (déterministe)
    - charges/revenus : chaque mois au jour dit, borné au dernier
      jour des mois courts (31 → 28/29/30 selon le mois)
-   - enveloppes : budget mensuel réparti jour par jour
-   - provisions (calendrier/projets) : montant mensuel réparti
-     jour par jour, jusqu'à l'échéance pour les projets
+   - enveloppes, provisions (calendrier/projets) : montant du mois
+     compté en une fois (demain pour le reste du mois en cours,
+     le 1er pour les mois suivants), jamais étalé jour par jour :
+     le solde à une date ne bouge que les jours de vraie sortie
+     (charge, carte, anniversaire, revenu) et le jour de cette
+     sortie mensuelle unique, affichée sous le solde à date
    - horizon : à partir de demain (le solde de départ est celui du jour)
    ============================================================ */
 /* Date d'une mensualité dans un mois donné. La première et la dernière
@@ -12813,6 +12816,32 @@ function dateProjectionHTML(){
       return x.charAt(0).toUpperCase()+x.slice(1);
     })())+', au soir</p>'+
     '<p class="projected num'+(sim.end<0?' neg':'')+'">'+fmt(sim.end)+'</p>';
+  /* Ce qui est compté en une fois par mois (enveloppes, projets,
+     provisions) est nommé ici : plus de baisse quotidienne
+     inexpliquée en changeant de jour. Sans rien de ce type — par
+     exemple seulement un anniversaire proche ce mois-ci et les
+     projets décochés — le solde ne bouge que les jours de charge,
+     prélèvement carte, anniversaire ou revenu. */
+  var monthReserves=flowsWide.filter(function(f){
+    return f.kind==="reserve" &&
+      f.date.getFullYear()===selected.getFullYear() &&
+      f.date.getMonth()===selected.getMonth(); });
+  if(monthReserves.length){
+    h+='<p class="free-note">Enveloppes, projets et provisions de '+
+       monthLabel(selected.getFullYear(),selected.getMonth())+
+       ' comptés en une fois le '+fmtDateLong(monthReserves[0].date)+
+       ', pas jour par jour : '+
+       monthReserves.map(function(f){
+         return esc(f.label.replace(/ — (enveloppe|provision) du mois$| — mettre de côté ce mois-ci$/,""))+
+           ' −'+fmtC(-f.amount); }).join(' · ')+
+       '. Les autres jours, le solde ne bouge que les jours de charge, '+
+       'prélèvement carte, anniversaire ou revenu.</p>';
+  }else{
+    h+='<p class="free-note">Aucune enveloppe, aucun projet ni provision '+
+       'comptés en '+monthLabel(selected.getFullYear(),selected.getMonth())+
+       ' : le solde ne bouge que les jours de charge, prélèvement carte, '+
+       'anniversaire ou revenu.</p>';
+  }
   if(nextIncome && veille>selected){
     var simVeille=projectBalance(Math.round((veille-t)/86400000),state.scenario,activeAccountId());
     h+='<p class="free-note">Avant le salaire du '+fmtDateLong(nextIncome.date)+
@@ -13154,34 +13183,96 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
           amount:-Math.abs(pl.amount),accountId:pl.fromAccountId,kind:"recovery",sourceId:pl.id});
     }
   });
+  /* Enveloppes, projets, provisions : une sortie par mois. */
+  monthlyReserveFlows(horizonDays,accountId).forEach(function(f){
+    flows.push(f); });
   flows.sort(function(a,b){return a.date-b.date;});
   return flows;
 }
-/* Sorties « lissées » quotidiennes : enveloppes + provisions */
-function dailySmoothed(date, accountId){
-  var dim=daysInMonth(date.getFullYear(),date.getMonth()), total=0;
+/* Enveloppes, projets et provisions de fêtes : une seule sortie
+   par mois, jamais un étalement jour par jour. Avant, ces montants
+   mensuels étaient répartis sur chaque jour : en changeant de jour
+   dans « Combien sur le compte à une date ? », le solde baissait
+   chaque jour comme une dépense quotidienne, même avec seulement
+   un anniversaire proche (100 € en entier le jour dit) et les
+   projets décochés — les enveloppes/provisions restantes
+   fuyaient en silence. Maintenant : le reste du mois en cours est
+   compté en une fois demain (au prorata des jours restants, pour
+   ne pas recompter ce qui est déjà passé dans le solde de
+   départ), chaque mois suivant le 1er. Entre ces dates, le solde
+   ne bouge que les jours de vraie sortie. Le total déduit sur le
+   mois est le même qu'avant, seul le jour change, et la sortie
+   mensuelle est affichée sous le solde à date. */
+function monthlyReserveFlows(horizonDays, accountId){
+  var t=today0(), tomorrow=addDays(t,1), endDate=addDays(t,horizonDays);
+  var flows=[];
+  /* Part du mois encore à venir, bornée par [startBound, endBound] :
+     mois en cours au prorata des jours restants, mois futur en
+     entier, mois d'échéance d'un projet jusqu'au jour dit. */
+  function monthFraction(y,m,startBound,endBound){
+    var dim=daysInMonth(y,m);
+    var s=new Date(y,m,1), e=new Date(y,m,dim);
+    s.setHours(0,0,0,0); e.setHours(0,0,0,0);
+    if(s<tomorrow) s=tomorrow;
+    if(startBound && s<startBound) s=startBound;
+    if(endBound && e>endBound) e=endBound;
+    if(e<s) return 0;
+    return (Math.round((e-s)/86400000)+1)/dim;
+  }
+  function addMonthly(label, monthly, itemAccountId, sourceId,
+                      fractionForMonth){
+    if(!(monthly>0)) return;
+    var y=t.getFullYear(), m=t.getMonth();
+    for(var i=0;i<40;i++){
+      var monthStart=new Date(y,m,1); monthStart.setHours(0,0,0,0);
+      if(monthStart>endDate) break;
+      var fraction=fractionForMonth(y,m);
+      if(fraction>0){
+        var d=(y===t.getFullYear() && m===t.getMonth())
+          ? tomorrow : monthStart;
+        var amount=Math.round(monthly*fraction*100)/100;
+        if(amount>0 && d<=endDate)
+          flows.push({date:d,label:label,amount:-amount,
+            accountId:itemAccountId,kind:"reserve",sourceId:sourceId});
+      }
+      m++; if(m>11){ m=0; y++; }
+    }
+  }
   state.envelopes.forEach(function(e){
     if(accountId && e.accountId!==accountId) return;
-    if(notCounted("envelope",e)) return;
-    total += (e.monthly||0)/dim;
+    if(notCounted("envelope",e)) return; /* décochée : pas comptée */
+    addMonthly(e.name+" — enveloppe du mois", e.monthly||0,
+      e.accountId, e.id, function(y,m){
+        return monthFraction(y,m,null,null); });
   });
   allEvents().forEach(function(ev){
     if(accountId && ev.accountId!==accountId) return;
     /* Anniversaires : flux datés ci-dessus (échéancier coché ou
-       montant entier proche), jamais de provision lissée. */
+       montant entier proche), jamais de provision mensuelle. */
     if(isBirthdayEvent(ev)) return;
     if(notCounted("event",ev)) return; /* fête décochée : pas comptée */
-    /* Uniquement pendant la fenêtre choisie (ex. oct./nov./déc. pour Noël) :
-       hors fenêtre, aucune déduction. */
-    if(eventProvisionActiveOn(ev,date)) total += eventMonthly(ev)/dim;
+    /* Uniquement pendant la fenêtre choisie (ex. oct./nov./déc.
+       pour Noël) : hors fenêtre, aucune déduction. */
+    addMonthly(ev.name+" — provision du mois", eventMonthly(ev),
+      ev.accountId, ev.id, function(y,m){
+        var dim=daysInMonth(y,m), active=0;
+        for(var day=1;day<=dim;day++){
+          var d=new Date(y,m,day); d.setHours(0,0,0,0);
+          if(d>=tomorrow && eventProvisionActiveOn(ev,d)) active++;
+        }
+        return active/dim;
+      });
   });
   state.projects.forEach(function(p){
     if(accountId && p.accountId!==accountId) return;
-    if(notCounted("project",p)) return;
-    var td=parseISO(p.targetDate); if(td && date>td) return;
-    total += projectMonthly(p)/dim;
+    if(notCounted("project",p)) return; /* décoché : pas compté */
+    var td=parseISO(p.targetDate);
+    if(td && td<=t) return; /* échéance passée : plus rien à mettre de côté */
+    addMonthly(p.name+" — mettre de côté ce mois-ci",
+      projectMonthly(p), p.accountId, p.id, function(y,m){
+        return monthFraction(y,m,null,td); });
   });
-  return total;
+  return flows;
 }
 /* Projection jour par jour. accountId null = tous comptes. */
 function projectBalance(horizonDays, scenario, accountId, extraPlans){
@@ -13196,7 +13287,7 @@ function projectBalance(horizonDays, scenario, accountId, extraPlans){
   var low={date:start,balance:balance};
   for(var i=1;i<=horizonDays;i++){
     var d=addDays(start,i);
-    balance += (byDay[isoDate(d)]||0) - dailySmoothed(d,accountId);
+    balance += (byDay[isoDate(d)]||0);
     points.push({date:d,balance:balance});
     if(balance<low.balance) low={date:d,balance:balance};
   }
@@ -13236,8 +13327,10 @@ function vraimentLibre(scenario, accountId){
     }
     if(f.date<horizonDate) out+=-f.amount;
   });
-  var d=addDays(today0(),1);
-  while(d<horizonDate){ out+=dailySmoothed(d,accountId); d=addDays(d,1); }
+  /* Enveloppes, projets et provisions arrivent par datedFlows,
+     en une sortie par mois (demain pour le reste du mois en
+     cours) : comptés ci-dessus comme les autres sorties avant le
+     prochain revenu, sans étalement jour par jour. */
   var incomeAt = nextIncome ? flows.filter(function(f){
     return f.kind==="income" && isoDate(f.date)===isoDate(nextIncome.date);
   }).reduce(function(s,f){return s+f.amount;},0) : 0;
@@ -13904,12 +13997,12 @@ function viewCharges(){
 
   h+='<section class="budget-section tint-turq"><h3 class="section"><span class="dot" style="background:var(--turq)"></span>Enveloppes mensuelles estimées'+
      '<span class="section-kind">Saisie estimée</span></h3>'+
-     '<p class="section-help">Courses, essence… sans date fixe, réparties sur le mois.</p><div class="grid cols2">';
+     '<p class="section-help">Courses, essence… sans date fixe : comptées en une fois pour le mois, pas jour par jour. Décoche une enveloppe pour ne plus la compter.</p><div class="grid cols2">';
   var myEnvelopes=state.envelopes.filter(inActiveWindow);
   if(!myEnvelopes.length)
     h+='<section class="card empty"><p>Aucune enveloppe sur ce compte pour l\'instant.</p></section>';
   myEnvelopes.forEach(function(e){
-    h+=itemCard(e.name,"Répartie sur le mois · "+esc(accountName(e.accountId)),
+    h+=itemCard(e.name,"Comptée en une fois pour le mois · "+esc(accountName(e.accountId)),
       "−"+fmt(e.monthly)+" / mois","envelope",e.id,"","envelope");
   });
   h+='</div><div style="height:12px"></div><button class="btn block" data-add="envelope" type="button">+ Ajouter une enveloppe (courses, essence…)</button></section>';
@@ -14376,7 +14469,7 @@ var FORMS={
     fields:function(o){ return field("Nom",textIn("name",o.name,"Ex. Courses, essence…"))+
       '<div class="row2">'+field("Budget estimé (€ / mois)",moneyIn("monthly",o.monthly))+
       field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+'</div>'+
-      '<p class="free-note">L\'enveloppe est répartie jour par jour dans la projection.</p>'; },
+      '<p class="free-note">L\'enveloppe est comptée en une fois pour le mois dans la projection et le vraiment libre, pas étalée jour par jour : le solde à date ne baisse pas chaque jour.</p>'; },
     apply:function(o,d){ o.name=d.name.trim()||"Enveloppe"; o.monthly=Math.abs(parseAmt(d.monthly)); o.accountId=d.accountId; }},
   event:{title:"Fête à provisionner",collection:"events",
     fields:function(o){ var annual=o.annual!==false;
