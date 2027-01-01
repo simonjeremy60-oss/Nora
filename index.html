@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01d">
+<meta name="nora-build" content="2027-01-01e">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -22,7 +22,7 @@
      « Mettre à jour », rien n'est rechargé sans toucher le bouton.
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01d";
+  var BUILD = "2027-01-01e";
   var interacted = false, checking = false, lastCheck = 0;
   ["pointerdown","keydown","input"].forEach(function(ev){
     document.addEventListener(ev, function(){ interacted = true; }, true);
@@ -1767,6 +1767,63 @@ function cleanHiddenRecipes(list){
   });
   return out;
 }
+/* ---------- Rotation des idées de menus ----------
+   state.menuRotation garde, pour chaque recette, la dernière date où
+   elle est passée : mise un jour (par Nora ou à la main) ou écartée
+   avec « Autre idée ». Les idées piochent d'abord parmi les recettes
+   pas revenues depuis le plus longtemps, au lieu d'un tirage au hasard
+   sans mémoire qui reproposait les mêmes plats d'une semaine à
+   l'autre. La rotation est partagée et synchronisée comme les menus,
+   et elle se fusionne entre appareils (la date la plus récente de
+   chaque recette gagne) pour qu'aucune proposition ne soit oubliée. */
+function cleanMenuRotation(obj){
+  var out = {};
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return out;
+  Object.keys(obj).slice(0, 500).forEach(function(id){
+    var date = obj[id];
+    if (typeof id !== "string" || !id || id.length > 80) return;
+    /* Date seule (jour du menu) ou date et heure (plat écarté avec
+       « Autre idée », pour garder l'ordre des refus dans la journée). */
+    if (typeof date !== "string"
+        || !/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?Z?)?$/.test(date)) return;
+    var parts = date.slice(0, 10).split("-");
+    var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+    if (isNaN(d) || d.getFullYear() !== +parts[0]
+        || d.getMonth() !== +parts[1] - 1 || d.getDate() !== +parts[2]) return;
+    out[id] = date;
+  });
+  return out;
+}
+function mergeMenuRotation(a, b){
+  var out = cleanMenuRotation(a), other = cleanMenuRotation(b);
+  Object.keys(other).forEach(function(id){
+    if (!out[id] || other[id] > out[id]) out[id] = other[id];
+  });
+  return out;
+}
+/* Les semaines déjà remplies alimentent la rotation dès le chargement :
+   un plat au menu cette semaine ou les semaines d'avant compte comme
+   récent même si la semaine est vidée avant la première idée. */
+function seedMenuRotationFromWeeks(s){
+  if (!s || typeof s !== "object") return;
+  s.menuRotation = cleanMenuRotation(s.menuRotation);
+  var start = WEEK_DAYS.indexOf(s.weekStart);
+  if (start === -1) start = WEEK_DAYS.indexOf("Vendredi");
+  var order = [];
+  for (var i = 0; i < 7; i++) order.push(WEEK_DAYS[(start + i) % 7]);
+  Object.keys(s.menusByWeek || {}).forEach(function(key){
+    var parts = key.split("-");
+    if (parts.length !== 3) return;
+    (s.menusByWeek[key] || []).forEach(function(day){
+      if (!day || !day.dishId || day.absent) return;
+      var idx = order.indexOf(day.dayLabel);
+      if (idx === -1) return;
+      var date = isoDateLocal(new Date(+parts[0], +parts[1] - 1, +parts[2] + idx));
+      if (!s.menuRotation[day.dishId] || date > s.menuRotation[day.dishId])
+        s.menuRotation[day.dishId] = date;
+    });
+  });
+}
 /* ---------- Lien d'une recette (Cookidoo ou autre site) ----------
    Nora garde le lien sur la fiche de la recette, mais elle ne le lit
    pas toute seule : aucun ingrédient n'est récupéré en douce. Le lien
@@ -2540,6 +2597,7 @@ function seedState(){
     customRecipes: [],
     seededRecipes: [],
     hiddenRecipes: [],
+    menuRotation: {},
     comptineFavorites: [],
     customComptines: [],
     calendarLinks: [],
@@ -2750,6 +2808,7 @@ function applySharedMenus(shared){
       delete state.menusByWeek[menuWeekKey(0, state.weekStart)];
   }
   ensureCurrentWeekMenus(state);
+  seedMenuRotationFromWeeks(state);
 }
 function loadState(){
   try {
@@ -2876,6 +2935,7 @@ function loadState(){
     });
     ensureSeededRecipes(parsed);
     parsed.hiddenRecipes = cleanHiddenRecipes(parsed.hiddenRecipes);
+    parsed.menuRotation = cleanMenuRotation(parsed.menuRotation);
     parsed.shoppingHabits = cleanShoppingHabits(parsed.shoppingHabits, parsed);
     if (!Array.isArray(parsed.comptineFavorites)) parsed.comptineFavorites = [];
     parsed.comptineFavorites = parsed.comptineFavorites.filter(function(id){
@@ -2931,6 +2991,7 @@ function loadState(){
 }
 var state = loadState();
 ensureCurrentWeekMenus(state);
+seedMenuRotationFromWeeks(state);
 function saveState(){
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   if (typeof scheduleSync === "function") scheduleSync();
@@ -3038,6 +3099,7 @@ function exportWholeUser(){
       weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes||[]),
       seededRecipes:cloneData(state.seededRecipes||[]),
       hiddenRecipes:cloneData(state.hiddenRecipes||[]),
+      menuRotation:cleanMenuRotation(state.menuRotation),
       comptineFavorites:cloneData(state.comptineFavorites||[]),
       customComptines:cloneData(state.customComptines||[]),
       documents:cloneData(state.documents||[]), calendarLinks:cloneData(state.calendarLinks||[]),
@@ -3284,6 +3346,10 @@ function applyPendingImport(){
   /* Ancienne sauvegarde sans recettes retirées : on garde celles de
      cet appareil, pour ne pas les faire ressortir dans les menus. */
   if(Array.isArray(shared.hiddenRecipes)) state.hiddenRecipes=cleanHiddenRecipes(shared.hiddenRecipes);
+  /* Rotation des idées : fusion, une ancienne sauvegarde n'efface pas
+     les plats déjà proposés sur cet appareil. */
+  if(shared.menuRotation && typeof shared.menuRotation==="object")
+    state.menuRotation=mergeMenuRotation(state.menuRotation, shared.menuRotation);
   if(Array.isArray(shared.documents)) state.documents=cloneData(shared.documents);
   if(Array.isArray(shared.calendarLinks)) state.calendarLinks=cloneData(shared.calendarLinks);
   state.reminderDismissed=!!shared.reminderDismissed;
@@ -3611,6 +3677,7 @@ function sharedSnapshot(){
     weekStart:state.weekStart, customRecipes:cloneData(state.customRecipes || []),
     seededRecipes:cloneData(state.seededRecipes || []),
     hiddenRecipes:cloneData(state.hiddenRecipes || []),
+    menuRotation:cleanMenuRotation(state.menuRotation),
     comptineFavorites:cloneData(state.comptineFavorites || []),
     customComptines:cloneData(state.customComptines || []),
     documents:cloneData(state.documents || []),
@@ -3677,6 +3744,7 @@ function applyRemoteUserPayload(payload){
   var localFamilies = cloneData(state.families || []);
   var localFamilyInfos = cloneData(state.familyInfos || []);
   var localFamilyMembers = cloneData(state.familyMembers || []);
+  var localMenuRotation = cleanMenuRotation(state.menuRotation);
   var localNextId = state.nextId || 100;
   /* Le serveur a pu recevoir les deux profils de même prénom : on les
      réunit avant tout, en gardant celui du titulaire du compte. */
@@ -3688,6 +3756,9 @@ function applyRemoteUserPayload(payload){
   backupLocalBeforeSync();
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.state)); } catch (e) {}
   state = loadState();
+  /* Les plats déjà proposés sur cet appareil restent comptés dans la
+     rotation, même si la version récupérée est plus ancienne. */
+  state.menuRotation = mergeMenuRotation(state.menuRotation, localMenuRotation);
   /* Appareil vierge (jamais configuré) : ses profils d'exemple ne sont
      pas de vraies personnes, le compte récupéré les remplace. Sinon, ne
      rien perdre de ce qui n'appartient pas au titulaire du compte :
@@ -3817,6 +3888,10 @@ function applyRemoteFamilyPayload(payload){
   /* Appareil resté sur l'ancienne version : ses données ne connaissent
      pas les recettes retirées, on garde celles de cet appareil. */
   if (Array.isArray(shared.hiddenRecipes)) state.hiddenRecipes = cleanHiddenRecipes(shared.hiddenRecipes);
+  /* Rotation des idées : fusion des deux appareils, la proposition la
+     plus récente de chaque recette compte, d'où qu'elle vienne. */
+  if (shared.menuRotation && typeof shared.menuRotation === "object")
+    state.menuRotation = mergeMenuRotation(state.menuRotation, shared.menuRotation);
   if (Array.isArray(shared.comptineFavorites)) state.comptineFavorites = cloneData(shared.comptineFavorites);
   if (Array.isArray(shared.customComptines)) state.customComptines = cloneData(shared.customComptines);
   if (Array.isArray(shared.documents)) state.documents = cloneData(shared.documents);
@@ -5088,6 +5163,7 @@ var TOURS = {
     ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Le jour d'aujourd'hui est en bleu ; touche un jour pour le sélectionner, il passe en violet, puis « Trouver une idée pour ce jour » ne remplit que lui. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
     ["Thermomix TM6 en pleine page", "Quand un menu se fait au Thermomix, le badge bleu « Thermomix TM6 » ouvre la recette en pleine page, avec les ingrédients et les étapes. La flèche retour te ramène à la semaine."],
     ["Deux onglets : semaine et bibliothèque", "En haut, deux onglets : « Menus de la semaine » pour ton calendrier, « Bibliothèque de recettes » pour toutes les recettes. Touche un onglet pour passer de l'un à l'autre. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
+    ["Des idées qui tournent", "Nora se souvient des plats déjà passés : elle propose d’abord les recettes pas revenues depuis le plus longtemps, jamais deux fois le même plat dans la semaine, et elle évite de remettre la même famille, pâtes sur pâtes par exemple. Un plat écarté avec « Autre idée » part en fin de file, il ne revient pas au prochain toucher. Dans la bibliothèque, chaque recette affiche son dernier passage, ou « jamais passé au menu » : ce sont celles-là que Nora proposera en premier. Tu peux toujours choisir un plat toi-même dans la bibliothèque, même s’il vient de passer."],
     ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans l'onglet Bibliothèque de recettes, en haut de la liste. Tu peux écrire ton plat toi-même, ou coller le lien d'une recette Cookidoo ou d'un autre site : la fiche est créée avec le lien dessus, ouvrable d'un toucher. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Ajoute plusieurs liens si tu veux, puis touche « Envoyer à Muse » : le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses. Quand il te dit que c'est fait, touche « C'est fait » dans la liste, le lien reste sur la fiche. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil."]
   ],
   courses: [
@@ -6350,6 +6426,11 @@ function setMenuDish(day, index){
   /* Le numéro gardé est celui de la liste complète, pour qu'un ancien
      appareil retrouve la même recette. */
   day.dishIndex = dish ? masterDishes().indexOf(dish) : null;
+  /* Tout plat mis un jour, proposé par Nora ou choisi à la main, passe
+     en fin de file de rotation à la date de ce jour : il ne sera pas
+     reproposé avant les recettes pas revenues depuis plus longtemps. */
+  if (dish && dish.id)
+    stampMenuRotation(dish.id, isoDateLocal(menuDateFor(day.dayLabel)));
 }
 function setMenuDishByKey(day,key){
   var found=dishByKey(key); if(!found) return false;
@@ -6392,20 +6473,95 @@ function dishAvoidedBy(dish){
   });
   return found;
 }
-function pickDishIndex(excludeIndex){
+function stampMenuRotation(dishId, isoDate){
+  if (!dishId || !isoDate) return;
+  if (!state.menuRotation || typeof state.menuRotation !== "object"
+      || Array.isArray(state.menuRotation))
+    state.menuRotation = {};
+  if (!state.menuRotation[dishId] || isoDate > state.menuRotation[dishId])
+    state.menuRotation[dishId] = isoDate;
+}
+/* La rotation part de l'historique réel des semaines déjà remplies :
+   un plat au menu la semaine dernière est compté comme récent dès la
+   première idée, sans attendre que la rotation se construise. */
+function ensureMenuRotation(){
+  seedMenuRotationFromWeeks(state);
+  return state.menuRotation;
+}
+function menuRotationLabel(dish){
+  if (!dish || !dish.id) return "";
+  var stamp = ensureMenuRotation()[dish.id];
+  if (!stamp) return "jamais passé au menu";
+  var parts = stamp.slice(0, 10).split("-");
+  var when = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var days = Math.round((today - when) / 86400000);
+  if (days < 0)
+    return "déjà prévu le " + (when.getDate() === 1 ? "1er" : when.getDate())
+      + " " + MENU_MONTHS[when.getMonth()];
+  if (days < 7) return "dernier passage cette semaine";
+  var weeks = Math.floor(days / 7);
+  if (weeks === 1) return "dernier passage la semaine dernière";
+  return "dernier passage il y a " + weeks + " semaines";
+}
+/* Choisir une idée sans répéter les mêmes menus : parmi les recettes
+   possibles, Nora pioche au hasard dans le tiers pas revenu depuis le
+   plus longtemps (jamais passées d'abord). Un plat déjà mis un autre
+   jour de la semaine affichée n'est pas reproposé, et si la semaine
+   contient déjà des pâtes, un poisson… elle évite la même famille
+   quand il reste assez de choix. Les replis ne servent que si la
+   bibliothèque devient très petite. */
+function pickDishIndex(excludeIndex, dayLabel){
   var all = allDishes();
   if (!all.length) return -1;
-  /* Une fiche lien pas encore complétée par Muse (aucun ingrédient)
-     n'est pas proposée au hasard : Jeremy peut toujours la mettre un
-     jour à la main depuis la bibliothèque. */
-  var pool = all.map(function(_, i){ return i; }).filter(function(i){
-    return i !== excludeIndex && !dishAvoidedBy(all[i]) && !isIncompleteLinkRecipe(all[i]);
+  var rotation = ensureMenuRotation();
+  var weekIds = {}, weekNames = {}, weekEmojis = {};
+  /* Lecture directe, sans displayedWeekMenus() : celui-ci re-nettoie
+     la semaine en cours et remplace ses objets jour, ce qui rendrait
+     orphelin le jour que l'appelant s'apprête à remplir. */
+  ((state.menusByWeek || {})[displayedWeekKey()] || []).forEach(function(day){
+    if (!day || day.dayLabel === dayLabel || day.absent) return;
+    var dish = dishForDay(day);
+    if (!dish) return;
+    if (dish.id) weekIds[dish.id] = true;
+    weekNames[dish.name] = true;
+    if (dish.emoji && dish.emoji !== "🍽️") weekEmojis[dish.emoji] = true;
   });
-  if (!pool.length) pool = all.map(function(_, i){ return i; }).filter(function(i){
-    return i !== excludeIndex && !isIncompleteLinkRecipe(all[i]);
+  function candidates(allowWeekRepeat, allowAvoided){
+    return all.map(function(_, i){ return i; }).filter(function(i){
+      var dish = all[i];
+      /* Une fiche lien pas encore complétée par Muse (aucun
+         ingrédient) n'est pas proposée : Jeremy peut toujours la
+         mettre un jour à la main depuis la bibliothèque. */
+      if (i === excludeIndex || isIncompleteLinkRecipe(dish)) return false;
+      if (!allowAvoided && dishAvoidedBy(dish)) return false;
+      if (!allowWeekRepeat && ((dish.id && weekIds[dish.id])
+          || weekNames[dish.name])) return false;
+      return true;
+    });
+  }
+  var pool = candidates(false, false);
+  if (!pool.length) pool = candidates(true, false);
+  if (!pool.length) pool = candidates(false, true);
+  if (!pool.length) pool = candidates(true, true);
+  if (!pool.length) return excludeIndex >= 0 && all[excludeIndex] ? excludeIndex : 0;
+  /* Variété dans la semaine : autre famille de plat si possible. */
+  var varied = pool.filter(function(i){
+    return !all[i].emoji || all[i].emoji === "🍽️" || !weekEmojis[all[i].emoji];
   });
-  if (!pool.length) pool = [0];
-  return pool[Math.floor(Math.random() * pool.length)];
+  if (varied.length >= 12) pool = varied;
+  /* Le tiers le plus ancien, ordre mélangé à date égale pour que deux
+     semaines de suite ne donnent pas la même suite de plats. */
+  var jitter = {};
+  pool.forEach(function(i){ jitter[i] = Math.random(); });
+  pool.sort(function(a, b){
+    var da = rotation[all[a].id] || "", db = rotation[all[b].id] || "";
+    if (da !== db) return da < db ? -1 : 1;
+    return jitter[a] - jitter[b];
+  });
+  var tranche = Math.max(6, Math.min(24, Math.round(pool.length / 3)));
+  var oldest = pool.slice(0, Math.min(tranche, pool.length));
+  return oldest[Math.floor(Math.random() * oldest.length)];
 }
 /* ---------- À traiter par Muse : les liens en attente ---------- */
 function pendingClaudeRecipes(){
@@ -6670,6 +6826,7 @@ function recipeLibraryHtml(contextDay){
       +(cleanRecipeLink(dish.link)?' · lien '+(isCookidooLink(dish.link)?'Cookidoo':recipeLinkHost(cleanRecipeLink(dish.link))):'')
       +(dish.linkPending && cleanRecipeLink(dish.link)?' · à traiter par Muse':'')
       +' · '+(dish.ingredients||[]).length+' ingrédient'+((dish.ingredients||[]).length>1?'s':'')
+      +' · '+esc(menuRotationLabel(dish))
       +(avoidedBy?' · ⚠️ contient '+esc(avoidedBy.food)+', détesté par '+esc(avoidedBy.person):'')
       +'</span></span><span class="li-chev" aria-hidden="true">›</span></button>'
       +'<button type="button" class="library-trash" data-action="recipe-delete-ask" data-id="'+esc(key)+'"'
@@ -6941,7 +7098,10 @@ function viewMenus(){
   html += '</div>'
     + '<p class="small dim" style="margin-top:24px">« Réinitialiser » vide la semaine sans proposer de plats. '
     + '« Trouver des idées pour les jours vides » ne touche jamais à un menu déjà choisi ; '
-    + '« Trouver une idée pour ce jour » ne remplace que le jour sélectionné en violet.</p>';
+    + '« Trouver une idée pour ce jour » ne remplace que le jour sélectionné en violet. '
+    + 'Les idées tournent : Nora propose d’abord les recettes pas revenues depuis longtemps, '
+    + 'jamais deux fois le même plat dans la semaine, et un plat écarté avec « Autre idée » '
+    + 'part en fin de file.</p>';
   return html;
 }
 function viewMenuDetail(day){
@@ -8698,7 +8858,11 @@ app.addEventListener("click", function(e){
     var selDay = findMenuDay(btn.getAttribute("data-daylabel") || menuUi.selectedDay);
     if (selDay && !selDay.absent){
       var selCurrent = dishForDay(selDay);
-      var selIdx = pickDishIndex(selCurrent ? allDishes().indexOf(selCurrent) : -1);
+      /* Le plat remplacé part en fin de file : pas reproposé de sitôt. */
+      if (selCurrent && selCurrent.id)
+        stampMenuRotation(selCurrent.id, new Date().toISOString());
+      var selIdx = pickDishIndex(selCurrent ? allDishes().indexOf(selCurrent) : -1,
+        selDay.dayLabel);
       if (selIdx === -1){
         menuUi.notice = "La bibliothèque est vide : remets les recettes retirées ou ajoute la tienne.";
         menuUi.error = null; render(); return;
@@ -8752,36 +8916,24 @@ app.addEventListener("click", function(e){
     menuUi.error=null; saveState(); render();
   }
   else if (action === "menu-ideas"){
-    var allIdeas=allDishes();
-    var used={};
+    /* Jour après jour, en rotation : chaque plat posé passe en fin de
+       file et sort des candidats de la semaine, donc remplir deux
+       semaines de suite, ou vider puis remplir, ne redonne pas les
+       mêmes menus. */
+    var filled=0, noDish=false;
     weekOrder().forEach(function(dayLabel){
-      var d=findMenuDay(dayLabel), dish=d?dishForDay(d):null;
-      if(dish) used[dish.name]=true;
-    });
-    var pool=allIdeas.map(function(_,i){return i;}).filter(function(i){
-      return !dishAvoidedBy(allIdeas[i]) && !used[allIdeas[i].name]
-        && !isIncompleteLinkRecipe(allIdeas[i]);
-    });
-    if(!pool.length) pool=allIdeas.map(function(_,i){return i;}).filter(function(i){
-      return !dishAvoidedBy(allIdeas[i]) && !isIncompleteLinkRecipe(allIdeas[i]);
-    });
-    if(!pool.length) pool=allIdeas.map(function(_,i){return i;}).filter(function(i){
-      return !isIncompleteLinkRecipe(allIdeas[i]);
-    });
-    for(var pi=pool.length-1;pi>0;pi--){
-      var pj=Math.floor(Math.random()*(pi+1)), pt=pool[pi]; pool[pi]=pool[pj]; pool[pj]=pt;
-    }
-    var filled=0;
-    if(pool.length) weekOrder().forEach(function(dayLabel){
       var d=findMenuDay(dayLabel);
       if(d && !d.absent && !dishForDay(d)){
-        setMenuDish(d,pool[filled%pool.length]); filled++;
+        var idx=pickDishIndex(-1, dayLabel);
+        if(idx===-1){ noDish=true; return; }
+        setMenuDish(findMenuDay(dayLabel) || d,idx); filled++;
       }
     });
     menuUi.confirmReset=false; menuUi.pickerDay=null; menuUi.ideaDay=null; menuUi.tab="semaine";
-    menuUi.notice=!pool.length
+    menuUi.notice=noDish && !filled
       ?"La bibliothèque est vide : remets les recettes retirées ou ajoute la tienne, Nora n’a rien à proposer."
-      :filled?("Nora a rempli "+filled+" jour"+(filled>1?"s":"")+" vide"+(filled>1?"s":"")+". Les menus déjà choisis n’ont pas bougé.")
+      :filled?("Nora a rempli "+filled+" jour"+(filled>1?"s":"")+" vide"+(filled>1?"s":"")
+        +" avec des recettes pas revenues depuis longtemps. Les menus déjà choisis n’ont pas bougé.")
       :"Aucun jour vide à remplir : Nora n’a rien changé.";
     menuUi.error=null; saveState(); render();
   }
@@ -8860,7 +9012,11 @@ app.addEventListener("click", function(e){
     if (day){
       var currentDish = dishForDay(day);
       var currentIdx = currentDish ? allDishes().indexOf(currentDish) : -1;
-      var nextIdx = pickDishIndex(currentIdx);
+      /* « Autre idée » écarte le plat : il part en fin de file de
+         rotation, Nora ne le reproposera pas au prochain toucher. */
+      if (currentDish && currentDish.id)
+        stampMenuRotation(currentDish.id, new Date().toISOString());
+      var nextIdx = pickDishIndex(currentIdx, day.dayLabel);
       if (nextIdx === -1){
         menuUi.notice = "La bibliothèque est vide : remets les recettes retirées ou ajoute la tienne.";
         menuUi.error = null; render(); return;
@@ -9638,6 +9794,8 @@ app.addEventListener("submit", function(e){
       state.customRecipes.push(createdRecipe);
       ideaDay.absent=false; ideaDay.customDish=null;
       ideaDay.dishId=createdRecipe.id; ideaDay.dishIndex=allDishes().length-1;
+      stampMenuRotation(createdRecipe.id,
+        isoDateLocal(menuDateFor(ideaDay.dayLabel)));
       menuUi.notice="« "+ideaName+" » mis le "+menuDateLabelLower(ideaDay.dayLabel)+" et gardé dans la bibliothèque de recettes.";
     }else{
       ideaDay.absent=false; ideaDay.dishId=null; ideaDay.dishIndex=null;
