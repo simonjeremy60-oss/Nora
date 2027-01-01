@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-01v">
+<meta name="nora-build" content="2027-01-02a">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -403,6 +403,15 @@ h1.page{font-size:25px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .notice{margin-top:10px;background:var(--surface);border-radius:16px;padding:12px 14px;font-size:15px;font-weight:550;box-shadow:var(--shadow)}
 .small{font-size:14px}.dim{color:var(--dim)}.center{text-align:center}
+.title-row{display:flex;align-items:center;gap:8px}.title-row>h1,.title-row>h2{flex:1;min-width:0}
+.info-btn{position:relative;flex:none;width:34px;height:34px;min-height:34px;border-radius:999px;background:var(--surface-alt);color:var(--accent);font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.info-btn::after{content:"";position:absolute;inset:-7px;border-radius:999px}
+.info-btn:active{transform:scale(.94)}
+.info-modal-back{position:fixed;inset:0;background:rgba(22,26,32,.5);z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.info-modal{background:var(--bg);color:var(--text);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:640px){.info-modal-back{align-items:center}.info-modal{border-radius:24px}}
+.info-modal h3{margin:0 0 12px;font-size:20px}.info-modal p{line-height:1.6;margin:0 0 12px;color:var(--dim)}
+.info-modal .acts{display:flex;justify-content:flex-end;margin-top:16px}
 .field{width:100%;border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:10px 14px}
 .pw-wrap{position:relative}
 .pw-wrap .field{padding-right:54px}
@@ -605,7 +614,7 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
 @media(min-width:760px){
   .menu-head{display:flex;align-items:center;gap:18px}
   .menu-title{flex:none;font-size:28px}
-  .menu-head .menu-tabs{flex:1;max-width:480px;margin-left:auto}
+  .menu-head .menu-tabs{flex:1;max-width:620px;margin-left:auto}
 }
 .menu-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .menu-actions .btn-soft{padding:7px 14px;font-size:14px;min-height:38px;white-space:nowrap}
@@ -615,13 +624,40 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
 }
 /* Onglets Semaine / Recettes : un seul des deux s'affiche,
    on passe de l'un à l'autre en touchant l'onglet. */
-.menu-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-alt);
+.menu-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-alt);
   border-radius:999px;padding:3px}
 .menu-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;
   border-radius:999px;min-height:38px;padding:6px 10px;font-weight:650;font-size:15px;
   color:var(--dim);line-height:1.15;white-space:nowrap}
 .menu-tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
 .menu-tabs button:active{transform:scale(.98)}
+.advice-wrap{display:grid;gap:12px;margin-top:14px;max-width:860px}
+.advice-search{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:999px;box-shadow:var(--shadow);padding:5px 8px 5px 16px;max-width:860px}
+.advice-search .icon{color:var(--dim)}
+.advice-search input{flex:1;min-width:0;border:0;background:none;font:inherit;color:inherit;min-height:40px;outline:none}
+.advice-search button{flex:none;width:36px;height:36px;min-height:36px;border-radius:999px;background:var(--surface-alt);color:var(--dim);font-size:18px}
+.advice-empty{color:var(--dim);text-align:center;padding:18px 0}
+.advice-fold{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 16px}
+.advice-fold summary{cursor:pointer;font-weight:700;font-size:17px;padding:13px 2px;list-style:none;display:flex;align-items:center;gap:8px}
+.advice-fold summary::-webkit-details-marker{display:none}
+.advice-fold summary::after{content:"›";margin-left:auto;color:var(--accent);font-size:22px;line-height:1;transition:transform .15s}
+.advice-fold[open] summary::after{transform:rotate(90deg)}
+.advice-body{padding:2px 0 16px}
+.advice-counters{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 14px}
+.advice-counter{display:flex;align-items:center;gap:10px;background:var(--surface-alt);border-radius:999px;padding:5px 6px 5px 16px;font-weight:650}
+.advice-counter button{width:36px;height:36px;min-height:36px;border-radius:999px;background:var(--surface);font-size:20px;font-weight:700;color:var(--accent);box-shadow:var(--shadow)}
+.advice-counter .n{min-width:20px;text-align:center;font-size:17px}
+.advice-table{width:100%;border-collapse:collapse;font-size:15px}
+.advice-table th{text-align:left;color:var(--dim);font-size:13px;font-weight:650;padding:6px 8px 6px 0;border-bottom:1px solid var(--border)}
+.advice-table td{padding:8px 8px 8px 0;border-bottom:1px solid var(--border);vertical-align:top}
+.advice-table tr:last-child td{border-bottom:0}
+.advice-table .total{font-weight:750;white-space:nowrap}
+.advice-note{color:var(--dim);font-size:14px;line-height:1.5;margin-top:10px}
+.conv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.conv-row input{width:110px}.conv-row select{width:auto}
+.conv-out{display:flex;flex-wrap:wrap;gap:8px}
+.conv-out span{background:var(--accent-soft);color:var(--text);border-radius:999px;padding:7px 14px;font-weight:700}
+@media(max-width:639px){.advice-table{font-size:14px}.advice-table th,.advice-table td{padding-right:5px}}
 .library-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .library-head h2{flex:1;min-width:180px}
 .library-head .btn-primary{flex:none}
@@ -1458,6 +1494,7 @@ a.btn-primary,a.btn-soft{text-decoration:none}
 <main id="app" aria-live="polite"></main>
 <audio id="story-audio" preload="metadata" playsinline hidden></audio>
 <div id="tour-root"></div>
+<div id="info-modal-root"></div>
 <script>
 "use strict";
 /* Pas de zoom, nulle part : double-tap et pincement désactivés
@@ -1537,6 +1574,46 @@ function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g, function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
+}
+/* Pastille « i » pour toute l'application : les écrans ne gardent que
+   le texte utile au quotidien ; le détail long mais important vit
+   derrière le petit i, à côté du titre. */
+var APP_INFO_TEXTS={
+  profils:{t:"Qui utilise Nora ?",b:"Les histoires, les menus et les courses sont communs à la maison. Le Budget, lui, est personnel : chacun le sien, sauf le compte partagé avec la famille.\nTouche ton prénom pour ouvrir ton espace."},
+  modules:{t:"Modules de ton accueil",b:"Coche ce que tu veux voir sur ton accueil, décoche le reste. Contact, avec les fiches Famille et Amis, reste toujours affiché.\nTu pourras changer plus tard dans les Réglages, et déplacer les modules par appui long sur l'accueil."},
+  histoires:{t:"Histoires",b:"Choisis un lieu et une aventure : Nora compose une histoire à écouter, en vraie voix enregistrée avec un fond de musique douce.\nLes histoires déjà prêtes sont dans la bibliothèque, sous les choix."},
+  comptines:{t:"Comptines",b:"Les paroles des comptines connues, tes favorites en premier. Tu peux ajouter celle de l'école ou de mamie : elle restera dans Nora, pour toute la famille."},
+  documents:{t:"Documents",b:"Photographie ou choisis un document, dis ce que c'est et pour qui : Nora prépare le nom du fichier et le dossier de rangement.\nPrototype pour le moment : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone."},
+  menus:{t:"Menus",b:"Semaine : ton calendrier de repas. Recettes : la bibliothèque. Conseils : les quantités par adulte et par enfant, et les conversions cl, ml et litres.\nLes aliments détestés notés dans les fiches Famille sont évités dans les idées proposées."},
+  courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent."},
+  contact:{t:"Contact",b:"Les fiches de la famille et des amis : anniversaires, liens entre vous, passions, idées cadeaux, tailles, aliments détestés.\nLes rappels d'anniversaire arrivent sur l'accueil. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nLes aliments détestés de la famille sont évités dans les idées de Menus."},
+  contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés."},
+  contactImport:{t:"Importer des fiches",b:"Colle le texte des fiches préparé avec Muse dans la conversation, puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, jamais doublées ; leurs noms de famille et notes sont ajoutés sans doublon, et les dates déjà saisies sont gardées."},
+  ingenierie:{t:"Ingénierie",b:"Carnet de référence personnel : rien de ton entreprise ici, aucun plan, aucune donnée client. Que des repères généraux et des calculateurs hors ligne."},
+  reglages:{t:"Réglages",b:"Utilisateur de cet appareil, modules et codes par personne, calendriers partagés, Contact, aides de première utilisation et synchronisation entre tes appareils."},
+  calendriers:{t:"Calendriers partagés",b:"Lien iCal en lecture seule : tes rendez-vous des 14 prochains jours arrivent sur l'accueil. Nora lit le lien directement depuis l'appareil, sans l'envoyer ailleurs.\nCalendrier iPhone/iCloud : rends le calendrier public dans iCloud, puis colle son lien ici. Certains fournisseurs bloquent cette lecture directe : Nora le dit honnêtement au lieu d'afficher un agenda vide."},
+  recetteAjout:{t:"Ajouter une recette",b:"Deux façons : colle le lien de la recette (Cookidoo ou autre site), ou écris-la toi-même.\nUn lien collé crée la fiche tout de suite, avec le lien dessus. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Touche « Envoyer à Muse », colle le message dans ta conversation, et il complétera la fiche, ingrédients compris pour les Courses."},
+  recetteBibliotheque:{t:"Bibliothèque de recettes",b:"Touche une recette pour voir ses ingrédients, puis le jour où la mettre. La corbeille retire une recette : elle ne sera plus proposée dans les menus, et tu pourras la remettre depuis le bas de la liste."},
+  compte:{t:"Ton compte Nora",b:"Même compte sur iPad et téléphone : tes informations reviennent chiffrées, sans ressaisie. La sauvegarde par fichier reste là en secours, indépendante du compte."}
+};
+function infoBtnApp(key){
+  var info=APP_INFO_TEXTS[key]; if(!info) return "";
+  return '<button type="button" class="info-btn" data-action="app-info" data-info-key="'+key+'" '
+    + 'aria-label="Plus d’informations : '+esc(info.t)+'">i</button>';
+}
+function openAppInfo(key){
+  var info=APP_INFO_TEXTS[key]; if(!info) return;
+  var root=document.getElementById("info-modal-root"); if(!root) return;
+  root.innerHTML='<div class="info-modal-back"><div class="info-modal" role="dialog" aria-modal="true" aria-label="'+esc(info.t)+'">'
+    + '<h3>'+esc(info.t)+'</h3>'
+    + info.b.split("\n").map(function(par){ return '<p>'+esc(par)+'</p>'; }).join("")
+    + '<div class="acts"><button type="button" class="btn-primary" data-info-close>Fermer</button></div>'
+    + '</div></div>';
+  var back=root.querySelector(".info-modal-back");
+  back.addEventListener("click",function(e){
+    if(e.target===back || e.target.closest("[data-info-close]")) root.innerHTML="";
+  });
+  var close=root.querySelector("[data-info-close]"); if(close) close.focus();
 }
 /* Champ mot de passe avec œil afficher/masquer, pour vérifier
    qu'on tape bien le bon. La bascule se fait sans re-rendu,
@@ -4550,7 +4627,7 @@ function accountPanelHtml(){
   return '<section class="account-panel" aria-label="Compte et synchronisation">'
     +'<h2>Compte de '+esc(me.name)+(fam.name?' · Famille '+esc(fam.name):'')+'</h2>'
     +(hasSyncedAccount()
-      ? '<p class="sub">Même compte sur iPad et téléphone, informations chiffrées.</p>' : '')
+      ? '<p class="sub">iPad et téléphone synchronisés. '+infoBtnApp("compte")+'</p>' : '')
     +(accountUi.notice?'<p class="notice" role="status">✅ '+esc(accountUi.notice)+'</p>':'')
     +(accountUi.error?'<p class="notice" role="alert">'+esc(accountUi.error)+'</p>':'')
     /* Activation et compte : dans les Réglages, pas ici. Ici, juste
@@ -6000,7 +6077,7 @@ var storyUi = { placeId:COMBO_PLACES[0].id, adventureId:ADVENTURES[0].id, librar
 var player = null; /* {story, playing, elapsed, shuffle, finished, timer} */
 var docUi = { filename:null, preview:null, docType:"Fiche de paie", person:"Vanessa",
               format:"PDF compressé", customDest:null, done:null, error:null };
-var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null, tab:"semaine", selectedDay:null, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0, claudeMessage:null, recipeDraft:null };
+var menuUi = { notice:null, error:null, openDay:null, recipeForm:false, recipeError:null, confirmRecipeId:null, tab:"semaine", selectedDay:null, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0, claudeMessage:null, recipeDraft:null, adviceAdults:2, adviceChildren:2, convValue:"25", convUnit:"cl", adviceQuery:"" };
 var courseUi = { draft:"", habitDraft:"", habitFreq:null, error:null, notice:null, noticeAt:"top",
                  confirmClear:false, returnToMenus:false };
 var budgetUi = { pin:"", unlocked:false, error:null };
@@ -6028,15 +6105,8 @@ function viewProfiles(){
   var greeting = (hour >= 18 || hour < 5) ? "Bonsoir" : "Bonjour";
   var owner = synced ? getUser(syncSession.ownerUserId) : null;
   var html = '<div class="profile-wrap">'
-    + '<h1 class="page">'+(firstUse ? greeting+" ! Qui utilise Nora sur cet appareil ?" : "Changer d'utilisateur")+'</h1>'
-    + '<p class="sub">'+(firstUse
-        ? "Choisis une fois : Nora s'en souviendra sur cet appareil et s'ouvrira directement sur ton accueil, sans redemander à chaque fois. Tu pourras changer d'utilisateur, en ajouter, ou mettre un code, dans les Réglages."
-        : synced
-          ? "Un seul compte"+(owner ? " pour "+esc(owner.name) : "")
-            +" : les informations sont gardées chiffrées sur ton serveur, "
-            +"iPad et téléphone voient le même profil, pas un compte par appareil."
-          : "Nora continuera de s'ouvrir sur "+esc(getUser(state.deviceUserId).name)+" sur cet appareil. Pour changer durablement, va dans les Réglages.")
-    + '</p><div class="profile-grid">';
+    + '<div class="title-row"><h1 class="page">'+(firstUse ? greeting+" ! Qui utilise Nora ?" : "Changer d'utilisateur")+'</h1>'
+    + infoBtnApp("profils")+'</div><div class="profile-grid">';
   state.users.forEach(function(u){
     html += '<button type="button" class="profile-card" data-action="profile" data-id="'+esc(u.id)+'"'
       + ' aria-label="Utiliser Nora en tant que '+esc(u.name)+(u.pinHash ? ", code demandé" : "")+'">'
@@ -6051,8 +6121,7 @@ function viewProfiles(){
     html += '<p style="margin-top:20px"><button type="button" class="btn-soft" data-action="go" data-screen="accueil">'
       + icon("chevleft",18)+' Rester '+esc(currentUser().name)+'</button></p>';
   }
-  html += '<p class="small dim" style="margin-top:20px">Les histoires, les menus et les courses sont communs à la maison. '
-    + 'Si un utilisateur a un code, Nora le demande quand on bascule vers lui.</p>';
+
   html += accountPanelHtml();
   /* Les fiches Famille et Amis ne vivent plus ici : elles sont
      uniquement dans le module Contact. Depuis le nom de
@@ -6060,12 +6129,7 @@ function viewProfiles(){
   if (!firstUse){
     var contactCount = currentFamilyMembers().length;
     html += '<section class="family-section" aria-label="Contact">'
-      + '<h2>Contact</h2>'
-      + '<p class="dim" style="margin-top:8px">Les fiches Famille et Amis'
-      + (contactCount
-          ? ' (' + contactCount + ' fiche' + (contactCount > 1 ? 's' : '') + ')'
-          : '')
-      + ' sont dans le module Contact, sur l’accueil.</p>'
+      + '<h2>Contact'+(contactCount ? ' (' + contactCount + ' fiche' + (contactCount > 1 ? 's' : '') + ')' : '')+'</h2>'
       + '<div style="margin-top:14px"><button type="button" class="btn-primary" '
       + 'data-action="go" data-screen="contact" aria-label="Ouvrir le module Contact, fiches Famille et Amis">'
       + icon("users",18)+' Ouvrir Contact</button></div></section>';
@@ -6191,7 +6255,7 @@ function render(){
   else if (screen === "histoires") app.innerHTML = player ? viewPlayer() : viewStories();
   else if (screen === "comptines") app.innerHTML = viewComptines();
   else if (screen === "documents") app.innerHTML = viewDocuments();
-  else if (screen === "menus") app.innerHTML = viewMenus();
+  else if (screen === "menus"){ app.innerHTML = viewMenus(); if(menuUi.tab==="conseils" && menuUi.adviceQuery) filterAdvice(); }
   else if (screen === "courses") app.innerHTML = viewCourses();
   else if (screen === "contact") app.innerHTML = viewContact();
   else if (screen === "budget"){ app.innerHTML = viewBudget(); mountBudget(); }
@@ -6288,7 +6352,7 @@ function viewModuleChoice(){
   var html = '<div class="onboard-wrap">'
     + '<div class="onboard-steps" aria-hidden="true"><span class="on"></span><span class="on"></span></div>'
     + '<h1 class="page">Sélectionner les modules</h1>'
-    + '<p class="sub">Coche ce que '+esc(name || "tu")+' veut voir sur son accueil, décoche le reste. '
+    + '<p class="sub">Coche les modules de ton accueil. '+infoBtnApp("modules")+' '
     + 'Contact, avec les fiches Famille et Amis, reste toujours affiché. '
     + 'Le reste se change dans les Réglages.</p>'
     + '<div class="module-pick" role="group" aria-label="Choisir les modules">';
@@ -6400,7 +6464,7 @@ var TOURS = {
   menus: [
     ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Le jour d'aujourd'hui est en bleu ; touche un jour pour le sélectionner, il passe en violet, puis « Trouver une idée pour ce jour » ne remplit que lui. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
     ["Thermomix TM6 en pleine page", "Quand un menu se fait au Thermomix, le badge bleu « Thermomix TM6 » ouvre la recette en pleine page, avec les ingrédients et les étapes. La flèche retour te ramène à la semaine."],
-    ["Deux onglets : semaine et bibliothèque", "En haut, deux onglets : « Menus de la semaine » pour ton calendrier, « Bibliothèque de recettes » pour toutes les recettes. Touche un onglet pour passer de l'un à l'autre. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
+    ["Trois onglets : semaine, recettes, conseils", "En haut, trois onglets : « Semaine » pour ton calendrier, « Recettes » pour la bibliothèque, « Conseils » pour les quantités par adulte et par enfant, les conversions cl/ml/l, les températures, la conservation, l’apéro, la raclette, la fondue et la congélation. Touche un onglet pour passer de l'un à l'autre. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
     ["Des idées qui tournent", "Nora se souvient des plats déjà passés : elle propose d’abord les recettes pas revenues depuis le plus longtemps, jamais deux fois le même plat dans la semaine, et elle évite de remettre la même famille, pâtes sur pâtes par exemple. Un plat écarté avec « Autre idée » part en fin de file, il ne revient pas au prochain toucher. Dans la bibliothèque, chaque recette affiche son dernier passage, ou « jamais passé au menu » : ce sont celles-là que Nora proposera en premier. Tu peux toujours choisir un plat toi-même dans la bibliothèque, même s’il vient de passer."],
     ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans l'onglet Bibliothèque de recettes, en haut de la liste. Tu peux écrire ton plat toi-même, ou coller le lien d'une recette Cookidoo ou d'un autre site : la fiche est créée avec le lien dessus, ouvrable d'un toucher. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Ajoute plusieurs liens si tu veux, puis touche « Envoyer à Muse » : le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses. Quand il te dit que c'est fait, touche « C'est fait » dans la liste, le lien reste sur la fiche. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil."]
   ],
@@ -6423,8 +6487,8 @@ var TOURS = {
     ["Ton Budget", "Aucune connexion à ta banque : tu saisis tes chiffres, chiffrés avant synchronisation si ton compte est relié."],
     ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là. Il ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions, nommés sous le chiffre — jamais une baisse chaque jour. Carte à débit différé : seuls les prélèvements que tu connais sont comptés ; un mois pas encore connu n'est jamais estimé, il est affiché « pas encore connu : pas compté »."],
     ["Enveloppes mensuelles estimées", "Courses, essence… : dans l’onglet Charges, touche Modifier sur une enveloppe et choisis sa date de prélèvement, comme une dépense ponctuelle. Le montant entier sort ce jour-là, puis le même jour chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie et le prochain prélèvement tombe le mois suivant. Sans date, l’enveloppe reste comptée en une fois pour le mois."],
-    ["Revenu ponctuel du mois", "De l'argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : dans l’onglet Revenus, sous Revenus récurrents, touche « + Ajouter un revenu ponctuel » et indique le montant et la date d'arrivée. Il est compté à cette date, et s'il arrive avant le prochain salaire, il augmente le solde projeté. Décoche-le pour ne pas le compter."],
-    ["Potentiel d’économie", "Sur l’Accueil, sous « Combien sur le compte à une date ? » : si ton solde projeté la veille du salaire est positif, c’est l’argent non utilisé en fin de mois, prêt à être mis de côté. Les petites pastilles i, à côté des titres, donnent le détail de chaque section."],
+    ["Revenu ponctuel du mois", "De l'argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : dans l’onglet Revenus, sous Revenus récurrents, touche « + Ajouter un revenu ponctuel » et indique le montant et la date d'arrivée. Il est compté à cette date, et s'il arrive avant le virement repère de fin de mois, il augmente le solde projeté. Décoche-le pour ne pas le compter."],
+    ["Potentiel d’économie", "Sur l’Accueil, sous « Combien sur le compte à une date ? » : Nora se base sur le virement récurrent le plus proche de la fin du mois. Si ton solde projeté la veille de ce virement est positif, c’est l’argent non utilisé en fin de mois, prêt à être mis de côté. Les petites pastilles i, à côté des titres, donnent le détail de chaque section."],
     ["Cocher / décocher les charges", "Dans Charges et Événements/Projets, coche ou décoche directement une charge ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le solde à une date se recalcule tout de suite. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
     ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Revenus, Charges et Événements/Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert. La roue dentée en haut, à côté de Verrouiller, ouvre les Réglages du Budget."],
     ["Partager le compte commun", "Ouvre le compte commun, puis active l’interrupteur « Partagé avec la famille », juste sous tes comptes. Vanessa le voit alors dans son Budget, dès qu’elle a rejoint la famille Simon avec le code famille, et vous modifiez le même compte, synchronisé et chiffré sur le serveur. Tes comptes personnels restent privés : personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."]
@@ -7051,7 +7115,7 @@ function viewStories(){
     (s.combo ? comboItems : extraItems).push({ story:s, index:i });
   });
   var html = '<div class="narrow">'
-    + '<h1 class="page">Histoires</h1>';
+    + '<div class="title-row"><h1 class="page">Histoires</h1>'+infoBtnApp("histoires")+'</div>';
   if (chosen){
     html += '<div class="card cover-card">' + storyCover(chosen, 96)
       +   '<div class="cover-body"><h2 id="chosen-title">'+esc(chosen.title)+'</h2>'
@@ -7088,9 +7152,7 @@ function viewStories(){
     +   '<span class="slh-chev">'+icon("chevdown",26)+'</span></button>';
   if (libOpen){
     html += '<div class="story-library-body" id="story-library-body">'
-      + '<p class="small dim" style="margin-top:12px">'+comboItems.length+' histoires à composer avec un lieu et une aventure, '
-      + 'plus '+extraItems.length+' histoires du premier pack à écouter librement. '
-      + 'Toutes racontent Cléa et Lou, en vraie voix douce enregistrée, avec un fond de musique.</p>'
+
       + '<h3 class="lib-heading">Les histoires à composer</h3>'
       + storyLibraryGrid(comboItems)
       + '<h3 class="lib-heading">Les autres histoires</h3>'
@@ -7260,9 +7322,7 @@ function viewPlayer(){
     +         '" aria-label="Lecture aléatoire : enchaîner d\'autres histoires au hasard">'
     +         icon("shuffle",20) + '<span class="small">Aléatoire</span></button>'
     +     '</div>'
-    +     '<p class="player-note">' + (player.shuffle
-            ? "Lecture aléatoire enclenchée : après cette histoire, Nora en enchaînera d'autres au hasard, parfait pour le coloriage."
-            : "Une seule histoire, puis le silence : parfait pour le dodo. Enclenche « Aléatoire » pour enchaîner.") + '</p>'
+    +     '<p class="player-note">' + (player.shuffle ? "Aléatoire : les histoires s'enchaînent." : "Une histoire, puis le silence.") + '</p>'
     +     '<button type="button" class="btn-soft text-toggle" data-action="player-text" aria-expanded="'+player.showText+'">'
     +       icon("book",18) + (player.showText ? " Masquer le texte" : " Lire le texte de l'histoire") + '</button>';
   if (player.showText || player.unavailable){
@@ -7270,7 +7330,7 @@ function viewPlayer(){
       return '<p data-para="'+i+'">'+esc(p)+'</p>';
     }).join("") + '</div>';
   }
-  html += '<p class="proto-note">Vraie voix enregistrée, avec un fond de musique douce. '
+  html += '<p class="proto-note" hidden>Vraie voix enregistrée, avec un fond de musique douce. '
     + 'L\'histoire continue téléphone verrouillé, comme une musique.</p>'
     +   '</div></div></div>';
   return html;
@@ -7451,7 +7511,7 @@ function viewComptines(){
   });
 
   var html = '<div class="narrow">'
-    + '<h1 class="page">Comptines</h1>'
+    + '<div class="title-row"><h1 class="page">Comptines</h1>'+infoBtnApp("comptines")+'</div>'
     + '<div class="add-form" role="search">'
     + '<input data-bind="comptine-query" value="'+esc(comptineUi.query)+'" autocomplete="off" enterkeyhint="search"'
     + ' aria-label="Chercher une comptine par son titre ou ses paroles" placeholder="Chercher : souris, bateau, dodo…">'
@@ -7487,8 +7547,6 @@ function viewComptines(){
 
   html += '<form class="card comptine-add" id="comptine-add-form">'
     + '<h2>Ajouter une comptine</h2>'
-    + '<p class="small dim">Celle de l’école, celle de mamie, celle que tu connais par cœur : '
-    + 'elle rejoindra « Les nôtres » et partira avec l’export de ton utilisateur.</p>'
     + '<label class="flabel"><span>Titre</span>'
     + '<input class="field" id="comptine-new-title" autocomplete="off" maxlength="100"'
     + ' placeholder="Ex. La comptine de l’école" aria-label="Titre de la comptine"></label>'
@@ -7503,7 +7561,7 @@ function viewComptines(){
 function viewDocuments(){
   var dest = docDestination();
   var html = '<div class="narrow">'
-    + '<h1 class="page">Documents</h1>'
+    + '<div class="title-row"><h1 class="page">Documents</h1>'+infoBtnApp("documents")+'</div>'
     + '<div class="doc-actions">'
     +   '<label class="doc-photo">' + icon("camera",36) + 'Photographier'
     +     '<span>Scanner avec l\'appareil photo</span>'
@@ -7543,7 +7601,7 @@ function viewDocuments(){
   }
   html += '<button type="button" class="btn-primary file-btn" data-action="doc-file-it"'
     + (dest.trim() ? "" : " disabled") + '>' + icon("check",22) + ' Ranger dans ce dossier</button>'
-    + '<p class="proto-note">Prototype : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone.</p>'
+
     + '</div>';
   if (docUi.done) html += '<p class="notice" role="status">✅ '+esc(docUi.done)+'</p>';
   if (docUi.error) html += '<p class="notice" role="alert">'+esc(docUi.error)+'</p>';
@@ -7874,12 +7932,7 @@ function claudeQueueHtml(){
   var toSend = claudeRecipesToSend();
   var resend = pending.every(function(r){ return !!r.linkSentAt; });
   var html = '<section class="claude-queue" aria-label="Recettes à traiter par Muse">'
-    + '<h3>'+icon("send",20)+' À traiter par Muse ('+pending.length+')</h3>'
-    + '<p class="cq-sub">Nora garde ces liens sur les fiches recettes, mais elle ne les lit pas '
-    + 'toute seule et elle ne peut pas écrire à Muse à ta place. Touche <strong>Envoyer à Muse</strong> : '
-    + 'le message part en partage, ou il est copié, puis colle-le dans ta conversation avec Muse. '
-    + 'Il ira lire chaque lien et complétera les fiches, ingrédients compris pour les Courses. '
-    + 'Quand il te dit que c\'est fait, touche <strong>C\'est fait</strong> ici : le lien reste sur la fiche.</p>'
+    + '<h3>'+icon("send",20)+' À traiter par Muse ('+pending.length+') '+infoBtnApp("recetteAjout")+'</h3>'
     + '<ul>';
   pending.forEach(function(r){
     var link = cleanRecipeLink(r.link);
@@ -7920,15 +7973,6 @@ function recipeLinkBoxHtml(dish){
   if (!link) return "";
   var host = recipeLinkHost(link);
   var html = '<div class="recipe-link-box"><h3>Lien de la recette</h3>'
-    + '<p class="small dim">'
-    + (isCookidooLink(link)
-        ? 'Lien Cookidoo gardé sur la fiche : les étapes Thermomix se retrouvent là, ou sur ton TM6.'
-        : 'Lien gardé sur la fiche, à ouvrir quand tu cuisines.')
-    + (dish.linkPending
-        ? ' Cette recette est dans « À traiter par Muse » : Nora ne lit pas le lien toute seule, '
-          + 'envoie-le à Muse depuis le haut de la bibliothèque pour qu\'il complète la fiche.'
-        : '')
-    + '</p>'
     + (dish.linkPending ? recipeLinkStatusHtml(dish) : '')
     + '<span class="recipe-link-url">'+esc(link)+'</span>'
     + '<div class="recipe-link-btns">'
@@ -8009,13 +8053,7 @@ function sendClaudeRecipes(mode){
 function recipeFormHtml(){
   var d = menuUi.recipeDraft || {};
   return '<form class="card recipe-form" id="recipe-form" aria-label="Ajouter une recette">'
-    + '<h2>Ajouter une recette à la bibliothèque</h2>'
-    + '<p class="small dim">Deux façons : colle le lien de la recette (Cookidoo ou autre site), ou écris-la toi-même ci-dessous. '
-    + 'Avec un lien, la fiche est créée tout de suite et le lien reste dessus, ouvrable d\'un toucher. '
-    + 'Nora ne lit pas le lien toute seule : la recette ira dans « À traiter par Muse », en haut de la bibliothèque. '
-    + 'Tu peux en ajouter plusieurs, un par un, puis toucher « Envoyer à Muse » une seule fois : '
-    + 'le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, '
-    + 'et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses.</p>'
+    + '<div class="title-row"><h2>Ajouter une recette</h2>'+infoBtnApp("recetteAjout")+'</div>'
     + (menuUi.recipeError ? '<p class="pin-error" role="alert" style="margin-top:0">'+esc(menuUi.recipeError)+'</p>' : '')
     + '<label class="flabel"><span>Lien de la recette (Cookidoo ou autre site, optionnel)</span>'
     + '<input class="field" id="recipe-link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" '
@@ -8046,14 +8084,10 @@ function recipeLibraryHtml(contextDay){
   var all=allDishes();
   var qWords=normalizeFood(menuUi.libraryQuery||"").split(/\s+/).filter(Boolean);
   var html='<section class="card library-panel" aria-label="Bibliothèque de recettes">'
-    +'<div class="library-head"><h2>Bibliothèque de recettes ('+all.length+')</h2>'
+    +'<div class="library-head"><h2>Bibliothèque de recettes ('+all.length+') '+infoBtnApp("recetteBibliotheque")+'</h2>'
     +'<button type="button" class="btn-primary" data-action="recipe-toggle" aria-expanded="'+menuUi.recipeForm+'">'
     +icon("plus",18)+' Ajouter une recette</button></div>'
-    +'<p class="small dim" style="margin-top:6px">'
-    +(contextDay
-      ? 'Touche une recette pour voir ses ingrédients, puis mets-la le '+esc(menuDateLabelLower(contextDay))+'. Tes recettes ajoutées sont marquées « ma recette ».'
-      : 'Toutes les recettes que Nora peut proposer, plus les tiennes. Touche une recette pour voir ses ingrédients, puis choisis le jour où la mettre.')
-    +' La corbeille retire une recette de la bibliothèque : elle ne sera plus proposée dans les menus.</p>'
+    +(contextDay?'<p class="small dim" style="margin-top:6px">Pour le '+esc(menuDateLabelLower(contextDay))+'.</p>':'')
     +(menuUi.recipeForm?recipeFormHtml():'')
     +claudeQueueHtml()
     +'<input class="field" style="margin-top:14px" data-bind="library-query" value="'+esc(menuUi.libraryQuery)+'" '
@@ -8117,7 +8151,7 @@ function recipeLibraryHtml(contextDay){
         +((dish.ingredients||[]).length?ingredientsHtml(dish)
           :'<p class="small dim" style="margin-top:8px">'
             +(isIncompleteLinkRecipe(dish)
-              ? 'Pas encore complétés : envoie le lien à Muse depuis « À traiter par Muse », en haut de la bibliothèque, et il remplira cette fiche.'
+              ? 'Ingrédients à compléter par Muse.'
               : 'Aucun ingrédient noté.')
             +'</p>')
         +recipeLinkBoxHtml(dish);
@@ -8196,6 +8230,199 @@ function selectionBarHtml(){
     +   icon("sparkles",18)+' Trouver une idée pour ce jour</button>'
     + '<button type="button" class="btn-soft" data-action="menu-deselect-day">Désélectionner</button></div>';
 }
+
+/* ---------- Menus : onglet Conseils ----------
+   Quantités par adulte/enfant avec total pour la tablée,
+   conversions cl/ml/l, équivalences, températures, conservation,
+   apéro/raclette/fondue, congélation : sections pliables, infos
+   courtes, rien à enregistrer. */
+var ADVICE_QUANTITIES=[
+  {name:"Pâtes sèches", adult:[80,100], child:[40,60], note:"plat principal ; 60–70 g en accompagnement"},
+  {name:"Riz cru", adult:[60,70], child:[30,40], note:"≈ 180–210 g cuit par adulte"},
+  {name:"Semoule (couscous) sèche", adult:[60,70], child:[30,40], note:"gonfle avec son volume d'eau chaude"},
+  {name:"Pommes de terre", adult:[200,250], child:[100,150], note:"épluchées, en accompagnement"}
+];
+function adviceRangeLabel(r){ return r[0]===r[1] ? r[0]+" g" : r[0]+"–"+r[1]+" g"; }
+function adviceCounterHtml(who,label,count){
+  return '<div class="advice-counter"><span>'+label+'</span>'
+    + '<button type="button" data-action="menu-advice-count" data-who="'+who+'" data-delta="-1"'
+    +   ' aria-label="Un '+label.toLowerCase()+' de moins"'+(count<=0?' disabled':'')+'>−</button>'
+    + '<span class="n" aria-live="polite">'+count+'</span>'
+    + '<button type="button" data-action="menu-advice-count" data-who="'+who+'" data-delta="1"'
+    +   ' aria-label="Un '+label.toLowerCase()+' de plus"'+(count>=20?' disabled':'')+'>+</button></div>';
+}
+function adviceTableHtml(headers,rows){
+  return '<table class="advice-table"><thead><tr>'
+    + headers.map(function(h){ return '<th>'+esc(h)+'</th>'; }).join("")
+    + '</tr></thead><tbody>'
+    + rows.map(function(r){
+        return '<tr data-advice-row>'+r.map(function(c,i){
+          return '<td'+(i===r.length-1?' class="total"':'')+'>'+esc(c)+'</td>';
+        }).join("")+'</tr>';
+      }).join("")
+    + '</tbody></table>';
+}
+function adviceFoldHtml(title,bodyHtml,open){
+  return '<details class="advice-fold" data-advice-fold'+(open?' open':'')+'><summary>'+esc(title)+'</summary>'
+    + '<div class="advice-body">'+bodyHtml+'</div></details>';
+}
+function convFormat(n){
+  if(!isFinite(n)) return "—";
+  var r=Math.round(n*100)/100;
+  return String(r).replace(".",",");
+}
+function convResults(value,unit){
+  var v=parseFloat(String(value).replace(",","."));
+  if(!(v>=0)) return null;
+  var ml=unit==="l" ? v*1000 : unit==="cl" ? v*10 : v;
+  return {ml:ml, cl:ml/10, l:ml/1000};
+}
+function updateAdviceConverter(){
+  var input=document.querySelector('[data-bind="advice-conv-value"]');
+  var select=document.querySelector('[data-bind="advice-conv-unit"]');
+  var out=document.getElementById("advice-conv-out");
+  if(!input||!select||!out) return;
+  menuUi.convValue=input.value; menuUi.convUnit=select.value;
+  var r=convResults(input.value,select.value);
+  out.innerHTML=r
+    ? '<span>'+convFormat(r.ml)+' ml</span><span>'+convFormat(r.cl)+' cl</span><span>'+convFormat(r.l)+' l</span>'
+    : '<span>Écris un nombre</span>';
+}
+function normalizeAdviceText(t){
+  return String(t||"").toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function adviceTextMatches(text,q){
+  var t=normalizeAdviceText(text);
+  if(!q) return true;
+  if(q.indexOf(" ")!==-1) return t.indexOf(q)!==-1;
+  /* Mot entier ou début de mot : « œuf » trouve œuf/œufs, pas bœuf. */
+  return t.split(/[^a-z0-9]+/).some(function(w){ return w.indexOf(q)===0; });
+}
+function filterAdvice(){
+  var input=document.querySelector('[data-bind="advice-query"]');
+  var q=normalizeAdviceText(input?input.value:"").trim();
+  menuUi.adviceQuery=input?input.value:"";
+  var clear=document.querySelector('[data-action="menu-advice-clear"]');
+  if(clear) clear.hidden=!q;
+  var visible=0;
+  document.querySelectorAll("[data-advice-fold]").forEach(function(fold){
+    var title=normalizeAdviceText(fold.querySelector("summary").textContent);
+    var titleHit=q && adviceTextMatches(title,q);
+    var rowHit=false;
+    fold.querySelectorAll("[data-advice-row]").forEach(function(row){
+      var hit=!q || titleHit || adviceTextMatches(row.textContent,q);
+      row.style.display=hit?"":"none";
+      if(hit && q) rowHit=true;
+    });
+    var noteHit=false;
+    fold.querySelectorAll(".advice-note").forEach(function(note){
+      var hit=!q || titleHit || adviceTextMatches(note.textContent,q);
+      note.style.display=hit?"":"none";
+      if(hit && q) noteHit=true;
+    });
+    fold.querySelectorAll(".conv-row,.advice-counters").forEach(function(el){
+      el.style.display=(!q || titleHit)?"":"none";
+    });
+    var show=!q || titleHit || rowHit || noteHit;
+    fold.style.display=show?"":"none";
+    if(q && show) fold.open=true;
+    if(show) visible++;
+  });
+  var empty=document.getElementById("advice-empty");
+  if(empty) empty.hidden=visible!==0;
+}
+function menuAdviceHtml(){
+  var adults=menuUi.adviceAdults, children=menuUi.adviceChildren;
+  var qtyRows=ADVICE_QUANTITIES.map(function(q){
+    var lo=q.adult[0]*adults+q.child[0]*children;
+    var hi=q.adult[1]*adults+q.child[1]*children;
+    return [q.name, adviceRangeLabel(q.adult), adviceRangeLabel(q.child),
+            (lo===hi?lo+" g":lo+"–"+hi+" g")];
+  });
+  var qty=adviceCounterHtml("adults","Adultes",adults)
+    + adviceCounterHtml("children","Enfants",children);
+  qty='<div class="advice-counters">'+qty+'</div>'
+    + adviceTableHtml(["","Par adulte","Par enfant","Pour la tablée"],qtyRows)
+    + '<p class="advice-note">Pâtes en accompagnement : 60–70 g par adulte. '
+    + 'Riz et semoule : poids cru/sec, avant cuisson. Enfant : selon l\u2019âge et l\u2019appétit, '
+    + 'les petites portions sont pour les 3–6 ans.</p>';
+  var r0=convResults(menuUi.convValue,menuUi.convUnit);
+  var conv='<div class="conv-row">'
+    + '<input class="field" data-bind="advice-conv-value" inputmode="decimal" autocomplete="off" value="'+esc(menuUi.convValue)+'" aria-label="Quantité à convertir">'
+    + '<select class="field" data-bind="advice-conv-unit" aria-label="Unité de départ">'
+    + ["ml","cl","l"].map(function(u){
+        return '<option value="'+u+'"'+(menuUi.convUnit===u?' selected':'')+'>'+u+'</option>';
+      }).join("")
+    + '</select><span aria-hidden="true">=</span>'
+    + '<div class="conv-out" id="advice-conv-out" aria-live="polite">'
+    + (r0?'<span>'+convFormat(r0.ml)+' ml</span><span>'+convFormat(r0.cl)+' cl</span><span>'+convFormat(r0.l)+' l</span>':'<span>Écris un nombre</span>')
+    + '</div></div>'
+    + adviceTableHtml(["Repère","Équivalent"],[
+        ["1 litre","100 cl · 1 000 ml"],["50 cl","500 ml · 0,5 l"],["25 cl","250 ml · 0,25 l"],
+        ["10 cl","100 ml"],["1 cl","10 ml"],["Cuillère à soupe","15 ml · 1,5 cl"],
+        ["Cuillère à café","5 ml · 0,5 cl"],["Verre à moutarde","≈ 20 cl"],["Tasse / mug","≈ 25 cl"]])
+    + '<h3 style="margin:16px 0 6px;font-size:16px">Équivalences en cuisine</h3>'
+    + adviceTableHtml(["Mesure","Équivalent"],[
+        ["1 c. à soupe de farine","≈ 10 g"],["1 c. à soupe de sucre","≈ 12 g"],
+        ["1 c. à soupe de beurre","≈ 15 g"],["1 verre (20 cl) de riz cru","≈ 180 g"],
+        ["1 verre (20 cl) de farine","≈ 110 g"],["1 œuf moyen","≈ 50 g"],
+        ["1 sachet de levure chimique","11 g"],["1 sachet de sucre vanillé","7,5 g"]]);
+  var temps=adviceTableHtml(["Cuisson","Température"],[
+      ["Four th. 6 / 7 / 8","180 °C / 210 °C / 240 °C"],
+      ["Gâteau, tarte","170–180 °C"],["Gratin, rôti","180–200 °C"],
+      ["Pizza maison","250–280 °C"],["Pain","220–240 °C"],
+      ["Bœuf saignant (à cœur)","50–52 °C"],["Bœuf à point (à cœur)","55–57 °C"],
+      ["Porc, veau (à cœur)","63–65 °C"],["Volaille (à cœur)","74 °C"],
+      ["Poisson nacré (à cœur)","52–55 °C"],
+      ["Œuf à la coque","3 min dans l'eau bouillante"],
+      ["Œuf mollet","6 min dans l'eau bouillante"],
+      ["Œuf dur","9–10 min dans l'eau bouillante"],
+      ["Œuf poché","3 min dans l'eau frémissante"]])
+    + '<p class="advice-note">Viandes : laisse reposer 5–10 min sous alu avant de découper, '
+    + 'la température monte encore un peu.</p>';
+  var frigo=adviceTableHtml(["Au frigo (4 °C)","Durée"],[
+      ["Restes cuits, soupe","3–4 jours"],["Riz cuit","1–2 jours"],
+      ["Viande crue (bœuf, porc)","1–2 jours"],["Volaille crue","1–2 jours"],
+      ["Poisson cru","le jour même, 2 jours max"],["Charcuterie ouverte","3–5 jours"],
+      ["Lait ouvert","3–5 jours"],["Œufs crus","jusqu'à la date sur la boîte"],
+      ["Œufs durs","1 semaine, avec la coquille"],
+      ["Plat maison à la crème","2–3 jours"]])
+    + '<p class="advice-note">Refroidis les plats vite (moins de 2 h à l\u2019air libre), '
+    + 'boîtes fermées, et réchauffe les restes une seule fois, bien chaud partout.</p>';
+  var fete=adviceTableHtml(["Par adulte","Quantité"],[
+      ["Apéro : chips, cacahuètes","30–40 g"],["Apéro : charcuterie","50–80 g"],
+      ["Apéro : fromage","40–60 g"],["Apéro : pain","1/4 de baguette"],
+      ["Raclette : fromage","180–220 g"],["Raclette : charcuterie","120–150 g"],
+      ["Raclette : pommes de terre","200–250 g"],
+      ["Fondue savoyarde : fromage","200–250 g"],["Fondue : pain","≈ 200 g"],
+      ["Fondue bourguignonne : viande","180–220 g"]])
+    + '<p class="advice-note">Enfants : environ la moitié. Raclette/fondue en plat unique : '
+    + 'prends le haut des fourchettes, les restes se gardent.</p>';
+  var congel=adviceTableHtml(["Au congélateur (−18 °C)","Durée"],[
+      ["Pain","3 mois"],["Plats cuisinés, soupe","2–3 mois"],
+      ["Bœuf cru","6–12 mois"],["Volaille crue","9–12 mois"],
+      ["Poisson gras (saumon…)","2–3 mois"],["Poisson maigre","6 mois"],
+      ["Légumes blanchis","8–12 mois"],["Fromage râpé","3 mois"]])
+    + '<p class="advice-note">Décongélation : au frigo la veille (le plus sûr), '
+    + 'ou dans l\u2019eau froide, emballé, en changeant l\u2019eau ; micro-ondes = cuisson juste après. '
+    + 'Ne recongèle jamais un produit cru décongelé ; cuit après décongélation, il peut repartir au congélateur en plat cuit. '
+    + 'Étiquette avec la date, portions plates : ça congèle et décongèle plus vite.</p>';
+  return '<div class="advice-search">'+icon("search",19)
+    + '<input data-bind="advice-query" value="'+esc(menuUi.adviceQuery||"")+'" autocomplete="off" enterkeyhint="search"'
+    + ' placeholder="Chercher : œuf, raclette, frigo, cl…" aria-label="Chercher dans les conseils">'
+    + '<button type="button" data-action="menu-advice-clear" aria-label="Effacer la recherche"'
+    + (menuUi.adviceQuery?'':' hidden')+'>×</button></div>'
+    + '<p class="advice-empty" id="advice-empty" hidden>Aucun conseil ne correspond à cette recherche.</p>'
+    + '<div class="advice-wrap">'
+    + adviceFoldHtml("Quantités : pâtes, riz, semoule, pommes de terre",qty,true)
+    + adviceFoldHtml("Conversions cl, ml, litres et équivalences",conv,false)
+    + adviceFoldHtml("Températures de cuisson",temps,false)
+    + adviceFoldHtml("Conservation au frigo",frigo,false)
+    + adviceFoldHtml("Apéro, raclette, fondue",fete,false)
+    + adviceFoldHtml("Congélation et décongélation",congel,false)
+    + '</div>';
+}
 function viewMenus(){
   if (menuUi.openDay){
     var open = findMenuDay(menuUi.openDay);
@@ -8207,22 +8434,28 @@ function viewMenus(){
     var d=findMenuDay(dayLabel); return d && !d.absent && !dishForDay(d);
   }).length;
   var onLibrary = menuUi.tab === "bibliotheque";
-  var tabsHtml = '<div class="menu-tabs" role="tablist" aria-label="Menus de la semaine ou bibliothèque de recettes">'
-    + '<button type="button" role="tab" data-action="menu-tab" data-tab="semaine" aria-selected="'+(!onLibrary)+'">'
+  var onAdvice = menuUi.tab === "conseils";
+  var tabsHtml = '<div class="menu-tabs" role="tablist" aria-label="Menus de la semaine, recettes ou conseils">'
+    + '<button type="button" role="tab" data-action="menu-tab" data-tab="semaine" aria-selected="'+(!onLibrary&&!onAdvice)+'">'
     +   icon("calendar",17)+' Semaine</button>'
     + '<button type="button" role="tab" data-action="menu-tab" data-tab="bibliotheque" aria-selected="'+onLibrary+'" '
     +   'aria-label="Bibliothèque de recettes, '+allDishes().length+' recettes">'
     +   icon("book",17)+' Recettes ('+allDishes().length+')</button>'
+    + '<button type="button" role="tab" data-action="menu-tab" data-tab="conseils" aria-selected="'+onAdvice+'">'
+    +   icon("ruler",17)+' Conseils</button>'
     + '</div>';
   var avoided = avoidedFoods();
   var avoidedHtml = avoided.length
-    ? '<p class="small dim" style="margin-top:12px">Nora évite dans ses idées : '
-      + avoided.map(function(a){ return esc(a.food)+' (détesté par '+esc(a.person)+')'; }).join(', ')
-      + ' — d\'après les fiches Famille du module Contact.</p>' : '';
+    ? '<p class="small dim" style="margin-top:12px">Évités : '
+      + avoided.map(function(a){ return esc(a.food); }).join(', ')+'</p>' : '';
   var noticeHtml = (menuUi.notice ? '<p class="notice" role="status">✅ '+esc(menuUi.notice)+'</p>' : '')
     + (menuUi.error ? '<p class="notice" role="alert">'+esc(menuUi.error)+'</p>' : '');
+  if (onAdvice){
+    return '<div class="menu-head"><h1 class="page menu-title">Conseils</h1>'
+      + tabsHtml + '</div>' + noticeHtml + menuAdviceHtml();
+  }
   if (onLibrary){
-    var libHtml = '<div class="menu-head"><h1 class="page menu-title">Recettes</h1>'
+    var libHtml = '<div class="menu-head"><h1 class="page menu-title">Recettes '+infoBtnApp("menus")+'</h1>'
       + tabsHtml + '</div>' + avoidedHtml + noticeHtml;
     if (menuUi.pickerDay){
       libHtml += '<section class="card picker-panel" aria-label="Choisir le menu du '+esc(menuDateLabelLower(menuUi.pickerDay))+'">'
@@ -8238,7 +8471,7 @@ function viewMenus(){
     }
     return libHtml + recipeLibraryHtml(menuUi.pickerDay);
   }
-  var html = '<div class="menu-head"><h1 class="page menu-title">Menus de la semaine</h1>'
+  var html = '<div class="menu-head"><h1 class="page menu-title">Menus '+infoBtnApp("menus")+'</h1>'
     + tabsHtml + '</div>'
     + '<div class="menu-controls">'
     +   '<div class="cal-bar">'
@@ -8335,7 +8568,7 @@ function viewMenus(){
         + ((dish.ingredients||[]).length?ingredientsHtml(dish)
             :'<p class="small dim" style="margin-top:10px">'
               +(isIncompleteLinkRecipe(dish)
-                ? 'Ingrédients pas encore complétés par Muse : ouvre le menu en grand pour le lien de la recette.'
+                ? 'Ingrédients à compléter.'
                 : 'Aucun ingrédient noté.')
               +'</p>');
       var avoidedBy = dishAvoidedBy(dish);
@@ -8383,7 +8616,7 @@ function viewMenuDetail(day){
     +   ((dish.ingredients||[]).length?ingredientsHtml(dish)
           :'<p class="dim" style="margin-top:12px">'
             +(isIncompleteLinkRecipe(dish)
-              ? 'Pas encore complétés : cette recette est dans « À traiter par Muse », dans la bibliothèque. Envoie le lien à Muse, il remplira la fiche.'
+              ? 'Ingrédients à compléter par Muse.'
               : 'Aucun ingrédient noté pour cette idée.')
             +'</p>')
     +   recipeLinkBoxHtml(dish) + '</section>'
@@ -8441,7 +8674,7 @@ function viewCourses(){
     + (courseUi.returnToMenus
         ? '<button type="button" class="back-btn courses-back" data-action="courses-back-menus" '
           + 'aria-label="Retour aux menus de la semaine">'+icon("chevleft",20)+' Retour aux menus</button>' : '')
-    + '<h1 class="page">Liste de courses</h1>'
+    + '<div class="title-row"><h1 class="page">Liste de courses</h1>'+infoBtnApp("courses")+'</div>'
     + '<form class="add-form" id="add-form">'
     +   '<input data-bind="course-draft" value="'+esc(courseUi.draft)+'" enterkeyhint="done" autocomplete="off"'
     +     ' aria-label="Ajouter un article à la liste de courses" placeholder="Ajouter : courgettes, Coca, sopalin…">'
@@ -8516,12 +8749,6 @@ function viewCourses(){
   var learning = learningHabits();
   html += '<section class="habits" aria-label="Produits habituels">'
     + '<h2>'+icon("repeat",20)+' Habituels</h2>'
-    + '<p class="h-sub">Un produit devient habituel après trois achats cochés dans le caddie, '
-    + 'à des jours différents. Nora estime alors sa fréquence — chaque semaine, une fois par '
-    + 'mois… — et propose le rachat quand l\'échéance approche, ici et sur l\'accueil. '
-    + 'Les ingrédients des recettes ne comptent jamais. Tu peux aussi rentrer un habituel '
-    + 'toi-même, avec ta propre fréquence si tu la connais : elle prime sur l\'estimation '
-    + 'et reste modifiable sur la ligne du produit.</p>';
   if (courseUi.notice && courseUi.noticeAt === "habits")
     html += '<p class="notice" role="status">'+esc(courseUi.notice)+'</p>';
   if (habits.length > 0){
@@ -8550,9 +8777,7 @@ function viewCourses(){
     });
     html += '</div>';
   } else {
-    html += '<p class="habits-empty">Rien ici pour le moment : coche un produit acheté trois fois '
-      + 'et il deviendra habituel tout seul, ou rentre-le ci-dessous, avec sa fréquence '
-      + 'si tu la connais déjà.</p>';
+    html += '<p class="habits-empty">Rien ici pour le moment.</p>';
   }
   if (learning.length > 0){
     html += '<div class="habits-learning"><h3>Nora observe encore</h3><ul>';
@@ -8804,10 +9029,9 @@ function familyInfoMeta(f){
   return bits.join(" · ");
 }
 function memberRow(label, value){
-  var empty = !value;
-  return '<div class="member-row"><dt>' + esc(label) + '</dt><dd'
-    + (empty ? ' class="empty"' : '') + '>'
-    + esc(empty ? "à compléter" : value) + '</dd></div>';
+  if (!value) return "";
+  return '<div class="member-row"><dt>' + esc(label) + '</dt><dd>'
+    + esc(value) + '</dd></div>';
 }
 function memberCardHtml(member){
   var open = familyUi.openMemberId === member.id;
@@ -8842,16 +9066,6 @@ function memberCardHtml(member){
   else
     html += '<p class="member-next unknown">Anniversaire à définir</p>';
   if (!open){
-    if (children.length)
-      html += '<p class="member-hint">Enfants : '
-        + esc(children.map(function(c){ return memberDisplayName(c); }).join(", ")) + '</p>';
-    if (member.passions)
-      html += '<p class="member-hint">Passions : ' + esc(member.passions) + '</p>';
-    if (member.giftIdeas)
-      html += '<p class="member-hint">Idées cadeaux : ' + esc(member.giftIdeas) + '</p>';
-    if (member.interests && member.interests.length)
-      html += '<p class="member-hint">Points d’intérêt : '
-        + esc(member.interests.join(", ")) + '</p>';
     html += '</article>';
     return html;
   }
@@ -8863,24 +9077,15 @@ function memberCardHtml(member){
     + memberLinkRow("Enfants", children)
     + memberLinkRow("Frères et sœurs", siblings.full)
     + memberLinkRow("Par alliance", siblings.step)
-    + memberRow("Date de naissance", parts && parts.year
-        ? familyDateLabel(member.birthDate)
-        : parts ? memberBirthLabel(member).replace(" · année à définir", "")
-          + " (année à définir)" : "à définir")
-    + memberRow("Âge", parts && parts.year ? memberAgeLabel(member.birthDate)
-        : parts ? "année à définir" : "à définir")
-    + memberRow("Anniversaire", parts
-        ? memberNextLabel(member).replace("Prochain anniversaire : ", "")
-        : "à définir")
+    + memberRow("Naissance", parts && parts.year ? familyDateLabel(member.birthDate) : "")
+    + memberRow("Âge", parts && parts.year ? memberAgeLabel(member.birthDate) : "")
     + memberRow("Passions", member.passions)
     + memberRow("Idées cadeaux", member.giftIdeas)
     + memberRow("Tailles", member.sizes)
     + memberRow("Aliments détestés", member.dislikedFoods)
     + memberRow("Budget cadeau", (function(){
         var r = giftRangeOf(member);
-        if (!r.max) return "Non indiqué : aucun montant dans le Budget";
-        return giftRangeLabel(r) + ", dans le Budget (échéancier proposé décoché si l'anniversaire est loin, montant entier s'il est proche)"
-          + (r.min < r.max ? " sur le maximum (" + giftNumLabel(r.max) + " €)" : "");
+        return r.max ? giftRangeLabel(r) : "";
       })())
     + memberRow("Infos libres", member.notes)
     + '</dl>'
@@ -8893,7 +9098,7 @@ function memberCardHtml(member){
               + ' aria-label="Retirer le point d’intérêt ' + esc(item)
               + ' de la fiche de ' + esc(displayName) + '">×</button></li>';
           }).join("") + '</ul>'
-        : '<p class="small dim">Rien pour le moment : ajoute ce qui l’intéresse, un point à la fois.</p>')
+        : '')
     + '<form class="interest-add" id="member-interest-form" data-id="' + member.id + '">'
     + '<input class="field" id="member-interest-input" autocomplete="off" maxlength="120"'
     + ' placeholder="Ex. Lego, PSG, dinosaures…"'
@@ -8947,8 +9152,8 @@ function memberFormHtml(editing){
   return '<form class="card family-form" id="family-member-form" aria-label="'
     + (editing ? "Modifier la fiche de " + esc(memberDisplayName(m))
        : circle === "amis" ? "Ajouter un ami" : "Ajouter un membre de la famille") + '">'
-    + '<h3>' + (editing ? "Fiche de " + esc(memberDisplayName(m))
-       : circle === "amis" ? "Nouvel ami" : "Nouveau membre") + '</h3>'
+    + '<div class="title-row"><h3>' + (editing ? "Fiche de " + esc(memberDisplayName(m))
+       : circle === "amis" ? "Nouvel ami" : "Nouveau membre") + '</h3>'+infoBtnApp("contactForm")+'</div>'
     + '<div class="family-grid">'
     + '<label class="flabel"><span>Prénom</span>'
     + '<input class="field" id="member-name" autocomplete="given-name" maxlength="60" placeholder="Ex. Cléa"'
@@ -8956,9 +9161,6 @@ function memberFormHtml(editing){
     + '<label class="flabel"><span>Nom de famille</span>'
     + '<input class="field" id="member-lastname" autocomplete="family-name" maxlength="60" placeholder="Ex. Simon"'
     + ' value="' + esc(memberLastName(m)) + '" aria-label="Nom de famille"></label></div>'
-    + '<p class="small dim">Le nom de famille s’affiche avec le prénom et distingue les homonymes : '
-    + 'deux fiches du même prénom restent séparées si le nom de famille diffère, '
-    + 'et la recherche trouve aussi par nom de famille.</p>'
     + '<div class="family-grid">'
     + '<label class="flabel"><span>Fiche dans</span>'
     + '<select class="field" id="member-circle" aria-label="Fiche dans Famille ou Amis">'
@@ -8992,8 +9194,6 @@ function memberFormHtml(editing){
     + '<label class="flabel"><span>Parent 2</span>'
     + '<select class="field" id="member-parent-2" aria-label="Deuxième parent">'
     + peopleOptions(parentIds[1], "— à définir —") + '</select></label>'
-    + '<p class="small dim">Les enfants se déduisent des parents : pour un ami qui a des enfants, '
-    + 'crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur sa fiche.</p>'
     + '<div class="family-grid">'
     + '<label class="flabel"><span>Budget cadeau min (€)</span>'
     + '<input class="field" id="member-budget-min" type="number" inputmode="decimal" min="0"'
@@ -9003,10 +9203,6 @@ function memberFormHtml(editing){
     + '<input class="field" id="member-budget-max" type="number" inputmode="decimal" min="0"'
     + ' placeholder="Ex. 80" value="' + (mRange.max ? mRange.max : "") + '"'
     + ' aria-label="Budget cadeau maximum en euros"></label></div>'
-    + '<p class="small dim">Fourchette de prix du cadeau : le Budget compte sur le maximum. '
-    + 'Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. '
-    + 'Anniversaire proche : montant entier le mois de l’anniversaire. '
-    + 'Un seul montant rempli suffit si le prix est fixe.</p>'
     + '<label class="flabel"><span>Passions et centres d’intérêt</span>'
     + '<textarea class="field" id="member-passions" rows="2" maxlength="600"'
     + ' placeholder="Ex. Lego, foot, dessins…" aria-label="Passions et centres d’intérêt">'
@@ -9032,9 +9228,6 @@ function memberFormHtml(editing){
     + '<textarea class="field" id="member-notes" rows="3" maxlength="1200"'
     + ' placeholder="Tout ce que tu veux retrouver plus tard" aria-label="Infos libres">'
     + esc(m.notes) + '</textarea></label>'
-    + '<p class="small dim">L’anniversaire n’entre dans le Budget et Événements/Projets que si la fourchette du budget cadeau est indiquée ici, famille comme amis, comptée sur le maximum : échéancier proposé décoché si l’anniversaire est dans plus de deux mois, montant entier s’il est proche. '
-    + 'Sans fourchette, il reste visible dans Contact et sur l’accueil, sans aucun montant dans le Budget. Une fois indiquée, la fourchette peut aussi s’ajuster dans le Budget : c’est la même des deux côtés. '
-    + 'Les aliments détestés de la famille sont évités dans les idées de Menus.</p>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
     + '<button type="submit" class="btn-primary">' + icon(editing ? "check" : "plus", 18) + ' '
     + (editing ? "Enregistrer la fiche"
@@ -9067,13 +9260,7 @@ function filterFamilyMembers(){
 function viewContact(){
   var fam = currentFamily();
   return '<div class="narrow">'
-    + '<h1 class="page">Contact</h1>'
-    + '<p class="sub">Les fiches de la famille'
-    + (fam.name ? ' ' + esc(fam.name) : '')
-    + ' et des amis : anniversaires, liens entre vous, passions, '
-    + 'idées cadeaux et budget cadeau. Les rappels d’anniversaire '
-    + 'arrivent sur l’accueil ; dans le Budget, seuls ceux avec une '
-    + 'fourchette cadeau indiquée y entrent : échéancier proposé décoché si l’anniversaire est loin, montant entier s’il est proche.</p>'
+    + '<div class="title-row"><h1 class="page">Contact</h1>'+infoBtnApp("contact")+'</div>'
     + familySectionHtml(true)
     + '</div>';
 }
@@ -9104,12 +9291,7 @@ function familySectionHtml(inContactModule){
     + ' Amis <span class="tab-count">' + amisCount + '</span></button></div>';
   if (familyUi.notice) html += '<p class="notice" role="status">✅ ' + esc(familyUi.notice) + '</p>';
   if (familyUi.error) html += '<p class="notice" role="alert">' + esc(familyUi.error) + '</p>';
-  if (tab === "amis")
-    html += '<p class="dim" style="margin-top:14px">Tes amis et leurs enfants, '
-      + 'avec les mêmes fiches que la famille : anniversaires, idées cadeaux, '
-      + 'points d’intérêt, budget cadeau. Leurs anniversaires arrivent '
-      + 'dans les rappels, et dans le Budget seulement si la fourchette '
-      + 'du cadeau est indiquée dans leur fiche.</p>';
+
   if (members.length){
     var q = normalizeSearch(familyUi.query).trim();
     var shownCount = q ? members.filter(function(m){
@@ -9134,12 +9316,9 @@ function familySectionHtml(inContactModule){
       + (tab === "amis" ? "Aucun ami ne correspond à « " : "Aucun membre ne correspond à « ")
       + esc(familyUi.query.trim()) + ' ».</p>';
   } else if (tab === "amis") {
-    html += '<p class="dim" style="margin-top:14px">Aucun ami pour le moment. '
-      + 'Ajoute un premier ami, même juste son prénom et son anniversaire ; '
-      + 'ses enfants auront leur fiche, reliée à lui.</p>';
+    html += '<p class="dim" style="margin-top:14px">Aucun ami pour le moment.</p>';
   } else {
-    html += '<p class="dim" style="margin-top:14px">Aucune fiche pour le moment. '
-      + 'Ajoute un premier membre, même juste son prénom et sa date de naissance.</p>';
+    html += '<p class="dim" style="margin-top:14px">Aucune fiche pour le moment.</p>';
   }
   if (familyUi.editingMemberId != null){
     html += memberFormHtml(editingMember);
@@ -9154,11 +9333,7 @@ function familySectionHtml(inContactModule){
     if (familyUi.importOpen){
       html += '<form class="card family-form" id="family-import-form"'
         + ' aria-label="Importer des fiches Famille et Amis">'
-        + '<h3>Importer des fiches</h3>'
-        + '<p class="small dim">Colle le texte des fiches préparé avec Muse dans la conversation, '
-        + 'puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, '
-        + 'jamais doublées, leurs noms de famille et notes sont ajoutés sans doublon, '
-        + 'et les dates déjà saisies sont gardées.</p>'
+        + '<div class="title-row"><h3>Importer des fiches</h3>'+infoBtnApp("contactImport")+'</div>'
         + '<label class="flabel"><span>Texte des fiches</span>'
         + '<textarea class="field" id="family-import-text" rows="6" autocomplete="off"'
         + ' placeholder="Colle le texte ici" aria-label="Texte des fiches à importer"></textarea></label>'
@@ -9229,7 +9404,7 @@ function familySectionHtml(inContactModule){
     + '<label class="flabel"><span>Date (naissance, rendez-vous…)</span>'
     + '<input class="field" id="family-date" type="date" value="' + esc(editingInfo ? editingInfo.date : "") + '" '
     + 'aria-label="Date de l’information"></label>'
-    + '<p class="small dim">Pour un anniversaire ou un aliment détesté, passe par la fiche de la personne, plus haut.</p>'
+
     + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
     + '<button type="submit" class="btn-primary">' + icon(editingInfo ? "check" : "plus", 18) + ' '
     + (editingInfo ? "Enregistrer" : "Ajouter l’information") + '</button>'
@@ -9548,7 +9723,7 @@ function engGroup(id, title, desc, body){
     +'<div class="eng-group-body"'+(open?'':' hidden')+'>'+body+'</div></section>';
 }
 function viewIngenierie(){
-  var html = '<h1 class="page">Ingénierie</h1>'
+  var html = '<div class="title-row"><h1 class="page">Ingénierie</h1>'+infoBtnApp("ingenierie")+'</div>'
     + '<div class="eng-search">'+icon("search",20)
     +   '<input data-bind="eng-query" value="'+esc(engUi.query)+'" autocomplete="off" enterkeyhint="search"'
     +     ' aria-label="Rechercher dans le carnet d\'ingénierie" placeholder="Rechercher : couple, M8, taraudage, écart…">'
@@ -9736,8 +9911,7 @@ function viewIngenierie(){
     + engGroup("fabrication","Procédés de fabrication","Usinage, tolérances générales, tolérances géométriques et fabrication mécanique.",fabrication)
     + engGroup("calculateurs","Calculateurs","Écart géométrique, couple, masse et conversions.",calculateurs);
     + '<p class="eng-empty" id="eng-empty" hidden>Aucune fiche ne correspond à cette recherche.</p>'
-    + '<p class="small dim" style="margin-top:24px">Carnet de référence personnel : rien de ton entreprise ici, '
-    + 'que des connaissances publiques.</p>';
+
   return html;
 }
 function parseNum(v){
@@ -9835,7 +10009,7 @@ function viewSettings(){
   var synced = hasSyncedAccount();
   var device = getUser(state.deviceUserId);
   var html = '<div class="narrow">'
-    + '<h1 class="page">Réglages</h1>';
+    + '<div class="title-row"><h1 class="page">Réglages</h1>'+infoBtnApp("reglages")+'</div>';
   if (settingsUi.notice) html += '<p class="notice" role="status">✅ '+esc(settingsUi.notice)+'</p>';
   if (settingsUi.error) html += '<p class="notice" role="alert">'+esc(settingsUi.error)+'</p>';
 
@@ -9845,7 +10019,7 @@ function viewSettings(){
   if (!synced){
   html += '<section class="set-section" aria-label="Utilisateur de cet appareil">'
     + '<h2>'+icon("smartphone",20)+' Utilisateur de cet appareil</h2>'
-    + '<p class="sub">Nora s\'ouvre directement sur cette personne.</p>'
+
     + '<div class="card set-card" role="radiogroup" aria-label="Choisir l\'utilisateur de cet appareil">';
   state.users.forEach(function(u){
     var isDevice = state.deviceUserId === u.id;
@@ -9863,7 +10037,7 @@ function viewSettings(){
 
   /* Utilisateurs */
   html += '<section class="set-section" aria-label="Utilisateurs"><h2>Utilisateurs</h2>'
-    + '<p class="sub">Modules et code à 4 chiffres, par personne.</p>';
+
   state.users.forEach(function(u){
     var isCurrent = currentUserId === u.id;
     var editing = settingsUi.editingId === u.id;
@@ -9883,8 +10057,7 @@ function viewSettings(){
       + '</div>';
     if (editing && u.pinHash && u.id !== currentUserId){
       html += '<div class="user-editor"><p class="small dim" style="line-height:1.55">'
-        + '🔒 '+esc(u.name)+' a un code : ses réglages, son code et son Budget sont protégés. '
-        + 'Pour les modifier, bascule d\'abord vers '+esc(u.name)+' avec son code.</p>'
+        + '🔒 Code actif : bascule vers '+esc(u.name)+' pour modifier.</p>'
         + '<div><button type="button" class="btn-soft" data-action="user-use" data-id="'+esc(u.id)+'">'
         + 'Utiliser Nora en tant que '+esc(u.name)+'</button></div></div>';
     } else if (editing){
@@ -9898,9 +10071,7 @@ function viewSettings(){
         + '<button type="submit" class="btn-primary">Enregistrer</button></form></div>'
         /* Modules : affichés ou non, et ordre sur l'accueil (par utilisateur) */
         + '<div><h3>Modules sur l\'accueil de '+esc(u.name)+'</h3>'
-        + '<p class="small dim" style="margin-bottom:6px">Le plus simple : sur l\'accueil de '+esc(u.name)+', '
-        + 'reste appuyé sur un module, puis déplace-les au doigt. Les flèches ci-dessous font la même chose, '
-        + 'et l\'ordre est mémorisé pour '+esc(u.name)+'.</p>';
+        + '<p class="small dim" style="margin-bottom:6px">Appui long sur l\'accueil pour déplacer, ou flèches ci-dessous.</p>';
       var ordered = orderedModules(u);
       ordered.forEach(function(m, idx){
         var mandatory = m.screen === "contact";
@@ -9993,9 +10164,7 @@ function viewSettings(){
 
   /* Ajouter : même parcours qu'à la première utilisation (prénom, puis modules) */
   html += '<div class="card set-card"><h3 style="margin:0 0 4px;font-size:16px">Ajouter un utilisateur</h3>'
-    + '<p class="small dim" style="margin-bottom:12px">Même parcours qu\'à la première utilisation : '
-    + 'd\'abord son prénom, puis le choix des modules de son accueil, avec une phrase d\'explication '
-    + 'pour chacun. Sans code au départ, tu pourras lui en mettre un ensuite.</p>'
+
     + '<button type="button" class="btn-primary" data-action="add-user-start">'
     + icon("plus",18)+' Ajouter un utilisateur</button></div>'
     + '</section>';
@@ -10005,8 +10174,8 @@ function viewSettings(){
      Si le fournisseur bloque la lecture directe, l'état le dit. */
   ensureCalendarEvents(false);
   html += '<section class="set-section" aria-label="Calendriers partagés">'
-    + '<h2>'+icon("calendar",20)+' Calendriers partagés</h2>'
-    + '<p class="sub">Lien iCal : tes rendez-vous des 14 prochains jours sur l\'accueil, en lecture seule.</p>'
+    + '<h2>'+icon("calendar",20)+' Calendriers partagés '+infoBtnApp("calendriers")+'</h2>'
+
     + '<div class="card set-card">'
     + '<p style="font-weight:650">Calendrier Google (Gmail)</p>'
     + '<ol class="eng-list" style="margin-top:6px">'
@@ -10018,8 +10187,7 @@ function viewSettings(){
     + '<li>Colle-la ci-dessous. C\'est un lien secret : il donne accès en lecture à ton '
     + 'agenda, ne le partage avec personne d\'autre. Nora le garde dans tes données '
     + 'synchronisées chiffrées et le lit directement depuis ton appareil.</li></ol>'
-    + '<p class="small dim" style="margin-top:10px">Calendrier iPhone/iCloud : rends le '
-    + 'calendrier public dans iCloud.com, copie son lien webcal:// et colle-le ici.</p>';
+    + '<p class="small dim" style="margin-top:10px">iPhone/iCloud : lien webcal:// du calendrier public.</p>';
   if ((state.calendarLinks || []).length){
     state.calendarLinks.forEach(function(l){
       var host = String(l.url).replace(/^(webcal|https?):\/\//i, "").split("/")[0];
@@ -10066,14 +10234,14 @@ function viewSettings(){
      les Réglages ne gardent que l'accès qui y mène. */
   html += '<section class="set-section" aria-label="Contact">'
     + '<h2>'+icon("users",20)+' Contact</h2>'
-    + '<p class="sub">Anniversaires, passions, idées cadeaux, tailles, aliments détestés, pour la famille comme pour les amis et leurs enfants : tout est dans le module Contact, toujours affiché sur l\'accueil de chacun.</p>'
+
     + '<div class="card set-card"><button type="button" class="btn-soft" data-action="go" data-screen="contact">'
     + icon("users",18)+' Ouvrir Contact</button></div></section>';
 
   /* Aides de première utilisation */
   html += '<section class="set-section" aria-label="Aides de première utilisation">'
     + '<h2>Aides de première utilisation</h2>'
-    + '<p class="sub">Les bulles d\'aide de première entrée, à revoir quand tu veux.</p>'
+
     + '<div class="card set-card">'
     + '<button type="button" class="btn-soft" data-action="review-tours">'
     + icon("sparkles",18)+' Revoir les aides</button>'
@@ -10096,8 +10264,7 @@ function viewSettings(){
     + '<li>Sur chaque appareil, choisis une fois son utilisateur ici : ton téléphone s\'ouvrira sur toi, '
     + 'celui de Vanessa sur elle, et l\'iPad familial sur qui vous voulez.</li>'
     + '</ol>'
-    + '<p class="small dim" style="margin-top:12px">Sur un nouvel appareil, choisis « J’ai déjà un compte » '
-    + 'à la première ouverture : tes données reviennent toutes seules, sans ressaisie.</p>'
+
     + '</div></section>'
     + '</div>';
   return html;
@@ -10114,6 +10281,7 @@ app.addEventListener("click", function(e){
   var btn = e.target.closest("[data-action]");
   if (!btn) return;
   var action = btn.getAttribute("data-action");
+  if (action === "app-info"){ openAppInfo(btn.getAttribute("data-info-key")); return; }
 
   if (action === "go"){
     /* En mode déplacement, toucher un module ne l'ouvre pas ; et le clic
@@ -10611,8 +10779,17 @@ app.addEventListener("click", function(e){
     menuUi.libraryPickKey = null; menuUi.confirmRecipeId = null;
     render();
   }
+  else if (action === "menu-advice-count"){
+    var who = btn.getAttribute("data-who") === "children" ? "adviceChildren" : "adviceAdults";
+    menuUi[who] = Math.max(0, Math.min(20, (menuUi[who]||0) + Number(btn.getAttribute("data-delta")||0)));
+    render();
+  }
+  else if (action === "menu-advice-clear"){
+    menuUi.adviceQuery=""; render();
+    var aq=document.querySelector('[data-bind="advice-query"]'); if(aq) aq.focus();
+  }
   else if (action === "menu-tab"){
-    var wantedTab = btn.getAttribute("data-tab") === "bibliotheque" ? "bibliotheque" : "semaine";
+    var wantedTab = ["bibliotheque","conseils"].indexOf(btn.getAttribute("data-tab")) !== -1 ? btn.getAttribute("data-tab") : "semaine";
     if (wantedTab !== menuUi.tab){
       menuUi.tab = wantedTab;
       /* Passer d'un onglet à l'autre repart en navigation libre :
@@ -11179,6 +11356,7 @@ app.addEventListener("click", function(e){
 app.addEventListener("change", function(e){
   if (e.target.id === "player-range" && player){ seekPlayer(Number(e.target.value)); return; }
   if (e.target.getAttribute && e.target.getAttribute("data-calc")){ updateCalcs(); return; }
+  if (e.target.getAttribute && /^advice-conv-/.test(e.target.getAttribute("data-bind")||"")){ updateAdviceConverter(); return; }
   var el = e.target.closest("[data-bind]");
   if (!el) return;
   var bind = el.getAttribute("data-bind");
@@ -11315,6 +11493,8 @@ app.addEventListener("input", function(e){
     return;
   }
   if (el.getAttribute && el.getAttribute("data-calc")){ updateCalcs(); return; }
+  if (el.getAttribute && /^advice-conv-/.test(el.getAttribute("data-bind")||"")){ updateAdviceConverter(); return; }
+  if (el.getAttribute && el.getAttribute("data-bind")==="advice-query"){ filterAdvice(); return; }
   if (el.getAttribute && el.getAttribute("data-bind") === "eng-query"){
     engUi.query = el.value; filterEng(); return;
   }
@@ -12141,7 +12321,25 @@ function findCountedItem(kind,id){
 }
 function isBirthdayEvent(ev){
   return !!ev && (ev.budget||0)>0 &&
-    (!!ev.family || /anniversaire/i.test(ev.name||""));
+    (!!ev.family || !!ev.manualBirthday || /anniversaire/i.test(ev.name||""));
+}
+/* Anniversaire déjà passé : occurrence de cette année avant
+   aujourd'hui (ou date ponctuelle passée). Il ne doit plus
+   apparaître dans la section Anniversaires avec budget, ni dans
+   les listes du mois : il reviendra l'année suivante. */
+function birthdayPassed(ev){
+  if(!ev) return false;
+  var isB=!!ev.family || !!ev.manualBirthday || /anniversaire/i.test(ev.name||"");
+  if(!isB) return false;
+  var t=today0();
+  if(!ev.annual){
+    var d=parseISO(ev.date);
+    return !d || d<t;
+  }
+  var occ=new Date(t.getFullYear(),(ev.month||1)-1,
+    clampDay(t.getFullYear(),(ev.month||1)-1,ev.day||1));
+  occ.setHours(0,0,0,0);
+  return occ<t;
 }
 function birthdayOccurrence(ev){ return ev ? eventNextDate(ev) : null; }
 function birthdayIsFar(ev, occ){
@@ -12351,14 +12549,14 @@ function countCheckHTML(kind,id,name){
    Ce qui reste important mais long vit ici, derrière une petite
    pastille « i » cliquable, à côté du titre de la section. */
 var INFO_TEXTS={
-  potentiel:{t:"Potentiel d’économie",b:"C’est le solde projeté la veille de ton salaire, avant qu’il tombe : l’argent non utilisé en fin de mois, prêt à être mis de côté. C’est le même chiffre que « Combien sur le compte à une date ? » visé sur cette veille.\nUn petit revenu en début de mois (allocations…) ne change pas ce repère : seul le salaire compte, ton revenu récurrent nommé « salaire », ou à défaut le plus gros.\nIl tient compte des charges, enveloppes, projets et anniversaires cochés, et des prélèvements carte déjà connus. Un prélèvement carte pas encore connu n’est pas compté, et celui qui tombe après le salaire n’est pas retiré de ce montant.\nDécoche une charge dans Charges : le potentiel bouge tout de suite."},
-  dateProjection:{t:"Combien sur le compte à une date ?",b:"Le gros chiffre est ce que la banque afficherait ce soir-là, après les mouvements jusqu’à ce jour inclus : avant le salaire, il n’est pas compté ; le prélèvement carte ne sort que le jour dit.\nLe solde ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions — jamais une baisse chaque jour.\nCarte à débit différé : seuls les prélèvements que tu connais sont comptés. Un mois pas encore connu n’est jamais estimé : il est affiché « pas encore connu : pas compté »."},
+  potentiel:{t:"Potentiel d’économie",b:"Règle : Nora se base sur le virement récurrent le plus proche de la fin du mois, sur le compte ouvert. Le potentiel, c’est le solde projeté la veille de ce virement, avant qu’il tombe : l’argent non utilisé en fin de mois, prêt à être mis de côté. C’est le même chiffre que « Combien sur le compte à une date ? » visé sur cette veille.\nUn petit revenu en début de mois (allocations le 5…) ne change donc pas ce repère si ton salaire tombe le 25 : c’est le 25, le plus proche de la fin du mois, qui compte. À jour égal, le plus gros virement gagne.\nIl tient compte des charges, enveloppes, projets et anniversaires cochés, et des prélèvements carte déjà connus. Un prélèvement carte pas encore connu n’est pas compté, et celui qui tombe après le virement n’est pas retiré de ce montant.\nDécoche une charge dans Charges : le potentiel bouge tout de suite."},
+  dateProjection:{t:"Combien sur le compte à une date ?",b:"Le gros chiffre est ce que la banque afficherait ce soir-là, après les mouvements jusqu’à ce jour inclus : avant le virement repère, il n’est pas compté ; le prélèvement carte ne sort que le jour dit.\nLe solde ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions — jamais une baisse chaque jour.\nCarte à débit différé : seuls les prélèvements que tu connais sont comptés. Un mois pas encore connu n’est jamais estimé : il est affiché « pas encore connu : pas compté »."},
   charges:{t:"Tes charges",b:"Touche une charge pour la modifier et dire si elle est obligatoire ou ajustable. Coche ou décoche la case sous chaque charge : décochée, elle n’est plus comptée, elle ne sort pas du compte, et le solde à une date bouge tout de suite."},
   enveloppes:{t:"Enveloppes mensuelles estimées",b:"Courses, essence… Choisis une date de prélèvement pour chaque enveloppe (Modifier), comme une dépense ponctuelle : le montant entier sort ce jour-là, chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie.\nSans date, l’enveloppe est comptée en une fois pour le mois. Décoche une enveloppe pour ne plus la compter."},
   carte:{t:"Carte à débit différée",b:"Les montants se recopient sur l’Accueil, avec ton solde. Ici, tu règles le compte et le jour de prélèvement (Modifier).\nSeuls les prélèvements que tu connais sont comptés : un mois pas encore connu n’est jamais estimé.\nSi tes enveloppes courses/essence sont payées par cette carte, baisse-les d’autant, sinon elles seraient comptées deux fois."},
   mensualites:{t:"Mensualités du mois",b:"Lecture d’abord : Nora répartit selon les dates, prévue avant aujourd’hui = déjà passée. Le cadenas sert seulement à corriger, pour aujourd’hui, une mensualité pas encore débitée par la banque (week-end, jour férié) : remets-la en « À venir ». Demain, Nora repartira automatiquement des dates réelles.\nUne mensualité en « À venir » est déduite de la projection à date. En « Déjà passées », elle est déjà comprise dans ton solde de départ, donc non redéduite."},
-  projection:{t:"Projection du mois entier",b:"Le résultat du mois compare seulement les revenus et sorties de ce mois, hors montant reporté et hors prélèvement de carte différée. Le repère à suivre est ce qui te restera avant le salaire de ce mois, avant qu’il tombe.\nCoche ou décoche une charge directement : décochée, elle n’est plus comptée, et le solde à date et le potentiel d’économie se recalculent tout de suite."},
-  anniversaires:{t:"Anniversaires et fêtes",b:"Seuls les anniversaires dont la fourchette du budget cadeau (min–max) est indiquée dans la fiche Contact apparaissent ici, comptés sur le maximum. Sans fourchette, l’anniversaire reste visible dans Contact et sur l’accueil, sans aucun montant dans le Budget. La fourchette se règle ici ou dans la fiche, c’est la même.\nAnniversaire dans plus de deux mois : échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité.\nAnniversaire proche (deux mois ou moins) : pas de plan d’épargne, montant entier déboursé le mois de l’anniversaire.\nNoël et les autres fêtes saisies ici gardent leur provision sur la fenêtre choisie. Si un anniversaire est déjà créé comme fête, laisse son budget à 0 pour ne pas le compter deux fois."},
+  projection:{t:"Projection du mois entier",b:"Le résultat du mois compare seulement les revenus et sorties de ce mois, hors montant reporté et hors prélèvement de carte différée. Le repère à suivre est ce qui te restera avant le virement le plus proche de la fin du mois, avant qu’il tombe.\nCoche ou décoche une charge directement : décochée, elle n’est plus comptée, et le solde à date et le potentiel d’économie se recalculent tout de suite."},
+  anniversaires:{t:"Anniversaires",b:"Les anniversaires préremplis depuis tes fiches Contact (avec fourchette cadeau indiquée, comptés sur le maximum), plus ceux que tu ajoutes à la main ici quand un anniversaire n'était pas prévu.\nUn anniversaire déjà passé cette année n'apparaît plus dans cette section : il reviendra l'année suivante. Sans fourchette dans la fiche, l'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget. La fourchette se règle ici ou dans la fiche, c'est la même.\nAnniversaire dans plus de deux mois : échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité. Anniversaire proche (deux mois ou moins) : pas de plan d'épargne, montant entier déboursé le mois de l'anniversaire.\nNoël et les autres fêtes sont dans la section Fêtes, juste en dessous, avec leur provision sur la fenêtre choisie."},
   revenuPonctuel:{t:"Revenu ponctuel du mois",b:"De l’argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : ajoute-le avec sa date d’arrivée. Il est compté à cette date, et s’il arrive avant le prochain salaire, il augmente le solde projeté. Décoche-le pour ne pas le compter."},
   partage:{t:"Partagé avec la famille",b:"Activé, ce compte, ses charges, revenus, projets et sa carte différée sont visibles et modifiables par la famille dans leur Budget, dès qu’ils ont rejoint la famille avec le code famille. Les données passent par le serveur chiffrées sur cet appareil : le serveur ne voit qu’un bloc illisible.\nTes autres comptes restent privés, personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."},
   confidentialite:{t:"Confidentialité",b:"Ton Budget ne se connecte à aucune banque et ne contient aucun outil de mesure. Si ton compte Nora est relié, ton Budget est chiffré sur cet appareil avant l’envoi et se retrouve sur ton téléphone et ton iPad.\nSeul un compte dont l’interrupteur « Partagé avec la famille » est activé, en haut du Budget, est visible par la famille dans leur Budget, chiffré de la même façon sur le serveur. Tes autres comptes restent privés."},
@@ -12383,41 +12581,30 @@ function bindInfoButtons(){
     });
   });
 }
-/* Le salaire, repère de fin de mois : ce n'est pas le premier revenu
-   récurrent venu dans le mois. Un petit revenu du 5 (allocations…)
-   passait avant le salaire du 25 : le potentiel d'économie visait
-   alors la veille du 5 (508 €) au lieu de la veille du salaire, et
-   ne pouvait pas égaler le solde affiché ce jour-là (2 508 €).
-   Le salaire est le revenu récurrent du compte ouvert nommé
-   « salaire » (ou paie/traitement), le plus tardif dans le mois
-   s'il y en a plusieurs ; à défaut de nom, le plus gros revenu
-   récurrent du compte. Tous les repères « avant salaire »
-   (potentiel d'économie, bouton de date, projection du mois)
-   visent ce même revenu, pour dire le même chiffre. */
-function salaireCandidates(){
+/* Le virement repère de fin de mois, règle de Jeremy : parmi les
+   virements récurrents du compte ouvert, on se base sur celui qui
+   est le plus proche de la fin du mois (jour le plus tardif dans le
+   mois ; à jour égal, le plus gros). Un petit revenu du 5
+   (allocations…) ne doit donc jamais faire viser sa veille à la
+   place de celle du salaire du 25 : c'était le bug des 508 €
+   affichés au lieu des 2 508 € de la veille du salaire.
+   Tous les repères « avant le virement » (potentiel d'économie,
+   bouton de date, projection du mois) visent ce même virement,
+   pour dire le même chiffre. */
+function endMonthTransferCandidates(){
   var list=state.incomes.filter(inActiveWindow);
-  if(!list.length) return [];
-  var named=list.filter(function(inc){
-    var n=(inc.name||"").toLowerCase().normalize("NFD")
-      .replace(/[\u0300-\u036f]/g,"");
-    return /salaire|paie|traitement/.test(n);
-  });
-  if(named.length)
-    return named.slice().sort(function(a,b){
-      return ((b.day||0)-(a.day||0)) ||
-        (incomeAmount(b,state.scenario)-incomeAmount(a,state.scenario));
-    });
   return list.slice().sort(function(a,b){
-    return (incomeAmount(b,state.scenario)-incomeAmount(a,state.scenario)) ||
-      ((b.day||0)-(a.day||0));
+    return ((b.day||0)-(a.day||0)) ||
+      (incomeAmount(b,state.scenario)-incomeAmount(a,state.scenario));
   });
 }
-/* Prochaine arrivée du salaire dans des flux datés (après la date
-   donnée, ou à partir d'aujourd'hui). Si le salaire visé n'arrive
-   plus (dernier versement passé), on retombe sur le candidat
-   suivant plutôt que de perdre le repère. */
-function nextSalaireFlow(flows, after){
-  var cands=salaireCandidates();
+/* Prochaine arrivée du virement repère dans des flux datés (après
+   la date donnée, ou à partir d'aujourd'hui). Si le virement visé
+   n'arrive plus (dernier versement passé), on retombe sur le
+   candidat suivant, toujours du plus proche de la fin du mois au
+   plus éloigné, plutôt que de perdre le repère. */
+function nextEndMonthTransferFlow(flows, after){
+  var cands=endMonthTransferCandidates();
   for(var c=0;c<cands.length;c++){
     for(var i=0;i<flows.length;i++){
       if(flows[i].kind==="income" && flows[i].sourceId===cands[c].id &&
@@ -12426,7 +12613,8 @@ function nextSalaireFlow(flows, after){
   }
   return null;
 }
-/* Potentiel d’économie : le solde projeté la veille du salaire,
+/* Potentiel d’économie : le solde projeté la veille du virement
+   récurrent le plus proche de la fin du mois,
    avant qu’il tombe. Positif, c’est l’argent non utilisé en fin
    de mois, prêt à être économisé.
    Même calcul que « Combien sur le compte à une date ? » visé sur
@@ -12435,13 +12623,13 @@ function nextSalaireFlow(flows, after){
    Décocher une charge le fait bouger tout de suite. */
 function savingsPotentialHTML(){
   var t=today0(), flows=datedFlows(92,state.scenario,activeAccountId());
-  var nextIncome=nextSalaireFlow(flows,null);
+  var nextIncome=nextEndMonthTransferFlow(flows,null);
   var h='<section class="budget-section tint-mint" aria-label="Potentiel d’économie">'+
     '<h3 class="section"><span class="dot" style="background:var(--mint)"></span>'+
     'Potentiel d’économie'+infoBtn("potentiel")+'</h3>';
   if(!nextIncome){
     return h+'<p class="free-note">Ajoute un revenu récurrent dans '+
-      'Revenus pour voir ce qui te restera la veille du salaire.</p></section>';
+      'Revenus pour voir ce qui te restera la veille du virement le plus proche de la fin du mois.</p></section>';
   }
   var veille=addDays(nextIncome.date,-1);
   var horizon=Math.max(0,Math.round((veille-t)/86400000));
@@ -12450,10 +12638,12 @@ function savingsPotentialHTML(){
   h+='<p class="potentiel-amount num'+(positif?"":" zero")+'">'+
      fmt(positif?solde:0)+'</p>'+
      '<p class="free-note">'+(positif
-       ? 'Solde projeté le '+fmtDateLong(veille)+', veille du salaire du '+
-         fmtDateLong(nextIncome.date)+' : prêt à mettre de côté.'
-       : 'Solde projeté le '+fmtDateLong(veille)+', veille du salaire du '+
-         fmtDateLong(nextIncome.date)+' : <strong class="num">'+fmt(solde)+
+       ? 'Solde projeté le '+fmtDateLong(veille)+', veille du virement « '+
+         esc(nextIncome.label)+' » du '+fmtDateLong(nextIncome.date)+
+         ' : prêt à mettre de côté.'
+       : 'Solde projeté le '+fmtDateLong(veille)+', veille du virement « '+
+         esc(nextIncome.label)+' » du '+fmtDateLong(nextIncome.date)+
+         ' : <strong class="num">'+fmt(solde)+
          '</strong>. Rien à mettre de côté ce mois-ci.')+'</p>';
   return h+'</section>';
 }
@@ -12988,12 +13178,11 @@ var projectionDateISO=isoDate(today0());
    « combien fin du mois, salaire suivant inclus » mais « combien
    restera-t-il la veille du prochain salaire, avant qu'il tombe ».
    Tous les gros chiffres de projection visent cette veille. */
-/* Le salaire de ce mois (voir salaireCandidates), pas le premier
-   revenu du mois : un petit revenu du 5 ne doit pas faire viser
-   sa veille à la place de celle du salaire. */
-function salaireInMonth(y,m){
+/* Le virement repère de ce mois (voir endMonthTransferCandidates) :
+   le plus proche de la fin du mois, pas le premier revenu du mois. */
+function endMonthTransferInMonth(y,m){
   var list=incomesInMonth(y,m).filter(function(x){ return x.date>today0(); });
-  var cands=salaireCandidates();
+  var cands=endMonthTransferCandidates();
   for(var c=0;c<cands.length;c++){
     for(var i=0;i<list.length;i++){
       if(list[i].inc.id===cands[c].id) return list[i];
@@ -13001,8 +13190,8 @@ function salaireInMonth(y,m){
   }
   return null;
 }
-function veilleSalaireInMonth(y,m){
-  var inc=salaireInMonth(y,m);
+function veilleEndMonthTransferInMonth(y,m){
+  var inc=endMonthTransferInMonth(y,m);
   if(!inc) return null;
   var veille=addDays(inc.date,-1), start=new Date(y,m,1);
   start.setHours(0,0,0,0);
@@ -13012,12 +13201,12 @@ function defaultProjectionDateISO(){
   var start=new Date(viewYear,viewMonth,1), end=new Date(viewYear,viewMonth+1,0), t=today0();
   start.setHours(0,0,0,0); end.setHours(0,0,0,0);
   if(end<t) return isoDate(end);
-  /* Mois à venir : on arrive la veille du salaire de ce mois, avant
+  /* Mois à venir : on arrive la veille du virement repère de ce mois, avant
      qu'il tombe — pas en fin de mois avec le nouveau salaire déjà
      compté, ce qui gonflait le chiffre et embrouillait tout.
      Un jour précis reste choisissable dans le champ date. */
   if(start>t){
-    var v=veilleSalaireInMonth(viewYear,viewMonth);
+    var v=veilleEndMonthTransferInMonth(viewYear,viewMonth);
     return isoDate(v?v.veille:end);
   }
   return isoDate(t);
@@ -13063,11 +13252,11 @@ function dateProjectionHTML(){
   var selected=ensureProjectionDate(), t=today0();
   var horizon=Math.round((selected-t)/86400000);
   var flowsWide=datedFlows(horizon+70,state.scenario,activeAccountId());
-  /* Le repère « Avant salaire » vise le salaire (voir
-     salaireCandidates), pas le premier revenu après la date
-     choisie : sinon, avant le 5, le bouton visait la veille d'un
-     petit revenu de début de mois en l'appelant salaire. */
-  var nextIncome=nextSalaireFlow(flowsWide,selected);
+  /* Le repère « Avant virement » vise le virement récurrent le
+     plus proche de la fin du mois (voir
+     endMonthTransferCandidates), pas le premier revenu après la
+     date choisie. */
+  var nextIncome=nextEndMonthTransferFlow(flowsWide,selected);
   var veille=nextIncome?addDays(nextIncome.date,-1):null;
   var sim=projectBalance(horizon,state.scenario,activeAccountId());
   var jumps=[{date:t,label:'Aujourd’hui'}];
@@ -13079,7 +13268,7 @@ function dateProjectionHTML(){
   if(cardFlow) jumps.push({date:cardFlow.date,
     label:'Carte · '+fmtDate(cardFlow.date)});
   if(nextIncome && veille>=t) jumps.push({date:veille,
-    label:'Avant salaire · '+fmtDate(veille)});
+    label:'Avant virement · '+fmtDate(veille)});
   var seenJump={};
   jumps=jumps.filter(function(j){
     var k=isoDate(j.date);
@@ -13137,10 +13326,10 @@ function dateProjectionHTML(){
   }
   if(nextIncome && veille>selected){
     var simVeille=projectBalance(Math.round((veille-t)/86400000),state.scenario,activeAccountId());
-    h+='<p class="free-note">Avant le salaire du '+fmtDateLong(nextIncome.date)+
+    h+='<p class="free-note">Avant le virement « '+esc(nextIncome.label)+' » du '+fmtDateLong(nextIncome.date)+
        ' : <strong class="num">'+fmt(simVeille.end)+'</strong></p>';
   }else if(nextIncome && isoDate(veille)===isoDate(selected)){
-    h+='<p class="free-note">Veille du salaire du '+fmtDateLong(nextIncome.date)+'.</p>';
+    h+='<p class="free-note">Veille du virement « '+esc(nextIncome.label)+' » du '+fmtDateLong(nextIncome.date)+'.</p>';
   }
   return h+'</section>';
 }
@@ -13224,7 +13413,7 @@ function chargeChangesInMonth(y,m){
   }).slice().sort(function(a,b){ return parseISO(a.endDate)-parseISO(b.endDate); });
   return {ended:ended};
 }
-/* Lignes anniversaires/fêtes d'un mois regardé : fête le jour dit,
+/* Lignes anniversaires et fêtes d'un mois regardé : fête le jour dit,
    anniversaire proche en entier le mois de l'anniversaire,
    mensualité de l'échéancier coché chaque mois, et — seulement si
    demandé — mensualité proposée décochée des anniversaires loin.
@@ -13233,6 +13422,8 @@ function eventRowsInMonth(y,m,includeProposal){
   var rows=[], seen={};
   calendarEventsInMonth(y,m).forEach(function(x){
     var ev=x.ev, counted, proposed=0;
+    /* Anniversaire passé : plus de ligne avec budget dans le mois. */
+    if(isBirthdayEvent(ev) && x.date<today0()){ seen[ev.id]=true; return; }
     if(isBirthdayEvent(ev)){
       counted=birthdayAmountInMonth(ev,y,m);
       if(birthdayMode(ev)==="proposal" ||
@@ -13859,7 +14050,7 @@ function recoveryPlansHTML(){
    date ? » dit déjà l'essentiel, donc plus de « Vraiment libre
    aujourd'hui » ni de « Points à surveiller » ici.
    1. Combien sur le compte à une date ?
-   2. Potentiel d'économie (solde la veille du salaire).
+   2. Potentiel d'économie (solde la veille du virement le plus proche de la fin du mois).
    3. Tes comptes : solde actuel et en-cours carte.
    4. Dépenses ponctuelles du mois regardé.
    Textes courts partout ; le détail long est derrière les
@@ -13909,10 +14100,10 @@ function secondOpRowHTML(op, disabled, secondD){
    là où Jeremy vérifie et modifie à chaque visite. Le jour de
    prélèvement de la carte se règle dans Charges → Carte → Modifier. */
 function deferredEditorHTML(a,card){
-  if(!card){
-    return '<div class="deferred"><h4>Carte à débit différé</h4>'+
-      '<button class="btn block" type="button" data-add-card="'+a.id+'">+ Ajouter une carte à débit différé</button></div>';
-  }
+  /* Compte sans carte à débit différé : aucune section carte,
+     ni sur l'Accueil ni dans Charges. On en ajoute une depuis
+     la fiche du compte (Réglages → Comptes → Modifier). */
+  if(!card) return "";
   var firstD=cardDebitDate(card), secondD=cardSecondDate(card);
   var h='<div class="deferred"><h4>Carte à débit différé</h4>'+
     '<div class="debit-box first"><h5><span class="debit-num" aria-hidden="true">1</span>Prélèvement du '+fmtDateLong(firstD)+'</h5>'+
@@ -14117,11 +14308,11 @@ function projectionHTML(){
      '<div class="amt num'+(net<0?' out':' in')+'">'+fmtSigned(net)+'</div></div>';
   var _me2=new Date(y,m+1,0);_me2.setHours(0,0,0,0);
   if(_me2>=today0()){
-    var _v2=veilleSalaireInMonth(y,m);
+    var _v2=veilleEndMonthTransferInMonth(y,m);
     var _target2=_v2?_v2.veille:_me2;
     var _endBal=projectBalance(Math.round((_target2-today0())/86400000),sc,activeAccountId()).end;
     h+='<div class="flow-row total" style="font-weight:800"><div>'+
-       (_v2?'Avant le salaire du '+fmtDateLong(_v2.income.date)
+       (_v2?'Avant le virement « '+esc(_v2.income.inc.name)+' » du '+fmtDateLong(_v2.income.date)
            :'Solde projeté fin '+monthLabel(y,m))+
        '<div class="when">le '+fmtDateLong(_target2)+' au soir'+
        (_v2?(cardUnknownDebitDateInMonth(y,m,activeAccountId())
@@ -14249,15 +14440,16 @@ function viewCharges(){
   });
   h+='</div><div style="height:12px"></div><button class="btn block" data-add="envelope" type="button">+ Ajouter une enveloppe (courses, essence…)</button></section>';
 
-  h+='<section class="budget-section tint-rose"><h3 class="section"><span class="dot" style="background:var(--rose)"></span>Carte à débit différée'+
-     infoBtn("carte")+'</h3>'+
-     '<p class="section-help">Montants à recopier sur l’Accueil.</p>';
+  /* Section carte seulement si le compte a une carte à débit
+     différé ; sinon, rien du tout (ajout depuis la fiche du compte). */
   var cards=activeCards(activeAccountId());
   if(cards.length){
+    h+='<section class="budget-section tint-rose"><h3 class="section"><span class="dot" style="background:var(--rose)"></span>Carte à débit différée'+
+       infoBtn("carte")+'</h3>'+
+       '<p class="section-help">Montants à recopier sur l’Accueil.</p>';
     h+='<div class="grid cols2">';
     cards.forEach(function(c){
       var lastD=parseISO(c.lastDebitDate);
-      /* Un carré par prélèvement : les deux sommes sont bien dissociées. */
       h+='<section class="card"><div class="t" style="font-weight:700">'+esc(c.name)+'</div>'+
         '<div class="d" style="color:var(--soft);font-size:14px">'+esc(accountName(c.accountId))+'</div>'+
         '<div class="debit-pair">'+
@@ -14281,14 +14473,8 @@ function viewCharges(){
         '<div class="card-acts"><button class="icon-btn" type="button" data-edit="card:'+c.id+'">Modifier</button>'+
         '<button class="icon-btn" type="button" data-del="card:'+c.id+'" aria-label="Supprimer '+esc(c.name)+'">Supprimer</button></div></section>';
     });
-    h+='</div>';
-  }else{
-    h+='<section class="card empty"><p>Aucune carte à débit différé sur ce compte.</p></section>';
+    h+='</div></section>';
   }
-  if(!cards.length){
-    h+='<div style="height:12px"></div><button class="btn block" data-add-card="'+activeAccountId()+'" type="button">+ Ajouter une carte à débit différé</button>';
-  }
-  h+='</section>';
 
   h+='<section class="budget-section tint-rose">'+ponctuellesHTML()+'</section>';
   h+='<section class="budget-section tint-sky">'+mensualitesHTML()+'</section>';
@@ -14344,11 +14530,12 @@ function evRangeLabel(ev){
 function familyBirthdayCard(ev){
   var r=evRange(ev);
   if(!r.max) return ""; /* sans fourchette : aucun montant dans le Budget */
+  if(birthdayPassed(ev)) return ""; /* passé cette année : hors section */
   var nd=eventNextDate(ev);
   var days=Math.ceil((nd-today0())/86400000);
   var person=ev.name.replace(/^Anniversaire de /,"");
   return '<section class="card'+eventCardClass(ev)+'"><div class="item"><div><div class="t">'+esc(ev.name)+'</div>'+
-    '<div class="d">Chaque année le '+fmtDateLong(nd)+
+    '<div class="d">Fiche Contact · chaque année le '+fmtDateLong(nd)+
     (days===0?' · aujourd\'hui !':' · dans '+days+' j')+'<br>'+
     'Budget cadeau '+esc(evRangeLabel(ev))+
     '<br>'+esc(birthdayStatusText(ev))+
@@ -14370,44 +14557,64 @@ function viewEvenementsBudget(){
   if(!state.accounts.length) return emptyState();
   var evs=state.events.filter(inActiveWindow)
     .slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);});
-  var famHere=familyEvents.filter(inActiveWindow);
-  var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires et fêtes'+
+  var manualBirthdays=evs.filter(function(ev){
+    return (ev.manualBirthday || /anniversaire/i.test(ev.name||"")) && !birthdayPassed(ev);
+  });
+  var fetes=evs.filter(function(ev){
+    return !(ev.manualBirthday || /anniversaire/i.test(ev.name||""));
+  });
+  var contactBirthdays=familyEvents.filter(function(ev){ return !birthdayPassed(ev); })
+    .slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);});
+  var famHere=contactBirthdays.filter(inActiveWindow);
+  function manualCard(ev){
+    var nd=eventNextDate(ev);
+    var days=nd?Math.ceil((nd-today0())/86400000):0;
+    var birthday=isBirthdayEvent(ev);
+    return itemCard(ev.name,
+      (ev.annual?"Chaque année le ":"Le ")+(nd?fmtDateLong(nd):"date à définir")+
+      (nd?(days===0?" · aujourd'hui !":days>0?" · dans "+days+" j":""):"")+
+      "<br>"+esc(accountName(ev.accountId))+(ev.gifts?" · "+ev.gifts+" cadeau"+(ev.gifts>1?"x":""):"")+
+      (birthday
+        ? "<br>"+esc(birthdayStatusText(ev))
+        : "<br>Budget à indiquer pour le compter"),
+      fmt(ev.budget),"event",ev.id,"","event",
+      birthday?birthdayScheduleHTML(ev):"");
+  }
+  /* Section « Anniversaires » : ceux des fiches Contact, préremplis,
+     et ceux ajoutés à la main. Un anniversaire passé cette année
+     n'y apparaît plus. Les fêtes (Noël…) gardent leur section. */
+  var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>Anniversaires'+
     infoBtn("anniversaires")+'</h3>';
-  if(evs.length||famHere.length){
+  if(contactBirthdays.length || manualBirthdays.length){
     h+='<div class="grid cols2">';
-    evs.forEach(function(ev){
+    contactBirthdays.forEach(function(ev){ h+=familyBirthdayCard(ev); });
+    manualBirthdays.forEach(function(ev){ h+=manualCard(ev); });
+    h+='</div>'+(contactBirthdays.length && !famHere.length
+      ? '<p class="sub" style="margin-top:10px">Anniversaires Contact comptés sur « '+
+        esc(state.accounts[0].name)+' ».</p>' : '');
+  }else{
+    h+='<section class="card empty"><p>Aucun anniversaire à venir cette année.</p></section>';
+  }
+  h+='<div style="height:14px"></div><button class="btn primary block" data-add-birthday type="button">+ Ajouter un anniversaire</button>';
+  h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Fêtes</h3>';
+  if(fetes.length){
+    h+='<div class="grid cols2">';
+    fetes.forEach(function(ev){
       var nd=eventNextDate(ev);
       var days=nd?Math.ceil((nd-today0())/86400000):0;
-      var birthday=isBirthdayEvent(ev);
       h+=itemCard(ev.name,
         (ev.annual?"Chaque année le ":"Le ")+(nd?fmtDateLong(nd):"date à définir")+
         (nd?(days===0?" · aujourd'hui !":days>0?" · dans "+days+" j":""):"")+
         "<br>"+esc(accountName(ev.accountId))+(ev.gifts?" · "+ev.gifts+" cadeau"+(ev.gifts>1?"x":""):"")+
-        (birthday
-          ? "<br>"+esc(birthdayStatusText(ev))
-          : "<br>Commencer à provisionner : "+eventLead(ev)+" mois avant ("+eventWindowLabel(ev)+")"+
-            "<br>"+esc(eventProvisionStatus(ev))),
-        fmt(ev.budget),"event",ev.id,"","event",
-        birthday?birthdayScheduleHTML(ev):"");
+        "<br>Commencer à provisionner : "+eventLead(ev)+" mois avant ("+eventWindowLabel(ev)+")"+
+        "<br>"+esc(eventProvisionStatus(ev)),
+        fmt(ev.budget),"event",ev.id,"","event","");
     });
     h+='</div>';
   }else{
     h+='<section class="card empty"><p>Aucune fête saisie sur ce compte pour l\'instant.</p></section>';
   }
-  if(familyEvents.length){
-    /* Anniversaires avec fourchette indiquée, toujours visibles ici
-       même si un autre compte est ouvert : la fourchette et la case
-       de l'échéancier doivent pouvoir se régler depuis le Budget
-       sans changer de fenêtre. Le montant compté, lui, reste sur
-       le premier compte personnel, comme avant. */
-    h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
-       'Anniversaires avec budget cadeau (fiches Contact)</h3><div class="grid cols2">';
-    familyEvents.slice().sort(function(a,b){return eventNextDate(a)-eventNextDate(b);})
-    .forEach(function(ev){ h+=familyBirthdayCard(ev); });
-    h+='</div>'+(famHere.length?'':'<p class="sub" style="margin-top:10px">Comptés sur « '+
-       esc(state.accounts[0].name)+' ».</p>');
-  }
-  h+='<div style="height:14px"></div><button class="btn primary block" data-add="event" type="button">+ Ajouter un événement</button>';
+  h+='<div style="height:14px"></div><button class="btn block" data-add="event" type="button">+ Ajouter une fête</button>';
   return h;
 }
 
@@ -14463,10 +14670,10 @@ function viewEvenementsProjets(){
     return (!td || td>=monthStart) && !notCounted("project",p);
   }).reduce(function(s,p){return s+projectMonthly(p);},0);
   h+='<section class="card tint-rose"><p class="free-note">Compté en '+monthLabel(y,m)+
-     ' — projets + anniversaires/fêtes</p>'+
+     ' — projets + anniversaires et fêtes</p>'+
      '<p class="free-amount num" style="font-size:2.2rem">'+fmt(projTotal+provTotal)+
      ' <span style="font-size:1.1rem;color:var(--soft)">en '+monthLabel(y,m)+'</span></p>'+
-     '<p class="free-note">Projets '+fmt(projTotal)+' / mois · anniversaires/fêtes '+
+     '<p class="free-note">Projets '+fmt(projTotal)+' / mois · anniversaires et fêtes '+
      fmt(provTotal)+'.</p></section>';
   h+=recoveryPlansHTML();
   h+='<section class="budget-section tint-lav">'+viewEvenementsBudget()+'</section>';
@@ -14509,7 +14716,7 @@ function viewReglages(){
     h+=itemCard(a.name,
       esc([a.bank,a.type].filter(Boolean).join(" · "))+
       "<br>Solde "+fmt(a.balance)+" · seuil de sécurité "+fmt(a.threshold||0)+"<br>"+ageLabel(a.updatedAt)+
-      (activeCards(a.id).length?"<br>Carte à débit différé":"<br>Sans carte à débit différé"),
+      (activeCards(a.id).length?"<br>Carte à débit différé":""),
       fmt(a.balance),"account",a.id,
       (a.sharedFamily?' <span class="tag flexible">partagé avec la famille</span>'
                      :' <span class="tag">privé</span>')+
@@ -14611,7 +14818,7 @@ var FORMS={
       field("Montant haut (€)",moneyIn("haut",o.haut))+
       '<div class="row2">'+field("Premier versement (optionnel)",'<input type="date" name="startDate" value="'+esc(o.startDate||"")+'">')+
       field("Dernier versement (optionnel)",'<input type="date" name="endDate" value="'+esc(o.endDate||"")+'">')+'</div>'+
-      '<p class="free-note">Sans dates, le revenu arrive chaque mois, sans fin.</p>'; },
+      ''; },
     apply:function(o,d){ o.name=d.name.trim()||"Revenu"; o.day=Math.min(31,Math.max(1,parseInt(d.day,10)||1));
       o.accountId=d.accountId; o.prudent=Math.abs(parseAmt(d.prudent));
       o.moyen=Math.abs(parseAmt(d.moyen))||o.prudent; o.haut=Math.abs(parseAmt(d.haut))||o.moyen;
@@ -14634,7 +14841,7 @@ var FORMS={
         '> Encore à venir ce mois-ci (programmé à la banque, pas encore débité)</label>'+
       '<div class="row2">'+field("Première mensualité (optionnel)",'<input type="date" name="startDate" value="'+esc(o.startDate||"")+'">')+
       field("Date d'arrêt — dernière mensualité incluse (optionnel)",'<input type="date" name="endDate" value="'+esc(o.endDate||"")+'">')+'</div>'+
-      '<p class="free-note">Ajustable = tu peux t’en passer un temps. Date d\'arrêt : déduit jusqu\'à cette date incluse, plus après.</p>'; },
+      ''; },
     apply:function(o,d){ o.name=d.name.trim()||"Charge"; o.amount=Math.abs(parseAmt(d.amount));
       o.day=Math.min(31,Math.max(1,parseInt(d.day,10)||1)); o.accountId=d.accountId;
       o.adjustable=d.adjustable==="ajustable"?true:d.adjustable==="obligatoire"?false:null;
@@ -14647,12 +14854,12 @@ var FORMS={
       '<div class="row2">'+field("Budget estimé (€ / mois)",moneyIn("monthly",o.monthly))+
       field("Date de prélèvement",'<input type="date" name="date" value="'+esc(o.date||"")+'">')+'</div>'+
       field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+
-      '<p class="free-note">Le montant entier sort le jour choisi, chaque mois. Sans date : comptée en une fois pour le mois.</p>'; },
+      ''; },
     apply:function(o,d){ o.name=d.name.trim()||"Enveloppe"; o.monthly=Math.abs(parseAmt(d.monthly));
       o.date=d.date && parseISO(d.date) ? d.date : ""; o.accountId=d.accountId; }},
-  event:{title:"Fête à provisionner",collection:"events",
+  event:{title:function(o){ return o && o.manualBirthday ? "Anniversaire" : "Fête à provisionner"; },collection:"events",
     fields:function(o){ var annual=o.annual!==false;
-      return field("Nom",textIn("name",o.name,"Ex. Noël, fête des mères…"))+
+      return field("Nom",textIn("name",o.name,o.manualBirthday?"Ex. Anniversaire de Léa":"Ex. Noël, fête des mères…"))+
       '<div class="row2">'+field("Budget cadeaux (€)",moneyIn("budget",o.budget))+
       field("Nombre de cadeaux",'<input type="number" inputmode="numeric" name="gifts" min="0" value="'+(o.gifts||1)+'">')+'</div>'+
       '<label class="checkline"><input type="checkbox" name="annual" value="1"'+(annual?" checked":"")+'> Revient chaque année</label>'+
@@ -14660,14 +14867,16 @@ var FORMS={
       field("Mois",'<select name="month">'+MOIS.map(function(m,i){
         return '<option value="'+(i+1)+'"'+((o.month||12)===i+1?" selected":"")+'>'+m+'</option>';}).join("")+'</select>')+'</div>'+
       field("Date précise si non annuel",'<input type="date" name="date" value="'+esc(o.date||"")+'">')+
-      field("Commencer à provisionner",'<select name="leadMonths">'+
+      (o.manualBirthday ? '' : field("Commencer à provisionner",'<select name="leadMonths">'+
         [[1,"1 mois avant (tout le budget le mois de l'événement)"],
          [2,"2 mois avant"],[3,"3 mois avant (recommandé pour Noël)"],
          [6,"6 mois avant"],[12,"12 mois avant (toute l'année)"]].map(function(opt){
           return '<option value="'+opt[0]+'"'+(eventLead(o)===opt[0]?" selected":"")+'>'+opt[1]+'</option>';
-        }).join("")+'</select>')+
+        }).join("")+'</select>'))+
       field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+
-      '<p class="free-note">Provision = budget ÷ mois choisis, pendant cette fenêtre seulement. Anniversaire : échéancier proposé si loin, montant entier si proche.</p>'; },
+      '<p class="free-note">'+(o.manualBirthday
+        ? "Anniversaire loin : échéancier proposé décoché. Proche : montant entier le mois de l'anniversaire. Passé cette année : il sort de la section Anniversaires."
+        : "Provision = budget ÷ mois choisis, pendant cette fenêtre seulement.")+'</p>'; },
     apply:function(o,d){ o.name=d.name.trim()||"Événement"; o.budget=Math.abs(parseAmt(d.budget));
       o.gifts=Math.max(0,parseInt(d.gifts,10)||0); o.annual=!!d.annual;
       o.day=Math.min(31,Math.max(1,parseInt(d.day,10)||1)); o.month=parseInt(d.month,10)||12;
@@ -14680,7 +14889,7 @@ var FORMS={
       '<div class="row2">'+field("Jour de prélèvement chaque mois",dayIn("debitDay",o.debitDay||4))+
       field("Date du prochain prélèvement",'<input type="date" name="nextDebitDate" value="'+
         esc(o.nextDebitDate||isoDate(computeNextDebitDate(o.debitDay||1)))+'">')+'</div>'+
-      '<p class="free-note">Les montants se recopient sur <strong>l’Accueil</strong>. Ici : compte et jour de prélèvement.</p>'; },
+      ''; },
     apply:function(o,d){ o.name=d.name.trim()||"Carte à débit différé"; o.accountId=d.accountId;
       if(o.current==null) o.current=0;
       if(o.secondAmount==null) o.secondAmount=0;
@@ -14704,7 +14913,7 @@ var FORMS={
         '<option value="ponctuelle"'+(o.kind!=="avenir"?" selected":"")+'>Dépense ponctuelle du mois</option>'+
         '<option value="avenir"'+(o.kind==="avenir"?" selected":"")+'>À venir, pas encore débité par la banque</option>'+
         '</select>')+'</div>'+
-      '<p class="free-note">« À venir » : pas encore débité, déduit dès maintenant jusqu\'à suppression.</p>'; },
+      ''; },
     apply:function(o,d){ o.name=d.name.trim()||"Dépense ponctuelle"; o.amount=Math.abs(parseAmt(d.amount));
       o.date=d.date||isoDate(today0()); o.accountId=d.accountId;
       o.kind=d.kind==="avenir"?"avenir":"ponctuelle";
@@ -14716,8 +14925,7 @@ var FORMS={
       return field("Libellé",textIn("name",o.name,"Ex. Remboursement, prime, vente…"))+
       '<div class="row2">'+field("Montant (€)",moneyIn("amount",o.amount))+
       field("Date d'arrivée sur le compte",'<input type="date" name="date" value="'+esc(defDate)+'">')+'</div>'+
-      field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+
-      '<p class="free-note">Compté à sa date d\'arrivée. Avant le salaire, il augmente le solde projeté.</p>'; },
+      field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>'); },
     apply:function(o,d){ o.name=d.name.trim()||"Revenu ponctuel"; o.amount=Math.abs(parseAmt(d.amount));
       o.date=d.date&&parseISO(d.date)?d.date:isoDate(today0()); o.accountId=d.accountId;
       if(!(o.amount>0)){ toast("Indique un montant supérieur à 0."); return false; } }},
@@ -14727,7 +14935,7 @@ var FORMS={
       field("Déjà mis de côté (€)",moneyIn("saved",o.saved||0))+'</div>'+
       '<div class="row2">'+field("Échéance",'<input type="date" name="targetDate" value="'+esc(o.targetDate||"")+'">')+
       field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+'</div>'+
-      '<p class="free-note">Provision mensuelle : (coût − déjà épargné) ÷ mois restants.</p>'; },
+      ''; },
     apply:function(o,d){ o.name=d.name.trim()||"Projet"; o.cost=Math.abs(parseAmt(d.cost));
       o.saved=Math.abs(parseAmt(d.saved)); o.targetDate=d.targetDate||""; o.accountId=d.accountId;
       if(!o.targetDate){ toast("Choisis une échéance pour calculer la provision."); return false; } }}
@@ -14739,7 +14947,7 @@ function openForm(kind, existing, preset){
   if(!existing && kind!=="account" && !(preset&&preset.accountId))
     preset=Object.assign({},preset||{},{accountId:activeAccountId()});
   var obj=existing||Object.assign({id:uid()},preset||{});
-  formModal((existing?"Modifier — ":"Ajouter — ")+def.title, def.fields(obj), function(data){
+  formModal((existing?"Modifier — ":"Ajouter — ")+(typeof def.title==="function"?def.title(obj):def.title), def.fields(obj), function(data){
     if(def.apply(obj,data)===false) return false;
     if(!existing) state[def.collection].push(obj);
     if(kind==="card" && !existing) currentTab="accueil";
@@ -15100,6 +15308,13 @@ function bind(){
   });
   Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-add]"),function(b){
     b.addEventListener("click",function(){ openForm(b.getAttribute("data-add")); });
+  });
+  Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-add-birthday]"),function(b){
+    b.addEventListener("click",function(){
+      var t=today0();
+      openForm("event",null,{manualBirthday:true,annual:true,name:"Anniversaire de ",
+        day:t.getDate(),month:t.getMonth()+1,gifts:1,budget:0,leadMonths:3});
+    });
   });
   Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-add-card]"),function(b){
     b.addEventListener("click",function(){ openForm("card",null,{accountId:b.getAttribute("data-add-card")}); });
