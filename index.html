@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <!-- Version de l'app : à incrémenter à CHAQUE publication, sinon les
      appareils installés (écran d'accueil iOS) gardent l'ancienne copie. -->
-<meta name="nora-build" content="2027-01-01p">
+<meta name="nora-build" content="2027-01-01q">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -33,7 +33,7 @@
    c'est le geste « donne-moi la dernière version, maintenant ».
    La synchronisation des données n'est pas concernée. */
 (function(){
-  var BUILD = "2027-01-01p";
+  var BUILD = "2027-01-01q";
   var checking = false, lastCheck = 0, lastInput = 0;
   var bannerRemote = "", snoozeRemote = "", snoozeUntil = 0;
   function isField(el){
@@ -2797,7 +2797,7 @@ function userNameKey(name){
   return s.replace(/[^a-z0-9]+/g, " ").trim();
 }
 var BUDGET_COLLECTIONS = ["accounts","incomes","charges","envelopes",
-                          "events","projects","cards","oneOffs"];
+                          "events","projects","cards","oneOffs","oneOffIncomes"];
 function budgetContentCount(b){
   if (!b || typeof b !== "object") return 0;
   var n = 0;
@@ -6377,6 +6377,7 @@ var TOURS = {
     ["Ton Budget", "Aucune connexion à ta banque : tu saisis tes chiffres, chiffrés avant synchronisation si ton compte est relié."],
     ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là. Il ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions, nommés sous le chiffre — jamais une baisse chaque jour."],
     ["Enveloppes mensuelles estimées", "Courses, essence… : dans Charges et revenus, touche Modifier sur une enveloppe et choisis sa date de prélèvement, comme une dépense ponctuelle. Le montant entier sort ce jour-là, puis le même jour chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie et le prochain prélèvement tombe le mois suivant. Sans date, l’enveloppe reste comptée en une fois pour le mois."],
+    ["Revenu ponctuel du mois", "De l'argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : dans Charges et revenus, sous Revenus récurrents, touche « + Ajouter un revenu ponctuel » et indique le montant et la date d'arrivée. Il est compté à cette date, et s'il arrive avant le prochain salaire, il augmente ton vraiment libre. Décoche-le pour ne pas le compter."],
     ["Vraiment libre aujourd’hui", "Ce que tu peux dépenser maintenant, charges et carte déjà engagées déduites."],
     ["Cocher / décocher les charges", "Dans Charges et Projets, coche ou décoche directement une charge ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le vraiment libre se recalcule tout de suite. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité dans le vraiment libre. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
     ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Charges et revenus et Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert."],
@@ -9263,7 +9264,7 @@ function familyBirthdaysForBudget(){
    Les plans de redressement et ajustements du jour restent locaux à
    chaque appareil. */
 function sharedBudgetCollections(){
-  return ["incomes","charges","envelopes","events","projects","cards","oneOffs"];
+  return ["incomes","charges","envelopes","events","projects","cards","oneOffs","oneOffIncomes"];
 }
 function cleanSharedBudgetAccounts(list){
   if (!Array.isArray(list)) return [];
@@ -9304,7 +9305,7 @@ function cleanSharedBudgetAccounts(list){
 function emptyBudgetData(){
   return { version:1, example:false, scenario:"prudent", activeAccountId:"",
     accounts:[], incomes:[], charges:[], envelopes:[], events:[],
-    projects:[], cards:[], oneOffs:[],
+    projects:[], cards:[], oneOffs:[], oneOffIncomes:[],
     adjustments:{date:"",overrides:{}}, projectionExclusions:{},
     birthdayChoices:{}, recoveryPlans:[] };
 }
@@ -12038,11 +12039,15 @@ function exampleData(){
       {id:uid(),name:"Montant à venir non débité (exemple)",accountId:a2,amount:45,
        date:isoDate(addDays(t0,2)),kind:"avenir"}
     ],
+    oneOffIncomes:[
+      {id:uid(),name:"Remboursement (exemple)",accountId:a1,amount:120,
+       date:isoDate(addDays(t0,5))}
+    ],
     adjustments:{date:"",overrides:{}},projectionExclusions:{},birthdayChoices:{},recoveryPlans:[]
   };
 }
 function emptyData(){
-  return {version:1,example:false,scenario:"prudent",activeAccountId:"",accounts:[],incomes:[],charges:[],envelopes:[],events:[],projects:[],cards:[],oneOffs:[],adjustments:{date:"",overrides:{}},projectionExclusions:{},birthdayChoices:{},recoveryPlans:[]};
+  return {version:1,example:false,scenario:"prudent",activeAccountId:"",accounts:[],incomes:[],charges:[],envelopes:[],events:[],projects:[],cards:[],oneOffs:[],oneOffIncomes:[],adjustments:{date:"",overrides:{}},projectionExclusions:{},birthdayChoices:{},recoveryPlans:[]};
 }
 
 /* ---------- État ---------- */
@@ -12077,7 +12082,7 @@ function allEvents(){ return (state.events || []).concat(familyEvents); }
 function countKey(kind,id){ return kind+":"+id; }
 function findCountedItem(kind,id){
   var coll={charge:"charges",envelope:"envelopes",event:"events",
-    project:"projects",oneoff:"oneOffs"}[kind];
+    project:"projects",oneoff:"oneOffs",oneoffincome:"oneOffIncomes"}[kind];
   var found=coll?(state[coll]||[]).filter(function(x){return x.id===id;})[0]||null:null;
   if(!found && kind==="event")
     found=familyEvents.filter(function(x){return x.id===id;})[0]||null;
@@ -12332,7 +12337,7 @@ function mountEco(root, data, onSave, resetTab, familyBirthdays, onFamilyBudget,
 function normalize(){
   var d=emptyData();
   for(var k in d){ if(state[k]===undefined) state[k]=d[k]; }
-  ["accounts","incomes","charges","envelopes","events","projects","cards","oneOffs"].forEach(function(k){
+  ["accounts","incomes","charges","envelopes","events","projects","cards","oneOffs","oneOffIncomes"].forEach(function(k){
     if(!Array.isArray(state[k])) state[k]=[];
   });
   if(!state.adjustments || typeof state.adjustments!=="object") state.adjustments={date:"",overrides:{}};
@@ -12359,7 +12364,7 @@ function normalize(){
        personnel créé. */
     var firstOwn=state.accounts.filter(function(a){return !a.sharedFamily;})[0];
     if(firstOwn){
-      ["incomes","charges","envelopes","events","projects","cards","oneOffs"].forEach(function(k){
+      ["incomes","charges","envelopes","events","projects","cards","oneOffs","oneOffIncomes"].forEach(function(k){
         state[k].forEach(function(x){
           if(!state.accounts.some(function(a){return a.id===x.accountId;}))
             x.accountId=firstOwn.id;
@@ -12398,10 +12403,17 @@ function normalize(){
     if(o.kind!=="avenir") o.kind="ponctuelle";
     if(!parseISO(o.date)) o.date=isoDate(today0());
   });
+  /* Revenu ponctuel du mois : argent qui arrive une seule fois sur
+     le compte (remboursement, prime, vente…). Même règle que les
+     dépenses ponctuelles : date passée = déjà dans le solde. */
+  state.oneOffIncomes.forEach(function(o){
+    o.amount=Math.abs(+o.amount||0);
+    if(!parseISO(o.date)) o.date=isoDate(today0());
+  });
   /* Cases directes : seul counted:false compte, tout le reste est
      compté. Les exclusions gardées ne concernent que les
      anniversaires Famille encore présents dans le Budget. */
-  ["charges","envelopes","events","projects","oneOffs"].forEach(function(k){
+  ["charges","envelopes","events","projects","oneOffs","oneOffIncomes"].forEach(function(k){
     state[k].forEach(function(x){ if(x.counted!==false) delete x.counted; });
   });
   Object.keys(state.projectionExclusions).forEach(function(key){
@@ -12510,7 +12522,7 @@ function inActiveWindow(x){ return !!x && x.accountId===activeAccountId(); }
    suppression d'un compte ou création du premier) : rien ne disparaît. */
 function adoptOrphans(accountId){
   if(!accountId) return;
-  ["incomes","charges","envelopes","events","projects","cards","oneOffs"].forEach(function(k){
+  ["incomes","charges","envelopes","events","projects","cards","oneOffs","oneOffIncomes"].forEach(function(k){
     (state[k]||[]).forEach(function(x){
       if(!accountById(x.accountId)) x.accountId=accountId;
     });
@@ -12917,6 +12929,11 @@ function oneOffsInMonth(y,m){
     var d=parseISO(o.date); return d&&d.getFullYear()===y&&d.getMonth()===m&&inActiveWindow(o);
   }).sort(function(a,b){return parseISO(a.date)-parseISO(b.date);});
 }
+function oneOffIncomesInMonth(y,m){
+  return (state.oneOffIncomes||[]).filter(function(o){
+    var d=parseISO(o.date); return d&&d.getFullYear()===y&&d.getMonth()===m&&inActiveWindow(o);
+  }).sort(function(a,b){return parseISO(a.date)-parseISO(b.date);});
+}
 function calendarEventsInMonth(y,m){
   var out=[];
   allEvents().forEach(function(ev){
@@ -13067,6 +13084,53 @@ function ponctuellesHTML(){
   return h;
 }
 
+/* Revenu ponctuel du mois : de l'argent qui arrive une seule fois
+   sur le compte (remboursement, prime, vente…), à ajouter dans
+   Charges et revenus, sous les revenus récurrents. Compté à sa
+   date d'arrivée dans le solde à date et la projection du mois ;
+   s'il arrive avant le prochain salaire, il augmente aussi le
+   vraiment libre. Date passée : déjà reçu, déjà dans le solde de
+   départ, pas recompté. Case décochée : pas compté, comme une
+   charge décochée. */
+function revenusPonctuelsHTML(){
+  var list=oneOffIncomesInMonth(viewYear,viewMonth);
+  var total=list.filter(function(o){return !notCounted("oneoffincome",o);})
+    .reduce(function(s,o){return s+o.amount;},0);
+  var h='<h3 class="section"><span class="dot" style="background:var(--mint)"></span>'+
+    'Revenu ponctuel du mois — '+monthLabel(viewYear,viewMonth)+
+    '<span class="section-kind">Saisie</span></h3>'+
+    '<p class="section-help">De l\'argent qui arrive une seule fois sur le compte '+
+    '(remboursement, prime, vente…) : ajoute-le avec sa date d\'arrivée. Il est compté '+
+    'à cette date, et s\'il arrive avant le prochain salaire, il augmente ton vraiment '+
+    'libre. Décoche-le pour ne pas le compter.</p>';
+  if(list.length){
+    h+='<section class="card">';
+    list.forEach(function(o){
+      var d=parseISO(o.date), off=notCounted("oneoffincome",o);
+      h+='<div class="mensu-row'+(off?' excluded':'')+'"><div>'+
+        '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("oneoffincome",o.id))+'"'+
+        (off?'':' checked')+
+        ' aria-label="Compter '+esc(o.name)+' dans le Budget">'+
+        '<span class="proj-name" style="font-weight:700">'+esc(o.name)+'</span></label>'+
+        '<div class="when">'+fmtDateLong(d)+' · '+esc(accountName(o.accountId))+
+        (d<today0()?' · déjà reçu, déjà dans ton solde de départ':' · arrive sur le compte')+
+        (off?' · décoché : pas compté':'')+'</div></div>'+
+        '<div style="text-align:right"><div class="amt num in">+'+fmt(o.amount)+'</div>'+
+        '<div class="acts" style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">'+
+        '<button class="icon-btn" type="button" data-edit="oneoffincome:'+o.id+'">Modifier</button>'+
+        '<button class="icon-btn" type="button" data-del="oneoffincome:'+o.id+'" aria-label="Supprimer '+esc(o.name)+'">Supprimer</button>'+
+        '</div></div></div>';
+    });
+    h+='<div class="flow-row total" style="font-weight:800"><div>Total</div>'+
+       '<div class="amt num in">+'+fmt(total)+'</div></div></section>';
+  }else{
+    h+='<section class="card empty"><p>Aucun en '+monthLabel(viewYear,viewMonth)+'.</p></section>';
+  }
+  h+='<div style="height:12px"></div><button class="btn primary block" data-add="oneoffincome" type="button">'+
+     '+ Ajouter un revenu ponctuel</button>';
+  return h;
+}
+
 /* Flux datés (charges + revenus + prélèvement carte + ponctuelles) sur l'horizon */
 /* Plan de redressement validé par Jeremy : réduction temporaire d'une
    charge ajustable (ex. livret A −100 €/mois pendant 3 mois) ou virement
@@ -13134,6 +13198,25 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
       flows.push({date:eff,actualDate:d,
         label:o.name+(o.kind==="avenir"?" (à venir, non débité)":" (ponctuelle)"),
         amount:-Math.abs(o.amount),accountId:o.accountId,kind:"oneoff",oneOffKind:o.kind,sourceId:o.id});
+    }
+  });
+  (state.oneOffIncomes||[]).forEach(function(o){
+    if(accountId && o.accountId!==accountId) return;
+    if(notCounted("oneoffincome",o)) return; /* décoché : pas compté */
+    if(!accountById(o.accountId)) return;
+    var d=parseISO(o.date); if(!d) return;
+    /* Déjà reçu (date passée) : déjà dans le solde de départ.
+       Aujourd'hui : pas encore forcément sur le compte, compté
+       demain dans la projection, comme une ponctuelle du jour.
+       Kind distinct du salaire : ce n'est pas le « prochain
+       revenu » qui borne le vraiment libre. */
+    if(d<today0()) return;
+    var eff=d<=today0()?addDays(today0(),1):d;
+    if(eff<=addDays(today0(),horizonDays)){
+      flows.push({date:eff,actualDate:d,
+        label:o.name+" (revenu ponctuel)",
+        amount:Math.abs(o.amount),accountId:o.accountId,
+        kind:"oneoffincome",sourceId:o.id});
     }
   });
   /* Anniversaires : jamais de provision lissée automatique.
@@ -13392,6 +13475,15 @@ function vraimentLibre(scenario, accountId){
   var incomeAt = nextIncome ? flows.filter(function(f){
     return f.kind==="income" && isoDate(f.date)===isoDate(nextIncome.date);
   }).reduce(function(s,f){return s+f.amount;},0) : 0;
+  /* Revenu ponctuel qui arrive avant le prochain salaire (ou
+     aujourd'hui) : il est disponible avant le salaire, il
+     augmente le vraiment libre. Celui qui arrive après le
+     salaire ne change rien à aujourd'hui. */
+  var oneOffIncomeFlows=flows.filter(function(f){
+    return f.kind==="oneoffincome" &&
+      (f.date<horizonDate || (f.actualDate && f.actualDate<=today0()));
+  });
+  var oneOffIncomeIn=oneOffIncomeFlows.reduce(function(s,f){return s+f.amount;},0);
   var cards=activeCards(accountId);
   /* Les deux prélèvements connus sont déjà dépensés : déduits dès
      maintenant, même si le second tombe après le prochain salaire. */
@@ -13405,13 +13497,13 @@ function vraimentLibre(scenario, accountId){
   var unknownCards=cards.filter(function(c){return !c.secondEnabled && (c.current||0)>0;});
   var unknownDates=unknownCards.map(function(c){return cardSecondDate(c);})
     .sort(function(a,b){return a-b;});
-  return {amount:total-out-oneOffOut-adjustedOut-cardKnown,total:total,outBefore:out,oneOffOut:oneOffOut,adjustedOut:adjustedOut,
+  return {amount:total-out-oneOffOut-adjustedOut-cardKnown+oneOffIncomeIn,total:total,outBefore:out,oneOffOut:oneOffOut,adjustedOut:adjustedOut,oneOffIncomeIn:oneOffIncomeIn,oneOffIncomeFlows:oneOffIncomeFlows,
           nextIncome:nextIncome,incomeAt:incomeAt,
           cardFirst:cardFirst,cardSecond:cardSecond,cardKnown:cardKnown,
           nextCardDebit:firstDates.length?firstDates[0]:null,
           secondCardDebit:secondDates.length?secondDates[0]:null,
           unknownCardDebit:unknownDates.length?unknownDates[0]:null,
-          beforeIncome:total-out-oneOffOut-adjustedOut-cardKnown};
+          beforeIncome:total-out-oneOffOut-adjustedOut-cardKnown+oneOffIncomeIn};
 }
 function accountAlerts(scenario){
   var alerts=[];
@@ -13665,7 +13757,13 @@ function viewAccueil(){
      '<p class="free-note">'+(libre.nextIncome
        ? 'Après les charges et la carte déjà engagées, avant le prochain revenu du '+
          fmtDateLong(libre.nextIncome.date)+'.'
-       : 'Après les charges et la carte déjà engagées.')+'</p></section>';
+       : 'Après les charges et la carte déjà engagées.')+
+     (libre.oneOffIncomeIn>0
+       ? ' Revenu ponctuel compté : +'+fmt(libre.oneOffIncomeIn)+' ('+
+         libre.oneOffIncomeFlows.map(function(f){
+           return esc(f.label.replace(/ \(revenu ponctuel\)$/,""))+
+             ' le '+fmtDateLong(f.actualDate||f.date); }).join(' · ')+').'
+       : '')+'</p></section>';
   h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Points à surveiller</h3>';
   if(alerts.length){
     alerts.forEach(function(al){
@@ -13855,9 +13953,13 @@ function projectionHTML(){
   var totalOneOffs=oneOffsInMonth(y,m)
     .filter(function(o){return !notCounted("oneoff",o);})
     .reduce(function(sum,o){return sum+o.amount;},0);
+  var monthOneOffIncomes=oneOffIncomesInMonth(y,m)
+    .filter(function(o){return !notCounted("oneoffincome",o);});
+  var totalOneOffIncomes=monthOneOffIncomes
+    .reduce(function(sum,o){return sum+o.amount;},0);
   var cal=eventRowsInMonth(y,m,true);
   var totalCal=cal.reduce(function(sum,x){return sum+x.countedAmount;},0);
-  var net=totalIncomes-totalCharges-totalEnvelopes-totalOneOffs-totalCal;
+  var net=totalIncomes+totalOneOffIncomes-totalCharges-totalEnvelopes-totalOneOffs-totalCal;
   var h='<h3 class="section"><span class="dot" style="background:var(--lav)"></span>'+
     'Projection du mois entier — '+monthLabel(y,m)+
     '<span class="section-kind">Lecture</span></h3>'+
@@ -13874,6 +13976,12 @@ function projectionHTML(){
   }
   h+='<div class="flow-row"><div>Revenus attendus de '+monthLabel(y,m)+' (scénario '+sc+')</div>'+
      '<div class="amt num in">+'+fmt(totalIncomes)+'</div></div>';
+  if(totalOneOffIncomes>0)
+    h+='<div class="flow-row"><div>Revenu ponctuel du mois'+
+       '<div class="when">'+monthOneOffIncomes.map(function(o){
+         return esc(o.name)+' · '+fmtDateLong(parseISO(o.date));
+       }).join(' · ')+'</div></div>'+
+       '<div class="amt num in">+'+fmt(totalOneOffIncomes)+'</div></div>';
   h+='<div class="flow-row"><div>Charges du mois cochées ci-dessous</div>'+
      '<div class="amt num out">−'+fmt(totalCharges)+'</div></div>';
   if(totalEnvelopes>0)
@@ -14059,6 +14167,8 @@ function viewCharges(){
       fmt(i[state.scenario]||0),"income",i.id);
   });
   h+='</div><div style="height:12px"></div><button class="btn block" data-add="income" type="button">+ Ajouter un revenu</button></section>';
+
+  h+='<section class="budget-section tint-mint">'+revenusPonctuelsHTML()+'</section>';
 
   h+='<section class="budget-section tint-turq"><h3 class="section"><span class="dot" style="background:var(--turq)"></span>Enveloppes mensuelles estimées'+
      '<span class="section-kind">Saisie estimée</span></h3>'+
@@ -14622,6 +14732,22 @@ var FORMS={
       o.date=d.date||isoDate(today0()); o.accountId=d.accountId;
       o.kind=d.kind==="avenir"?"avenir":"ponctuelle";
       if(!(o.amount>0)){ toast("Indique un montant supérieur à 0."); return false; } }},
+  oneoffincome:{title:"Revenu ponctuel du mois",collection:"oneOffIncomes",
+    fields:function(o){
+      var defDate=o.date||(isCurrentViewMonth()?isoDate(today0())
+        :isoDate(new Date(viewYear,viewMonth,1)));
+      return field("Libellé",textIn("name",o.name,"Ex. Remboursement, prime, vente…"))+
+      '<div class="row2">'+field("Montant (€)",moneyIn("amount",o.amount))+
+      field("Date d'arrivée sur le compte",'<input type="date" name="date" value="'+esc(defDate)+'">')+'</div>'+
+      field("Compte",'<select name="accountId">'+accountOptions(o.accountId)+'</select>')+
+      '<p class="free-note">Argent qui arrive une seule fois sur le compte : il est compté '+
+      'à sa date d\'arrivée dans le solde à date et la projection du mois. S\'il arrive avant '+
+      'le prochain salaire, il augmente aussi ton vraiment libre. Une date déjà passée est '+
+      'considérée comme déjà reçue, donc déjà dans ton solde de départ. Décoche-le dans la '+
+      'liste pour ne pas le compter.</p>'; },
+    apply:function(o,d){ o.name=d.name.trim()||"Revenu ponctuel"; o.amount=Math.abs(parseAmt(d.amount));
+      o.date=d.date&&parseISO(d.date)?d.date:isoDate(today0()); o.accountId=d.accountId;
+      if(!(o.amount>0)){ toast("Indique un montant supérieur à 0."); return false; } }},
   project:{title:"Projet",collection:"projects",
     fields:function(o){ return field("Nom du projet",textIn("name",o.name,"Ex. Terrasse, voiture…"))+
       '<div class="row2">'+field("Coût estimé (€)",moneyIn("cost",o.cost))+
@@ -14671,7 +14797,7 @@ function withSharedPreserved(newState){
   newState.accounts=(newState.accounts||[]).filter(function(a){
     return !sharedIds[a.id];
   }).concat(shared);
-  ["incomes","charges","envelopes","events","projects","cards","oneOffs"]
+  ["incomes","charges","envelopes","events","projects","cards","oneOffs","oneOffIncomes"]
     .forEach(function(k){
       newState[k]=(newState[k]||[]).filter(function(x){
         return !sharedIds[x.accountId];
