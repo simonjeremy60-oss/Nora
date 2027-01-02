@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02s">
+<meta name="nora-build" content="2027-01-02t">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -1674,7 +1674,7 @@ var APP_INFO_TEXTS={
   histoires:{t:"Histoires",b:"Choisis un lieu et une aventure : Nora compose une histoire à écouter, en vraie voix enregistrée avec un fond de musique douce.\nLes histoires déjà prêtes sont dans la bibliothèque, sous les choix."},
   documents:{t:"Documents",b:"Photographie ou choisis un document, dis ce que c'est et pour qui : Nora prépare le nom du fichier et le dossier de rangement.\nPrototype pour le moment : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone."},
   menus:{t:"Menus",b:"La semaine est la page d'accueil des Menus : ton calendrier de repas, avec le nom des recettes sur chaque jour et, sous chacune, le nombre de personnes qui mangent (− / +), gamelle du lendemain comprise : une gamelle, c'est une personne de plus. Aujourd'hui est bien marqué en bleu, les jours passés sont un peu transparents. Le petit i ou « Voir en grand » ouvre le détail : ingrédients avec les quantités pour ce nombre de personnes, temps et étapes. Les quantités envoyées aux Courses suivent ce réglage, et si les ingrédients y sont déjà, elles se corrigent toutes seules. En haut, deux boutons : Recettes pour la bibliothèque, Conseils pour les quantités par adulte et par enfant et les conversions cl, ml et litres. Depuis Recettes ou Conseils, Retour ramène à la semaine, pas à l'accueil de Nora.\nPlusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour. Chaque recette se retire avec sa croix, sans toucher aux autres. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va et son ancien jour se vide ; jour déjà occupé, les deux recettes échangent leurs jours.\nRecettes proposées par Nora : les quantités sont proposées pour 4 personnes, puis ajustées au nombre de personnes du repas. Recettes Cookidoo importées : les parts de la recette ne sont jamais modifiées (le TM6 garde ses temps), mais le nombre de personnes du repas ajuste quand même les quantités des Courses."},
-  courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin : légumes, fruits, viandes et poissons, fromagerie, yaourts et desserts, crémerie, petit-déjeuner et goûter (gâteaux, Nutella…), épices et assaisonnements, épicerie, boissons, surgelés, animalerie (litière, croquettes…), maison et hygiène. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent, avec la quantité pour le nombre de personnes du repas, gamelle du lendemain comprise. Si tu changes ce nombre dans les Menus après l'envoi, les quantités déjà dans la liste se corrigent toutes seules."},
+  courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin : légumes, fruits, viandes et poissons, fromagerie, yaourts et desserts, crémerie, petit-déjeuner et goûter (gâteaux, Nutella…), épices et assaisonnements, épicerie, boissons, surgelés, animalerie (litière, croquettes…), maison et hygiène. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent, avec la quantité pour le nombre de personnes du repas, gamelle du lendemain comprise. Un même ingrédient dans plusieurs recettes de la semaine n'apparaît qu'une fois, quantités additionnées : l'ail de trois plats fait une seule ligne, une seule quantité à acheter. Si tu changes ce nombre dans les Menus après l'envoi, les quantités déjà dans la liste se corrigent toutes seules."},
   contact:{t:"Contact",b:"Les fiches de la famille et des amis : prénom, nom, anniversaire, liens entre vous, budget cadeau anniversaire, qui paie ce cadeau, cadeau de Noël ou pas avec son montant. C'est tout.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nQui paie le cadeau d'anniversaire se choisit dans chaque fiche : le prix entre dans les économies à réaliser de cet utilisateur, et la répartition entre vous s'affiche dans l'onglet Économie du Budget."},
   contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau anniversaire : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nQui paie le cadeau d'anniversaire : choisis l'utilisateur dans le menu déroulant, pour vous répartir les cadeaux dès le début d'année. Le prix apparaît dans les économies à réaliser de celui qui paie (onglet Économie du Budget), pas dans celles de l'autre. « À répartir » tant que ce n'est pas décidé : compté chez celui qui regarde, et signalé dans Économie.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
   contactImport:{t:"Importer des fiches",b:"Colle le texte des fiches préparé avec Muse dans la conversation, puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, jamais doublées ; leurs noms de famille sont ajoutés sans doublon, et les dates déjà saisies sont gardées."},
@@ -2873,6 +2873,631 @@ function shoppingIngredientBaseKey(label){
       .replace(/\s+\d+(?:[.,]\d+)?\s*(g|kg|ml|cl|l)$/i, "");
   }
   return normalizeFood(text).trim();
+}
+/* ---------- Courses : un ingrédient, une seule ligne ----------
+   Le même ingrédient dans plusieurs recettes de la semaine (l'ail
+   du lundi et celui du mercredi) ne fait qu'une seule ligne dans
+   Courses, avec les quantités additionnées : une seule quantité à
+   acheter pour les courses de la semaine.
+   Chaque ligne venue des Menus garde la part de chaque recette
+   (item.contributions : provenance + quantité de cette recette).
+   C'est ce qui permet de tout recalculer juste : renvoyer une
+   recette ne double rien, changer le nombre de personnes d'un
+   repas corrige sa part et le total suit, envoyer une autre
+   recette qui utilise le même ingrédient augmente le total.
+   La liste déjà là est regroupée automatiquement au chargement,
+   à l'import et à l'arrivée d'une version synchronisée : les
+   anciennes lignes en double fusionnent toutes seules, sans que
+   Jeremy ait à refaire sa liste.
+   Seules les lignes venues des recettes fusionnent entre elles.
+   Un article ajouté à la main reste sa propre ligne : c'est lui
+   qui compte pour les habituels, jamais les ingrédients des
+   recettes. Une ligne déjà dans le caddie et une ligne encore à
+   acheter restent aussi séparées : ce qui est acheté ne doit pas
+   masquer ce qui reste à acheter. */
+function shoppingMergeToken(token){
+  var keep = { pois:1, mais:1, ananas:1, radis:1, coulis:1, hachis:1,
+    couscous:1, houmous:1, frais:1, gras:1, epais:1, express:1 };
+  var map = { oeufs:"oeuf", choux:"chou", poireaux:"poireau",
+    verte:"vert", seche:"sec", sechee:"sec", decortiquee:"decortique",
+    fraiche:"frais", douce:"doux", blanche:"blanc", noire:"noir",
+    rapee:"rape", fumee:"fume", hachee:"hache", cuite:"cuit",
+    surgelee:"surgele", grillee:"grille", entiere:"entier",
+    fine:"fin", grosse:"gros", petite:"petit", grande:"grand",
+    moyenne:"moyen", mure:"mur" };
+  if (map[token]) return map[token];
+  if (keep[token]) return token;
+  if (/eaux$/.test(token)) return token.slice(0, -1);
+  if (/s$/.test(token) && token.length > 3 && !/(ss|is|us|os)$/.test(token))
+    token = token.slice(0, -1);
+  return map[token] || token;
+}
+/* Le même ingrédient sous ses écritures différentes : « Oignon :
+   80 g » (Cookidoo) et « Oignons : 2 » (proposé par Nora) sont le
+   même achat, « Carotte » et « Carottes » aussi, « Thon en
+   conserve » et « Thon », « Farine de blé » et « Farine »… Les
+   formes qui changent l'achat restent distinctes : crème fraîche
+   et crème liquide, riz et riz basmati, petits pois et petits
+   pois surgelés ne fusionnent pas. */
+function shoppingIngredientMergeKey(label){
+  var key = aisleKey(shoppingIngredientBaseKey(label))
+    .replace(/[’]/g, "'").replace(/\([^)]*\)/g, " ")
+    .replace(/-/g, " ").replace(/[^a-z0-9' ]+/g, " ")
+    .replace(/\s+/g, " ").trim();
+  key = key.split(" ").filter(function(t){ return !!t; })
+    .map(shoppingMergeToken).join(" ");
+  key = key.replace(/ en conserve$/, "");
+  if (!/^(ail|fromage) frais$/.test(key)) key = key.replace(/ frais$/, "");
+  key = key.replace(/ decortique$/, "").replace(/ ramolli$/, "");
+  if (/^(gruyere|parmesan|cheddar|comte|emmental|mozzarella|fromage) rape$/.test(key))
+    key = key.replace(/ rape$/, "");
+  if (/^lentille .* sec$/.test(key)) key = key.replace(/ sec$/, "");
+  var synonyms = {
+    "farine de ble":"farine", "sucre en poudre":"sucre",
+    "levure de boulanger":"levure boulangere",
+    "citron jaune":"citron", "sel fin":"sel", "poivre noir":"poivre",
+    "curry en poudre":"curry", "cacao en poudre":"cacao",
+    "persil plat":"persil", "yaourt nature":"yaourt",
+    "lait entier":"lait", "semoule fine":"semoule",
+    "olive denoyaute":"olive", "filet mignon de porc":"filet mignon"
+  };
+  if (synonyms[key]) key = synonyms[key];
+  key = key.replace(/^pave de (saumon|cabillaud|colin|truite|dorade|merlu|sole)$/,
+    "filet de $1");
+  return key;
+}
+var SHOPPING_NUM_RE = "(?:\\d+(?:[.,]\\d+)?(?:\\s+\\d+\\/\\d+)?|\\d+\\/\\d+)";
+function shoppingNumberValue(text){
+  var t = String(text || "").trim().replace(",", ".");
+  var m = t.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (m) return parseInt(m[1], 10) + parseInt(m[2], 10) / parseInt(m[3], 10);
+  m = t.match(/^(\d+)\/(\d+)$/);
+  if (m) return parseInt(m[1], 10) / parseInt(m[2], 10);
+  return parseFloat(t);
+}
+function shoppingUnitSingular(rest){
+  var key = aisleKey(rest);
+  var known = { gousse:"gousse", branche:"branche", brin:"brin",
+    feuille:"feuille", tranche:"tranche", boite:"boîte",
+    sachet:"sachet", pot:"pot", baguette:"baguette",
+    bouquet:"bouquet", piece:"pièce", tete:"tête", botte:"botte",
+    paquet:"paquet", rouleau:"rouleau", conserve:"conserve",
+    barquette:"barquette", filet:"filet", pave:"pavé" };
+  var words = key.split(/\s+/);
+  for (var i = 0; i < words.length; i++){
+    var singular = shoppingMergeToken(words[i]);
+    if (known[singular]) return known[singular];
+  }
+  var unit = String(rest || "").trim();
+  if (/s$/i.test(unit) && unit.length > 3) unit = unit.slice(0, -1);
+  if (/x$/i.test(unit) && unit.length > 3) unit = unit.slice(0, -1);
+  return unit;
+}
+function shoppingUnitPlural(unit, value){
+  if (value <= 1 || !unit) return unit;
+  if (/[sx]$/i.test(unit)) return unit;
+  if (/(eau|au)$/i.test(unit)) return unit + "x";
+  return unit + "s";
+}
+/* Une quantité écrite, ramenée à une unité de base pour pouvoir
+   s'additionner : grammes, millilitres, cuillères à café,
+   pincées, pièces comptées (gousses, branches, tranches…).
+   « 400 - 500 g » garde sa fourchette, « 4 × 125 g » garde le
+   nombre de pièces et leur poids, « 1 pour la dorure » reste à
+   part dans le total. */
+function parseShoppingQuantityRest(min, max, rest){
+  var text = String(rest || "").trim();
+  if (!text) return { dim:"count:", min:min, max:max, unit:"" };
+  var key = aisleKey(text).replace(/\s+/g, " ");
+  var m = key.match(/^(?:c\.|cuilleres?|c\.a\.c\.?|cac|cas)\s*a\s*(cafe|soupe|dessert)\b(.*)$/);
+  if (m){
+    var factor = m[1] === "soupe" ? 3 : m[1] === "dessert" ? 2 : 1;
+    if (/bombe/.test(m[2]))
+      return { dim:"spoon-bombee", min:min * factor, max:max * factor,
+        unit:"c. à café bombées" };
+    if (/rase/.test(m[2]))
+      return { dim:"spoon-rasee", min:min * factor, max:max * factor,
+        unit:"c. à café rasées" };
+    return { dim:"spoon", min:min * factor, max:max * factor, unit:"" };
+  }
+  m = key.match(/^(g|grammes?|kg|kilos?|mg|ml|cl|dl|l|litres?)\b(.*)$/);
+  if (m){
+    var unit = m[1];
+    var extra = m[2].trim().replace(/^(de\s+|d'\s*)/, "");
+    var dim = /^(g|grammes?|kg|kilos?|mg)$/.test(unit) ? "mass" : "volume";
+    var mult = unit === "kg" || unit === "kilo" || unit === "kilos" ? 1000
+      : unit === "mg" ? 0.001
+      : unit === "cl" ? 10 : unit === "dl" ? 100
+      : unit === "l" || unit === "litre" || unit === "litres" ? 1000 : 1;
+    /* Un mot en plus après l'unité (« 200 g de farine ») ne change
+       pas l'achat ; un vrai qualificatif, si, il garde sa ligne de
+       total à part plutôt que d'être avalé en silence. */
+    if (extra && !/^(ramolli|fondu|rape|hache|emince|en poudre)$/.test(extra))
+      dim += "|" + extra;
+    return { dim:dim, min:min * mult, max:max * mult, unit:"" };
+  }
+  if (/^pincees?\b/.test(key))
+    return { dim:"pinch", min:min, max:max, unit:"" };
+  if (/^pour\s+/.test(key))
+    return { dim:"text:" + key, min:min, max:max, unit:text };
+  var singular = shoppingUnitSingular(text);
+  return { dim:"count:" + aisleKey(singular), min:min, max:max,
+    unit:singular };
+}
+function parseShoppingQuantitySegment(segment){
+  var text = String(segment || "").trim()
+    .replace(/½/g, "1/2").replace(/¼/g, "1/4").replace(/¾/g, "3/4")
+    .replace(/⅓/g, "1/3").replace(/⅔/g, "2/3");
+  if (!text) return null;
+  var words = { un:1, une:1, deux:2, trois:3, quatre:4, cinq:5,
+    six:6, sept:7, huit:8, neuf:9, dix:10, douze:12 };
+  var wm = text.match(/^(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze)\s+(.+)$/i);
+  if (wm) text = words[aisleKey(wm[1])] + " " + wm[2];
+  var m = text.match(new RegExp("^(" + SHOPPING_NUM_RE
+    + ")\\s*[×x]\\s*(" + SHOPPING_NUM_RE + ")\\s*(g|kg|ml|cl|l)\\b(.*)$", "i"));
+  if (m){
+    var wUnit = m[3].toLowerCase();
+    var wMult = wUnit === "kg" || wUnit === "l" ? 1000
+      : wUnit === "cl" ? 10 : 1;
+    return { dim:"piecesWeight",
+      min:shoppingNumberValue(m[1]), max:shoppingNumberValue(m[1]),
+      weight:shoppingNumberValue(m[2]) * wMult,
+      weightDim:(wUnit === "ml" || wUnit === "cl" || wUnit === "l")
+        ? "volume" : "mass",
+      unit:"" };
+  }
+  m = text.match(new RegExp("^(" + SHOPPING_NUM_RE + ")\\s*-\\s*("
+    + SHOPPING_NUM_RE + ")\\s*(.*)$"));
+  if (m) return parseShoppingQuantityRest(shoppingNumberValue(m[1]),
+    shoppingNumberValue(m[2]), m[3]);
+  m = text.match(new RegExp("^(" + SHOPPING_NUM_RE + ")\\s*(.*)$"));
+  if (m) return parseShoppingQuantityRest(shoppingNumberValue(m[1]),
+    shoppingNumberValue(m[1]), m[2]);
+  /* Quantité en mots (« à volonté », « quelques brins ») : elle
+     reste écrite telle quelle dans le total, jamais inventée. */
+  return { dim:"raw:" + aisleKey(text), min:1, max:1, unit:text };
+}
+function parseShoppingIngredientLabel(label){
+  var text = String(label || "").trim();
+  var colon = text.indexOf(" : ");
+  if (colon !== -1){
+    var components = text.slice(colon + 3).split(/\s*\+\s*/)
+      .map(parseShoppingQuantitySegment)
+      .filter(function(c){ return !!c; });
+    if (!components.length)
+      components = [{ dim:"none", min:1, max:1, unit:"" }];
+    return { name:text.slice(0, colon).trim(), components:components };
+  }
+  var m = text.match(new RegExp("^(" + SHOPPING_NUM_RE
+    + ")\\s*(g|kg|ml|cl|l)\\s+(?:de\\s+|d['’]\\s*)?(.+)$", "i"));
+  if (m) return { name:m[3].trim(),
+    components:[parseShoppingQuantityRest(shoppingNumberValue(m[1]),
+      shoppingNumberValue(m[1]), m[2])] };
+  m = text.match(new RegExp("^(.+?)\\s+(" + SHOPPING_NUM_RE
+    + ")\\s*(g|kg|ml|cl|l)$", "i"));
+  if (m) return { name:m[1].trim(),
+    components:[parseShoppingQuantityRest(shoppingNumberValue(m[2]),
+      shoppingNumberValue(m[2]), m[3])] };
+  m = text.match(new RegExp("^(" + SHOPPING_NUM_RE + ")\\s+(.+)$"));
+  if (m) return { name:m[2].trim(),
+    components:[{ dim:"count:", min:shoppingNumberValue(m[1]),
+      max:shoppingNumberValue(m[1]), unit:"" }] };
+  return { name:text, components:[{ dim:"none", min:1, max:1, unit:"" }] };
+}
+/* Poids d'une pièce, quand une recette compte en pièces et une
+   autre en grammes : « Oignons : 2 » + « Oignon : 80 g » font
+   3 oignons à acheter, pas deux lignes. */
+function shoppingPieceWeight(key){
+  var table = {
+    "oignon":{ grams:100, pieces:true },
+    "echalote":{ grams:30, pieces:true },
+    "citron":{ grams:100, pieces:true },
+    "orange":{ grams:150, pieces:true },
+    "pomme":{ grams:150, pieces:true },
+    "poire":{ grams:150, pieces:true },
+    "banane":{ grams:120, pieces:true },
+    "tomate":{ grams:120, pieces:true },
+    "tomate cerise":{ grams:15, pieces:false },
+    "carotte":{ grams:100, pieces:false },
+    "courgette":{ grams:200, pieces:true },
+    "poivron":{ grams:150, pieces:true },
+    "aubergine":{ grams:250, pieces:true },
+    "concombre":{ grams:300, pieces:true },
+    "avocat":{ grams:150, pieces:true },
+    "poireau":{ grams:150, pieces:true },
+    "pomme de terre":{ grams:150, pieces:false },
+    "patate douce":{ grams:200, pieces:false },
+    "oeuf":{ grams:50, pieces:true },
+    "champignon":{ grams:20, pieces:false }
+  };
+  return table[key] || null;
+}
+function shoppingDensity(key){
+  if (key.indexOf("huile") === 0) return 0.92;
+  if (key === "miel") return 1.4;
+  if (key === "farine") return 0.55;
+  if (key === "sucre") return 0.85;
+  if (key === "cacao") return 0.5;
+  if (key === "chapelure") return 0.4;
+  if (key.indexOf("beurre") === 0) return 0.96;
+  return 1;
+}
+function combineShoppingComponents(components, key){
+  var comps = components.map(function(c){
+    return { dim:c.dim, min:c.min, max:c.max, unit:c.unit,
+      weight:c.weight, weightDim:c.weightDim };
+  });
+  if (comps.length > 1)
+    comps = comps.filter(function(c){ return c.dim !== "none"; });
+  function hasDim(dim){
+    return comps.some(function(c){ return c.dim === dim; });
+  }
+  /* « 4 × 125 g » : le poids par pièce est gardé quand il est le
+     même partout, les pièces nues et les grammes rejoignent alors
+     le compte de pièces (« 4 × 125 g » + « 4 pavés » = 8 × 125 g).
+     Poids par pièce différents : tout se compte en grammes. */
+  var weighted = comps.filter(function(c){
+    return c.dim === "piecesWeight";
+  });
+  if (weighted.length){
+    var sameWeight = weighted.every(function(c){
+      return c.weight === weighted[0].weight
+        && c.weightDim === weighted[0].weightDim;
+    });
+    var density = shoppingDensity(key);
+    comps = comps.map(function(c){
+      if (c.dim === "piecesWeight"){
+        if (sameWeight) return c;
+        return { dim:c.weightDim, min:c.min * c.weight,
+          max:c.max * c.weight, unit:"" };
+      }
+      if (sameWeight && c.dim === "count:")
+        return { dim:"piecesWeight", min:c.min, max:c.max,
+          weight:weighted[0].weight, weightDim:weighted[0].weightDim,
+          unit:"" };
+      if (sameWeight && (c.dim === "mass" || c.dim === "volume")){
+        var perPiece = weighted[0].weightDim === "mass"
+          ? (c.dim === "mass" ? weighted[0].weight
+              : weighted[0].weight / density)
+          : (c.dim === "volume" ? weighted[0].weight
+              : weighted[0].weight * density);
+        return { dim:"piecesWeight", min:c.min / perPiece,
+          max:c.max / perPiece, weight:weighted[0].weight,
+          weightDim:weighted[0].weightDim, unit:"" };
+      }
+      if (!sameWeight && c.dim === "count:")
+        return { dim:weighted[0].weightDim,
+          min:c.min * weighted[0].weight,
+          max:c.max * weighted[0].weight, unit:"" };
+      return c;
+    });
+  }
+  /* Pièces nues + unité comptée (« Thon : 1 » + « Thon : 2 boîtes »,
+     « Ail : 2 » + « Ail : 1 gousse ») : la pièce nue prend l'unité. */
+  var countDims = [];
+  comps.forEach(function(c){
+    if (c.dim.indexOf("count:") === 0 && c.dim !== "count:"
+        && countDims.indexOf(c.dim) === -1)
+      countDims.push(c.dim);
+  });
+  if (hasDim("count:") && countDims.length === 1){
+    var unitOfCount = "";
+    comps.forEach(function(c){
+      if (c.dim === countDims[0]) unitOfCount = c.unit;
+    });
+    comps = comps.map(function(c){
+      return c.dim === "count:"
+        ? { dim:countDims[0], min:c.min, max:c.max, unit:unitOfCount }
+        : c;
+    });
+  }
+  /* Pièces + grammes pour les légumes et fruits connus. */
+  var piece = shoppingPieceWeight(key);
+  if (piece && hasDim("count:") && (hasDim("mass") || hasDim("volume"))){
+    comps = comps.map(function(c){
+      if (piece.pieces && (c.dim === "mass" || c.dim === "volume")){
+        var grams = c.dim === "mass" ? c.min
+          : c.min * shoppingDensity(key);
+        var gramsMax = c.dim === "mass" ? c.max
+          : c.max * shoppingDensity(key);
+        return { dim:"count:", min:grams / piece.grams,
+          max:gramsMax / piece.grams, unit:"" };
+      }
+      if (!piece.pieces && c.dim === "count:")
+        return { dim:"mass", min:c.min * piece.grams,
+          max:c.max * piece.grams, unit:"" };
+      return c;
+    });
+  }
+  /* Cuillères et pincées rejoignent les grammes ou millilitres
+     quand il y en a (« Huile d'olive : 2 c. à soupe » + « 10 g »),
+     sinon les pincées rejoignent les cuillères. */
+  if (hasDim("mass") || hasDim("volume")){
+    comps = comps.map(function(c){
+      if (c.dim === "spoon")
+        return { dim:"volume", min:c.min * 5, max:c.max * 5, unit:"" };
+      if (c.dim === "pinch")
+        return { dim:"volume", min:c.min * 0.5, max:c.max * 0.5, unit:"" };
+      return c;
+    });
+  } else if (hasDim("spoon") && hasDim("pinch")){
+    comps = comps.map(function(c){
+      return c.dim === "pinch"
+        ? { dim:"spoon", min:c.min * 0.1, max:c.max * 0.1, unit:"" }
+        : c;
+    });
+  }
+  /* Eau, lait, vin, jus comptés en grammes par Cookidoo : à
+     l'achat, ce sont des litres, pas des kilos. */
+  if (hasDim("mass") && !hasDim("volume")
+      && /^(eau|lait|vin|jus)( |$)/.test(key)){
+    comps = comps.map(function(c){
+      return c.dim === "mass"
+        ? { dim:"volume", min:c.min / shoppingDensity(key),
+            max:c.max / shoppingDensity(key), unit:"" }
+        : c;
+    });
+  }
+  /* Grammes + millilitres : une seule des deux, celle de l'achat
+     (lait et huile en millilitres, crème en grammes…). */
+  if (hasDim("mass") && hasDim("volume")){
+    var volumeFirst = /^(lait|huile|eau|bouillon|vin|jus|vinaigre|sauce soja)/.test(key);
+    var dens = shoppingDensity(key);
+    comps = comps.map(function(c){
+      if (volumeFirst && c.dim === "mass")
+        return { dim:"volume", min:c.min / dens, max:c.max / dens, unit:"" };
+      if (!volumeFirst && c.dim === "volume")
+        return { dim:"mass", min:c.min * dens, max:c.max * dens, unit:"" };
+      return c;
+    });
+  }
+  var grouped = [];
+  comps.forEach(function(c){
+    var found = null;
+    grouped.forEach(function(g){ if (g.dim === c.dim) found = g; });
+    if (!found){ grouped.push(c); return; }
+    if (c.dim.indexOf("raw:") === 0) return;
+    found.min += c.min;
+    found.max += c.max;
+  });
+  return grouped;
+}
+function formatShoppingRange(min, max, formatOne){
+  var a = formatOne(min), b = formatOne(max);
+  return a === b ? a : a + " - " + b;
+}
+function formatShoppingComponent(c){
+  if (c.dim === "none") return "";
+  if (c.dim.indexOf("raw:") === 0) return c.unit;
+  if (c.dim === "piecesWeight"){
+    var pieces = formatShoppingRange(c.min, c.max, function(v){
+      return String(Math.max(1, Math.ceil(v)));
+    });
+    var weightText = c.weightDim === "volume"
+      ? (c.weight >= 1000
+          ? qtyNumberText(Math.round(c.weight / 10) / 100) + " l"
+          : qtyNumberText(Math.round(c.weight)) + " ml")
+      : (c.weight >= 1000
+          ? qtyNumberText(Math.round(c.weight / 10) / 100) + " kg"
+          : qtyNumberText(Math.round(c.weight)) + " g");
+    return pieces + " × " + weightText;
+  }
+  if (c.dim === "mass"){
+    if (c.max >= 1000)
+      return formatShoppingRange(c.min, c.max, function(v){
+        return qtyNumberText(Math.round(v / 10) / 100);
+      }) + " kg";
+    return formatShoppingRange(c.min, c.max, function(v){
+      return qtyNumberText(v >= 20 ? Math.round(v)
+        : Math.round(v * 2) / 2);
+    }) + " g";
+  }
+  if (c.dim === "volume"){
+    if (c.max >= 1000)
+      return formatShoppingRange(c.min, c.max, function(v){
+        return qtyNumberText(Math.round(v / 10) / 100);
+      }) + " l";
+    return formatShoppingRange(c.min, c.max, function(v){
+      return qtyNumberText(Math.round(v));
+    }) + " ml";
+  }
+  if (c.dim === "spoon"){
+    var spoon = function(v){
+      return qtyNumberText(Math.max(0.25, Math.round(v * 4) / 4));
+    };
+    if (c.min >= 3 && Math.abs(c.min / 3 - Math.round(c.min / 3)) < 0.01
+        && Math.abs(c.max / 3 - Math.round(c.max / 3)) < 0.01)
+      return formatShoppingRange(c.min / 3, c.max / 3, spoon)
+        + " c. à soupe";
+    return formatShoppingRange(c.min, c.max, spoon) + " c. à café";
+  }
+  if (c.dim === "spoon-bombee" || c.dim === "spoon-rasee")
+    return formatShoppingRange(c.min, c.max, function(v){
+      return qtyNumberText(Math.max(0.25, Math.round(v * 4) / 4));
+    }) + " " + c.unit;
+  if (c.dim === "pinch"){
+    var pinches = formatShoppingRange(c.min, c.max, function(v){
+      return String(Math.max(1, Math.ceil(v)));
+    });
+    return pinches + (c.max > 1 ? " pincées" : " pincée");
+  }
+  if (c.dim.indexOf("text:") === 0)
+    return formatShoppingRange(c.min, c.max, function(v){
+      return String(Math.max(1, Math.ceil(v)));
+    }) + " " + c.unit;
+  /* Pièces comptées : on achète entier, le total est arrondi au
+     supérieur (2,5 gousses d'ail à acheter, c'est 3 gousses). Le
+     détail par recette reste gardé, donc aucun arrondi ne se
+     cumule quand une part change. */
+  var counted = formatShoppingRange(c.min, c.max, function(v){
+    return String(Math.max(1, Math.ceil(v)));
+  });
+  return counted + (c.unit
+    ? " " + shoppingUnitPlural(c.unit, Math.ceil(c.max)) : "");
+}
+function shoppingPluralName(name, key){
+  var map = {
+    "oignon":"Oignons", "echalote":"Échalotes", "citron":"Citrons",
+    "orange":"Oranges", "pomme":"Pommes", "poire":"Poires",
+    "banane":"Bananes", "tomate":"Tomates",
+    "tomate cerise":"Tomates cerises", "carotte":"Carottes",
+    "courgette":"Courgettes", "poivron":"Poivrons",
+    "aubergine":"Aubergines", "concombre":"Concombres",
+    "avocat":"Avocats", "poireau":"Poireaux",
+    "pomme de terre":"Pommes de terre", "patate douce":"Patates douces",
+    "oeuf":"Œufs", "champignon":"Champignons",
+    "haricot vert":"Haricots verts", "petit pois":"Petits pois",
+    "pois chiche":"Pois chiches", "lentille verte":"Lentilles vertes",
+    "steak hache":"Steaks hachés", "saucisse":"Saucisses",
+    "cuisse de poulet":"Cuisses de poulet"
+  };
+  if (map[key]) return map[key];
+  if (/^(filet|escalope|cuisse|steak|saucisse|pave) /.test(key)){
+    var space = name.indexOf(" ");
+    if (space !== -1 && !/s$/i.test(name.slice(0, space)))
+      return name.slice(0, space) + "s" + name.slice(space);
+  }
+  return name;
+}
+function shoppingDisplayName(names, key, comps){
+  var name = names[0] || "";
+  names.forEach(function(n){
+    if (/en conserve/i.test(n) && !/en conserve/i.test(name)) name = n;
+    if (/râpé/i.test(n) && !/râpé/i.test(name)
+        && /^(gruyere|parmesan|cheddar|comte|emmental|mozzarella|fromage)$/.test(key))
+      name = n;
+  });
+  /* « Oignons » plutôt que « Oignon » dès qu'une recette l'écrit
+     au pluriel, « Carottes » plutôt que « Carotte ». */
+  names.forEach(function(n){
+    var a = aisleKey(name), b = aisleKey(n);
+    if (b.length > a.length && b.indexOf(a) === 0) name = n;
+    var aFirst = a.split(" ")[0], bFirst = b.split(" ")[0];
+    if (bFirst === aFirst + "s" || bFirst === aFirst + "x") name = n;
+  });
+  if (key === "farine") name = "Farine";
+  if (key === "sucre") name = "Sucre";
+  if (key === "lentille verte") name = "Lentilles vertes";
+  var weighed = comps.some(function(c){
+    return c.dim === "mass" || c.dim === "volume";
+  });
+  var counted = comps.some(function(c){
+    return c.dim === "count:" && c.max > 1;
+  });
+  if (counted || weighed) name = shoppingPluralName(name, key);
+  return name;
+}
+/* Le total à acheter pour un ingrédient, à partir des quantités
+   de chaque recette. Ce qui ne s'additionne pas (1 bouquet de
+   persil + 2 brins) reste écrit en une seule ligne, les deux
+   quantités côte à côte, plutôt qu'en deux lignes en double. */
+function sumShoppingIngredientLabels(labels){
+  if (!labels.length) return "";
+  if (labels.length === 1) return labels[0];
+  var parsed = labels.map(parseShoppingIngredientLabel);
+  var key = shoppingIngredientMergeKey(labels[0]);
+  var all = [];
+  parsed.forEach(function(p){
+    p.components.forEach(function(c){ all.push(c); });
+  });
+  var comps = combineShoppingComponents(all, key);
+  var name = shoppingDisplayName(
+    parsed.map(function(p){ return p.name; }), key, comps);
+  var parts = comps.map(formatShoppingComponent)
+    .filter(function(p){ return !!p; });
+  return name + (parts.length ? " : " + parts.join(" + ") : "");
+}
+function cleanShoppingContributions(list, fallbackSource, fallbackLabel){
+  var out = [], seen = {};
+  (Array.isArray(list) ? list : []).forEach(function(c){
+    if (!c || typeof c.source !== "string" || !c.source.trim()
+        || typeof c.label !== "string" || !c.label.trim()) return;
+    var entry = {
+      source:String(c.source).slice(0, 200),
+      label:String(c.label).slice(0, 120),
+      slot:typeof c.slot === "string" && c.slot
+        ? String(c.slot).slice(0, 20) : "0:0"
+    };
+    var id = entry.source + "|" + entry.slot;
+    if (seen[id]) return;
+    seen[id] = true;
+    out.push(entry);
+  });
+  if (!out.length && fallbackSource && fallbackLabel)
+    out.push({ source:String(fallbackSource).slice(0, 200),
+      label:String(fallbackLabel).slice(0, 120), slot:"0:0" });
+  return out.slice(0, 40);
+}
+function shoppingItemContributions(item){
+  var key = shoppingIngredientMergeKey(item.name);
+  var contributions = cleanShoppingContributions(
+    item.contributions, item.source, item.name);
+  var matching = contributions.filter(function(c){
+    return shoppingIngredientMergeKey(c.label) === key;
+  });
+  return matching.length ? matching : contributions.slice(0, 1);
+}
+function recomputeShoppingItemTotal(item){
+  var contributions = cleanShoppingContributions(
+    item.contributions, item.source, item.name);
+  item.contributions = contributions;
+  if (contributions.length){
+    item.source = contributions[0].source;
+    item.name = sumShoppingIngredientLabels(
+      contributions.map(function(c){ return c.label; }));
+  }
+  if (!item.categoryManual) item.category = categorize(item.name);
+  return item;
+}
+/* Regroupe la liste : les lignes de recettes pour le même
+   ingrédient, du même côté du caddie, fusionnent en une seule,
+   quantités additionnées, provenances gardées. Idempotent : la
+   relancer sur une liste déjà regroupée ne change rien. */
+function mergeShoppingRecipeItems(list){
+  var result = [], groups = {};
+  (Array.isArray(list) ? list : []).forEach(function(item){
+    if (!item || typeof item.name !== "string" || !item.name.trim())
+      return;
+    if (!item.source){
+      delete item.contributions;
+      result.push(item);
+      return;
+    }
+    var groupKey = (item.checked ? "caddie|" : "acheter|")
+      + shoppingIngredientMergeKey(item.name);
+    var group = groups[groupKey];
+    if (!group){
+      group = { item:item, contributions:[], seen:{} };
+      groups[groupKey] = group;
+      result.push(item);
+    } else if (item.categoryManual && !group.item.categoryManual){
+      group.item.category = item.category;
+      group.item.categoryManual = true;
+    }
+    shoppingItemContributions(item).forEach(function(c){
+      var id = c.source + "|" + c.slot;
+      if (group.seen[id]) return;
+      group.seen[id] = true;
+      group.contributions.push(c);
+    });
+  });
+  Object.keys(groups).forEach(function(groupKey){
+    var group = groups[groupKey];
+    group.item.contributions = group.contributions;
+    recomputeShoppingItemTotal(group.item);
+  });
+  return result;
+}
+/* Provenance affichée sous la ligne : une recette, comme avant ;
+   plusieurs recettes regroupées, chacune avec son jour. */
+function shoppingSourceLabel(item){
+  if (!item || !item.source) return "";
+  var contributions = shoppingItemContributions(item);
+  if (contributions.length <= 1) return item.source;
+  return contributions.map(function(c){
+    var m = c.source.match(/^Menu du (.+?) · (.+)$/);
+    return m ? m[1] + " · " + m[2] : c.source;
+  }).join(" ; ");
 }
 /* Étapes Thermomix TM6 détaillées, par plat (prototype) */
 var TM6_STEPS = {
@@ -4811,6 +5436,10 @@ function loadState(){
     /* Articles déjà dans la liste : re-rangés dans les rayons
        actuels (nouveaux rayons compris), sauf correction manuelle. */
     reclassifyShoppingItems(parsed.shopping);
+    /* Liste déjà là : les ingrédients comptés deux fois dans
+       plusieurs recettes de la semaine fusionnent tout seuls en
+       une seule ligne, quantités additionnées. */
+    parsed.shopping = mergeShoppingRecipeItems(parsed.shopping);
     parsed.shoppingHabits = cleanShoppingHabits(parsed.shoppingHabits, parsed);
     /* Module Comptines retiré : ses anciennes données ne voyagent plus. */
     delete parsed.comptineFavorites;
@@ -4971,6 +5600,7 @@ function fileSlug(text){
     .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || "utilisateur";
 }
 function exportWholeUser(){
+  state.shopping = mergeShoppingRecipeItems(state.shopping || []);
   var me=currentUser(), fam=currentFamily(me);
   var payload={
     app:"Nora", kind:"nora-user-backup", version:2,
@@ -5162,7 +5792,10 @@ function applyPendingImport(){
       category:i.categoryManual&&CATEGORY_ORDER.indexOf(i.category)!==-1
         ?i.category:categorize(i.name),
       categoryManual:!!i.categoryManual,
-      source:typeof i.source==="string"?i.source.slice(0,200):null,checked:!!i.checked};
+      source:typeof i.source==="string"?i.source.slice(0,200):null,
+      contributions:cleanShoppingContributions(i.contributions,
+        typeof i.source==="string"?i.source:null, i.name),
+      checked:!!i.checked};
   });
   if(Array.isArray(shared.customRecipes)) shared.customRecipes=shared.customRecipes.filter(function(r){
     return r && typeof r.name==="string" && r.name.trim() && Array.isArray(r.ingredients);
@@ -5201,7 +5834,8 @@ function applyPendingImport(){
     return {id:typeof l.id==="number"?l.id:state.nextId++,
       label:String(l.label||"Calendrier partagé").slice(0,80),url:String(l.url).slice(0,500)};
   });
-  if(Array.isArray(shared.shopping)) state.shopping=cloneData(shared.shopping);
+  if(Array.isArray(shared.shopping))
+    state.shopping=mergeShoppingRecipeItems(cloneData(shared.shopping));
   if(Array.isArray(shared.shoppingHabits))
     state.shoppingHabits=cleanShoppingHabits(shared.shoppingHabits, state);
   applySharedMenus(shared);
@@ -5564,6 +6198,7 @@ function firestorePatch(path, fields, updateTime){
 
 /* ---------- Instantanés à synchroniser ---------- */
 function sharedSnapshot(){
+  state.shopping = mergeShoppingRecipeItems(state.shopping || []);
   return {
     shopping:cloneData(state.shopping || []),
     shoppingHabits:cloneData(state.shoppingHabits || []),
@@ -5584,6 +6219,7 @@ function userSnapshot(ownerId){
      du titulaire du compte. Le serveur ne reçoit plus de doublon. */
   var mergeMap = mergeDuplicatesInState(ownerId);
   if (mergeMap[ownerId]) ownerId = mergeMap[ownerId];
+  state.shopping = mergeShoppingRecipeItems(state.shopping || []);
   var snap = cloneData(state);
   snap.deviceUserId = null;
   snap.onboarded = true;
@@ -5799,6 +6435,9 @@ function applyRemoteFamilyPayload(payload){
        rayons : les articles sont re-rangés ici, sauf correction
        manuelle. */
     reclassifyShoppingItems(state.shopping);
+    /* Appareil resté sur l'ancienne version, qui envoyait encore
+       l'ail en double : la liste reçue est regroupée ici. */
+    state.shopping = mergeShoppingRecipeItems(state.shopping);
   }
   if (Array.isArray(shared.shoppingHabits))
     state.shoppingHabits = cleanShoppingHabits(shared.shoppingHabits, state);
@@ -7205,7 +7844,7 @@ var TOURS = {
   ],
   courses: [
     ["Ajouter directement", "Écris l'article dans le champ sous le titre et valide : pas d'écran en plus. Nora le range toute seule dans le bon rayon, et tu peux corriger le rayon avec le petit menu à droite."],
-    ["Rangée par rayon", "Légumes, fruits, viandes et poissons, fromagerie, yaourts et desserts, crémerie, petit-déjeuner et goûter pour les gâteaux et le Nutella, épices et assaisonnements pour les pignons de pin, la noix de muscade et le piment en flocons, épicerie, boissons, surgelés, animalerie pour la litière et les croquettes, maison et hygiène : la liste suit l'ordre du magasin. Les ingrédients venus des Menus affichent le plat pour lequel ils servent."],
+    ["Rangée par rayon", "Légumes, fruits, viandes et poissons, fromagerie, yaourts et desserts, crémerie, petit-déjeuner et goûter pour les gâteaux et le Nutella, épices et assaisonnements pour les pignons de pin, la noix de muscade et le piment en flocons, épicerie, boissons, surgelés, animalerie pour la litière et les croquettes, maison et hygiène : la liste suit l'ordre du magasin. Les ingrédients venus des Menus affichent le plat pour lequel ils servent. Un même ingrédient dans plusieurs recettes de la semaine n'apparaît qu'une fois, quantités additionnées : une seule quantité à acheter, avec les jours et les plats concernés sous la ligne."],
     ["Cocher au fur et à mesure", "En magasin, coche ce que tu mets dans le caddie : l'article descend tout en bas, dans « Dans le caddie », barré. À la fin, « Courses terminées, vider » fait le ménage."],
     ["Tout vider et les habituels", "« Tout vider », sous le champ d'ajout, retire toute la liste d'un coup, après confirmation, sans toucher à tes habituels. En bas, « Habituels » garde les produits que tu rachètes souvent : Un produit y entre après trois achats cochés dans le caddie, à des jours différents : Nora estime alors sa fréquence, chaque semaine, une fois par mois, et propose le rachat quand l'échéance approche, ici et sur l'accueil. Les ingrédients des recettes ne comptent jamais. Tu peux aussi rentrer un habituel toi-même avec ta propre fréquence, chaque semaine, chaque mois, tous les deux mois : elle prime sur l'estimation et se modifie sur la ligne du produit. « Ajouter » remet le produit dans la liste, la croix le retire."]
   ],
@@ -8285,59 +8924,84 @@ function peopleStepperHtml(dayLabel, item){
     + '</span>';
 }
 /* Envoyer les ingrédients d'une recette du jour aux Courses, avec
-   les quantités du nombre de personnes réglé. Une ligne déjà là
-   pour ce même menu est mise à jour (quantité corrigée), jamais
-   doublée ; une ligne déjà dans le caddie ne bloque pas un nouvel
-   envoi. */
+   les quantités du nombre de personnes réglé. Un ingrédient déjà
+   dans la liste pour une autre recette de la semaine ne crée pas
+   de deuxième ligne : la part de cette recette s'ajoute à la
+   ligne existante et le total à acheter est recalculé. Renvoyer
+   la même recette ne double rien (sa part est remplacée, pas
+   additionnée une deuxième fois). Une ligne déjà dans le caddie
+   ne bloque pas un nouvel envoi : ce qui reste à acheter repart
+   sur une ligne à acheter. */
 function sendMenuItemToShopping(day, item){
   var people = menuEntryPeople(item.entry, item.dish);
   var source = "Menu du " + menuDateLabelLower(day.dayLabel) + " · " + item.dish.name;
   var result = { added:0, updated:0, unchanged:0, people:people, source:source };
-  var usedIds = {};
+  state.shopping = mergeShoppingRecipeItems(state.shopping || []);
+  var occurrences = {};
   ingredientsForPeople(item.dish, people).forEach(function(label){
-    var baseKey = shoppingIngredientBaseKey(label);
-    var existing = null;
+    var key = shoppingIngredientMergeKey(label);
+    var occurrence = occurrences[key] || 0;
+    occurrences[key] = occurrence + 1;
+    /* La part de cette recette-ci : jour, plat, place du plat dans
+       le jour, et rang de l'ingrédient dans la recette (un même
+       ingrédient écrit deux fois dans la recette compte deux fois,
+       mais renvoyer la recette remplace ses parts, sans doubler). */
+    var slot = (item.index || 0) + ":" + occurrence;
+    var target = null;
     state.shopping.forEach(function(i){
-      if (!existing && !i.checked && i.source === source && !usedIds[i.id]
-          && shoppingIngredientBaseKey(i.name) === baseKey)
-        existing = i;
+      if (!target && !i.checked && i.source
+          && shoppingIngredientMergeKey(i.name) === key)
+        target = i;
     });
-    if (existing){
-      usedIds[existing.id] = true;
-      if (existing.name !== label){
-        existing.name = label;
-        if (!existing.categoryManual) existing.category = categorize(label);
-        result.updated++;
-      } else result.unchanged++;
+    if (!target){
+      state.shopping.push({ id: state.nextId++, name: label,
+        category: categorize(label), source: source, checked: false,
+        contributions:[{ source:source, label:label, slot:slot }] });
+      result.added++;
       return;
     }
-    var created = { id: state.nextId++, name: label,
-      category: categorize(label), source: source, checked: false };
-    state.shopping.push(created);
-    usedIds[created.id] = true;
-    result.added++;
+    var existing = null;
+    (target.contributions || []).forEach(function(c){
+      if (c.source === source && c.slot === slot) existing = c;
+    });
+    if (existing && existing.label === label){
+      result.unchanged++;
+      return;
+    }
+    if (existing) existing.label = label;
+    else target.contributions.push(
+      { source:source, label:label, slot:slot });
+    recomputeShoppingItemTotal(target);
+    result.updated++;
   });
   return result;
 }
 /* Le nombre de personnes vient de changer : si les ingrédients de
-   ce menu sont déjà dans Courses (pas encore dans le caddie), leurs
-   quantités suivent tout de suite, sans renvoyer quoi que ce soit. */
+   ce menu sont déjà dans Courses (pas encore dans le caddie), la
+   part de cette recette suit tout de suite et le total regroupé
+   avec les autres recettes de la semaine est recalculé, sans
+   renvoyer quoi que ce soit. */
 function refreshShoppingForMenuItem(day, item){
   var source = "Menu du " + menuDateLabelLower(day.dayLabel) + " · " + item.dish.name;
   var labels = ingredientsForPeople(item.dish,
     menuEntryPeople(item.entry, item.dish));
-  var usedIds = {}, updated = 0;
+  state.shopping = mergeShoppingRecipeItems(state.shopping || []);
+  var occurrences = {}, updated = 0;
   labels.forEach(function(label){
-    var baseKey = shoppingIngredientBaseKey(label);
+    var key = shoppingIngredientMergeKey(label);
+    var occurrence = occurrences[key] || 0;
+    occurrences[key] = occurrence + 1;
+    var slot = (item.index || 0) + ":" + occurrence;
     state.shopping.forEach(function(i){
-      if (i.checked || i.source !== source || usedIds[i.id]
-          || shoppingIngredientBaseKey(i.name) !== baseKey) return;
-      usedIds[i.id] = true;
-      if (i.name !== label){
-        i.name = label;
-        if (!i.categoryManual) i.category = categorize(label);
+      if (i.checked || !i.source
+          || shoppingIngredientMergeKey(i.name) !== key) return;
+      (i.contributions || []).forEach(function(c){
+        if (c.source !== source || c.slot !== slot
+            || c.label === label) return;
+        c.label = label;
+        recomputeShoppingItemTotal(i);
         updated++;
-      }
+      });
     });
   });
   return updated;
@@ -9903,7 +10567,7 @@ function shoppingRow(item){
     + '<input type="checkbox" data-bind="item-check" data-id="'+item.id+'"'+(item.checked ? " checked" : "")
     +   ' aria-label="'+esc(item.name)+' : '+(item.checked ? "retirer du caddie" : "mettre dans le caddie")+'">'
     + '<span><span class="item-name'+(item.checked ? " done" : "")+'">'+esc(item.name)+'</span>';
-  if (item.source) html += '<span class="item-source">Pour : '+esc(item.source)+'</span>';
+  if (item.source) html += '<span class="item-source">Pour : '+esc(shoppingSourceLabel(item))+'</span>';
   html += '</span></label>';
   if (!item.checked){
     html += '<select class="rayon" data-bind="item-rayon" data-id="'+item.id+'" title="'+esc(item.category)+'" aria-label="Rayon de '+esc(item.name)+' : '+esc(item.category)+'">'
@@ -9914,6 +10578,9 @@ function shoppingRow(item){
   return html;
 }
 function viewCourses(){
+  /* Filet de sécurité : quoi qu'il arrive, la liste affichée est
+     regroupée, un ingrédient des recettes = une seule ligne. */
+  state.shopping = mergeShoppingRecipeItems(state.shopping || []);
   var toBuy = state.shopping.filter(function(i){ return !i.checked; });
   var inCart = state.shopping.filter(function(i){ return i.checked; });
   var habits = visibleHabits();
@@ -12322,8 +12989,9 @@ app.addEventListener("click", function(e){
               + menuDateLabelLower(d3.dayLabel) + ".")
           + (added1 && updated1
               ? " " + updated1 + " quantité" + (updated1 > 1 ? "s" : "")
-                + " déjà présente" + (updated1 > 1 ? "s" : "") + " corrigée"
-                + (updated1 > 1 ? "s" : "") + "." : "");
+                + " déjà présente" + (updated1 > 1 ? "s" : "")
+                + " regroupée" + (updated1 > 1 ? "s" : "")
+                + " dans le total à acheter." : "");
       menuUi.error = null;
       render();
     }
@@ -12350,8 +13018,9 @@ app.addEventListener("click", function(e){
           : "Quantités de la semaine ajustées dans Courses.")
         + (added && updatedWeek
             ? " " + updatedWeek + " quantité" + (updatedWeek > 1 ? "s" : "")
-              + " déjà présente" + (updatedWeek > 1 ? "s" : "") + " corrigée"
-              + (updatedWeek > 1 ? "s" : "") + "." : "");
+              + " déjà présente" + (updatedWeek > 1 ? "s" : "")
+              + " regroupée" + (updatedWeek > 1 ? "s" : "")
+              + " dans le total à acheter." : "");
     menuUi.error = null;
     render();
   }
