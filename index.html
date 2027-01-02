@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02m">
+<meta name="nora-build" content="2027-01-02n">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -2417,11 +2417,15 @@ function cleanRecipeLinkFields(r){
    elles arrivent dans « Mes recettes » à la première ouverture de la
    nouvelle version. Si Jeremy avait déjà créé la fiche avec le lien
    (dans « À traiter par Muse »), c'est cette fiche-là qui est
-   complétée, sans doublon, et elle sort de la liste d'attente. Le
-   marqueur state.seededRecipes (synchronisé) fait que la recette
-   n'est ajoutée qu'une fois : si Jeremy la supprime ensuite, elle ne
-   revient pas. Les étapes Cookidoo/TM6 ne sont pas recopiées : la
-   fiche garde le lien, à ouvrir quand il cuisine. */
+   complétée, sans doublon, et elle sort de la liste d'attente toute
+   seule, sans toucher « C'est fait ». Le marqueur
+   state.seededRecipes (synchronisé) fait que la recette n'est
+   ajoutée qu'une fois : si Jeremy la supprime ensuite, elle ne
+   revient pas. Si le lien d'une recette déjà traitée est renvoyé,
+   la fiche ressort aussitôt de « À traiter par Muse » : une recette
+   traitée n'est jamais renvoyée. Les étapes Cookidoo/TM6 ne sont
+   pas recopiées : la fiche garde le lien, à ouvrir quand il
+   cuisine. */
 var SEEDED_RECIPES = [
   { seedId: "brioche-super-bonne-cookidoo-r90473",
     id: "recette-brioche-super-bonne",
@@ -2458,19 +2462,89 @@ var SEEDED_RECIPES = [
       "Saucisses de Montbéliard : 4",
       "Persil : 2 brins"
     ],
-    link: "https://cookidoo.fr/recipes/recipe/fr-FR/r665972" }
+    link: "https://cookidoo.fr/recipes/recipe/fr-FR/r665972" },
+  { seedId: "pates-tomate-calamars-cookidoo-r556648",
+    id: "recette-pates-tomate-calamars",
+    name: "Pâtes à la tomate et aux calamars", emoji: "🍝",
+    minutes: 10, totalMinutes: 30, servings: 4,
+    thermomix: "Étapes à suivre sur Cookidoo ou sur ton TM6, via le lien de la fiche.",
+    ingredients: [
+      "Oignon : 100 g",
+      "Ail : 1 gousse",
+      "Huile d'olive : 2 c. à soupe",
+      "Vin blanc : 70 g",
+      "Anneaux de calamars : 400 g",
+      "Laurier : 1 feuille",
+      "Thym : 3 branches",
+      "Pulpe de tomates : 400 g",
+      "Sel et poivre",
+      "Pâtes fraîches aux œufs (fettucine) : 400 g",
+      "Tomates cerise : 12"
+    ],
+    link: "https://cookidoo.fr/recipes/recipe/fr-FR/r556648" },
+  { seedId: "gratin-dauphinois-pesto-rouge-comte-cookidoo-r825146",
+    id: "recette-gratin-dauphinois-pesto-rouge-comte",
+    name: "Gratin dauphinois au pesto rouge et comté", emoji: "🥔",
+    minutes: 10, totalMinutes: 60, servings: 8,
+    thermomix: "Étapes à suivre sur Cookidoo ou sur ton TM6, via le lien de la fiche.",
+    ingredients: [
+      "Pommes de terre : 1200 g",
+      "Comté : 100 g",
+      "Parmesan : 50 g",
+      "Tomates séchées à l'huile : 160 g",
+      "Basilic : 3 brins",
+      "Ail : 2 gousses",
+      "Pignons de pin : 40 g",
+      "Sel : 2 pincées + 1 pincée",
+      "Poivre blanc : 2 pincées",
+      "Crème liquide : 400 - 500 g",
+      "Poivre : 1 pincée",
+      "Noix de muscade : 1 pincée"
+    ],
+    link: "https://cookidoo.fr/recipes/recipe/fr-FR/r825146" },
+  /* Temps non lisible sur la page Cookidoo sans compte : minutes et
+     total restent à null, rien n'est inventé, la fiche affiche
+     « Temps non indiqué » et le lien mène aux étapes. */
+  { seedId: "saumon-riz-basmati-sauce-aneth-cookidoo-r381595",
+    id: "recette-saumon-riz-basmati-sauce-aneth",
+    name: "Saumon, riz basmati et sauce crémeuse à l'aneth", emoji: "🐟",
+    minutes: null, totalMinutes: null, servings: null,
+    thermomix: "Étapes à suivre sur Cookidoo ou sur ton TM6, via le lien de la fiche.",
+    ingredients: [
+      "Eau : 1000 g",
+      "Sel : 1,5 c. à café",
+      "Huile d'olive : 20 g",
+      "Riz basmati : 250 g",
+      "Filets de saumon : 4 × 125 g",
+      "Poivre noir : 0,25 c. à café",
+      "Oignon : 60 g",
+      "Ail : 1 gousse",
+      "Beurre : 10 g",
+      "Crème liquide : 400 g",
+      "Pâte de bouillon de légumes : 2 c. à café bombées",
+      "Purée de tomates : 1,5 c. à soupe",
+      "Aneth : 2 brins",
+      "Piment en flocons : 1 - 2 pincées",
+      "Maïzena : 1 c. à café"
+    ],
+    link: "https://cookidoo.fr/recipes/recipe/fr-FR/r381595" }
 ];
 function ensureSeededRecipes(s){
   if (!s || typeof s !== "object") return s;
   if (!Array.isArray(s.customRecipes)) s.customRecipes = [];
   if (!Array.isArray(s.seededRecipes)) s.seededRecipes = [];
   SEEDED_RECIPES.forEach(function(seed){
-    if (s.seededRecipes.indexOf(seed.seedId) !== -1) return;
+    var alreadySeeded = s.seededRecipes.indexOf(seed.seedId) !== -1;
     var existing = null;
     s.customRecipes.forEach(function(r){
       if (r && (r.id === seed.id || cleanRecipeLink(r.link) === seed.link))
         existing = r;
     });
+    /* Déjà traitée et pas remise en attente : on ne touche à rien,
+       ni recréation après suppression, ni écrasement des retouches.
+       Remise en attente par un renvoi du lien : elle est complétée
+       et sort de « À traiter par Muse » automatiquement. */
+    if (alreadySeeded && !(existing && existing.linkPending)) return;
     if (existing){
       if (!existing.name || /à compléter$/.test(existing.name))
         existing.name = seed.name;
@@ -2499,7 +2573,7 @@ function ensureSeededRecipes(s){
         linkAddedAt: new Date().toISOString()
       });
     }
-    s.seededRecipes.push(seed.seedId);
+    if (!alreadySeeded) s.seededRecipes.push(seed.seedId);
   });
   return s;
 }
@@ -2510,13 +2584,17 @@ function formatDuration(minutes){
   return m ? h + " h " + (m < 10 ? "0" : "") + m : h + " h";
 }
 /* Temps affiché sur une fiche : préparation seule en général, plus le
-   total et les parts quand la recette les connaît (Cookidoo). */
+   total et les parts quand la recette les connaît (Cookidoo). Temps
+   inconnu (derrière un compte) : dit tel quel, jamais inventé. */
 function recipeTimeLabel(dish){
   var parts = [];
-  if (dish.totalMinutes && dish.totalMinutes !== dish.minutes)
+  if (dish.minutes && dish.totalMinutes && dish.totalMinutes !== dish.minutes)
     parts.push("Préparation " + formatDuration(dish.minutes)
       + " · total " + formatDuration(dish.totalMinutes));
-  else parts.push(formatDuration(dish.minutes));
+  else if (dish.minutes) parts.push(formatDuration(dish.minutes));
+  else if (dish.totalMinutes)
+    parts.push("Total " + formatDuration(dish.totalMinutes));
+  else parts.push("Temps non indiqué");
   if (dish.servings)
     parts.push(dish.servings + " part" + (dish.servings > 1 ? "s" : ""));
   return parts.join(" · ");
@@ -4359,7 +4437,8 @@ function loadState(){
     parsed.customRecipes.forEach(function(r){
       if (!r.id) r.id = "recette-" + (parsed.nextId++);
       r.emoji = typeof r.emoji === "string" && r.emoji ? r.emoji : "🍽️";
-      r.minutes = Math.max(1, parseInt(r.minutes, 10) || 30);
+      r.minutes = parseInt(r.minutes, 10) > 0
+        ? Math.min(600, parseInt(r.minutes, 10)) : null;
       r.thermomix = r.thermomix ? (typeof r.thermomix === "string" ? r.thermomix : "Au Thermomix TM6.") : null;
       r.ingredients = r.ingredients.filter(function(i){ return typeof i === "string" && i.trim(); });
       r.steps = Array.isArray(r.steps) ? r.steps.filter(function(x){ return typeof x === "string" && x.trim(); }) : [];
@@ -4730,7 +4809,7 @@ function applyPendingImport(){
   }).map(function(r){
     return cleanRecipeLinkFields({id:typeof r.id==="string"&&r.id?r.id:"recette-"+(state.nextId++),
       name:String(r.name).slice(0,100),emoji:String(r.emoji||"🍽️").slice(0,8),
-      minutes:Math.min(600,Math.max(1,parseInt(r.minutes,10)||30)),
+      minutes:parseInt(r.minutes,10)>0?Math.min(600,parseInt(r.minutes,10)):null,
       totalMinutes:parseInt(r.totalMinutes,10)>0?Math.min(1440,parseInt(r.totalMinutes,10)):null,
       servings:parseInt(r.servings,10)>0?Math.min(100,parseInt(r.servings,10)):null,
       thermomix:r.thermomix?(typeof r.thermomix==="string"?r.thermomix.slice(0,300):"Au Thermomix TM6."):null,
@@ -6717,7 +6796,7 @@ var TOURS = {
     ["Thermomix TM6 en pleine page", "Quand un menu se fait au Thermomix, le badge bleu « Thermomix TM6 » ouvre la recette en pleine page, avec les ingrédients et les étapes. La flèche retour te ramène à la semaine."],
     ["Trois onglets : semaine, recettes, conseils", "En haut, trois onglets : « Semaine » pour ton calendrier, « Recettes » pour la bibliothèque, « Conseils » pour les quantités par adulte et par enfant, les conversions cl/ml/l, les températures, la conservation, l’apéro, la raclette, la fondue et la congélation. Touche un onglet pour passer de l'un à l'autre. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre : elle s'ajoute à celles déjà prévues ce jour-là ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
     ["Des idées qui tournent", "Nora se souvient des plats déjà passés : elle propose d’abord les recettes pas revenues depuis le plus longtemps, jamais deux fois le même plat dans la semaine, et elle évite de remettre la même famille, pâtes sur pâtes par exemple. Un plat écarté avec « Autre idée » part en fin de file, il ne revient pas au prochain toucher. Dans la bibliothèque, chaque recette affiche son dernier passage, ou « jamais passé au menu » : ce sont celles-là que Nora proposera en premier. Tu peux toujours choisir un plat toi-même dans la bibliothèque, même s’il vient de passer."],
-    ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans l'onglet Bibliothèque de recettes, en haut de la liste. Tu peux écrire ton plat toi-même, ou coller le lien d'une recette Cookidoo ou d'un autre site : la fiche est créée avec le lien dessus, ouvrable d'un toucher. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Ajoute plusieurs liens si tu veux, puis touche « Envoyer à Muse » : le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses. Quand il te dit que c'est fait, touche « C'est fait » dans la liste, le lien reste sur la fiche. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil."]
+    ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans l'onglet Bibliothèque de recettes, en haut de la liste. Tu peux écrire ton plat toi-même, ou coller le lien d'une recette Cookidoo ou d'un autre site : la fiche est créée avec le lien dessus, ouvrable d'un toucher. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Ajoute plusieurs liens si tu veux, puis touche « Envoyer à Muse » : le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses. Une fois la fiche complétée, elle sort toute seule de la liste, le lien reste sur la fiche. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil."]
   ],
   courses: [
     ["Ajouter directement", "Écris l'article dans le champ sous le titre et valide : pas d'écran en plus. Nora le range toute seule dans le bon rayon, et tu peux corriger le rayon avec le petit menu à droite."],
@@ -8058,7 +8137,7 @@ function claudeRecipeMessage(list){
   lines.push("Si une partie de la recette est derrière un compte et que tu ne peux pas la lire, "
     + "dis-moi ce que tu as pu récupérer et ce qui manque, sans inventer.");
   lines.push("Quand c'est fait, dis-moi quelles recettes sont complétées : "
-    + "je toucherai « C'est fait » dans Nora pour les retirer de la liste « À traiter par Muse ».");
+    + "elles sortiront toutes seules de la liste « À traiter par Muse » dans Nora.");
   return lines.join("\n");
 }
 function recipeLinkStatusHtml(r){
@@ -8150,7 +8229,7 @@ function copyClaudeMessage(list, message){
   function done(){
     markClaudeRecipesSent(list);
     menuUi.notice = "Message copié : colle-le dans ta conversation avec Muse et envoie-le. "
-      + "Les recettes restent dans « À traiter par Muse » jusqu'à ce que tu touches « C'est fait ».";
+      + "Une fois complétées, elles sortiront toutes seules de « À traiter par Muse ».";
     menuUi.error = null; render();
   }
   function manual(){
@@ -8179,7 +8258,7 @@ function sendClaudeRecipes(mode){
         markClaudeRecipesSent(list);
         menuUi.notice = "Message partagé. Si tu ne l'as pas envoyé à Muse, touche "
           + "« Copier le message » et colle-le dans ta conversation avec lui. "
-          + "Les recettes restent dans la liste jusqu'à « C'est fait ».";
+          + "Une fois complétées, elles sortiront toutes seules de la liste.";
         menuUi.error = null; render();
       })
       .catch(function(err){
@@ -8819,7 +8898,7 @@ function viewMenuDetail(day){
     +   '<span class="detail-emoji" aria-hidden="true">'+esc(dish.emoji||"🍽️")+'</span>'
     +   '<h1>'+esc(menuDayDateLabel(day.dayLabel))+' · '+esc(dish.name)+'</h1>'
     +   '<p class="meta-line" style="margin-top:8px">'+icon("clock",16)+' '
-    +   (dish.totalMinutes ? recipeTimeLabel(dish) : 'Environ '+dish.minutes+' minutes')
+    +   (dish.totalMinutes || !dish.minutes ? recipeTimeLabel(dish) : 'Environ '+dish.minutes+' minutes')
     +   (dish.thermomix ? ' · Au Thermomix TM6' : '') + '</p>'
     + '</button>';
   if (menuUi.notice) html += '<p class="notice" role="status">✅ '+esc(menuUi.notice)+'</p>';
@@ -11173,8 +11252,8 @@ app.addEventListener("click", function(e){
   }
   else if (action === "recipe-link-mark-sent"){
     markClaudeRecipesSent(claudeRecipesToSend());
-    menuUi.notice = "Noté comme envoyé à Muse. Les recettes restent dans la liste "
-      + "jusqu'à ce que tu touches « C'est fait ».";
+    menuUi.notice = "Noté comme envoyé à Muse. Une fois complétées, "
+      + "elles sortiront toutes seules de la liste.";
     menuUi.error = null; render();
   }
   else if (action === "recipe-link-message-close"){
@@ -11941,12 +12020,19 @@ app.addEventListener("submit", function(e){
       if (rTm6 || isCookidooLink(rLink))
         savedRecipe.thermomix = savedRecipe.thermomix || "Au Thermomix TM6.";
       savedRecipe.link = rLink;
-      savedRecipe.linkPending = true;
+      /* Recette déjà traitée par Muse : elle ne retourne jamais
+         dans « À traiter par Muse », donc jamais renvoyée. */
+      var alreadyTreated = (savedRecipe.ingredients || []).length > 0
+        && SEEDED_RECIPES.some(function(seed){ return seed.link === rLink; });
+      savedRecipe.linkPending = !alreadyTreated;
       savedRecipe.linkSentAt = null;
       if (!savedRecipe.linkAddedAt) savedRecipe.linkAddedAt = new Date().toISOString();
-      menuUi.notice = "« " + savedRecipe.name + " » était déjà dans la bibliothèque avec ce lien : "
-        + "pas de doublon, elle est remise dans « À traiter par Muse » ("
-        + pendingClaudeRecipes().length + " en attente).";
+      menuUi.notice = alreadyTreated
+        ? "« " + savedRecipe.name + " » est déjà complétée par Muse : "
+          + "elle reste dans la bibliothèque, pas de doublon et pas de renvoi."
+        : "« " + savedRecipe.name + " » était déjà dans la bibliothèque avec ce lien : "
+          + "pas de doublon, elle est remise dans « À traiter par Muse » ("
+          + pendingClaudeRecipes().length + " en attente).";
     } else {
       savedRecipe = { id: "recette-" + (state.nextId++), name: rName,
         emoji: rEmoji || "🍽️", minutes: Math.min(600, Math.max(1, rMinutes || 30)),
