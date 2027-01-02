@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02n">
+<meta name="nora-build" content="2027-01-02o">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -727,7 +727,19 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
   .cal-thisweek{display:none}
 }
 .today-badge{display:inline-flex;margin-left:8px;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;vertical-align:2px}
-.menu-card.today{outline:2px solid var(--accent);outline-offset:-2px}
+/* Aujourd'hui bien visible, jours passés un peu transparents :
+   on voit d'un coup d'œil où on en est dans la semaine. Les jours
+   passés restent touchables (corriger un menu d'hier reste possible),
+   ils reviennent nets au survol / au toucher prolongé du clavier. */
+.menu-card.today{outline:3px solid var(--accent);outline-offset:-3px;
+  background:color-mix(in srgb,var(--accent) 9%,var(--surface));
+  box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 35%,transparent),var(--shadow)}
+.menu-card.today h2{font-size:17px}
+.menu-card.past-day{opacity:.55}
+.menu-card.absent.past-day{opacity:.5}
+.menu-card.past-day.selected{opacity:.8}
+.menu-card.past-day:hover,.menu-card.past-day:focus-within{opacity:.9}
+.menu-card.past-day.drop-target,.menu-card.past-day.drop-invalid{opacity:1}
 /* Jour sélectionné au doigt : violet, bien différent du bleu
    d'aujourd'hui. Les deux ensemble : contour violet + anneau bleu
    intérieur, et les deux pastilles côte à côte. */
@@ -768,19 +780,30 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
 .tm6-badge:active{transform:scale(.97)}
 .see-big{margin-top:8px;align-self:flex-start;font-weight:600;color:var(--accent);padding:6px 0;min-height:38px;text-align:left}
 .menu-btns{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;gap:6px}
-/* Plusieurs recettes le même jour : une carte par jour, un bloc par
-   recette, séparés par un trait fin. Le nom ouvre la recette en grand,
-   la croix retire seulement cette recette-là. */
-.day-dish{margin-top:12px}
-.day-dish+.day-dish{border-top:1px solid var(--border);padding-top:12px}
-.day-dish-head{display:flex;align-items:flex-start;gap:10px}
-.day-dish-emoji{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--accent-soft);font-size:24px}
-.day-dish-main{flex:1;min-width:0}
-.day-dish .dish-name{margin-top:1px}
+/* Semaine : seulement le nom de chaque recette sur la carte du jour.
+   Ingrédients, temps et étapes vivent en grand, derrière le petit i
+   ou « Voir en grand ». Plusieurs recettes le même jour : un bloc par
+   recette, séparés par un trait fin ; la croix retire seulement
+   cette recette-là. Appui long sur le nom : on glisse la recette
+   vers un autre jour. */
+.day-dish{margin-top:8px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.day-dish+.day-dish{border-top:1px solid var(--border);padding-top:8px}
+.day-dish-head{display:flex;align-items:center;gap:8px}
+.day-dish .dish-name{flex:1;min-width:0;margin-top:0;min-height:38px;display:flex;align-items:center;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.day-dish-info{flex:none}
+.day-dish-info::after{inset:-4px}
 .day-dish-remove{flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;border-radius:999px;background:var(--surface-alt);color:var(--dim);font-size:17px;line-height:1}
 .day-dish-remove:active{transform:scale(.95)}
-.day-dish .tm6-badge{margin-top:8px;padding:5px 12px;font-size:13px;min-height:34px}
-.day-dish .see-big{margin-top:2px;min-height:34px;padding:4px 0;font-size:14.5px}
+.day-dish .see-big{margin-top:0;min-height:34px;padding:4px 0;font-size:14.5px}
+.day-dish.drag-source{opacity:.35}
+.menu-card.drop-target{outline:3px solid var(--accent);outline-offset:-3px;
+  background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.menu-card.drop-invalid{outline:3px dashed var(--border);outline-offset:-3px}
+.menu-dish-ghost{position:fixed;z-index:80;pointer-events:none;margin:0;
+  background:var(--surface);color:var(--text);border-radius:14px;
+  box-shadow:0 14px 34px rgba(35,39,46,.30);padding:12px 14px;
+  font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .btn-alt.btn-add-dish{background:var(--accent);color:var(--on-accent);font-weight:650}
 .picker-already{margin-top:8px;font-size:14.5px;line-height:1.45;color:var(--dim)}
 .picker-already strong{color:var(--text)}
@@ -1629,7 +1652,7 @@ var APP_INFO_TEXTS={
   modules:{t:"Modules de ton accueil",b:"Coche ce que tu veux voir sur ton accueil, décoche le reste. Contact, avec les fiches Famille et Amis, reste toujours affiché.\nTu pourras changer plus tard dans les Réglages, et déplacer les modules par appui long sur l'accueil."},
   histoires:{t:"Histoires",b:"Choisis un lieu et une aventure : Nora compose une histoire à écouter, en vraie voix enregistrée avec un fond de musique douce.\nLes histoires déjà prêtes sont dans la bibliothèque, sous les choix."},
   documents:{t:"Documents",b:"Photographie ou choisis un document, dis ce que c'est et pour qui : Nora prépare le nom du fichier et le dossier de rangement.\nPrototype pour le moment : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone."},
-  menus:{t:"Menus",b:"Semaine : ton calendrier de repas. Recettes : la bibliothèque. Conseils : les quantités par adulte et par enfant, et les conversions cl, ml et litres.\nPlusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour, ou « Mon idée ». Chaque recette se retire avec sa croix, sans toucher aux autres."},
+  menus:{t:"Menus",b:"Semaine : ton calendrier de repas, avec seulement le nom des recettes sur chaque jour. Aujourd'hui est bien marqué en bleu, les jours passés sont un peu transparents. Le petit i ou « Voir en grand » ouvre le détail : ingrédients, temps et étapes. Recettes : la bibliothèque. Conseils : les quantités par adulte et par enfant, et les conversions cl, ml et litres.\nPlusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour. Chaque recette se retire avec sa croix, sans toucher aux autres. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va et son ancien jour se vide ; jour déjà occupé, les deux recettes échangent leurs jours."},
   courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent."},
   contact:{t:"Contact",b:"Les fiches de la famille et des amis : prénom, nom, anniversaire, liens entre vous, budget cadeau anniversaire, qui paie ce cadeau, cadeau de Noël ou pas avec son montant. C'est tout.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nQui paie le cadeau d'anniversaire se choisit dans chaque fiche : le prix entre dans les économies à réaliser de cet utilisateur, et la répartition entre vous s'affiche dans l'onglet Économie du Budget."},
   contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau anniversaire : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nQui paie le cadeau d'anniversaire : choisis l'utilisateur dans le menu déroulant, pour vous répartir les cadeaux dès le début d'année. Le prix apparaît dans les économies à réaliser de celui qui paie (onglet Économie du Budget), pas dans celles de l'autre. « À répartir » tant que ce n'est pas décidé : compté chez celui qui regarde, et signalé dans Économie.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
@@ -6417,7 +6440,8 @@ var storyUi = { placeId:COMBO_PLACES[0].id, adventureId:ADVENTURES[0].id, librar
 var player = null; /* {story, playing, elapsed, shuffle, finished, timer} */
 var docUi = { filename:null, preview:null, docType:"Fiche de paie", person:"Vanessa",
               format:"PDF compressé", customDest:null, done:null, error:null };
-var menuUi = { notice:null, error:null, openDay:null, openDishIndex:0, pickerAdd:false, recipeForm:false, recipeError:null, confirmRecipeId:null, tab:"semaine", selectedDay:null, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0, claudeMessage:null, recipeDraft:null, adviceAdults:2, adviceChildren:2, convValue:"25", convUnit:"cl", adviceQuery:"" };
+var menuUi = { notice:null, error:null, openDay:null, openDishIndex:0, pickerAdd:false, recipeForm:false, recipeError:null, confirmRecipeId:null, tab:"semaine", selectedDay:null, pickerDay:null, ideaDay:null, confirmReset:false, libraryPickKey:null, libraryQuery:"", libraryFilter:"toutes", weekOffset:0, claudeMessage:null, recipeDraft:null, adviceAdults:2, adviceChildren:2, convValue:"25", convUnit:"cl", adviceQuery:"",
+               gridScrollLeft:0, gridScrollY:0, gridScrollWeek:null, renderedWeekKey:null };
 var courseUi = { draft:"", habitDraft:"", habitFreq:null, error:null, notice:null, noticeAt:"top",
                  confirmClear:false, returnToMenus:false };
 var budgetUi = { pin:"", unlocked:false, error:null };
@@ -6532,6 +6556,7 @@ function go(next){
   menuUi.tab = "semaine"; menuUi.selectedDay = null; menuUi.recipeForm = false; menuUi.recipeError = null;
   menuUi.libraryPickKey = null; menuUi.confirmRecipeId = null;
   menuUi.weekOffset = 0;
+  menuUi.gridScrollLeft = 0; menuUi.gridScrollY = 0; menuUi.gridScrollWeek = null;
   courseUi.returnToMenus = false;
   courseUi.confirmClear = false; courseUi.notice = null; courseUi.error = null;
   homeEditMode = false;
@@ -6573,8 +6598,8 @@ function updateHeaderBack(){
 }
 document.getElementById("header-back").addEventListener("click", function(){
   if (screen === "histoires" && player){ stopPlayer(); render(); window.scrollTo(0, 0); return; }
-  if (screen === "menus" && menuUi.openDay){ menuUi.openDay = null; render(); window.scrollTo(0, 0); return; }
-  if (screen === "courses" && courseUi.returnToMenus){ courseUi.returnToMenus = false; screen = "menus"; render(); window.scrollTo(0, 0); return; }
+  if (screen === "menus" && menuUi.openDay){ menuUi.openDay = null; render(); return; }
+  if (screen === "courses" && courseUi.returnToMenus){ courseUi.returnToMenus = false; screen = "menus"; render(); return; }
   if (screen === "code" && pinUi.purpose === "device"){ screen = "reglages"; render(); window.scrollTo(0,0); return; }
   if (screen === "code"){ screen = "profils"; render(); window.scrollTo(0,0); return; }
   if (screen === "choix-modules"){ screen = "bienvenue"; render(); window.scrollTo(0,0); return; }
@@ -6583,6 +6608,19 @@ document.getElementById("header-back").addEventListener("click", function(){
 });
 
 function render(){
+  /* Semaine des menus : le réaffichage remplace toute la page, donc la
+     grille des jours repartirait au premier jour. On garde sa position
+     horizontale (samedi / dimanche glissés à l'écran sur l'iPad) et la
+     position verticale, puis on les remet dès que la même semaine se
+     réaffiche : toucher un jour, ouvrir une recette en grand puis
+     revenir, retirer ou déplacer une recette ne font plus perdre sa
+     place. Changer de semaine repart au premier jour. */
+  var oldGrid = document.getElementById("menus-grid");
+  if (oldGrid && screen === "menus"){
+    menuUi.gridScrollLeft = oldGrid.scrollLeft;
+    menuUi.gridScrollY = window.scrollY;
+    menuUi.gridScrollWeek = menuUi.renderedWeekKey || displayedWeekKey();
+  }
   updateHeaderBack();
   if (screen === "bienvenue") app.innerHTML = viewWelcome();
   else if (screen === "choix-modules") app.innerHTML = viewModuleChoice();
@@ -6597,6 +6635,20 @@ function render(){
   else if (screen === "ingenierie"){ app.innerHTML = viewIngenierie(); updateCalcs(); filterEng(); }
   else if (screen === "reglages") app.innerHTML = viewSettings();
   else if (screen === "code") app.innerHTML = viewCode();
+  if (screen === "menus"){
+    var grid = document.getElementById("menus-grid");
+    if (grid){
+      var weekKey = displayedWeekKey();
+      if (menuUi.gridScrollWeek === weekKey){
+        grid.scrollLeft = menuUi.gridScrollLeft || 0;
+        if (menuUi.gridScrollY) window.scrollTo(0, menuUi.gridScrollY);
+      } else {
+        menuUi.gridScrollLeft = 0; menuUi.gridScrollY = 0;
+        menuUi.gridScrollWeek = weekKey;
+      }
+      menuUi.renderedWeekKey = weekKey;
+    }
+  }
 }
 
 /* ---------- Première utilisation : prénom, puis sélection des modules ---------- */
@@ -6792,8 +6844,8 @@ var TOURS = {
     ["La destination est annoncée", "Avant de ranger, Nora affiche le chemin proposé, par exemple pCloud / Famille / Santé. Tu peux le corriger avant de valider : rien ne part sans que tu voies où ça va."]
   ],
   menus: [
-    ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Le jour d'aujourd'hui est en bleu ; touche un jour pour le sélectionner, il passe en violet, puis « Trouver une idée pour ce jour » ne remplit que lui. Plusieurs recettes le même jour : « Ajouter une recette » ou « Mon idée » sur la carte du jour ; chaque recette a sa croix pour la retirer seule. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
-    ["Thermomix TM6 en pleine page", "Quand un menu se fait au Thermomix, le badge bleu « Thermomix TM6 » ouvre la recette en pleine page, avec les ingrédients et les étapes. La flèche retour te ramène à la semaine."],
+    ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Sur chaque jour, seulement le nom des recettes. Le jour d'aujourd'hui est en bleu ; touche un jour pour le sélectionner, il passe en violet, puis « Trouver une idée pour ce jour » ne remplit que lui. Plusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour ; chaque recette a sa croix pour la retirer seule. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va ; jour occupé, les recettes échangent leurs jours. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
+    ["La recette en pleine page", "Le petit i ou « Voir en grand », sur chaque recette de la semaine, ouvre son détail en pleine page : ingrédients, temps et étapes, Thermomix TM6 compris quand il y en a. La flèche retour te ramène à la semaine, au même endroit."],
     ["Trois onglets : semaine, recettes, conseils", "En haut, trois onglets : « Semaine » pour ton calendrier, « Recettes » pour la bibliothèque, « Conseils » pour les quantités par adulte et par enfant, les conversions cl/ml/l, les températures, la conservation, l’apéro, la raclette, la fondue et la congélation. Touche un onglet pour passer de l'un à l'autre. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre : elle s'ajoute à celles déjà prévues ce jour-là ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
     ["Des idées qui tournent", "Nora se souvient des plats déjà passés : elle propose d’abord les recettes pas revenues depuis le plus longtemps, jamais deux fois le même plat dans la semaine, et elle évite de remettre la même famille, pâtes sur pâtes par exemple. Un plat écarté avec « Autre idée » part en fin de file, il ne revient pas au prochain toucher. Dans la bibliothèque, chaque recette affiche son dernier passage, ou « jamais passé au menu » : ce sont celles-là que Nora proposera en premier. Tu peux toujours choisir un plat toi-même dans la bibliothèque, même s’il vient de passer."],
     ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans l'onglet Bibliothèque de recettes, en haut de la liste. Tu peux écrire ton plat toi-même, ou coller le lien d'une recette Cookidoo ou d'un autre site : la fiche est créée avec le lien dessus, ouvrable d'un toucher. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Ajoute plusieurs liens si tu veux, puis touche « Envoyer à Muse » : le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses. Une fois la fiche complétée, elle sort toute seule de la liste, le lien reste sur la fiche. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil."]
@@ -7835,6 +7887,14 @@ function isTodayMenuDay(dayLabel){
   return d.getFullYear() === today.getFullYear()
     && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
 }
+/* Jour déjà passé dans la semaine affichée : semaine précédente,
+   tous ses jours ; semaine en cours, ceux d'avant aujourd'hui ;
+   semaine suivante, aucun. */
+function isPastMenuDay(dayLabel){
+  var d = menuDateFor(dayLabel);
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  return d < today;
+}
 function weekOrder(){
   var start = WEEK_DAYS.indexOf(state.weekStart);
   if (start === -1) start = WEEK_DAYS.indexOf("Vendredi");
@@ -8760,7 +8820,7 @@ function viewMenus(){
     +   '</div>'
     + '</div>'
     + avoidedHtml + noticeHtml;
-  html += '<div class="swipe-hint"><span>5 jours · glisse pour les autres</span>'
+  html += '<div class="swipe-hint"><span>5 jours · glisse pour les autres · appui long sur une recette pour la déplacer</span>'
     + '<span class="swipe-btns">'
     + '<button type="button" data-action="menu-scroll" data-dir="-1" aria-label="Voir les jours précédents">'+icon("chevleft",20)+'</button>'
     + '<button type="button" data-action="menu-scroll" data-dir="1" aria-label="Voir les jours suivants">'
@@ -8773,8 +8833,10 @@ function viewMenus(){
     var dishItems = menuDayDishItems(day);
     var dish = dishItems.length ? dishItems[0].dish : null;
     var todayCard = isTodayMenuDay(dayLabel);
+    var pastCard = !todayCard && isPastMenuDay(dayLabel);
     var selectedCard = menuUi.selectedDay === dayLabel;
-    var cardCls = (todayCard?' today':'') + (selectedCard?' selected':'');
+    var cardCls = (todayCard?' today':'') + (pastCard?' past-day':'')
+      + (selectedCard?' selected':'');
     var dateHead = '<h2><button type="button" class="day-select" data-action="menu-select-day" '
       + 'data-daylabel="'+esc(dayLabel)+'" aria-pressed="'+selectedCard+'" '
       + 'aria-label="Sélectionner le '+esc(menuDateLabelLower(dayLabel))+'">'
@@ -8782,9 +8844,6 @@ function viewMenus(){
       + (todayCard ? '<span class="today-badge">Aujourd\'hui</span>' : '')
       + (selectedCard ? '<span class="selected-badge">Sélectionné</span>' : '')
       + '</button></h2>';
-    var selectedIdeaBtn = (selectedCard && !day.absent)
-      ? '<button type="button" class="btn-alt btn-selected-idea" data-action="menu-idea-selected" data-daylabel="'+esc(day.dayLabel)+'">'
-        + icon("sparkles",14)+(dishItems.length?' Ajouter une idée pour ce jour':' Trouver une idée pour ce jour')+'</button>' : '';
     if (day.absent){
       html += '<article class="menu-card absent selectable'+cardCls+'" data-action="menu-select-day" data-daylabel="'+esc(day.dayLabel)+'">'+dateHead
         + '<span class="absent-emoji" aria-hidden="true">🎉</span>'
@@ -8795,73 +8854,38 @@ function viewMenus(){
       html += '<article class="menu-card empty-day selectable'+cardCls+'" data-action="menu-select-day" data-daylabel="'+esc(day.dayLabel)+'">'+dateHead
         + '<span class="dish-emoji" aria-hidden="true">🍽️</span>'
         + '<p style="margin-top:10px;font-weight:650">Rien pour le moment</p>'
-        + '<div class="menu-btns">' + selectedIdeaBtn
+        + '<div class="menu-btns">'
         + '<button type="button" class="btn-alt" data-action="menu-choose" data-daylabel="'+esc(day.dayLabel)+'">Choisir une recette</button>'
-        + '<button type="button" class="btn-alt" data-action="menu-idea-toggle" data-daylabel="'+esc(day.dayLabel)+'">Mon idée</button>'
         + '<button type="button" class="btn-alt" data-action="menu-other" data-daylabel="'+esc(day.dayLabel)+'">'+icon("refresh",14)+' Idée au hasard</button>'
         + '<button type="button" class="btn-alt" data-action="menu-absent" data-daylabel="'+esc(day.dayLabel)+'" data-absent="1">Absent ce soir</button>'
         + '</div></article>';
     } else {
+      /* Jour occupé : seulement le nom de chaque recette. Le détail
+         (ingrédients, temps, étapes, Thermomix, lien) s'ouvre par le
+         petit i ou « Voir en grand », présents sur tous les jours.
+         Autre idée, vider et absent vivent dans ce détail. */
       html += '<article class="card menu-card openable selectable'+cardCls+'" data-action="menu-select-day" data-daylabel="'+esc(day.dayLabel)+'">'
         + dateHead;
-      if (dishItems.length > 1)
-        html += '<p class="small dim" style="margin-top:4px">'+dishItems.length+' recettes ce jour-là</p>';
       dishItems.forEach(function(item){
         var d = item.dish;
-        html += '<div class="day-dish">'
+        html += '<div class="day-dish" data-drag-daylabel="'+esc(day.dayLabel)+'" data-drag-index="'+item.index+'">'
           + '<div class="day-dish-head">'
-          +   '<span class="day-dish-emoji" aria-hidden="true">'+esc(d.emoji||"🍽️")+'</span>'
-          +   '<div class="day-dish-main">'
-          +     '<button type="button" class="dish-name" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" data-index="'+item.index+'" '
-          +       'aria-label="Voir en grand : '+esc(d.name)+', le '+esc(menuDateLabelLower(day.dayLabel))+'">'+esc(d.name)+'</button>'
-          +     '<p class="meta-line">'+icon("clock",14)+' '+recipeTimeLabel(d)
-          +     (d.custom ? ' · ma recette' : '')
-          +     (cleanRecipeLink(d.link)
-                  ? ' · lien '+(isCookidooLink(d.link) ? 'Cookidoo' : recipeLinkHost(cleanRecipeLink(d.link)))
-                  : '')
-          +     (d.linkPending && cleanRecipeLink(d.link) ? ' · à traiter par Muse' : '')
-          +     (dishItems.length > 1 && (d.ingredients||[]).length
-                  ? ' · '+(d.ingredients||[]).length+' ingrédient'+((d.ingredients||[]).length>1?'s':'') : '')
-          +     '</p>'
-          +   '</div>'
+          +   '<button type="button" class="dish-name" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" data-index="'+item.index+'" '
+          +     'aria-label="Voir en grand : '+esc(d.name)+', le '+esc(menuDateLabelLower(day.dayLabel))
+          +     '. Appui long pour déplacer cette recette vers un autre jour" '
+          +     'title="Appui long pour déplacer cette recette">'+esc(d.name)+'</button>'
+          +   '<button type="button" class="info-btn day-dish-info" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" data-index="'+item.index+'" '
+          +     'aria-label="Détail de '+esc(d.name)+', le '+esc(menuDateLabelLower(day.dayLabel))+'" title="Voir le détail">i</button>'
           +   '<button type="button" class="day-dish-remove" data-action="menu-remove-dish" data-daylabel="'+esc(day.dayLabel)+'" data-index="'+item.index+'" '
           +     'aria-label="Retirer '+esc(d.name)+' du '+esc(menuDateLabelLower(day.dayLabel))+'" title="Retirer cette recette">×</button>'
+          + '</div>'
+          + '<button type="button" class="see-big" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" data-index="'+item.index+'" '
+          +   'aria-label="Voir en grand : '+esc(d.name)+', le '+esc(menuDateLabelLower(day.dayLabel))+'">Voir en grand →</button>'
           + '</div>';
-        /* Une seule recette : ses ingrédients restent sur la carte,
-           comme avant. Plusieurs : la carte reste lisible, les
-           ingrédients sont en grand au toucher du nom. */
-        if (dishItems.length === 1){
-          html += ((d.ingredients||[]).length?ingredientsHtml(d)
-            :'<p class="small dim" style="margin-top:10px">'
-              +(isIncompleteLinkRecipe(d)
-                ? 'Ingrédients à compléter.'
-                : 'Aucun ingrédient noté.')
-              +'</p>');
-        }
-        var avoidedBy = dishAvoidedBy(d);
-        if (avoidedBy){
-          html += '<span class="avoid-badge">⚠️ Contient '+esc(avoidedBy.food)
-            + ', détesté par '+esc(avoidedBy.person)+'</span>';
-        }
-        if (d.thermomix){
-          html += '<button type="button" class="tm6-badge" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" data-index="'+item.index+'" '
-            + 'aria-label="Thermomix TM6 : voir les étapes pour '+esc(d.name)+'">Thermomix TM6</button>';
-        } else {
-          html += '<button type="button" class="see-big" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" data-index="'+item.index+'">Voir en grand →</button>';
-        }
-        html += '</div>';
       });
-      html += '<div class="menu-btns">' + selectedIdeaBtn
+      html += '<div class="menu-btns">'
         + '<button type="button" class="btn-alt btn-add-dish" data-action="menu-choose" data-add="1" data-daylabel="'+esc(day.dayLabel)+'">'
         +   icon("plus",14)+' Ajouter une recette</button>'
-        + '<button type="button" class="btn-alt" data-action="menu-idea-toggle" data-daylabel="'+esc(day.dayLabel)+'">Mon idée</button>'
-        + (dishItems.length === 1
-            ? '<button type="button" class="btn-alt" data-action="menu-other" data-mode="replace" data-index="'+dishItems[0].index+'" data-daylabel="'+esc(day.dayLabel)+'" '
-              + 'aria-label="Autre idée de plat pour le '+day.dayLabel.toLowerCase()+'">'+icon("refresh",14)+' Autre idée</button>'
-            : '')
-        + '<button type="button" class="btn-alt" data-action="menu-clear" data-daylabel="'+esc(day.dayLabel)+'">Vider ce jour</button>'
-        + '<button type="button" class="btn-alt" data-action="menu-absent" data-daylabel="'+esc(day.dayLabel)+'" data-absent="1" '
-        +   'aria-label="Retirer le menu du '+day.dayLabel.toLowerCase()+' (absent ou invités)">Absent ce soir</button>'
         + '</div></article>';
     }
   });
@@ -8943,6 +8967,245 @@ function viewMenuDetail(day){
     + '</div></div>';
   return html;
 }
+
+/* ---------- Menus : déplacer une recette par appui long ----------
+   Rester appuyé sur le nom d'une recette (doigt, stylet ou souris),
+   puis la glisser vers un autre jour de la semaine affichée.
+   - Jour de destination vide : la recette y va ; son ancien jour
+     devient vide (s'il n'avait que cette recette).
+   - Jour de destination occupé : la recette glissée échange sa place
+     avec la première recette du jour de destination ; les autres
+     recettes éventuelles des deux jours ne bougent pas.
+   - Jour absent (invités) : pas de dépôt, rien n'est écrasé.
+   Relâcher hors d'un jour, ou sur le même jour, annule sans rien
+   changer. Un appui court reste un toucher ordinaire : il ouvre la
+   recette en grand, et faire défiler la semaine au doigt ne déclenche
+   pas le déplacement (le doigt doit rester presque immobile le temps
+   de l'appui long). */
+var menuDishPress = null;   /* appui en cours, avant déclenchement */
+var menuDishDrag = null;    /* déplacement en cours */
+var suppressMenuClickUntil = 0;
+
+function moveMenuDishToDay(sourceLabel, sourceIndex, targetLabel){
+  var source = findMenuDay(sourceLabel);
+  var target = findMenuDay(targetLabel);
+  if (!source || !target || source === target || source.absent || target.absent)
+    return null;
+  var sourceEntries = ensureMenuDayShape(source).slice();
+  if (sourceIndex < 0 || sourceIndex >= sourceEntries.length) return null;
+  var movedEntry = sourceEntries[sourceIndex];
+  var movedDish = dishForEntry(movedEntry);
+  if (!movedDish) return null;
+  var targetEntries = ensureMenuDayShape(target).slice();
+  var targetItems = menuDayDishItems(target);
+  if (!targetItems.length && targetEntries.length >= 10) return null;
+  var swappedDish = null;
+  if (targetItems.length){
+    /* Destination occupée : échange avec sa première recette. */
+    var swapIndex = targetItems[0].index;
+    swappedDish = targetItems[0].dish;
+    sourceEntries[sourceIndex] = targetEntries[swapIndex];
+    targetEntries[swapIndex] = movedEntry;
+  } else {
+    /* Destination libre : la recette y va, l'ancien jour se vide
+       de cette recette-là. */
+    sourceEntries.splice(sourceIndex, 1);
+    targetEntries.push(movedEntry);
+  }
+  source.dishes = sourceEntries;
+  target.dishes = targetEntries.slice(0, 10);
+  source.absent = false;
+  target.absent = false;
+  syncMenuDayLegacy(source);
+  syncMenuDayLegacy(target);
+  stampDishRotationForDay(target, movedDish);
+  if (swappedDish) stampDishRotationForDay(source, swappedDish);
+  return { source:source, target:target, movedDish:movedDish,
+           swappedDish:swappedDish,
+           sourceRemaining:dishesForDay(source),
+           targetNow:dishesForDay(target) };
+}
+function menuDishRowFromEvent(e){
+  if (screen !== "menus" || menuUi.tab !== "semaine" || menuUi.openDay)
+    return null;
+  if (!e.target.closest) return null;
+  var row = e.target.closest(".day-dish[data-drag-daylabel]");
+  if (!row) return null;
+  /* Le petit i, « Voir en grand » et la croix restent des touchers
+     ordinaires : seul le nom de la recette se glisse. */
+  if (e.target.closest(".day-dish-info,.day-dish-remove,.see-big"))
+    return null;
+  return row;
+}
+function clearMenuDropMarks(){
+  app.querySelectorAll(".menu-card.drop-target,.menu-card.drop-invalid")
+    .forEach(function(card){
+      card.classList.remove("drop-target");
+      card.classList.remove("drop-invalid");
+    });
+}
+function updateMenuDishDrag(x, y){
+  if (!menuDishDrag) return;
+  var d = menuDishDrag;
+  d.x = x; d.y = y;
+  d.ghost.style.left = (x - d.grabX) + "px";
+  d.ghost.style.top = (y - d.grabY) + "px";
+  var under = document.elementFromPoint(x, y);
+  var card = under && under.closest
+    ? under.closest(".menu-card[data-daylabel]") : null;
+  var label = card ? card.getAttribute("data-daylabel") : null;
+  var day = label ? findMenuDay(label) : null;
+  d.targetLabel = (day && !day.absent && label !== d.sourceLabel)
+    ? label : null;
+  clearMenuDropMarks();
+  if (card && label !== d.sourceLabel)
+    card.classList.add(day && !day.absent ? "drop-target" : "drop-invalid");
+}
+/* Près d'un bord, la semaine défile toute seule sous le doigt :
+   horizontalement sur l'iPad (samedi / dimanche hors écran),
+   verticalement sur le téléphone (jours empilés). */
+function menuDishDragAutoScroll(){
+  if (!menuDishDrag) return;
+  var d = menuDishDrag;
+  var grid = document.getElementById("menus-grid");
+  if (grid && grid.scrollWidth > grid.clientWidth + 4){
+    var r = grid.getBoundingClientRect();
+    if (d.x < r.left + 56 && grid.scrollLeft > 0)
+      grid.scrollLeft -= Math.max(4, (r.left + 56 - d.x) / 3);
+    else if (d.x > r.right - 56
+        && grid.scrollLeft < grid.scrollWidth - grid.clientWidth)
+      grid.scrollLeft += Math.max(4, (d.x - (r.right - 56)) / 3);
+  }
+  var vh = window.innerHeight || 0;
+  if (d.y < 110) window.scrollBy(0, -Math.max(4, (110 - d.y) / 3));
+  else if (vh && d.y > vh - 90)
+    window.scrollBy(0, Math.max(4, (d.y - (vh - 90)) / 3));
+  updateMenuDishDrag(d.x, d.y);
+  d.raf = window.requestAnimationFrame(menuDishDragAutoScroll);
+}
+function beginMenuDishDrag(press){
+  var row = app.querySelector('.day-dish[data-drag-daylabel="'
+    + press.sourceLabel + '"][data-drag-index="' + press.sourceIndex + '"]');
+  if (!row) return;
+  var nameBtn = row.querySelector(".dish-name");
+  var rect = (nameBtn || row).getBoundingClientRect();
+  var ghost = document.createElement("div");
+  ghost.className = "menu-dish-ghost";
+  ghost.textContent = press.name;
+  ghost.style.width = Math.min(280, Math.max(150, rect.width)) + "px";
+  document.body.appendChild(ghost);
+  row.classList.add("drag-source");
+  menuDishDrag = { sourceLabel:press.sourceLabel,
+    sourceIndex:press.sourceIndex, name:press.name,
+    pointerId:press.pointerId, row:row, ghost:ghost,
+    grabX:Math.min(Math.max(press.x - rect.left, 12), rect.width - 12),
+    grabY:Math.min(Math.max(press.y - rect.top, 10), rect.height + 8),
+    x:press.x, y:press.y, targetLabel:null, raf:null };
+  suppressMenuClickUntil = Date.now() + 700;
+  if (navigator.vibrate) navigator.vibrate(12);
+  try { row.setPointerCapture(press.pointerId); } catch (err) {}
+  updateMenuDishDrag(press.x, press.y);
+  menuDishDrag.raf = window.requestAnimationFrame(menuDishDragAutoScroll);
+}
+function endMenuDishDrag(commit){
+  if (!menuDishDrag) return;
+  var d = menuDishDrag;
+  menuDishDrag = null;
+  if (d.raf) window.cancelAnimationFrame(d.raf);
+  clearMenuDropMarks();
+  if (d.row) d.row.classList.remove("drag-source");
+  if (d.ghost) d.ghost.remove();
+  suppressMenuClickUntil = Date.now() + 500;
+  if (!commit || !d.targetLabel) return;
+  var result = moveMenuDishToDay(d.sourceLabel, d.sourceIndex, d.targetLabel);
+  if (!result) return;
+  menuUi.selectedDay = result.target.dayLabel;
+  menuUi.pickerDay = null; menuUi.pickerAdd = false; menuUi.ideaDay = null;
+  if (result.swappedDish){
+    menuUi.notice = "« " + result.movedDish.name + " » et « "
+      + result.swappedDish.name + " » ont échangé leurs jours : "
+      + result.movedDish.name + " le "
+      + menuDateLabelLower(result.target.dayLabel) + ", "
+      + result.swappedDish.name + " le "
+      + menuDateLabelLower(result.source.dayLabel) + ".";
+  } else {
+    menuUi.notice = "« " + result.movedDish.name + " » déplacé du "
+      + menuDateLabelLower(result.source.dayLabel) + " au "
+      + menuDateLabelLower(result.target.dayLabel) + "."
+      + (result.sourceRemaining.length
+          ? " Il reste le " + menuDateLabelLower(result.source.dayLabel)
+            + " : " + result.sourceRemaining.map(function(x){
+                return x.name; }).join(" + ") + "."
+          : " Le " + menuDateLabelLower(result.source.dayLabel)
+            + " est vide.");
+  }
+  menuUi.error = null;
+  saveState();
+  render(); /* position de défilement conservée par render() */
+}
+app.addEventListener("pointerdown", function(e){
+  var row = menuDishRowFromEvent(e);
+  if (!row || menuDishDrag || menuDishPress) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  var nameBtn = row.querySelector(".dish-name");
+  menuDishPress = { sourceLabel:row.getAttribute("data-drag-daylabel"),
+    sourceIndex:Number(row.getAttribute("data-drag-index")) || 0,
+    name:nameBtn ? nameBtn.textContent.trim() : "Recette",
+    x:e.clientX, y:e.clientY, pointerId:e.pointerId, timer:null };
+  menuDishPress.timer = window.setTimeout(function(){
+    if (!menuDishPress) return;
+    var press = menuDishPress;
+    menuDishPress = null;
+    beginMenuDishDrag(press);
+  }, 450);
+});
+document.addEventListener("pointermove", function(e){
+  if (menuDishDrag && e.pointerId === menuDishDrag.pointerId){
+    e.preventDefault();
+    updateMenuDishDrag(e.clientX, e.clientY);
+    return;
+  }
+  if (menuDishPress && e.pointerId === menuDishPress.pointerId){
+    var dx = e.clientX - menuDishPress.x;
+    var dy = e.clientY - menuDishPress.y;
+    if (dx * dx + dy * dy > 121){
+      window.clearTimeout(menuDishPress.timer);
+      menuDishPress = null;
+    }
+  }
+}, { passive:false });
+function cancelMenuDishPress(e, commit){
+  if (menuDishDrag && e.pointerId === menuDishDrag.pointerId){
+    endMenuDishDrag(commit);
+    return;
+  }
+  if (menuDishPress && e.pointerId === menuDishPress.pointerId){
+    window.clearTimeout(menuDishPress.timer);
+    menuDishPress = null;
+  }
+}
+document.addEventListener("pointerup", function(e){
+  cancelMenuDishPress(e, true);
+});
+document.addEventListener("pointercancel", function(e){
+  cancelMenuDishPress(e, false);
+});
+/* Pendant le déplacement, la page ne doit pas défiler sous le doigt
+   (seul le défilement automatique près des bords bouge). */
+document.addEventListener("touchmove", function(e){
+  if (menuDishDrag) e.preventDefault();
+}, { passive:false });
+app.addEventListener("contextmenu", function(e){
+  if (menuDishRowFromEvent(e)) e.preventDefault();
+});
+/* La position horizontale de la semaine est suivie en continu, pour
+   la retrouver après chaque réaffichage. */
+app.addEventListener("scroll", function(e){
+  if (e.target && e.target.id === "menus-grid" && screen === "menus"){
+    menuUi.gridScrollLeft = e.target.scrollLeft;
+    menuUi.gridScrollWeek = menuUi.renderedWeekKey || displayedWeekKey();
+  }
+}, true);
 
 /* ---------- Courses ---------- */
 function shoppingRow(item){
@@ -10562,6 +10825,9 @@ function findItem(id){
 }
 
 app.addEventListener("click", function(e){
+  /* Le relâchement après un appui long / déplacement de recette ne
+     doit ni ouvrir la recette ni sélectionner le jour dessous. */
+  if (Date.now() < suppressMenuClickUntil) return;
   var btn = e.target.closest("[data-action]");
   if (!btn) return;
   var action = btn.getAttribute("data-action");
@@ -10944,8 +11210,10 @@ app.addEventListener("click", function(e){
     render(); window.scrollTo(0, 0);
   }
   else if (action === "menu-close"){
+    /* Retour à la semaine à la même place : render() remet la
+       position de défilement gardée à l'ouverture du détail. */
     menuUi.openDay = null; menuUi.notice = null;
-    render(); window.scrollTo(0, 0);
+    render();
   }
   else if (action === "menu-scroll"){
     var grid = document.getElementById("menus-grid");
@@ -11019,13 +11287,20 @@ app.addEventListener("click", function(e){
   }
   else if (action === "menu-see-courses"){
     /* On garde les menus tels quels (semaine affichée comprise) :
-       Retour depuis Courses ramènera ici, pas à l'accueil. */
+       Retour depuis Courses ramènera ici, pas à l'accueil, et à la
+       même position de défilement. */
+    var weekGrid = document.getElementById("menus-grid");
+    if (weekGrid){
+      menuUi.gridScrollLeft = weekGrid.scrollLeft;
+      menuUi.gridScrollY = window.scrollY;
+      menuUi.gridScrollWeek = menuUi.renderedWeekKey || displayedWeekKey();
+    }
     courseUi.returnToMenus = true;
     screen = "courses"; render(); window.scrollTo(0,0);
   }
   else if (action === "courses-back-menus"){
     courseUi.returnToMenus = false;
-    screen = "menus"; render(); window.scrollTo(0,0);
+    screen = "menus"; render();
   }
   else if (action === "menu-library-pick"){
     var pickKey=btn.getAttribute("data-key");
@@ -11075,7 +11350,7 @@ app.addEventListener("click", function(e){
   }
   else if (action === "menu-picker-close"){
     menuUi.pickerDay=null; menuUi.pickerAdd=false; menuUi.ideaDay=null; menuUi.tab="semaine";
-    render(); window.scrollTo(0,0);
+    render();
   }
   else if (action === "menu-idea-toggle"){
     var ideaLabel=btn.getAttribute("data-daylabel");
