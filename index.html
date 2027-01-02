@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02r">
+<meta name="nora-build" content="2027-01-02s">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -872,7 +872,7 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
 .item-name{display:block;font-weight:550;overflow-wrap:anywhere}
 .item-name.done{color:var(--dim);text-decoration:line-through}
 .item-source{display:block;font-size:13px;line-height:1.35;color:var(--dim);overflow-wrap:anywhere}
-select.rayon{width:92px;flex:none;border:1px solid var(--border);background:transparent;border-radius:8px;padding:4px 2px;font-size:11px;color:var(--dim)}
+select.rayon{width:112px;flex:none;border:1px solid var(--border);background:transparent;border-radius:8px;padding:4px 2px;font-size:11px;color:var(--dim)}
 .trash-btn{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:999px;color:var(--dim)}
 .cart-head{margin-top:26px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cart-head h2{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:650}
@@ -1674,7 +1674,7 @@ var APP_INFO_TEXTS={
   histoires:{t:"Histoires",b:"Choisis un lieu et une aventure : Nora compose une histoire à écouter, en vraie voix enregistrée avec un fond de musique douce.\nLes histoires déjà prêtes sont dans la bibliothèque, sous les choix."},
   documents:{t:"Documents",b:"Photographie ou choisis un document, dis ce que c'est et pour qui : Nora prépare le nom du fichier et le dossier de rangement.\nPrototype pour le moment : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone."},
   menus:{t:"Menus",b:"La semaine est la page d'accueil des Menus : ton calendrier de repas, avec le nom des recettes sur chaque jour et, sous chacune, le nombre de personnes qui mangent (− / +), gamelle du lendemain comprise : une gamelle, c'est une personne de plus. Aujourd'hui est bien marqué en bleu, les jours passés sont un peu transparents. Le petit i ou « Voir en grand » ouvre le détail : ingrédients avec les quantités pour ce nombre de personnes, temps et étapes. Les quantités envoyées aux Courses suivent ce réglage, et si les ingrédients y sont déjà, elles se corrigent toutes seules. En haut, deux boutons : Recettes pour la bibliothèque, Conseils pour les quantités par adulte et par enfant et les conversions cl, ml et litres. Depuis Recettes ou Conseils, Retour ramène à la semaine, pas à l'accueil de Nora.\nPlusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour. Chaque recette se retire avec sa croix, sans toucher aux autres. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va et son ancien jour se vide ; jour déjà occupé, les deux recettes échangent leurs jours.\nRecettes proposées par Nora : les quantités sont proposées pour 4 personnes, puis ajustées au nombre de personnes du repas. Recettes Cookidoo importées : les parts de la recette ne sont jamais modifiées (le TM6 garde ses temps), mais le nombre de personnes du repas ajuste quand même les quantités des Courses."},
-  courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent, avec la quantité pour le nombre de personnes du repas, gamelle du lendemain comprise. Si tu changes ce nombre dans les Menus après l'envoi, les quantités déjà dans la liste se corrigent toutes seules."},
+  courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin : légumes, fruits, viandes et poissons, fromagerie, yaourts et desserts, crémerie, petit-déjeuner et goûter (gâteaux, Nutella…), épices et assaisonnements, épicerie, boissons, surgelés, animalerie (litière, croquettes…), maison et hygiène. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent, avec la quantité pour le nombre de personnes du repas, gamelle du lendemain comprise. Si tu changes ce nombre dans les Menus après l'envoi, les quantités déjà dans la liste se corrigent toutes seules."},
   contact:{t:"Contact",b:"Les fiches de la famille et des amis : prénom, nom, anniversaire, liens entre vous, budget cadeau anniversaire, qui paie ce cadeau, cadeau de Noël ou pas avec son montant. C'est tout.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nQui paie le cadeau d'anniversaire se choisit dans chaque fiche : le prix entre dans les économies à réaliser de cet utilisateur, et la répartition entre vous s'affiche dans l'onglet Économie du Budget."},
   contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau anniversaire : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nQui paie le cadeau d'anniversaire : choisis l'utilisateur dans le menu déroulant, pour vous répartir les cadeaux dès le début d'année. Le prix apparaît dans les économies à réaliser de celui qui paie (onglet Économie du Budget), pas dans celles de l'autre. « À répartir » tant que ce n'est pas décidé : compté chez celui qui regarde, et signalé dans Économie.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
   contactImport:{t:"Importer des fiches",b:"Colle le texte des fiches préparé avec Muse dans la conversation, puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, jamais doublées ; leurs noms de famille sont ajoutés sans doublon, et les dates déjà saisies sont gardées."},
@@ -2942,31 +2942,86 @@ var TM6_STEPS = {
 var WEEK_DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 var DAY_LABELS = ["Vendredi","Samedi","Dimanche","Lundi","Mardi","Mercredi","Jeudi"];
 
-/* ---------- Courses : rangement automatique par rayon ---------- */
-var CATEGORY_ORDER = ["Légumes","Fruits","Viandes et poissons","Crémerie","Épicerie","Boissons","Surgelés","Maison et hygiène","Divers"];
+/* ---------- Courses : rangement automatique par rayon ----------
+   CATEGORY_ORDER est l'ordre d'affichage, celui du magasin.
+   AISLES est l'ordre de reconnaissance, du plus précis au plus
+   large : « fromage blanc » doit partir en Yaourts et desserts
+   avant que « fromage » ne l'envoie en Fromagerie, « jus
+   d'orange » en Boissons avant « orange » en Fruits, « beurre de
+   cacahuète » au Petit-déjeuner avant « beurre » en Crémerie…
+   Les accents sont ignorés à la reconnaissance : « gateaux »,
+   « litiere » ou « epices » tapés sans accent sont rangés pareil. */
+var CATEGORY_ORDER = ["Légumes","Fruits","Viandes et poissons","Fromagerie",
+  "Yaourts et desserts","Crémerie","Petit-déjeuner et goûter",
+  "Épices et assaisonnements","Épicerie","Boissons","Surgelés",
+  "Animalerie","Maison et hygiène","Divers"];
 var AISLES = [
-  {category:"Légumes", keywords:["courgette","carotte","poireau","pomme de terre","brocoli","chou","aubergine","poivron","oignon","champignon","salade","tomate","potimarron","concombre","haricot","petit pois","épinard","avocat","ail","échalote","patate","maïs","butternut","courge","betterave","céleri","fenouil","endive","radis","navet","panais","persil","basilic","menthe","ciboule","aneth"]},
-  {category:"Fruits", keywords:["pomme","banane","orange","citron","fraise","raisin","poire","pêche","melon","kiwi","clémentine"]},
-  {category:"Viandes et poissons", keywords:["poulet","steak","viande","saumon","jambon","lardon","poisson","cabillaud","dinde","porc","bœuf","thon","crevette","veau","agneau","saucisse","merguez","bacon","colin","truite","sardine"]},
-  {category:"Crémerie", keywords:["lait","crème","beurre","œuf","oeuf","fromage","mozzarella","parmesan","cheddar","gruyère","yaourt","fromage blanc","ricotta","feta","chèvre","mascarpone"]},
-  {category:"Épicerie", keywords:["pâtes","riz","farine","semoule","huile","sucre","sel","poivre","curry","bouillon","pois chiche","lasagne","tomates concassées","lait de coco","levure","pâte brisée","pain","céréales","confiture","chocolat","café","thé","biscuit","lentille","quinoa","boulgour","polenta","couscous","nouille","tortilla","chapelure","gnocchi","spaghetti","macaroni","vermicelle","pâte à pizza","pesto","moutarde","mayonnaise","ketchup","miel","cannelle","cumin","paprika","épice","curcuma","safran","sauce soja","olive","thym","romarin"]},
-  {category:"Boissons", keywords:["coca","jus","eau","soda","limonade","sirop","vin","bière","ice tea","orangina"]},
-  {category:"Maison et hygiène", keywords:["sopalin","papier toilette","essuie-tout","lessive","liquide vaisselle","éponge","savon","shampooing","dentifrice","sac poubelle","couche","lingette","produit"]},
-  {category:"Surgelés", keywords:["glace","surgelé","pizza surgelée","frites surgelées"]}
+  {category:"Animalerie", keywords:["litière","croquette","pâtée","pour chat","pour chien","nourriture pour chat","nourriture pour chien","friandises chat","friandises chien","sacs à déjections","sac à déjections","os à mâcher","graines pour oiseaux"]},
+  {category:"Épices et assaisonnements", keywords:["épice","assaisonnement","pignon","muscade","piment","poivre","curry","cumin","paprika","cannelle","curcuma","safran","gingembre","herbes de provence","thym","romarin","laurier","origan","ras el hanout","garam masala","moutarde","mayonnaise","ketchup","vinaigre","sauce soja","tabasco","harissa","cornichon","fleur de sel","gros sel","sel fin","ail en poudre","oignon en poudre","poudre d'ail","poudre d'oignon","anis étoilé","badiane","cardamome","clou de girofle","girofle","extrait de vanille","gousse de vanille","sucre vanillé"]},
+  {category:"Yaourts et desserts", keywords:["yaourt","fromage blanc","petit-suisse","petits suisses","crème dessert","crème brûlée","crème caramel","crème aux œufs","flan","riz au lait","semoule au lait","mousse au chocolat","compote","dessert","panna cotta","tiramisu","cheesecake","île flottante","actimel","danette"]},
+  {category:"Fromagerie", keywords:["fromage","mozzarella","parmesan","cheddar","gruyère","comté","emmental","ricotta","feta","mascarpone","camembert","brie","roquefort","raclette","reblochon","munster","cantal","beaufort","morbier","saint-nectaire","tomme","burrata","halloumi","chèvre","fourme","livarot","époisses","mimolette","gouda","provolone","pecorino","manchego"]},
+  {category:"Petit-déjeuner et goûter", keywords:["nutella","pâte à tartiner","gâteau","biscuit","céréales","muesli","granola","confiture","miel","brioche","croissant","pain au chocolat","chocolatine","viennoiserie","chocolat en poudre","café","thé","madeleine","barre de céréales","barres de céréales","sirop d'érable","beurre de cacahuète","crème de marrons","goûter","raisins secs","amande","noisette","cacahuète","pistache","cajou","fruits secs","spéculoos","financier","quatre-quarts","marbré","cake"]},
+  {category:"Viandes et poissons", keywords:["poulet","volaille","steak","viande","saumon","jambon","lardon","poisson","cabillaud","dinde","porc","bœuf","thon","crevette","veau","agneau","saucisse","merguez","bacon","colin","truite","sardine","charcuterie","saucisson","chorizo","escalope","saint-jacques","fruits de mer","moules","huîtres","gambas","crabe","surimi","anchois","maquereau","dorade","merlu","sole","pâté de campagne","rillettes","foie gras","magret","canard","lapin"]},
+  {category:"Boissons", keywords:["coca","jus","eau","soda","limonade","sirop","vin","bière","ice tea","orangina","perrier","schweppes","fanta","sprite","champagne","cidre","boisson"]},
+  {category:"Légumes", keywords:["courgette","carotte","poireau","brocoli","chou","aubergine","poivron","oignon","champignon","salade","tomate","potimarron","potiron","concombre","haricot","petit pois","épinard","avocat","ail","échalote","patate","maïs","butternut","courge","betterave","céleri","fenouil","endive","radis","navet","panais","persil","basilic","menthe","ciboule","aneth","laitue","roquette","mâche","topinambour","salsifis","artichaut","asperge","blette","légume"]},
+  {category:"Fruits", keywords:["pomme","banane","orange","citron","fraise","raisin","poire","pêche","melon","kiwi","clémentine","mangue","ananas","pastèque","abricot","cerise","framboise","myrtille","mûre","prune","figue","datte","noix de coco","pamplemousse","mandarine","nectarine","grenade","litchi","fruit"]},
+  {category:"Crémerie", keywords:["lait","crème fraîche","crème liquide","crème entière","beurre","œuf","oeuf","crème"]},
+  {category:"Épicerie", keywords:["pâtes","riz","farine","semoule","huile","sucre","bouillon","pois chiche","lasagne","levure","pâte brisée","pâte feuilletée","pâte sablée","pâte à pizza","pain","chocolat","lentille","quinoa","boulgour","polenta","couscous","nouille","tortilla","chapelure","gnocchi","spaghetti","macaroni","vermicelle","pesto","olive","conserve","bicarbonate","maïzena","fécule","cacao"]},
+  {category:"Maison et hygiène", keywords:["sopalin","papier toilette","papier cuisson","film alimentaire","aluminium","sacs de congélation","essuie-tout","lessive","liquide vaisselle","éponge","savon","shampooing","dentifrice","brosse à dents","gel douche","déodorant","rasoir","mouchoirs","sac poubelle","couche","lingette","javel","produit ménager","nettoyant","désinfectant","piles","ampoule","produit"]}
 ];
+function aisleKey(s){
+  return String(s || "").toLowerCase()
+    .replace(/œ/g, "oe").replace(/æ/g, "ae")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function aisleMatch(n, keyword){
+  var k = aisleKey(keyword);
+  /* Mots courts en mot entier seulement : « eau » ne doit pas
+     attraper « gâteau », « ail » pas « volaille », « thé » pas
+     « Thermomix », « vin » pas « vinaigre ». */
+  if (k.length <= 3)
+    return new RegExp("(^|[^a-z])" + k + "([^a-z]|$)").test(n);
+  return n.indexOf(k) !== -1;
+}
 function categorize(name){
-  var n = name.toLowerCase();
-  if (n.indexOf("surgel") !== -1) return "Surgelés";
-  if (n.indexOf("pomme de terre") !== -1 || n.indexOf("pommes de terre") !== -1) return "Légumes";
-  if (n.indexOf("fleur d'oranger") !== -1) return "Épicerie";
-  if (n.indexOf("lait de coco") !== -1 || n.indexOf("tomates concassées") !== -1
-      || n.indexOf("concentré de tomate") !== -1) return "Épicerie";
+  var n = aisleKey(name);
+  if (n.indexOf("sucre glace") !== -1) return "Épicerie";
+  if (n.indexOf("surgel") !== -1 || n.indexOf("glace") !== -1
+      || n.indexOf("glacon") !== -1) return "Surgelés";
+  if (n.indexOf("pain d'epices") !== -1) return "Petit-déjeuner et goûter";
+  if (n.indexOf("salade de fruits") !== -1) return "Fruits";
+  if (n.indexOf("pomme de terre") !== -1 || n.indexOf("pommes de terre") !== -1)
+    return "Légumes";
+  if (n.indexOf("fleur d'oranger") !== -1 || n.indexOf("lait de coco") !== -1
+      || n.indexOf("lait concentre") !== -1
+      || n.indexOf("tomates concassees") !== -1
+      || n.indexOf("concentre de tomate") !== -1
+      || n.indexOf("sauce tomate") !== -1) return "Épicerie";
+  /* « Beurre demi-sel » reste en Crémerie, pas aux Épices. */
+  if (n.indexOf("beurre") !== -1 && n.indexOf("cacahuete") === -1)
+    return "Crémerie";
+  if (n.indexOf("solaire") !== -1) return "Maison et hygiène";
+  /* « Sel », « sel fin », « gros sel »… mais pas un mot qui
+     contient « sel » au milieu. */
+  if (/(^|[^a-z])sel([^a-z]|$)/.test(n)) return "Épices et assaisonnements";
   for (var i = 0; i < AISLES.length; i++){
     for (var j = 0; j < AISLES[i].keywords.length; j++){
-      if (n.indexOf(AISLES[i].keywords[j]) !== -1) return AISLES[i].category;
+      if (aisleMatch(n, AISLES[i].keywords[j])) return AISLES[i].category;
     }
   }
   return "Divers";
+}
+/* Reclassement des articles déjà là (liste et habituels) quand les
+   rayons changent : tout est re-rangé d'après son nom, sauf un
+   rayon corrigé à la main avec le petit menu (categoryManual),
+   qui est toujours respecté. Appelé au chargement, à l'import et
+   à l'arrivée d'une version synchronisée. */
+function reclassifyShoppingItems(list){
+  (Array.isArray(list) ? list : []).forEach(function(i){
+    if (!i || typeof i.name !== "string" || !i.name.trim()) return;
+    if (i.categoryManual && CATEGORY_ORDER.indexOf(i.category) !== -1) return;
+    i.category = categorize(i.name);
+  });
 }
 
 /* ---------- Courses : produits habituels, fréquence estimée ou définie ----------
@@ -3049,12 +3104,22 @@ function cleanShoppingHabits(list, container){
       if (freqDays && (!ex.freqDays || (freqSetAt || "") > (ex.freqSetAt || ""))){
         ex.freqDays = freqDays; ex.freqSetAt = freqSetAt;
       }
+      /* Rayon corrigé à la main sur un appareil : il gagne sur le
+         rangement automatique de l'autre. */
+      if (h.categoryManual && !ex.categoryManual
+          && CATEGORY_ORDER.indexOf(h.category) !== -1){
+        ex.category = h.category; ex.categoryManual = true;
+      }
       return;
     }
     var entry = {
       id: typeof h.id === "number" ? h.id : (container ? container.nextId++ : out.length + 1),
       name: String(h.name).trim().replace(/\s+/g, " ").slice(0, 120),
-      category: CATEGORY_ORDER.indexOf(h.category) !== -1 ? h.category : categorize(h.name),
+      /* Habituel déjà là : re-rangé dans les rayons actuels, sauf
+         rayon corrigé à la main. */
+      category: h.categoryManual && CATEGORY_ORDER.indexOf(h.category) !== -1
+        ? h.category : categorize(h.name),
+      categoryManual: !!h.categoryManual,
       count: count, manual: !!h.manual, lastAt: lastAt,
       buys: buys, snoozeUntil: snoozeUntil,
       freqDays: freqDays, freqSetAt: freqSetAt
@@ -3096,13 +3161,20 @@ function recordShoppingPurchase(name, category){
     habit = { id: state.nextId++,
       name: String(name).trim().replace(/\s+/g, " ").slice(0, 120),
       category: CATEGORY_ORDER.indexOf(category) !== -1 ? category : categorize(name),
+      categoryManual: CATEGORY_ORDER.indexOf(category) !== -1
+        && category !== categorize(name),
       count: 0, manual: false, lastAt: null, buys: [], snoozeUntil: null,
       freqDays: null, freqSetAt: null };
     state.shoppingHabits.push(habit);
   }
   var now = new Date(), today = new Date(now); today.setHours(0, 0, 0, 0);
   var isNewDay = habitBuyDays(habit).indexOf(today.getTime()) === -1;
-  if (CATEGORY_ORDER.indexOf(category) !== -1) habit.category = category;
+  if (CATEGORY_ORDER.indexOf(category) !== -1){
+    habit.category = category;
+    /* Rayon différent du rangement automatique = corrigé à la
+       main sur la ligne : on le garde pour les prochains achats. */
+    habit.categoryManual = category !== categorize(name);
+  }
   habit.lastAt = now.toISOString();
   if (!Array.isArray(habit.buys)) habit.buys = [];
   if (isNewDay){
@@ -4736,6 +4808,9 @@ function loadState(){
     ensureSeededRecipes(parsed);
     parsed.hiddenRecipes = cleanHiddenRecipes(parsed.hiddenRecipes);
     parsed.menuRotation = cleanMenuRotation(parsed.menuRotation);
+    /* Articles déjà dans la liste : re-rangés dans les rayons
+       actuels (nouveaux rayons compris), sauf correction manuelle. */
+    reclassifyShoppingItems(parsed.shopping);
     parsed.shoppingHabits = cleanShoppingHabits(parsed.shoppingHabits, parsed);
     /* Module Comptines retiré : ses anciennes données ne voyagent plus. */
     delete parsed.comptineFavorites;
@@ -5082,7 +5157,11 @@ function applyPendingImport(){
     return i && typeof i.name==="string" && i.name.trim();
   }).map(function(i){
     return {id:typeof i.id==="number"?i.id:state.nextId++,name:String(i.name).slice(0,120),
-      category:CATEGORY_ORDER.indexOf(i.category)!==-1?i.category:categorize(i.name),
+      /* Sauvegarde ancienne : les articles sont re-rangés dans les
+         rayons actuels, sauf rayon corrigé à la main. */
+      category:i.categoryManual&&CATEGORY_ORDER.indexOf(i.category)!==-1
+        ?i.category:categorize(i.name),
+      categoryManual:!!i.categoryManual,
       source:typeof i.source==="string"?i.source.slice(0,200):null,checked:!!i.checked};
   });
   if(Array.isArray(shared.customRecipes)) shared.customRecipes=shared.customRecipes.filter(function(r){
@@ -5714,7 +5793,13 @@ function applyRemoteFamilyPayload(payload){
     state.sharedBudgetAccounts =
       cleanSharedBudgetAccounts(payload.sharedBudgetAccounts);
   var shared = payload.shared || {};
-  if (Array.isArray(shared.shopping)) state.shopping = cloneData(shared.shopping);
+  if (Array.isArray(shared.shopping)){
+    state.shopping = cloneData(shared.shopping);
+    /* Version envoyée par un appareil resté sur les anciens
+       rayons : les articles sont re-rangés ici, sauf correction
+       manuelle. */
+    reclassifyShoppingItems(state.shopping);
+  }
   if (Array.isArray(shared.shoppingHabits))
     state.shoppingHabits = cleanShoppingHabits(shared.shoppingHabits, state);
   applySharedMenus(shared);
@@ -7120,7 +7205,7 @@ var TOURS = {
   ],
   courses: [
     ["Ajouter directement", "Écris l'article dans le champ sous le titre et valide : pas d'écran en plus. Nora le range toute seule dans le bon rayon, et tu peux corriger le rayon avec le petit menu à droite."],
-    ["Rangée par rayon", "Légumes, crémerie, boissons, maison… la liste suit l'ordre du magasin. Les ingrédients venus des Menus affichent le plat pour lequel ils servent."],
+    ["Rangée par rayon", "Légumes, fruits, viandes et poissons, fromagerie, yaourts et desserts, crémerie, petit-déjeuner et goûter pour les gâteaux et le Nutella, épices et assaisonnements pour les pignons de pin, la noix de muscade et le piment en flocons, épicerie, boissons, surgelés, animalerie pour la litière et les croquettes, maison et hygiène : la liste suit l'ordre du magasin. Les ingrédients venus des Menus affichent le plat pour lequel ils servent."],
     ["Cocher au fur et à mesure", "En magasin, coche ce que tu mets dans le caddie : l'article descend tout en bas, dans « Dans le caddie », barré. À la fin, « Courses terminées, vider » fait le ménage."],
     ["Tout vider et les habituels", "« Tout vider », sous le champ d'ajout, retire toute la liste d'un coup, après confirmation, sans toucher à tes habituels. En bas, « Habituels » garde les produits que tu rachètes souvent : Un produit y entre après trois achats cochés dans le caddie, à des jours différents : Nora estime alors sa fréquence, chaque semaine, une fois par mois, et propose le rachat quand l'échéance approche, ici et sur l'accueil. Les ingrédients des recettes ne comptent jamais. Tu peux aussi rentrer un habituel toi-même avec ta propre fréquence, chaque semaine, chaque mois, tous les deux mois : elle prime sur l'estimation et se modifie sur la ligne du produit. « Ajouter » remet le produit dans la liste, la croix le retire."]
   ],
@@ -8221,7 +8306,7 @@ function sendMenuItemToShopping(day, item){
       usedIds[existing.id] = true;
       if (existing.name !== label){
         existing.name = label;
-        existing.category = categorize(label);
+        if (!existing.categoryManual) existing.category = categorize(label);
         result.updated++;
       } else result.unchanged++;
       return;
@@ -8250,7 +8335,7 @@ function refreshShoppingForMenuItem(day, item){
       usedIds[i.id] = true;
       if (i.name !== label){
         i.name = label;
-        i.category = categorize(label);
+        if (!i.categoryManual) i.category = categorize(label);
         updated++;
       }
     });
@@ -9821,7 +9906,7 @@ function shoppingRow(item){
   if (item.source) html += '<span class="item-source">Pour : '+esc(item.source)+'</span>';
   html += '</span></label>';
   if (!item.checked){
-    html += '<select class="rayon" data-bind="item-rayon" data-id="'+item.id+'" aria-label="Rayon de '+esc(item.name)+'">'
+    html += '<select class="rayon" data-bind="item-rayon" data-id="'+item.id+'" title="'+esc(item.category)+'" aria-label="Rayon de '+esc(item.name)+' : '+esc(item.category)+'">'
       + optionsHtml(CATEGORY_ORDER, item.category) + '</select>';
   }
   html += '<button type="button" class="trash-btn" data-action="item-remove" data-id="'+item.id
@@ -9841,7 +9926,7 @@ function viewCourses(){
     + '<div class="title-row"><h1 class="page">Liste de courses</h1>'+infoBtnApp("courses")+'</div>'
     + '<form class="add-form" id="add-form">'
     +   '<input data-bind="course-draft" value="'+esc(courseUi.draft)+'" enterkeyhint="done" autocomplete="off"'
-    +     ' aria-label="Ajouter un article à la liste de courses" placeholder="Ajouter : courgettes, Coca, sopalin…">'
+    +     ' aria-label="Ajouter un article à la liste de courses" placeholder="Ajouter : courgettes, Nutella, litière…">'
     +   '<button type="submit" class="btn-primary">OK</button></form>';
   if (courseUi.error) html += '<p class="small" role="alert" style="margin-top:8px;font-weight:550">'+esc(courseUi.error)+'</p>';
   if (courseUi.notice && courseUi.noticeAt === "top")
@@ -12472,6 +12557,7 @@ app.addEventListener("click", function(e){
         state.shopping.push({ id: state.nextId++, name: habit.name,
           category: CATEGORY_ORDER.indexOf(habit.category) !== -1
             ? habit.category : categorize(habit.name),
+          categoryManual: !!habit.categoryManual,
           source: null, checked: false });
         habit.lastAt = new Date().toISOString();
         courseUi.notice = habit.name + " ajouté à la liste, rayon "
@@ -12644,9 +12730,16 @@ app.addEventListener("change", function(e){
   else if (bind === "item-rayon"){
     var item2 = findItem(Number(el.getAttribute("data-id")));
     if (item2){
+      /* Correction à la main : ce rayon-là ne sera plus jamais
+         re-rangé automatiquement, ni sur la ligne ni sur
+         l'habituel du même produit. */
       item2.category = el.value;
+      item2.categoryManual = true;
       var rayonHabit = findHabit(item2.name);
-      if (rayonHabit) rayonHabit.category = el.value;
+      if (rayonHabit){
+        rayonHabit.category = el.value;
+        rayonHabit.categoryManual = true;
+      }
       saveState(); render();
     }
   }
@@ -13240,7 +13333,8 @@ app.addEventListener("submit", function(e){
       }
     } else {
       state.shoppingHabits.push({ id: state.nextId++, name: habitLabel,
-        category: categorize(habitLabel), count: 0, manual: true,
+        category: categorize(habitLabel), categoryManual: false,
+        count: 0, manual: true,
         lastAt: new Date().toISOString(), buys: [], snoozeUntil: null,
         freqDays: chosenFreq,
         freqSetAt: chosenFreq ? new Date().toISOString() : null });
@@ -13268,9 +13362,15 @@ app.addEventListener("submit", function(e){
     return;
   }
   var label = name.charAt(0).toUpperCase() + name.slice(1);
-  var labelCategory = categorize(label);
+  /* Rayon déjà corrigé à la main pour ce produit (habituel) :
+     on le reprend au lieu de re-ranger automatiquement. */
+  var labelHabit = findHabit(label);
+  var labelManual = !!(labelHabit && labelHabit.categoryManual
+    && CATEGORY_ORDER.indexOf(labelHabit.category) !== -1);
+  var labelCategory = labelManual ? labelHabit.category : categorize(label);
   state.shopping.push({ id: state.nextId++, name: label,
-    category: labelCategory, source: null, checked: false });
+    category: labelCategory, categoryManual: labelManual,
+    source: null, checked: false });
   /* Ajouter à la liste ne compte pas : seul l'achat coché dans le
      caddie fait apprendre la fréquence à Nora. */
   courseUi.draft = ""; courseUi.error = null;
