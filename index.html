@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02d">
+<meta name="nora-build" content="2027-01-02e">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -998,11 +998,10 @@ select.habit-freq{border:1px solid var(--border);background:var(--surface);borde
 .eco .share-row .share-txt{flex:1;min-width:0}
 .eco .share-row .share-title{display:flex;align-items:center;gap:8px;font-weight:750;font-size:17px}
 .eco .share-row .share-hint{display:block;font-size:13px;color:var(--dim);margin-top:1px}
-/* « Événements/Projets » est plus long que les autres libellés :
-   son onglet prend la place qu'il lui faut, les trois autres se
-   partagent le reste, tout reste sur une ligne lisible. */
-.eco-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 2px 10px}
-.eco-tabs button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--surface);border-radius:16px;padding:6px 4px;font-weight:650;font-size:13px;box-shadow:var(--shadow);min-height:48px;color:var(--dim)}
+/* Cinq onglets sur une ligne : Accueil, Revenus, Charges,
+   Événements, Économie. */
+.eco-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:4px 2px 10px}
+.eco-tabs button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--surface);border-radius:16px;padding:6px 2px;font-weight:650;font-size:12px;box-shadow:var(--shadow);min-height:48px;color:var(--dim)}
 @media(min-width:640px){.eco-tabs button{flex-direction:row;gap:7px;border-radius:999px;padding:8px 12px;font-size:15px;min-height:44px}}
 .eco-tabs button svg{width:17px;height:17px;flex:none}
 .eco-tabs button span{text-align:center;line-height:1.15}
@@ -1384,6 +1383,34 @@ a.btn-primary,a.btn-soft{text-decoration:none}
 .eco .info-body{line-height:1.6;margin:0 0 12px}
 .eco .potentiel-amount{font-size:clamp(38px,10vw,50px);font-weight:800;line-height:1.05;margin:2px 0 6px;letter-spacing:-.02em}
 .eco .potentiel-amount.zero{color:var(--soft)}
+/* Onglet Économie : graphique du potentiel sur l'année (mois en
+   abscisse, euros en ordonnée) et détail à mettre de côté. */
+.eco .eco-chart{width:100%;height:auto;display:block;margin-top:6px}
+.eco .eco-chart .grid-line{stroke:var(--border);stroke-width:1}
+.eco .eco-chart .zero-line{stroke:var(--soft);stroke-width:1.2}
+.eco .eco-chart .curve{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.eco .eco-chart .pt{fill:var(--accent)}
+.eco .eco-chart .pt.neg{fill:var(--rose)}
+.eco .eco-chart text{fill:var(--soft);font-size:10px}
+.eco .eco-chart .axis-title{font-weight:700}
+.eco .eco-months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+@media(min-width:640px){.eco .eco-months{grid-template-columns:repeat(4,1fr)}}
+.eco .eco-month{background:var(--surface);border-radius:12px;padding:8px 10px}
+.eco .eco-month .m{display:block;font-size:12px;color:var(--soft);text-transform:capitalize}
+.eco .eco-month .v{font-weight:750}
+.eco .eco-month .v.neg{color:var(--alert-ink)}
+.eco .setaside-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border)}
+.eco .setaside-row:last-of-type{border-bottom:0}
+.eco .setaside-row .what{min-width:0}
+.eco .setaside-row .what .d{color:var(--soft);font-size:14px}
+.eco .setaside-row .amt{font-weight:800;white-space:nowrap}
+.eco .setaside-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  margin-top:12px;padding-top:12px;border-top:2px solid var(--border);font-weight:800}
+.eco .setaside-total .amt{font-size:26px;white-space:nowrap}
+/* Fiche Contact : case cadeau de Noël + montant. */
+.christmas-row{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:650}
+.christmas-row input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--accent);margin:0}
 /* Sections pliables : toucher le titre ou le chevron plie/déplie,
    l'état est mémorisé dans les données du Budget. */
 .eco h3.section.foldable{cursor:pointer}
@@ -1565,8 +1592,8 @@ var APP_INFO_TEXTS={
   documents:{t:"Documents",b:"Photographie ou choisis un document, dis ce que c'est et pour qui : Nora prépare le nom du fichier et le dossier de rangement.\nPrototype pour le moment : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone."},
   menus:{t:"Menus",b:"Semaine : ton calendrier de repas. Recettes : la bibliothèque. Conseils : les quantités par adulte et par enfant, et les conversions cl, ml et litres.\nLes aliments détestés notés dans les fiches Famille sont évités dans les idées proposées."},
   courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent."},
-  contact:{t:"Contact",b:"Les fiches de la famille et des amis : anniversaires, liens entre vous, passions, idées cadeaux, tailles, aliments détestés.\nLes rappels d'anniversaire arrivent sur l'accueil. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nLes aliments détestés de la famille sont évités dans les idées de Menus."},
-  contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés."},
+  contact:{t:"Contact",b:"Les fiches de la famille et des amis : anniversaires, liens entre vous, passions, idées cadeaux, tailles, aliments détestés.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nLes aliments détestés de la famille sont évités dans les idées de Menus."},
+  contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
   contactImport:{t:"Importer des fiches",b:"Colle le texte des fiches préparé avec Muse dans la conversation, puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, jamais doublées ; leurs noms de famille et notes sont ajoutés sans doublon, et les dates déjà saisies sont gardées."},
   ingenierie:{t:"Ingénierie",b:"Carnet de référence personnel : rien de ton entreprise ici, aucun plan, aucune donnée client. Que des repères généraux et des calculateurs hors ligne."},
   reglages:{t:"Réglages",b:"Utilisateur de cet appareil, modules et codes par personne, calendriers partagés, Contact, aides de première utilisation et synchronisation entre tes appareils."},
@@ -3205,7 +3232,12 @@ function cleanFamilyMember(m, familyId, container){
     dislikedFoods: txt(m.dislikedFoods).slice(0, 400),
     notes: txt(m.notes).slice(0, 1200),
     giftBudgetMin: range.min, giftBudgetMax: range.max,
-    giftBudget: range.max
+    giftBudget: range.max,
+    /* Cadeau de Noël : coché ou non, et son montant par personne.
+       Le total des fiches cochées entre dans l'onglet Économie
+       du Budget (à mettre de côté dans l'année). */
+    christmasGift: m.christmasGift === true,
+    christmasAmount: Math.round(Math.abs(+m.christmasAmount || 0) * 100) / 100
   };
 }
 function findMemberFor(s, familyId, name, birthDate, lastName){
@@ -3439,6 +3471,10 @@ function repairHomonymFiches(s){
         canonical.giftBudgetMin = duplicate.giftBudgetMin || 0;
         canonical.giftBudgetMax = duplicate.giftBudgetMax;
         canonical.giftBudget = duplicate.giftBudget || duplicate.giftBudgetMax;
+      }
+      if (!canonical.christmasGift && duplicate.christmasGift){
+        canonical.christmasGift = true;
+        canonical.christmasAmount = duplicate.christmasAmount || 0;
       }
       if (duplicate.notes
           && (canonical.notes || "").indexOf(duplicate.notes) === -1)
@@ -6433,8 +6469,9 @@ var TOURS = {
     ["Enveloppes mensuelles estimées", "Courses, essence… : dans l’onglet Charges, touche Modifier sur une enveloppe et choisis sa date de prélèvement, comme une dépense ponctuelle. Le montant entier sort ce jour-là, puis le même jour chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie et le prochain prélèvement tombe le mois suivant. Sans date, l’enveloppe reste comptée en une fois pour le mois."],
     ["Revenu ponctuel du mois", "De l'argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : dans l’onglet Revenus, sous Revenus récurrents, touche « + Ajouter un revenu ponctuel » et indique le montant et la date d'arrivée. Il est compté à cette date, et s'il arrive avant le virement repère de fin de mois, il augmente le solde projeté. Décoche-le pour ne pas le compter."],
     ["Potentiel d’économie", "Sur l’Accueil, sous « Combien sur le compte à une date ? » : il suit la date que tu regardes. Nora se base sur le virement récurrent le plus proche de la fin du mois, dans le cycle de cette date. Si ton solde projeté la veille de ce virement est positif, c’est l’argent non utilisé en fin de mois, prêt à être mis de côté. Les petites pastilles i, à côté des titres, donnent le détail de chaque section."],
-    ["Cocher / décocher les charges", "Dans Charges et Événements/Projets, coche ou décoche directement une charge ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le solde à une date se recalcule tout de suite. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
-    ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Revenus, Charges et Événements/Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert. La roue dentée en haut, à côté de Verrouiller, ouvre les Réglages du Budget."],
+    ["Économie et projets", "L’onglet Économie montre le potentiel d’économie mois par mois sur l’année, en graphique (mois en abscisse, euros en ordonnée). C’est là que les projets se créent et se suivent. Le total à mettre de côté dans l’année additionne le reste de tes projets et les cadeaux de Noël cochés dans les fiches Contact, avec le détail par projet et par personne."],
+    ["Cocher / décocher les charges", "Dans Charges, Événements et Économie, coche ou décoche directement une charge ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le solde à une date se recalcule tout de suite. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
+    ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Revenus, Charges, Événements et Économie ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert. La roue dentée en haut, à côté de Verrouiller, ouvre les Réglages du Budget."],
     ["Partager le compte commun", "Ouvre le compte commun, puis active l’interrupteur « Partagé avec la famille », juste sous tes comptes. Vanessa le voit alors dans son Budget, dès qu’elle a rejoint la famille Simon avec le code famille, et vous modifiez le même compte, synchronisé et chiffré sur le serveur. Tes comptes personnels restent privés : personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."]
   ]
 };
@@ -8850,6 +8887,10 @@ function memberCardHtml(member){
         var r = giftRangeOf(member);
         return r.max ? giftRangeLabel(r) : "";
       })())
+    + memberRow("Cadeau de Noël", member.christmasGift
+        ? ("Oui" + (member.christmasAmount
+            ? " · " + giftNumLabel(member.christmasAmount) + " €" : " · montant à indiquer"))
+        : "")
     + memberRow("Infos libres", member.notes)
     + '</dl>'
     + '<div class="interests"><h3>Points d’intérêt</h3>'
@@ -8966,6 +9007,14 @@ function memberFormHtml(editing){
     + '<input class="field" id="member-budget-max" type="number" inputmode="decimal" min="0"'
     + ' placeholder="Ex. 80" value="' + (mRange.max ? mRange.max : "") + '"'
     + ' aria-label="Budget cadeau maximum en euros"></label></div>'
+    + '<div class="family-grid">'
+    + '<label class="christmas-row"><input type="checkbox" id="member-christmas"'
+    + (m.christmasGift ? ' checked' : '')
+    + ' aria-label="Cadeau de Noël pour cette personne"><span>Cadeau de Noël</span></label>'
+    + '<label class="flabel"><span>Montant Noël (€)</span>'
+    + '<input class="field" id="member-christmas-amount" type="number" inputmode="decimal" min="0"'
+    + ' placeholder="Ex. 80" value="' + (m.christmasAmount ? m.christmasAmount : "") + '"'
+    + ' aria-label="Montant du cadeau de Noël en euros"></label></div>'
     + '<label class="flabel"><span>Passions et centres d’intérêt</span>'
     + '<textarea class="field" id="member-passions" rows="2" maxlength="600"'
     + ' placeholder="Ex. Lego, foot, dessins…" aria-label="Passions et centres d’intérêt">'
@@ -9197,7 +9246,7 @@ function familySectionHtml(inContactModule){
    leur fiche Contact. Sans fourchette, l'anniversaire reste visible
    dans Contact et dans les rappels de l'accueil, mais il ne part
    pas vers le Budget : aucune provision, aucun montant, et il
-   n'apparaît ni dans les listes du Budget ni dans Événements/Projets. Dès
+   n'apparaît ni dans les listes du Budget ni dans Événements. Dès
    qu'une fourchette est indiquée dans la fiche, il y entre,
    provisionné sur le maximum, et la fourchette peut ensuite
    s'ajuster depuis le Budget comme depuis la fiche. */
@@ -9232,6 +9281,22 @@ function familyBirthdaysForBudget(){
       budget: fr.max, budgetMin: fr.min, budgetMax: fr.max, leadMonths: 3 });
   });
   return out;
+}
+
+/* Cadeaux de Noël des fiches Contact : les personnes cochées
+   « Cadeau de Noël », avec leur montant. Le total entre dans
+   l'onglet Économie du Budget, avec les projets, pour le total
+   à mettre de côté dans l'année. Cochée sans montant : elle
+   reste listée, montant à indiquer, comptée 0. */
+function familyChristmasForBudget(){
+  return currentFamilyMembers()
+    .filter(function(m){ return m.christmasGift === true; })
+    .map(function(m){
+      return { id: "noel-membre-" + m.id, memberId: m.id,
+        name: memberDisplayName(m),
+        amount: Math.round(Math.abs(+m.christmasAmount || 0) * 100) / 100 };
+    })
+    .sort(function(a, b){ return a.name.localeCompare(b.name, "fr"); });
 }
 
 /* ---------- Budget : Éconora injecté, visuel Nora ---------- */
@@ -9439,7 +9504,7 @@ function mountBudget(){
     userName: me.name,
     familyName: currentFamily(me).name || "",
     familyLinked: !!(syncSession && syncSession.familyId && syncSession.familyKeyB64)
-  });
+  }, familyChristmasForBudget());
 }
 
 /* ---------- Ingénierie (profil Jeremy) : carnet mécanique hors ligne,
@@ -11672,6 +11737,8 @@ app.addEventListener("submit", function(e){
     savedMember.giftBudgetMin = mBudgetMin;
     savedMember.giftBudgetMax = mBudgetMax;
     savedMember.giftBudget = mBudgetMax;
+    savedMember.christmasGift = !!((document.getElementById("member-christmas") || {}).checked);
+    savedMember.christmasAmount = memberAmount("member-christmas-amount");
     savedMember.passions = memberField("member-passions");
     savedMember.giftIdeas = memberField("member-gifts");
     savedMember.interests = memberField("member-interests").split(/\n+/)
@@ -11989,6 +12056,7 @@ function emptyData(){
 var state;
 var familyBirthdaysRaw = [];
 var familyEvents = [];
+var christmasGiftsRaw = []; /* cadeaux de Noël cochés dans Contact */
 function allEvents(){ return (state.events || []).concat(familyEvents); }
 /* ---------- Cocher / décocher directement ----------
    Chaque charge, enveloppe, fête, projet ou dépense ponctuelle a
@@ -12260,7 +12328,8 @@ var INFO_TEXTS={
   carte:{t:"Carte à débit différée",b:"Les montants se recopient sur l’Accueil, avec ton solde. Ici, tu règles le compte et le jour de prélèvement (Modifier).\nSeuls les prélèvements que tu connais sont comptés : un mois pas encore connu n’est jamais estimé.\nSi tes enveloppes courses/essence sont payées par cette carte, baisse-les d’autant, sinon elles seraient comptées deux fois."},
   mensualites:{t:"Mensualités du mois",b:"Lecture d’abord : Nora répartit selon les dates, prévue avant aujourd’hui = déjà passée. Le cadenas sert seulement à corriger, pour aujourd’hui, une mensualité pas encore débitée par la banque (week-end, jour férié) : remets-la en « À venir ». Demain, Nora repartira automatiquement des dates réelles.\nUne mensualité en « À venir » est déduite de la projection à date. En « Déjà passées », elle est déjà comprise dans ton solde de départ, donc non redéduite."},
   projection:{t:"Projection du mois entier",b:"Le résultat du mois compare seulement les revenus et sorties de ce mois, hors montant reporté et hors prélèvement de carte différée. Le repère à suivre est ce qui te restera avant le virement le plus proche de la fin du mois, avant qu’il tombe.\nCoche ou décoche une charge directement : décochée, elle n’est plus comptée, et le solde à date et le potentiel d’économie se recalculent tout de suite."},
-  anniversaires:{t:"Anniversaires",b:"Les anniversaires préremplis depuis tes fiches Contact (avec fourchette cadeau indiquée, comptés sur le maximum), plus ceux que tu ajoutes à la main ici quand un anniversaire n'était pas prévu.\nLa section suit le mois sélectionné en haut : en avril, seul l'anniversaire d'avril s'affiche, pas celui de janvier. Un échéancier coché reste visible chaque mois où sa mensualité tombe, puisqu'elle y est comptée.\nUn anniversaire déjà passé cette année n'apparaît plus dans cette section : il reviendra l'année suivante. Sans fourchette dans la fiche, l'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget. La fourchette se règle ici ou dans la fiche, c'est la même.\nAnniversaire dans plus de deux mois : échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité. Anniversaire proche (deux mois ou moins) : pas de plan d'épargne, montant entier déboursé le mois de l'anniversaire.\nNoël et les autres fêtes sont dans la section Fêtes, juste en dessous, avec leur provision sur la fenêtre choisie."},
+  economie:{t:"Économie",b:"Le graphique montre ton potentiel d'économie mois par mois sur l'année à venir : en abscisse les mois, en ordonnée les euros. Chaque point est le solde projeté la veille du virement récurrent le plus proche de la fin du mois, sur le compte ouvert — le même chiffre que le Potentiel d'économie de l'Accueil, pour chaque cycle. Un mois avec anniversaires ou grosses charges descend, un mois léger remonte. Sous le zéro, le point passe en rose : ce cycle-là, rien à mettre de côté.\n« À mettre de côté dans l'année » additionne le reste de tes projets cochés de ce compte et les cadeaux de Noël cochés dans les fiches Contact, avec le détail par projet et par personne. C'est ici que les projets se créent et se suivent.\nNoël se règle dans Contact : coche « Cadeau de Noël » sur la fiche et indique le montant par personne."},
+  anniversaires:{t:"Anniversaires",b:"Les anniversaires préremplis depuis tes fiches Contact (avec fourchette cadeau indiquée, comptés sur le maximum), plus ceux que tu ajoutes à la main ici quand un anniversaire n'était pas prévu.\nLa section suit le mois sélectionné en haut : en avril, seul l'anniversaire d'avril s'affiche, pas celui de janvier. Un échéancier coché reste visible chaque mois où sa mensualité tombe, puisqu'elle y est comptée.\nUn anniversaire déjà passé cette année n'apparaît plus dans cette section : il reviendra l'année suivante. Sans fourchette dans la fiche, l'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget. La fourchette se règle ici ou dans la fiche, c'est la même.\nAnniversaire dans plus de deux mois : échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité. Anniversaire proche (deux mois ou moins) : pas de plan d'épargne, montant entier déboursé le mois de l'anniversaire.\nNoël et les autres fêtes sont dans la section Fêtes, juste en dessous, avec leur provision sur la fenêtre choisie. Les cadeaux de Noël par personne se cochent dans les fiches Contact et se totalisent dans l'onglet Économie, avec les projets."},
   revenuPonctuel:{t:"Revenu ponctuel du mois",b:"De l’argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : ajoute-le avec sa date d’arrivée. Il est compté à cette date, et s’il arrive avant le prochain salaire, il augmente le solde projeté. Décoche-le pour ne pas le compter."},
   partage:{t:"Partagé avec la famille",b:"Activé, ce compte, ses charges, revenus, projets et sa carte différée sont visibles et modifiables par la famille dans leur Budget, dès qu’ils ont rejoint la famille avec le code famille. Les données passent par le serveur chiffrées sur cet appareil : le serveur ne voit qu’un bloc illisible.\nTes autres comptes restent privés, personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."},
   confidentialite:{t:"Confidentialité",b:"Ton Budget ne se connecte à aucune banque et ne contient aucun outil de mesure. Si ton compte Nora est relié, ton Budget est chiffré sur cet appareil avant l’envoi et se retrouve sur ton téléphone et ton iPad.\nSeul un compte dont l’interrupteur « Partagé avec la famille » est activé, en haut du Budget, est visible par la famille dans leur Budget, chiffré de la même façon sur le serveur. Tes autres comptes restent privés."},
@@ -12442,10 +12511,11 @@ function applyCollapsibleSections(){
     reflect();
   });
 }
-function mountEco(root, data, onSave, resetTab, familyBirthdays, onFamilyBudget, shareContext){
+function mountEco(root, data, onSave, resetTab, familyBirthdays, onFamilyBudget, shareContext, christmasGifts){
   budgetRootEl = root; onSaveCb = onSave; onFamilyBudgetCb = onFamilyBudget || null;
   shareCtx = shareContext || { userName:"", familyName:"", familyLinked:false };
   familyBirthdaysRaw = Array.isArray(familyBirthdays) ? familyBirthdays : [];
+  christmasGiftsRaw = Array.isArray(christmasGifts) ? christmasGifts : [];
   if (resetTab) currentTab = "accueil";
   state = data ? JSON.parse(JSON.stringify(data)) : exampleData();
   normalize();
@@ -12473,7 +12543,7 @@ function normalize(){
   if(!state.uiCollapsed || typeof state.uiCollapsed!=="object")
     state.uiCollapsed={};
   /* Fenêtres par compte : chaque compte a sa fenêtre (Accueil, Revenus,
-     Charges, Événements/Projets, Réglages ne montrent que lui). Migration sans
+     Charges, Événements, Économie, Réglages ne montrent que lui). Migration sans
      perte : les données existantes gardent leur compte ; un élément dont
      le compte a disparu est rattaché au premier compte pour rester
      visible et modifiable, jamais perdu en silence. La fenêtre ouverte
@@ -12634,7 +12704,7 @@ function save(){
 function accountById(id){ return state.accounts.filter(function(a){return a.id===id;})[0]||null; }
 function accountName(id){ var a=accountById(id); return a?a.name:"Compte supprimé"; }
 /* La fenêtre ouverte : le compte dont on voit l'Accueil, les Revenus,
-   les Charges et les Événements/Projets. */
+   les Charges, les Événements et l'Économie. */
 function activeAccount(){
   return accountById(state.activeAccountId) || state.accounts[0] || null;
 }
@@ -13279,7 +13349,7 @@ function revenusPonctuelsHTML(){
 /* Plan de redressement validé par Jeremy : réduction temporaire d'une
    charge ajustable (ex. livret A −100 €/mois pendant 3 mois) ou virement
    d'un autre compte, en une fois ou échelonné. Rien n'est automatique :
-   un plan n'existe que s'il l'a validé, et il peut l'arrêter dans Événements/Projets. */
+   un plan n'existe que s'il l'a validé, et il peut l'arrêter dans Événements. */
 function planReductionFor(charge, date, plans){
   var total=0;
   (plans||[]).forEach(function(pl){
@@ -13572,14 +13642,18 @@ function projectBalance(horizonDays, scenario, accountId, extraPlans){
   return {points:points,low:low,start:points[0].balance,end:balance,flows:flows};
 }
 /* ---------- Navigation ---------- */
-/* Quatre onglets, dans l'ordre de Jeremy. Les Réglages du Budget
+/* Cinq onglets, dans l'ordre de Jeremy : les projets vivent dans
+   Économie (graphique du potentiel + total à mettre de côté),
+   Événements ne garde que les anniversaires et les fêtes.
+   Les Réglages du Budget
    ne sont plus un onglet : la roue dentée à côté de Verrouiller,
    en haut du Budget, les ouvre (currentTab="reglages"). */
 var TABS=[
   {id:"accueil",label:"Accueil",pip:"#2bb3a3",icon:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'},
   {id:"revenus",label:"Revenus",pip:"#3aa655",icon:'<path d="M12 3v10"/><path d="m7 9 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'},
   {id:"charges",label:"Charges",pip:"#5ea8e0",icon:'<path d="M5 4h14v16l-2.3-1.6L14.4 20l-2.4-1.6L9.6 20l-2.3-1.6L5 20z"/><path d="M9 9h6M9 13h6"/>'},
-  {id:"evenements",label:"Événements/Projets",pip:"#e56ba1",icon:'<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/>'}
+  {id:"evenements",label:"Événements",pip:"#e56ba1",icon:'<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/>'},
+  {id:"economie",label:"Économie",pip:"#3aa655",icon:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'}
 ];
 var currentTab="accueil";
 /* En haut du Budget : une fenêtre par compte. Toucher un compte ouvre
@@ -13710,7 +13784,7 @@ function renderBanner(){
 }
 
 /* Plans déjà validés autrefois (réduction temporaire ou virement) :
-   ils continuent d’être suivis dans Événements/Projets et peuvent y être arrêtés.
+   ils continuent d’être suivis dans Événements et peuvent y être arrêtés.
    Il n’y a plus de propositions automatiques : Jeremy trouve ses
    solutions lui-même, avec les cases à cocher des charges. */
 function planScheduleDates(pl){
@@ -14011,7 +14085,7 @@ function projectionHTML(){
          ? 'Mettre de côté chaque mois pour '+x.ev.name
          : 'Compter '+x.ev.name+' dans le Budget')+'">'+
        '<span class="proj-name">'+esc(x.ev.name)+'</span></label> <span class="tag cal">'+
-       (x.ev.family?'fiche Contact':'fête saisie dans Événements/Projets')+'</span>'+
+       (x.ev.family?'fiche Contact':'fête saisie dans Événements')+'</span>'+
        '<div class="when">'+fmtDateLong(x.date)+' · '+detail+
        '</div></div><div class="amt num out">'+
        (proposal?'0 € compté':'−'+(mode==="plan"?fmtC(shown):fmt(shown)))+
@@ -14217,7 +14291,7 @@ function viewRevenus(){
   return h;
 }
 
-/* ---------- Anniversaires et fêtes (dans Événements/Projets) ---------- */
+/* ---------- Anniversaires et fêtes (dans Événements) ---------- */
 /* Fourchette min–max d'un budget cadeau ; ev.budget = le maximum,
    sur lequel la provision est calculée (affiché comme tel). */
 function evRange(ev){
@@ -14380,19 +14454,18 @@ function viewEvenementsBudget(){
   return h;
 }
 
-/* ---------- Écran Événements/Projets ----------
-   Anniversaires et fêtes (gestion complète : cases, fourchettes
-   cadeau, ajout) et projets datés sur le même écran, avec un
-   seul total pour le mois regardé. */
-function viewEvenementsProjets(){
+/* ---------- Écran Événements ----------
+   Anniversaires et fêtes du mois regardé, avec leur total compté.
+   Les projets ont déménagé dans l'onglet Économie, avec le
+   graphique du potentiel et le total à mettre de côté. */
+function viewEvenements(){
   if(!state.accounts.length) return emptyState();
   var y=viewYear, m=viewMonth;
   var monthStart=new Date(y,m,1), monthEnd=new Date(y,m+1,0);
   monthStart.setHours(0,0,0,0); monthEnd.setHours(0,0,0,0);
-  var h='<h2 class="screen">Événements/Projets</h2>'+
+  var h='<h2 class="screen">Événements</h2>'+
     monthNavHTML();
-  /* Anniversaires et fêtes du mois regardé, sans double comptage
-     avec les projets datés :
+  /* Anniversaires et fêtes du mois regardé :
      - anniversaire loin : échéancier proposé décoché par défaut,
        visible ici avec sa case, 0 compté tant qu'il n'est pas coché ;
      - échéancier coché : mensualité du mois comptée ;
@@ -14425,28 +14498,128 @@ function viewEvenementsProjets(){
     if(chosen) provisions.push(chosen);
   });
   provisions.sort(function(a,b){return (a.occ||0)-(b.occ||0);});
-  var provTotal=provisions.reduce(function(s,x){return s+x.countedAmount;},0);
-  var myProjects=state.projects.filter(inActiveWindow);
-  var projTotal=myProjects.filter(function(p){
-    var td=parseISO(p.targetDate);
-    return (!td || td>=monthStart) && !notCounted("project",p);
-  }).reduce(function(s,p){return s+projectMonthly(p);},0);
+  var provTotal=provisions.reduce(function(sum,x){return sum+x.countedAmount;},0);
   h+='<section class="card tint-rose"><p class="free-note">Compté en '+monthLabel(y,m)+
-     ' — projets + anniversaires et fêtes</p>'+
-     '<p class="free-amount num" style="font-size:2.2rem">'+fmt(projTotal+provTotal)+
+     ' — anniversaires et fêtes</p>'+
+     '<p class="free-amount num" style="font-size:2.2rem">'+fmt(provTotal)+
      ' <span style="font-size:1.1rem;color:var(--soft)">en '+monthLabel(y,m)+'</span></p>'+
-     '<p class="free-note">Projets '+fmt(projTotal)+' / mois · anniversaires et fêtes '+
-     fmt(provTotal)+'.</p></section>';
+     '<p class="free-note">Les projets sont dans l’onglet Économie.</p></section>';
   h+=recoveryPlansHTML();
   h+='<section class="budget-section tint-lav">'+viewEvenementsBudget()+'</section>';
-  h+='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Tes projets datés</h3>';
+  return h;
+}
+
+/* ---------- Écran Économie ----------
+   1. Graphique du potentiel d'économie sur l'année : mois en
+      abscisse, euros en ordonnée. Chaque point = solde projeté
+      la veille du virement récurrent le plus proche de la fin
+      du mois, pour chacun des 12 prochains cycles, sur le
+      compte ouvert. Même règle que le Potentiel de l'Accueil,
+      déclinée mois par mois : un mois chargé (anniversaires…)
+      descend, un mois léger remonte.
+   2. À mettre de côté dans l'année : reste des projets cochés
+      de ce compte + cadeaux de Noël cochés dans les fiches
+      Contact, détail par projet et par personne, total annuel.
+   3. Tes projets : c'est ici qu'ils se créent et se suivent. */
+function savingsYearPoints(){
+  var t=today0();
+  var cands=endMonthTransferCandidates();
+  if(!cands.length) return [];
+  var flows=datedFlows(400,state.scenario,activeAccountId());
+  var byMonth={}, veilles=[];
+  cands.forEach(function(cand){
+    flows.forEach(function(f){
+      if(f.kind!=="income" || f.sourceId!==cand.id) return;
+      var veille=addDays(f.date,-1);
+      if(veille<t) return;
+      var key=veille.getFullYear()+"-"+veille.getMonth();
+      if(byMonth[key]) return;
+      byMonth[key]=true;
+      veilles.push({veille:veille,income:f});
+    });
+  });
+  veilles.sort(function(a,b){return a.veille-b.veille;});
+  veilles=veilles.slice(0,12);
+  if(!veilles.length) return [];
+  var maxHorizon=Math.max.apply(null,veilles.map(function(v){
+    return Math.round((v.veille-t)/86400000); }));
+  var proj=projectBalance(maxHorizon,state.scenario,activeAccountId());
+  return veilles.map(function(v){
+    var idx=Math.round((v.veille-t)/86400000);
+    var point=proj.points[idx];
+    return {veille:v.veille,income:v.income,
+      solde:point?point.balance:proj.end};
+  });
+}
+function savingsChartHTML(points){
+  var W=360,H=230,left=52,right=12,top=16,bottom=30;
+  var iw=W-left-right, ih=H-top-bottom;
+  var vals=points.map(function(pt){return pt.solde;});
+  var minV=Math.min(0,Math.min.apply(null,vals));
+  var maxV=Math.max(0,Math.max.apply(null,vals));
+  if(maxV-minV<100){ maxV+=50; minV-=50; }
+  var pad=(maxV-minV)*0.12; maxV+=pad; if(minV<0) minV-=pad;
+  function X(i){ return points.length===1 ? left+iw/2
+    : left+iw*i/(points.length-1); }
+  function Y(v){ return top+ih*(maxV-v)/(maxV-minV); }
+  /* Graduations en euros, pas « rond » selon l'amplitude. */
+  var rawStep=(maxV-minV)/4;
+  var mag=Math.pow(10,Math.floor(Math.log10(rawStep)));
+  var step=mag; [1,2,2.5,5,10].forEach(function(m){
+    if(m*mag<=rawStep) step=m*mag; });
+  var ticks=[];
+  for(var v=Math.ceil(minV/step)*step; v<=maxV; v+=step) ticks.push(v);
+  var MOIS_X=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+  var svg='<svg class="eco-chart" viewBox="0 0 '+W+' '+H+'" role="img" '+
+    'aria-label="Graphique du potentiel d’économie sur l’année : '+
+    points.map(function(pt){
+      return MOIS[pt.veille.getMonth()]+" "+pt.veille.getFullYear()+
+        " "+fmt(pt.solde); }).join(", ")+'">';
+  svg+='<text class="axis-title" x="'+left+'" y="11">€</text>';
+  ticks.forEach(function(tv){
+    var y=Y(tv);
+    svg+='<line class="'+(Math.round(tv)===0?"zero-line":"grid-line")+
+      '" x1="'+left+'" y1="'+y.toFixed(1)+'" x2="'+(W-right)+
+      '" y2="'+y.toFixed(1)+'"/>'+
+      '<text x="'+(left-6)+'" y="'+(y+3).toFixed(1)+
+      '" text-anchor="end">'+fmt(tv)+'</text>';
+  });
+  if(minV<0 && ticks.indexOf(0)===-1)
+    svg+='<line class="zero-line" x1="'+left+'" y1="'+Y(0).toFixed(1)+
+      '" x2="'+(W-right)+'" y2="'+Y(0).toFixed(1)+'"/>';
+  svg+='<polyline class="curve" points="'+points.map(function(pt,i){
+      return X(i).toFixed(1)+","+Y(pt.solde).toFixed(1); }).join(" ")+'"/>';
+  points.forEach(function(pt,i){
+    svg+='<circle class="pt'+(pt.solde<0?" neg":"")+'" cx="'+X(i).toFixed(1)+
+      '" cy="'+Y(pt.solde).toFixed(1)+'" r="4"><title>'+
+      esc(MOIS[pt.veille.getMonth()]+" "+pt.veille.getFullYear()+
+        " : "+fmt(pt.solde))+'</title></circle>'+
+      '<text x="'+X(i).toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle">'+
+      MOIS_X[pt.veille.getMonth()]+'</text>'+
+      '<text x="'+X(i).toFixed(1)+'" y="'+(H-3)+'" text-anchor="middle">'+
+      String(pt.veille.getFullYear()).slice(2)+'</text>';
+  });
+  svg+='</svg>';
+  svg+='<div class="eco-months">'+points.map(function(pt){
+    return '<div class="eco-month"><span class="m">'+
+      MOIS[pt.veille.getMonth()]+" "+pt.veille.getFullYear()+'</span>'+
+      '<span class="v num'+(pt.solde<0?" neg":"")+'">'+fmt(pt.solde)+
+      '</span></div>';
+  }).join("")+'</div>';
+  return svg;
+}
+function projectsHTML(){
+  var myProjects=state.projects.filter(inActiveWindow);
+  var h='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>Tes projets</h3>';
   if(myProjects.length){
     h+='<div class="grid cols2">';
     myProjects.slice().sort(function(a,b){return (parseISO(a.targetDate)||0)-(parseISO(b.targetDate)||0);})
     .forEach(function(p){
       var pct=p.cost>0?Math.min(100,Math.round(100*(p.saved||0)/p.cost)):0;
       var td=parseISO(p.targetDate);
-      var dueThisMonth=td && td>=monthStart && td<=monthEnd;
+      var t=today0();
+      var dueThisMonth=td && td.getFullYear()===t.getFullYear() &&
+        td.getMonth()===t.getMonth();
       h+='<section class="card'+(notCounted("project",p)?' not-counted':'')+'"><div class="item"><div><div class="t">'+esc(p.name)+
         (dueThisMonth?' <span class="tag avenir">échéance ce mois-ci</span>':'')+'</div>'+
         '<div class="d">Échéance '+(td?fmtDateLong(td):"—")+' · '+esc(accountName(p.accountId))+'</div></div>'+
@@ -14463,7 +14636,72 @@ function viewEvenementsProjets(){
   }else{
     h+='<section class="card empty"><p>Aucun projet sur ce compte pour l\'instant.</p></section>';
   }
-  h+='<div style="height:14px"></div><button class="btn primary block" data-add="project" type="button">+ Ajouter un projet daté (Noël, vacances, terrasse…)</button>';
+  h+='<div style="height:14px"></div><button class="btn primary block" data-add="project" type="button">+ Ajouter un projet (vacances, terrasse…)</button>';
+  return h;
+}
+function viewEconomie(){
+  if(!state.accounts.length) return emptyState();
+  var h='<h2 class="screen">Économie</h2>';
+  /* 1. Graphique du potentiel sur l'année. */
+  var points=savingsYearPoints();
+  h+='<section class="budget-section tint-mint" aria-label="Potentiel d’économie sur l’année">'+
+    '<h3 class="section"><span class="dot" style="background:var(--mint)"></span>'+
+    'Potentiel d’économie sur l’année'+infoBtn("economie")+'</h3>';
+  if(points.length){
+    h+=savingsChartHTML(points)+
+      '<p class="free-note" style="margin-top:12px">Solde projeté la veille du virement '+
+      'le plus proche de la fin du mois, sur « '+esc(accountName(activeAccountId()))+
+      ' ». Un mois chargé descend, un mois léger remonte.</p>';
+  }else{
+    h+='<p class="free-note">Ajoute un revenu récurrent dans Revenus pour voir '+
+      'ton potentiel d’économie mois par mois sur l’année.</p>';
+  }
+  h+='</section>';
+  /* 2. À mettre de côté dans l'année : projets + Noël Contact. */
+  var myProjects=state.projects.filter(inActiveWindow)
+    .filter(function(p){ return !notCounted("project",p); })
+    .slice().sort(function(a,b){return (parseISO(a.targetDate)||0)-(parseISO(b.targetDate)||0);});
+  var projRows=myProjects.map(function(p){
+    var reste=Math.max(0,(p.cost||0)-(p.saved||0));
+    var td=parseISO(p.targetDate);
+    return {name:p.name,reste:reste,monthly:projectMonthly(p),
+      detail:"Projet"+(td?" · échéance "+fmtDateLong(td):"")+
+        " · "+fmt(projectMonthly(p))+" / mois"};
+  });
+  var projTotal=projRows.reduce(function(sum,r){return sum+r.reste;},0);
+  var noelTotal=christmasGiftsRaw.reduce(function(sum,g){return sum+(g.amount||0);},0);
+  var grandTotal=projTotal+noelTotal;
+  h+='<section class="budget-section tint-rose" aria-label="À mettre de côté dans l’année">'+
+    '<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
+    'À mettre de côté dans l’année'+infoBtn("economie")+'</h3>';
+  if(projRows.length || christmasGiftsRaw.length){
+    projRows.forEach(function(r){
+      h+='<div class="setaside-row"><div class="what"><div>'+esc(r.name)+'</div>'+
+        '<div class="d">'+esc(r.detail)+'</div></div>'+
+        '<div class="amt num">'+fmt(r.reste)+'</div></div>';
+    });
+    christmasGiftsRaw.forEach(function(g){
+      h+='<div class="setaside-row"><div class="what"><div>Noël — '+esc(g.name)+'</div>'+
+        '<div class="d">Cadeau de Noël, fiche Contact'+
+        (g.amount?"":" · montant à indiquer dans la fiche")+'</div></div>'+
+        '<div class="amt num">'+fmt(g.amount||0)+'</div></div>';
+    });
+    h+='<div class="setaside-row"><div class="what"><div>Projets</div></div>'+
+      '<div class="amt num">'+fmt(projTotal)+'</div></div>'+
+      '<div class="setaside-row"><div class="what"><div>Noël</div></div>'+
+      '<div class="amt num">'+fmt(noelTotal)+'</div></div>'+
+      '<div class="setaside-total"><span>Total dans l’année</span>'+
+      '<span class="amt num">'+fmt(grandTotal)+'</span></div>'+
+      '<p class="free-note" style="margin-top:8px">Soit '+fmt(grandTotal/12)+
+      ' / mois sur 12 mois.</p>';
+  }else{
+    h+='<p class="free-note">Rien pour l’instant : ajoute un projet ci-dessous, '+
+      'et coche « Cadeau de Noël » avec son montant dans les fiches Contact. '+
+      'Le total à mettre de côté dans l’année apparaîtra ici.</p>';
+  }
+  h+='</section>';
+  /* 3. Les projets vivent ici. */
+  h+=projectsHTML();
   return h;
 }
 
@@ -14767,7 +15005,8 @@ function confirmErase(fromSettings){
 
 /* ---------- Rendu + événements ---------- */
 var VIEWS={accueil:viewAccueil,revenus:viewRevenus,
-  charges:viewCharges,evenements:viewEvenementsProjets,reglages:viewReglages};
+  charges:viewCharges,evenements:viewEvenements,economie:viewEconomie,
+  reglages:viewReglages};
 /* La roue dentée de l'en-tête Budget (hors de ce module) ouvre les
    Réglages par ici ; les onglets, eux, restent dans renderTabs. */
 function openTab(tab){
