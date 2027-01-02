@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02g">
+<meta name="nora-build" content="2027-01-02h">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -1240,7 +1240,7 @@ textarea.field{resize:vertical;min-height:64px}
 .eco .proj-check input{width:24px;height:24px;accent-color:var(--accent);margin:0;flex:none}
 .eco .mensu-row.excluded{opacity:.5}
 .eco .mensu-row.excluded .proj-name{text-decoration:line-through}
-/* Cases directes : décocher = pas compté, ça ne sort pas du compte. */
+/* Case de l'échéancier d'anniversaire (mettre de côté ou non). */
 .eco .count-check{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;
   font-weight:600;border-top:1px dashed var(--border);margin-top:10px;padding-top:8px}
 .eco .count-check input{width:24px;height:24px;flex:none;accent-color:var(--accent);margin:0}
@@ -6498,10 +6498,10 @@ var TOURS = {
     ["Ton Budget", "Aucune connexion à ta banque : tu saisis tes chiffres, chiffrés avant synchronisation si ton compte est relié."],
     ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là. Il ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions, nommés sous le chiffre — jamais une baisse chaque jour. Carte à débit différé : seuls les prélèvements que tu connais sont comptés ; un mois pas encore connu n'est jamais estimé, il est affiché « pas encore connu : pas compté »."],
     ["Enveloppes mensuelles estimées", "Courses, essence… : dans l’onglet Charges, touche Modifier sur une enveloppe et choisis sa date de prélèvement, comme une dépense ponctuelle. Le montant entier sort ce jour-là, puis le même jour chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie et le prochain prélèvement tombe le mois suivant. Sans date, l’enveloppe reste comptée en une fois pour le mois."],
-    ["Revenu ponctuel du mois", "De l'argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : dans l’onglet Revenus, sous Revenus récurrents, touche « + Ajouter un revenu ponctuel » et indique le montant et la date d'arrivée. Il est compté à cette date, et s'il arrive avant le virement repère de fin de mois, il augmente le solde projeté. Décoche-le pour ne pas le compter."],
+    ["Revenu ponctuel du mois", "De l'argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : dans l’onglet Revenus, sous Revenus récurrents, touche « + Ajouter un revenu ponctuel » et indique le montant et la date d'arrivée. Il est compté à cette date, et s'il arrive avant le virement repère de fin de mois, il augmente le solde projeté."],
     ["Potentiel d’économie", "Sur l’Accueil, sous « Combien sur le compte à une date ? » : il suit la date que tu regardes. Nora se base sur le virement récurrent le plus proche de la fin du mois, dans le cycle de cette date. Si ton solde projeté la veille de ce virement est positif, c’est l’argent non utilisé en fin de mois, prêt à être mis de côté. Les petites pastilles i, à côté des titres, donnent le détail de chaque section."],
     ["Économie et projets", "L’onglet Économie montre le potentiel d’économie mois par mois sur l’année, en graphique (mois en abscisse, euros en ordonnée). C’est là que les projets se créent et se suivent. Le total à mettre de côté dans l’année additionne le reste de tes projets, les cadeaux de Noël cochés dans les fiches Contact et les cadeaux d’anniversaire que tu paies, avec le détail par projet et par personne. La répartition des cadeaux d’anniversaire entre Jeremy et Vanessa s’y affiche aussi : qui paie quoi, combien chacun."],
-    ["Cocher / décocher les charges", "Dans Charges, Événements et Économie, coche ou décoche directement une charge ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le solde à une date se recalcule tout de suite. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
+    ["Arrêter une charge", "Une charge présente dans le Budget est comptée. Pour arrêter une mise de côté un mois ou deux, supprime la charge, puis rajoute-la quand tu recommences. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
     ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Revenus, Charges, Événements et Économie ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert. La roue dentée en haut, à côté de Verrouiller, ouvre les Réglages du Budget."],
     ["Partager le compte commun", "Ouvre le compte commun, puis active l’interrupteur « Partagé avec la famille », juste sous tes comptes. Vanessa le voit alors dans son Budget, dès qu’elle a rejoint la famille Simon avec le code famille, et vous modifiez le même compte, synchronisé et chiffré sur le serveur. Tes comptes personnels restent privés : personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."]
   ]
@@ -11936,15 +11936,12 @@ var familyEvents = [];
 var christmasGiftsRaw = []; /* cadeaux de Noël cochés dans Contact */
 var birthdayGiftsRaw = []; /* cadeaux d'anniversaire + qui paie (Économie) */
 function allEvents(){ return (state.events || []).concat(familyEvents); }
-/* ---------- Cocher / décocher directement ----------
-   Chaque charge, enveloppe, fête, projet ou dépense ponctuelle a
-   sa case, directement sur sa ligne ou sa carte. Cochée = comptée.
-   Décochée = pas comptée : ça ne sort pas du compte, et tout se
-   recalcule tout de suite (solde à la date choisie, potentiel
-   d'économie, projections, totaux). Ce n'est pas un mode à part :
-   l'état de la case est enregistré avec la charge (counted),
-   synchronisé comme le reste, compte partagé compris.
-   Recocher la remet dans les comptes.
+/* ---------- Anniversaires : échéancier ou montant entier ----------
+   Il n'y a plus de case cocher/décocher sur les charges (ni
+   enveloppes, projets, ponctuelles ou fêtes) : un élément présent
+   dans le Budget est compté. Pour arrêter une mise de côté un
+   mois ou deux, Jeremy supprime la charge, puis la rajoute quand
+   il recommence. Pas de simulation.
    Anniversaires (fiches Contact, ou fête saisie dont le nom dit
    « anniversaire »), règle de Jeremy :
    - dans plus de deux mois : un échéancier « mettre de côté » est
@@ -11954,20 +11951,16 @@ function allEvents(){ return (state.events || []).concat(familyEvents); }
      l'anniversaire inclus, sans montant entier en plus.
    - dans deux mois ou moins : pas de plan d'épargne, le montant
      entier est déboursé le mois de l'anniversaire (ce mois-ci si
-     c'est ce mois-ci), compté par défaut, décochable comme le reste.
+     c'est ce mois-ci), compté par défaut.
    Le choix est gardé par occurrence : l'année suivante repart
    décochée par défaut si l'anniversaire est loin. Anniversaires
    des fiches Contact : événements virtuels, choix gardé dans
    birthdayChoices du Budget personnel ; anniversaire saisi à la
    main : choix gardé sur l'événement, compte partagé compris. */
 function countKey(kind,id){ return kind+":"+id; }
-function findCountedItem(kind,id){
-  var coll={charge:"charges",envelope:"envelopes",event:"events",
-    project:"projects",oneoff:"oneOffs",oneoffincome:"oneOffIncomes"}[kind];
-  var found=coll?(state[coll]||[]).filter(function(x){return x.id===id;})[0]||null:null;
-  if(!found && kind==="event")
-    found=familyEvents.filter(function(x){return x.id===id;})[0]||null;
-  return found;
+function findEventItem(id){
+  return (state.events||[]).filter(function(x){return x.id===id;})[0]
+    || familyEvents.filter(function(x){return x.id===id;})[0] || null;
 }
 function isBirthdayEvent(ev){
   return !!ev && (ev.budget||0)>0 &&
@@ -12137,22 +12130,20 @@ function birthdayScheduleHTML(ev){
 function eventCardClass(ev){
   if(isBirthdayEvent(ev) && birthdayMode(ev)==="proposal")
     return " birthday-proposal";
-  return notCounted("event",ev) ? " not-counted" : "";
+  return birthdayNotCounted(ev) ? " not-counted" : "";
 }
-function notCounted(kind,item){
-  if(!item) return false;
-  if(kind==="event" && isBirthdayEvent(item)){
-    var mode=birthdayMode(item);
-    return mode==="proposal" || mode==="off" || mode==="past"
-      || mode==="other";
-  }
-  if(item.counted===false) return true;
-  return !!(state.projectionExclusions &&
-    state.projectionExclusions[countKey(kind,item.id)]);
+/* Seul un anniversaire peut ne pas être compté sur ce compte :
+   échéancier proposé pas encore coché, décoché, passé, ou payé
+   par l'autre utilisateur. Tout le reste présent est compté. */
+function birthdayNotCounted(ev){
+  if(!ev || !isBirthdayEvent(ev)) return false;
+  var mode=birthdayMode(ev);
+  return mode==="proposal" || mode==="off" || mode==="past"
+    || mode==="other";
 }
-function setCounted(kind,id,counted){
-  var item=findCountedItem(kind,id);
-  if(kind==="event" && item && isBirthdayEvent(item)){
+function setBirthdayChecked(id,counted){
+  var item=findEventItem(id);
+  if(item && isBirthdayEvent(item)){
     var occ=birthdayOccurrence(item), mode=birthdayMode(item);
     if(!occ || mode==="past"){ setBirthdayChoice(item,null); return; }
     if(counted){
@@ -12167,28 +12158,21 @@ function setCounted(kind,id,counted){
     }else if(mode==="plan" || mode==="full"){
       setBirthdayChoice(item,{occurrence:isoDate(occ), mode:"off"});
     }
-    return;
-  }
-  if(item && !item.family){
-    if(counted) delete item.counted; else item.counted=false;
-  }else{
-    if(!state.projectionExclusions) state.projectionExclusions={};
-    if(counted) delete state.projectionExclusions[countKey(kind,id)];
-    else state.projectionExclusions[countKey(kind,id)]=true;
   }
 }
-function countCheckHTML(kind,id,name){
-  var item=findCountedItem(kind,id)||{id:id};
+function birthdayCheckHTML(id,name){
+  var item=findEventItem(id)||{id:id};
+  if(!isBirthdayEvent(item)) return "";
   /* Cadeau payé par l'autre : pas de case ici, ce n'est pas à ce
      compte de le compter. La répartition se change dans la fiche
      Contact. */
-  if(kind==="event" && birthdayPaidByOther(item))
+  if(birthdayPaidByOther(item))
     return '<p class="free-note" style="margin-top:10px">Payé par '+
       esc(item.payerName||"l’autre utilisateur")+
       ' — répartition dans la fiche Contact.</p>';
-  var off=notCounted(kind,item);
+  var off=birthdayNotCounted(item);
   var label=null, aria="Compter "+name+" dans le Budget";
-  if(kind==="event" && isBirthdayEvent(item)){
+  {
     var mode=birthdayMode(item), occ=birthdayOccurrence(item);
     var info=birthdayPlanInfo(item);
     var occMonth=occ ? birthdayMonthLabel(occ.getFullYear(),occ.getMonth()) : "";
@@ -12207,9 +12191,9 @@ function countCheckHTML(kind,id,name){
       label="Compter "+fmt(Math.abs(item.budget||0))+" en entier en "+occMonth;
     }
   }
-  if(!label) label=off ? "Pas compté" : "Compté";
+  if(!label) return "";
   return '<label class="count-check"><input type="checkbox" data-counted="'+
-    esc(countKey(kind,id))+'"'+(off?"":" checked")+
+    esc(countKey("event",id))+'"'+(off?"":" checked")+
     ' aria-label="'+esc(aria)+'">'+
     '<span>'+esc(label)+'</span></label>';
 }
@@ -12218,16 +12202,16 @@ function countCheckHTML(kind,id,name){
    Ce qui reste important mais long vit ici, derrière une petite
    pastille « i » cliquable, à côté du titre de la section. */
 var INFO_TEXTS={
-  potentiel:{t:"Potentiel d’économie",b:"Règle : Nora se base sur le virement récurrent le plus proche de la fin du mois, sur le compte ouvert. Le potentiel suit la date regardée dans « Combien sur le compte à une date ? » : c’est le solde projeté la veille du virement du cycle de cette date, avant qu’il tombe. L’argent non utilisé en fin de mois, prêt à être mis de côté. C’est le même chiffre que « Combien sur le compte à une date ? » visé sur cette veille.\nUn petit revenu en début de mois (allocations le 5…) ne change donc pas ce repère si ton salaire tombe le 25 : c’est le 25, le plus proche de la fin du mois, qui compte. À jour égal, le plus gros virement gagne.\nIl tient compte des charges, enveloppes, projets et anniversaires cochés, et des prélèvements carte déjà connus. Un prélèvement carte pas encore connu n’est pas compté, et celui qui tombe après le virement n’est pas retiré de ce montant.\nDécoche une charge dans Charges : le potentiel bouge tout de suite."},
+  potentiel:{t:"Potentiel d’économie",b:"Règle : Nora se base sur le virement récurrent le plus proche de la fin du mois, sur le compte ouvert. Le potentiel suit la date regardée dans « Combien sur le compte à une date ? » : c’est le solde projeté la veille du virement du cycle de cette date, avant qu’il tombe. L’argent non utilisé en fin de mois, prêt à être mis de côté. C’est le même chiffre que « Combien sur le compte à une date ? » visé sur cette veille.\nUn petit revenu en début de mois (allocations le 5…) ne change donc pas ce repère si ton salaire tombe le 25 : c’est le 25, le plus proche de la fin du mois, qui compte. À jour égal, le plus gros virement gagne.\nIl tient compte des charges, enveloppes, projets et anniversaires, et des prélèvements carte déjà connus. Un prélèvement carte pas encore connu n’est pas compté, et celui qui tombe après le virement n’est pas retiré de ce montant."},
   dateProjection:{t:"Combien sur le compte à une date ?",b:"Le gros chiffre est ce que la banque afficherait ce soir-là, après les mouvements jusqu’à ce jour inclus : avant le virement repère, il n’est pas compté ; le prélèvement carte ne sort que le jour dit.\nLe solde ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions — jamais une baisse chaque jour.\nCarte à débit différé : seuls les prélèvements que tu connais sont comptés. Un mois pas encore connu n’est jamais estimé : il est affiché « pas encore connu : pas compté »."},
-  charges:{t:"Tes charges",b:"Touche une charge pour la modifier et dire si elle est obligatoire ou ajustable. Coche ou décoche la case sous chaque charge : décochée, elle n’est plus comptée, elle ne sort pas du compte, et le solde à une date bouge tout de suite."},
-  enveloppes:{t:"Enveloppes mensuelles estimées",b:"Courses, essence… Choisis une date de prélèvement pour chaque enveloppe (Modifier), comme une dépense ponctuelle : le montant entier sort ce jour-là, chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie.\nSans date, l’enveloppe est comptée en une fois pour le mois. Décoche une enveloppe pour ne plus la compter."},
+  charges:{t:"Tes charges",b:"Touche une charge pour la modifier et dire si elle est obligatoire ou ajustable. Une charge présente est comptée : pour arrêter une mise de côté un mois ou deux, supprime la charge, puis rajoute-la quand tu recommences."},
+  enveloppes:{t:"Enveloppes mensuelles estimées",b:"Courses, essence… Choisis une date de prélèvement pour chaque enveloppe (Modifier), comme une dépense ponctuelle : le montant entier sort ce jour-là, chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie.\nSans date, l’enveloppe est comptée en une fois pour le mois."},
   carte:{t:"Carte à débit différée",b:"Les montants se recopient sur l’Accueil, avec ton solde. Ici, tu règles le compte et le jour de prélèvement (Modifier).\nSeuls les prélèvements que tu connais sont comptés : un mois pas encore connu n’est jamais estimé.\nSi tes enveloppes courses/essence sont payées par cette carte, baisse-les d’autant, sinon elles seraient comptées deux fois."},
   mensualites:{t:"Mensualités du mois",b:"Lecture d’abord : Nora répartit selon les dates, prévue avant aujourd’hui = déjà passée. Le cadenas sert seulement à corriger, pour aujourd’hui, une mensualité pas encore débitée par la banque (week-end, jour férié) : remets-la en « À venir ». Demain, Nora repartira automatiquement des dates réelles.\nUne mensualité en « À venir » est déduite de la projection à date. En « Déjà passées », elle est déjà comprise dans ton solde de départ, donc non redéduite."},
-  projection:{t:"Projection du mois entier",b:"Le résultat du mois compare seulement les revenus et sorties de ce mois, hors montant reporté et hors prélèvement de carte différée. Le repère à suivre est ce qui te restera avant le virement le plus proche de la fin du mois, avant qu’il tombe.\nCoche ou décoche une charge directement : décochée, elle n’est plus comptée, et le solde à date et le potentiel d’économie se recalculent tout de suite."},
-  economie:{t:"Économie",b:"Le graphique montre ton potentiel d'économie mois par mois sur l'année à venir : en abscisse les mois, en ordonnée les euros. Chaque point est le solde projeté la veille du virement récurrent le plus proche de la fin du mois, sur le compte ouvert — le même chiffre que le Potentiel d'économie de l'Accueil, pour chaque cycle. Un mois avec anniversaires ou grosses charges descend, un mois léger remonte. Sous le zéro, le point passe en rose : ce cycle-là, rien à mettre de côté.\n« À mettre de côté dans l'année » additionne le reste de tes projets cochés de ce compte, les cadeaux de Noël cochés dans les fiches Contact et les cadeaux d'anniversaire que tu paies, avec le détail par projet et par personne. C'est ici que les projets se créent et se suivent.\nQui paie chaque cadeau d'anniversaire se choisit dans la fiche Contact, menu « Qui paie le cadeau d'anniversaire » : le prix entre dans les économies à réaliser de celui qui paie, pas dans celles de l'autre. La répartition entre vous, pour le reste de l'année, s'affiche sous le total ; un anniversaire déjà passé en sort. Pas encore réparti : compté dans ton total et signalé « à répartir », jusqu'à la décision.\nNoël se règle dans Contact : coche « Cadeau de Noël » sur la fiche et indique le montant par personne."},
+  projection:{t:"Projection du mois entier",b:"Le résultat du mois compare seulement les revenus et sorties de ce mois, hors montant reporté et hors prélèvement de carte différée. Le repère à suivre est ce qui te restera avant le virement le plus proche de la fin du mois, avant qu’il tombe.\nToutes les charges présentes sont comptées."},
+  economie:{t:"Économie",b:"Le graphique montre ton potentiel d'économie mois par mois sur l'année à venir : en abscisse les mois, en ordonnée les euros. Chaque point est le solde projeté la veille du virement récurrent le plus proche de la fin du mois, sur le compte ouvert — le même chiffre que le Potentiel d'économie de l'Accueil, pour chaque cycle. Un mois avec anniversaires ou grosses charges descend, un mois léger remonte. Sous le zéro, le point passe en rose : ce cycle-là, rien à mettre de côté.\n« À mettre de côté dans l'année » additionne le reste de tes projets de ce compte, les cadeaux de Noël cochés dans les fiches Contact et les cadeaux d'anniversaire que tu paies, avec le détail par projet et par personne. C'est ici que les projets se créent et se suivent.\nQui paie chaque cadeau d'anniversaire se choisit dans la fiche Contact, menu « Qui paie le cadeau d'anniversaire » : le prix entre dans les économies à réaliser de celui qui paie, pas dans celles de l'autre. La répartition entre vous, pour le reste de l'année, s'affiche sous le total ; un anniversaire déjà passé en sort. Pas encore réparti : compté dans ton total et signalé « à répartir », jusqu'à la décision.\nNoël se règle dans Contact : coche « Cadeau de Noël » sur la fiche et indique le montant par personne."},
   anniversaires:{t:"Anniversaires",b:"Les anniversaires préremplis depuis tes fiches Contact (avec fourchette cadeau indiquée, comptés sur le maximum), plus ceux que tu ajoutes à la main ici quand un anniversaire n'était pas prévu.\nLa section suit le mois sélectionné en haut : en avril, seul l'anniversaire d'avril s'affiche, pas celui de janvier. Un échéancier coché reste visible chaque mois où sa mensualité tombe, puisqu'elle y est comptée.\nUn anniversaire déjà passé cette année n'apparaît plus dans cette section : il reviendra l'année suivante. Sans fourchette dans la fiche, l'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget. La fourchette se règle ici ou dans la fiche, c'est la même.\nQui paie le cadeau se choisit dans la fiche Contact : payé par l'autre utilisateur, l'anniversaire reste visible ici mais rien n'est compté sur ton compte, le prix est dans ses économies à lui. Pas encore réparti : compté chez toi comme avant.\nAnniversaire dans plus de deux mois : échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité. Anniversaire proche (deux mois ou moins) : pas de plan d'épargne, montant entier déboursé le mois de l'anniversaire.\nNoël et les autres fêtes sont dans la section Fêtes, juste en dessous, avec leur provision sur la fenêtre choisie. Les cadeaux de Noël par personne se cochent dans les fiches Contact et se totalisent dans l'onglet Économie, avec les projets."},
-  revenuPonctuel:{t:"Revenu ponctuel du mois",b:"De l’argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : ajoute-le avec sa date d’arrivée. Il est compté à cette date, et s’il arrive avant le prochain salaire, il augmente le solde projeté. Décoche-le pour ne pas le compter."},
+  revenuPonctuel:{t:"Revenu ponctuel du mois",b:"De l’argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : ajoute-le avec sa date d’arrivée. Il est compté à cette date, et s’il arrive avant le prochain salaire, il augmente le solde projeté."},
   partage:{t:"Partagé avec la famille",b:"Activé, ce compte, ses charges, revenus, projets et sa carte différée sont visibles et modifiables par la famille dans leur Budget, dès qu’ils ont rejoint la famille avec le code famille. Les données passent par le serveur chiffrées sur cet appareil : le serveur ne voit qu’un bloc illisible.\nTes autres comptes restent privés, personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."},
   confidentialite:{t:"Confidentialité",b:"Ton Budget ne se connecte à aucune banque et ne contient aucun outil de mesure. Si ton compte Nora est relié, ton Budget est chiffré sur cet appareil avant l’envoi et se retrouve sur ton téléphone et ton iPad.\nSeul un compte dont l’interrupteur « Partagé avec la famille » est activé, en haut du Budget, est visible par la famille dans leur Budget, chiffré de la même façon sur le serveur. Tes autres comptes restent privés."},
   sauvegarde:{t:"Sauvegarde et autre appareil",b:"On sauvegarde tout l’utilisateur, pas seulement ses chiffres. Sur l’accueil, touche ton nom, puis « Exporter tout mon utilisateur ». Enregistre le fichier dans pCloud ou Fichiers.\nSur l’autre appareil, touche ton nom et « Récupérer un utilisateur existant » — ou, à la première ouverture, « J’ai déjà un compte »."},
@@ -12296,8 +12280,7 @@ function nextEndMonthTransferFlow(flows, after){
    c’était le bug signalé par Jeremy le 2 janvier.
    Même calcul que « Combien sur le compte à une date ? » visé sur
    cette veille : charges, carte connue, enveloppes, projets et
-   anniversaires cochés déjà retirés, salaire pas encore compté.
-   Décocher une charge le fait bouger tout de suite. */
+   anniversaires déjà retirés, salaire pas encore compté. */
 function savingsPotentialHTML(){
   var t=today0(), selected=ensureProjectionDate();
   var horizonSelected=Math.max(0,Math.round((selected-t)/86400000));
@@ -12429,8 +12412,8 @@ function normalize(){
   });
   if(!state.adjustments || typeof state.adjustments!=="object") state.adjustments={date:"",overrides:{}};
   if(!state.adjustments.overrides) state.adjustments.overrides={};
-  /* Cases décochées des anniversaires Famille (événements virtuels) :
-     conservées d'une ouverture à l'autre, comme les charges décochées. */
+  /* Anciennes exclusions (cases décochées d'autrefois) : lues une
+     dernière fois ci-dessous pour les anniversaires, puis vidées. */
   if(!state.projectionExclusions || typeof state.projectionExclusions!=="object")
     state.projectionExclusions={};
   /* Choix des anniversaires des fiches Contact (échéancier coché
@@ -12502,17 +12485,11 @@ function normalize(){
     o.amount=Math.abs(+o.amount||0);
     if(!parseISO(o.date)) o.date=isoDate(today0());
   });
-  /* Cases directes : seul counted:false compte, tout le reste est
-     compté. Les exclusions gardées ne concernent que les
-     anniversaires Famille encore présents dans le Budget. */
-  ["charges","envelopes","events","projects","oneOffs","oneOffIncomes"].forEach(function(k){
-    state[k].forEach(function(x){ if(x.counted!==false) delete x.counted; });
-  });
-  Object.keys(state.projectionExclusions).forEach(function(key){
-    var keep=familyEvents.some(function(ev){return countKey("event",ev.id)===key;});
-    if(!keep || state.projectionExclusions[key]!==true)
-      delete state.projectionExclusions[key];
-  });
+  /* Plus de case cocher/décocher : un élément présent est compté.
+     Les anciennes cases décochées (counted:false) sont effacées —
+     une charge décochée autrefois compte de nouveau, à supprimer
+     si elle est arrêtée pour de bon. Seuls les anniversaires
+     gardent leur choix, converti juste en dessous. */
   /* Anniversaires : choix expirés (occurrence passée, date modifiée
      dans Contact) retirés — la nouvelle occurrence repart selon la
      règle, décochée par défaut si elle est loin. Anciennes cases
@@ -12538,6 +12515,10 @@ function normalize(){
     if(state.projectionExclusions)
       delete state.projectionExclusions[countKey("event",ev.id)];
   });
+  ["charges","envelopes","events","projects","oneOffs","oneOffIncomes"].forEach(function(k){
+    state[k].forEach(function(x){ delete x.counted; });
+  });
+  state.projectionExclusions={};
   /* Fenêtre de provision Calendrier : 3 mois par défaut (migration douce
      des anciens événements étalés sur 12 mois), sauf réglage explicite. */
   state.events.forEach(function(ev){
@@ -12555,7 +12536,7 @@ function normalize(){
   });
   /* Obligatoire ou ajustable : défini par Jeremy, charge par charge
      (télé = obligatoire, livret A = ajustable). Pas encore défini = null,
-     Nora ne devine jamais : c’est un repère pour Jeremy quand il coche/décoche. */
+     Nora ne devine jamais : c’est un repère pour Jeremy, pour savoir quoi arrêter en premier. */
   state.charges.forEach(function(c){
     if(c.adjustable!==true && c.adjustable!==false) c.adjustable=null;
     /* « Encore à venir ce mois-ci » : mois concerné au format AAAA-MM.
@@ -13113,7 +13094,7 @@ function eventRowsInMonth(y,m,includeProposal){
          (birthdayMode(ev)==="off" && birthdayIsFar(ev)))
         proposed=birthdayScheduleAmount(birthdayPlanInfo(ev),y,m);
     }else{
-      counted=notCounted("event",ev)?0:Math.abs(ev.budget||0);
+      counted=Math.abs(ev.budget||0);
     }
     seen[ev.id]=true;
     rows.push({ev:ev,date:x.date,countedAmount:counted,
@@ -13138,8 +13119,7 @@ function eventRowsInMonth(y,m,includeProposal){
 function ponctuellesHTML(){
   var manual=oneOffsInMonth(viewYear,viewMonth);
   var cal=eventRowsInMonth(viewYear,viewMonth,false);
-  var total=manual.filter(function(o){return !notCounted("oneoff",o);})
-      .reduce(function(s,o){return s+o.amount;},0)+
+  var total=manual.reduce(function(s,o){return s+o.amount;},0)+
     cal.reduce(function(s,x){return s+x.countedAmount;},0);
   var h='<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
     'Dépenses ponctuelles — '+monthLabel(viewYear,viewMonth)+'</h3>';
@@ -13147,13 +13127,10 @@ function ponctuellesHTML(){
     h+='<section class="card">';
     manual.forEach(function(o){
       var d=parseISO(o.date);
-      h+='<div class="mensu-row'+(notCounted("oneoff",o)?' excluded':'')+'"><div>'+
-        '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("oneoff",o.id))+'"'+
-        (notCounted("oneoff",o)?'':' checked')+
-        ' aria-label="Compter '+esc(o.name)+' dans le Budget">'+
-        '<span class="proj-name" style="font-weight:700">'+esc(o.name)+'</span></label>'+
+      h+='<div class="mensu-row"><div>'+
+        '<span class="proj-name" style="font-weight:700">'+esc(o.name)+'</span>'+
         '<div class="when">'+fmtDateLong(d)+' · '+esc(accountName(o.accountId))+
-        (notCounted("oneoff",o)?' · pas comptée':'')+'</div></div>'+
+        '</div></div>'+
         '<div style="text-align:right"><div class="amt num">−'+fmt(o.amount)+'</div>'+
         '<div class="acts" style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">'+
         '<button class="icon-btn" type="button" data-edit="oneoff:'+o.id+'">Modifier</button>'+
@@ -13177,16 +13154,15 @@ function ponctuellesHTML(){
         detail='payé par '+(x.ev.payerName||"l’autre utilisateur")+
           ' : pas compté sur ton compte';
       else
-        detail='anniversaire / fête'+
-          (notCounted("event",x.ev)?' · pas compté':'');
+        detail='anniversaire / fête';
       var shown=proposal ? x.proposedAmount
         : (mode==="plan" ? x.countedAmount : Math.abs(x.ev.budget||0));
       h+='<div class="mensu-row'+
-        (notCounted("event",x.ev)&&!proposal?' excluded':'')+'"><div>'+
-        (mode==="other"
+        (birthdayNotCounted(x.ev)&&!proposal?' excluded':'')+'"><div>'+
+        (mode==="other" || !mode
           ? '<span class="proj-name" style="font-weight:700">'+esc(x.ev.name)+'</span>'
           : '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("event",x.ev.id))+'"'+
-            (notCounted("event",x.ev)?'':' checked')+
+            (birthdayNotCounted(x.ev)?'':' checked')+
             ' aria-label="'+esc(proposal||mode==="plan"
               ? 'Mettre de côté chaque mois pour '+x.ev.name
               : 'Compter '+x.ev.name+' dans le Budget')+'">'+
@@ -13213,27 +13189,22 @@ function ponctuellesHTML(){
    date d'arrivée dans le solde à date et la projection du mois ;
    s'il arrive avant le prochain salaire, il augmente aussi le
    solde projeté. Date passée : déjà reçu, déjà dans le solde de
-   départ, pas recompté. Case décochée : pas compté, comme une
-   charge décochée. */
+   départ, pas recompté. */
 function revenusPonctuelsHTML(){
   var list=oneOffIncomesInMonth(viewYear,viewMonth);
-  var total=list.filter(function(o){return !notCounted("oneoffincome",o);})
-    .reduce(function(s,o){return s+o.amount;},0);
+  var total=list.reduce(function(s,o){return s+o.amount;},0);
   var h='<h3 class="section"><span class="dot" style="background:var(--mint)"></span>'+
     'Revenu ponctuel du mois — '+monthLabel(viewYear,viewMonth)+
     infoBtn("revenuPonctuel")+'</h3>';
   if(list.length){
     h+='<section class="card">';
     list.forEach(function(o){
-      var d=parseISO(o.date), off=notCounted("oneoffincome",o);
-      h+='<div class="mensu-row'+(off?' excluded':'')+'"><div>'+
-        '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("oneoffincome",o.id))+'"'+
-        (off?'':' checked')+
-        ' aria-label="Compter '+esc(o.name)+' dans le Budget">'+
-        '<span class="proj-name" style="font-weight:700">'+esc(o.name)+'</span></label>'+
+      var d=parseISO(o.date);
+      h+='<div class="mensu-row"><div>'+
+        '<span class="proj-name" style="font-weight:700">'+esc(o.name)+'</span>'+
         '<div class="when">'+fmtDateLong(d)+' · '+esc(accountName(o.accountId))+
         (d<today0()?' · déjà reçu':'')+
-        (off?' · pas compté':'')+'</div></div>'+
+        '</div></div>'+
         '<div style="text-align:right"><div class="amt num in">+'+fmt(o.amount)+'</div>'+
         '<div class="acts" style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">'+
         '<button class="icon-btn" type="button" data-edit="oneoffincome:'+o.id+'">Modifier</button>'+
@@ -13275,7 +13246,6 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
   var flows=[];
   state.charges.forEach(function(c){
     if(accountId && c.accountId!==accountId) return;
-    if(notCounted("charge",c)) return; /* décochée : pas comptée */
     monthlyOccurrences(c.day,c.endDate,horizonDays,c.startDate).forEach(function(d){
       /* Déplacée en « déjà passée » aujourd'hui : déjà dans le solde de départ, on ne la redéduit pas. */
       if(chargeStatus(c,d.getFullYear(),d.getMonth())==="passed" &&
@@ -13306,7 +13276,6 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
   });
   (state.oneOffs||[]).forEach(function(o){
     if(accountId && o.accountId!==accountId) return;
-    if(notCounted("oneoff",o)) return; /* décochée : pas comptée */
     if(!accountById(o.accountId)) return;
     var d=parseISO(o.date); if(!d) return;
     /* Ponctuelle passée : déjà dans le solde. « À venir » passé : toujours
@@ -13321,7 +13290,6 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
   });
   (state.oneOffIncomes||[]).forEach(function(o){
     if(accountId && o.accountId!==accountId) return;
-    if(notCounted("oneoffincome",o)) return; /* décoché : pas compté */
     if(!accountById(o.accountId)) return;
     var d=parseISO(o.date); if(!d) return;
     /* Déjà reçu (date passée) : déjà dans le solde de départ.
@@ -13428,7 +13396,7 @@ function datedFlows(horizonDays, scenario, accountId, extraPlans){
    dans « Combien sur le compte à une date ? », le solde baissait
    chaque jour comme une dépense quotidienne, même avec seulement
    un anniversaire proche (100 € en entier le jour dit) et les
-   projets décochés — les enveloppes/provisions restantes
+   projets — les enveloppes/provisions restantes
    fuyaient en silence. Maintenant : le reste du mois en cours est
    compté en une fois demain (au prorata des jours restants, pour
    ne pas recompter ce qui est déjà passé dans le solde de
@@ -13473,7 +13441,6 @@ function monthlyReserveFlows(horizonDays, accountId){
   }
   state.envelopes.forEach(function(e){
     if(accountId && e.accountId!==accountId) return;
-    if(notCounted("envelope",e)) return; /* décochée : pas comptée */
     if(!(e.monthly>0)) return;
     if(envelopeFirstDebit(e)){
       /* Date de prélèvement choisie, comme une ponctuelle : montant
@@ -13503,7 +13470,6 @@ function monthlyReserveFlows(horizonDays, accountId){
     /* Anniversaires : flux datés ci-dessus (échéancier coché ou
        montant entier proche), jamais de provision mensuelle. */
     if(isBirthdayEvent(ev)) return;
-    if(notCounted("event",ev)) return; /* fête décochée : pas comptée */
     /* Uniquement pendant la fenêtre choisie (ex. oct./nov./déc.
        pour Noël) : hors fenêtre, aucune déduction. */
     addMonthly(ev.name+" — provision du mois", eventMonthly(ev),
@@ -13518,7 +13484,6 @@ function monthlyReserveFlows(horizonDays, accountId){
   });
   state.projects.forEach(function(p){
     if(accountId && p.accountId!==accountId) return;
-    if(notCounted("project",p)) return; /* décoché : pas compté */
     var td=parseISO(p.targetDate);
     if(td && td<=t) return; /* échéance passée : plus rien à mettre de côté */
     addMonthly(p.name+" — mettre de côté ce mois-ci",
@@ -13691,7 +13656,7 @@ function renderBanner(){
 /* Plans déjà validés autrefois (réduction temporaire ou virement) :
    ils continuent d’être suivis dans Événements et peuvent y être arrêtés.
    Il n’y a plus de propositions automatiques : Jeremy trouve ses
-   solutions lui-même, avec les cases à cocher des charges. */
+   solutions lui-même, en supprimant puis rajoutant une charge. */
 function planScheduleDates(pl){
   var dates=[], first=parseISO(pl.type==="reduction"?pl.startDate:pl.date);
   if(!first) return dates;
@@ -13856,20 +13821,16 @@ function mensualitesHTML(){
   var adjCount=list.filter(function(c){return chargeIsAdjusted(c,viewYear,viewMonth);}).length;
   function rows(items,target,label){
     if(!items.length) return '<section class="card empty"><p>Aucune mensualité ici pour '+monthLabel(viewYear,viewMonth)+'.</p></section>';
-    var total=items.filter(function(c){return !notCounted("charge",c);})
-      .reduce(function(s,c){return s+chargeAmountInMonth(c,viewYear,viewMonth);},0);
+    var total=items.reduce(function(s,c){return s+chargeAmountInMonth(c,viewYear,viewMonth);},0);
     return '<section class="card">'+items.map(function(c){
       var d=chargeDateInMonth(c,viewYear,viewMonth);
       var adj=chargeIsAdjusted(c,viewYear,viewMonth);
       return '<div class="mensu-row'+(target==="upcoming"?" passed":"")+
-        (notCounted("charge",c)?' excluded':'')+'"><div>'+
-        '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("charge",c.id))+'"'+
-        (notCounted("charge",c)?'':' checked')+
-        ' aria-label="Compter '+esc(c.name)+' dans le Budget">'+
-        '<span class="proj-name" style="font-weight:700">'+esc(c.name)+'</span></label>'+
+        '"><div>'+
+        '<span class="proj-name" style="font-weight:700">'+esc(c.name)+'</span>'+
         '<div>'+(adj?' <span class="tag adj">ajusté aujourd\'hui</span>':'')+
         (chargePendingInMonth(c,viewYear,viewMonth)?' <span class="tag avenir">à venir à la banque</span>':'')+
-        (notCounted("charge",c)?' <span class="tag">décochée</span>':'')+'</div>'+
+        '</div>'+
         '<div class="when">Prévue le '+fmtDateLong(d)+' · '+esc(accountName(c.accountId))+
         (c.endDate?' · dernière mensualité le '+fmtDateLong(parseISO(c.endDate)):'')+'</div></div>'+
         '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+
@@ -13901,9 +13862,7 @@ function mensualitesHTML(){
 }
 
 /* Projection du mois choisi : revenus, charges, enveloppes, ponctuelles
-   et anniversaires. Les cases sont directes : décocher retire la sortie
-   de partout (solde à date, potentiel d'économie, cette projection), et
-   l'état de la case est enregistré. Une charge à durée limitée
+   et anniversaires, tous comptés. Une charge à durée limitée
    disparaît après sa dernière mensualité (chargesInMonth). */
 function projectionHTML(){
   var y=viewYear, m=viewMonth, sc=state.scenario;
@@ -13913,19 +13872,16 @@ function projectionHTML(){
   });
   var totalIncomes=incomes.reduce(function(sum,inc){return sum+incomeAmount(inc,sc);},0);
   var charges=chargesInMonth(y,m);
-  var excluded=function(c){ return notCounted("charge",c); };
-  var totalCharges=charges.filter(function(c){return !excluded(c);})
+  var totalCharges=charges
     .reduce(function(sum,c){return sum+chargeAmountInMonth(c,y,m);},0);
   var monthEnvelopes=state.envelopes.filter(function(e){
-      return inActiveWindow(e) && !notCounted("envelope",e) &&
+      return inActiveWindow(e) &&
         (!envelopeFirstDebit(e) || envelopeDateInMonth(e,y,m)); });
   var totalEnvelopes=monthEnvelopes
     .reduce(function(sum,e){return sum+(e.monthly||0);},0);
   var totalOneOffs=oneOffsInMonth(y,m)
-    .filter(function(o){return !notCounted("oneoff",o);})
     .reduce(function(sum,o){return sum+o.amount;},0);
-  var monthOneOffIncomes=oneOffIncomesInMonth(y,m)
-    .filter(function(o){return !notCounted("oneoffincome",o);});
+  var monthOneOffIncomes=oneOffIncomesInMonth(y,m);
   var totalOneOffIncomes=monthOneOffIncomes
     .reduce(function(sum,o){return sum+o.amount;},0);
   var cal=eventRowsInMonth(y,m,true);
@@ -13951,7 +13907,7 @@ function projectionHTML(){
          return esc(o.name)+' · '+fmtDateLong(parseISO(o.date));
        }).join(' · ')+'</div></div>'+
        '<div class="amt num in">+'+fmt(totalOneOffIncomes)+'</div></div>';
-  h+='<div class="flow-row"><div>Charges du mois cochées ci-dessous</div>'+
+  h+='<div class="flow-row"><div>Charges du mois</div>'+
      '<div class="amt num out">−'+fmt(totalCharges)+'</div></div>';
   if(totalEnvelopes>0)
     h+='<div class="flow-row"><div>Enveloppes estimées (courses, essence…)' +
@@ -13982,12 +13938,12 @@ function projectionHTML(){
     var shown=proposal ? 0
       : (mode==="plan" ? x.countedAmount : Math.abs(x.ev.budget||0));
     h+='<div class="flow-row'+
-       (notCounted("event",x.ev)&&!proposal?' excluded':'')+'"'+
-       (notCounted("event",x.ev)&&!proposal?' style="opacity:.55"':'')+'><div>'+
-       (mode==="other"
+       (birthdayNotCounted(x.ev)&&!proposal?' excluded':'')+'"'+
+       (birthdayNotCounted(x.ev)&&!proposal?' style="opacity:.55"':'')+'><div>'+
+       (mode==="other" || !mode
          ? '<span class="proj-name">'+esc(x.ev.name)+'</span>'
          : '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("event",x.ev.id))+'"'+
-           (notCounted("event",x.ev)?'':' checked')+
+           (birthdayNotCounted(x.ev)?'':' checked')+
            ' aria-label="'+esc(proposal||mode==="plan"
              ? 'Mettre de côté chaque mois pour '+x.ev.name
              : 'Compter '+x.ev.name+' dans le Budget')+'">'+
@@ -14025,14 +13981,12 @@ function projectionHTML(){
     h+='<section class="card" style="margin-top:12px" aria-label="Charges de la projection">'+
        '<p class="free-note" style="margin-bottom:6px"><strong>Charges de '+monthLabel(y,m)+'</strong></p>';
     charges.forEach(function(c){
-      var d=chargeDateInMonth(c,y,m), ex=excluded(c);
-      h+='<div class="mensu-row'+(ex?' excluded':'')+'">'+
-        '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("charge",c.id))+'"'+(ex?'':' checked')+
-        ' aria-label="Compter '+esc(c.name)+' dans le Budget">'+
+      var d=chargeDateInMonth(c,y,m);
+      h+='<div class="mensu-row">'+
         '<span><span class="proj-name" style="font-weight:700">'+esc(c.name)+'</span>'+
         '<span class="when" style="display:block">Le '+fmtDateLong(d)+' · '+esc(accountName(c.accountId))+
         (c.endDate?' · dernière mensualité le '+fmtDateLong(parseISO(c.endDate)):'')+
-        (ex?' · pas comptée':'')+'</span></span></label>'+
+        '</span></span>'+
         '<span class="amt num">−'+fmt(chargeAmountInMonth(c,y,m))+'</span></div>';
     });
     h+='</section>';
@@ -14062,10 +14016,8 @@ function chargeTag(c){
   return ' <span class="tag todefine">Obligatoire ou ajustable ?</span>';
 }
 function itemCard(title, detail, amountLabel, editAttr, id, tagHtml, countKind, extraHtml){
-  var item=countKind?findCountedItem(countKind,id):null;
-  var off=countKind && notCounted(countKind,item||{id:id});
-  var cardClass=countKind==="event" && item ? eventCardClass(item)
-    : (off?' not-counted':'');
+  var item=countKind==="event" ? findEventItem(id) : null;
+  var cardClass=item ? eventCardClass(item) : "";
   return '<section class="card'+cardClass+'"><div class="item">'+
     '<button type="button" class="item-main" data-edit="'+editAttr+':'+id+
     '" aria-label="Modifier '+esc(title)+'"><span class="t">'+esc(title)+(tagHtml||'')+'</span>'+
@@ -14074,7 +14026,7 @@ function itemCard(title, detail, amountLabel, editAttr, id, tagHtml, countKind, 
     '<div class="acts"><button class="icon-btn" type="button" data-edit="'+editAttr+':'+id+'">Modifier</button>'+
     '<button class="icon-btn" type="button" data-del="'+editAttr+':'+id+'" aria-label="Supprimer '+esc(title)+'">Supprimer</button></div></div></div>'+
     (extraHtml||'')+
-    (countKind?countCheckHTML(countKind,id,title):'')+'</section>';
+    (item?birthdayCheckHTML(id,title):'')+'</section>';
 }
 function viewCharges(){
   if(!state.accounts.length) return emptyState();
@@ -14089,7 +14041,6 @@ function viewCharges(){
   var myCharges=state.charges.filter(inActiveWindow);
   if(myCharges.length){
     var totalCharges=chargesInMonth(viewYear,viewMonth)
-      .filter(function(c){return !notCounted("charge",c);})
       .reduce(function(sum,c){
       return sum+chargeAmountInMonth(c,viewYear,viewMonth); },0);
     h+='<div class="grid cols2">';
@@ -14109,7 +14060,7 @@ function viewCharges(){
           ?" · encore à venir ce mois-ci":"")+status+
         (planReductionFor(c,chargeDateInMonth(c,viewYear,viewMonth),state.recoveryPlans||[])>0
           ?" · plan de redressement ce mois-ci":""),
-        "−"+fmt(Math.abs(c.amount)),"charge",c.id,chargeTag(c),"charge");
+        "−"+fmt(Math.abs(c.amount)),"charge",c.id,chargeTag(c));
     });
     h+='</div><p class="sub" style="margin:12px 0 10px">Total en '+monthLabel(viewYear,viewMonth)+
        ' : <strong class="num">'+fmt(totalCharges)+'</strong></p>';
@@ -14131,7 +14082,7 @@ function viewCharges(){
         " · "+esc(accountName(e.accountId))
       : "Sans date de prélèvement · "+esc(accountName(e.accountId));
     h+=itemCard(e.name,detail,
-      "−"+fmt(e.monthly)+" / mois","envelope",e.id,"","envelope");
+      "−"+fmt(e.monthly)+" / mois","envelope",e.id);
   });
   h+='</div><div style="height:12px"></div><button class="btn block" data-add="envelope" type="button">+ Ajouter une enveloppe (courses, essence…)</button></section>';
 
@@ -14248,7 +14199,7 @@ function familyBirthdayCard(ev){
     ' value="'+String(r.max).replace(".",",")+'"'+
     ' aria-label="Budget cadeau maximum pour l\'anniversaire de '+esc(person)+' en euros"></label>'+
     '<button class="btn primary" type="submit">Enregistrer la fourchette</button></form>'+
-    countCheckHTML("event",ev.id,ev.name)+'</section>';
+    birthdayCheckHTML(ev.id,ev.name)+'</section>';
 }
 /* La section suit le mois sélectionné en haut de l'écran : en
    avril, seul l'anniversaire d'avril s'affiche (Daddy le 17 avril),
@@ -14401,7 +14352,7 @@ function viewEvenements(){
       if(w.start<=monthEnd && w.endMonth>=monthStart){
         if(!chosen || (occ>=monthStart && chosen.occ<monthStart))
           chosen={ev:ev,occ:occ,window:w,
-            countedAmount:notCounted("event",ev)?0:eventMonthly(ev),
+            countedAmount:eventMonthly(ev),
             proposedAmount:0};
       }
     });
@@ -14427,7 +14378,7 @@ function viewEvenements(){
       compte ouvert. Même règle que le Potentiel de l'Accueil,
       déclinée mois par mois : un mois chargé (anniversaires…)
       descend, un mois léger remonte.
-   2. À mettre de côté dans l'année : reste des projets cochés
+   2. À mettre de côté dans l'année : reste des projets
       de ce compte + cadeaux de Noël cochés dans les fiches
       Contact, détail par projet et par personne, total annuel.
    3. Tes projets : c'est ici qu'ils se créent et se suivent. */
@@ -14530,7 +14481,7 @@ function projectsHTML(){
       var t=today0();
       var dueThisMonth=td && td.getFullYear()===t.getFullYear() &&
         td.getMonth()===t.getMonth();
-      h+='<section class="card'+(notCounted("project",p)?' not-counted':'')+'"><div class="item"><div><div class="t">'+esc(p.name)+
+      h+='<section class="card"><div class="item"><div><div class="t">'+esc(p.name)+
         (dueThisMonth?' <span class="tag avenir">échéance ce mois-ci</span>':'')+'</div>'+
         '<div class="d">Échéance '+(td?fmtDateLong(td):"—")+' · '+esc(accountName(p.accountId))+'</div></div>'+
         '<div class="right"><div class="amt num">'+fmt(p.cost)+'</div>'+
@@ -14540,7 +14491,7 @@ function projectsHTML(){
         '<p class="free-note">Déjà mis de côté : <strong class="num">'+fmt(p.saved||0)+'</strong> ('+pct+' %) · '+
         'reste <strong class="num">'+fmt(Math.max(0,p.cost-(p.saved||0)))+'</strong>, soit '+
         '<strong class="num">'+fmt(projectMonthly(p))+' / mois</strong> d\'ici l\'échéance.</p>'+
-        countCheckHTML("project",p.id,p.name)+'</section>';
+        '</section>';
     });
     h+='</div>';
   }else{
@@ -14574,7 +14525,6 @@ function viewEconomie(){
      n'entrent pas dans ton total, mais la répartition complète
      s'affiche en dessous pour équilibrer dès le début d'année. */
   var myProjects=state.projects.filter(inActiveWindow)
-    .filter(function(p){ return !notCounted("project",p); })
     .slice().sort(function(a,b){return (parseISO(a.targetDate)||0)-(parseISO(b.targetDate)||0);});
   var projRows=myProjects.map(function(p){
     var reste=Math.max(0,(p.cost||0)-(p.saved||0));
@@ -15178,13 +15128,13 @@ function bind(){
       if(d) setVisionDate(d);
     });
   });
-  /* Cocher / décocher directement : enregistré tout de suite, tous
-     les chiffres se recalculent tout de suite. */
+  /* Case de l'échéancier d'anniversaire : enregistré tout de
+     suite, tous les chiffres se recalculent tout de suite. */
   Array.prototype.forEach.call(budgetRoot().querySelectorAll("[data-counted]"),function(box){
     box.addEventListener("change",function(){
       var key=box.getAttribute("data-counted");
       var sep=key.indexOf(":");
-      setCounted(key.slice(0,sep),key.slice(sep+1),box.checked);
+      setBirthdayChecked(key.slice(sep+1),box.checked);
       save(); renderEco();
       var again=budgetRoot().querySelector('[data-counted="'+key+'"]');
       if(again) again.focus({preventScroll:true});
