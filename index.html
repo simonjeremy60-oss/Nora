@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02t">
+<meta name="nora-build" content="2027-01-02u">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -920,6 +920,65 @@ select.habit-freq{border:1px solid var(--border);background:var(--surface);borde
 .habit-form input{flex:1 1 200px}
 .habit-form select{flex:1 1 200px}
 
+/* ---------- Courses : cartes de fidélité, façon portefeuille ---------- */
+.wallet{margin-top:16px}
+.wallet-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wallet-head h2{flex:1;min-width:170px;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:650}
+.wallet-head h2 .icon{color:var(--accent)}
+.wallet-sub{margin-top:4px;color:var(--dim);font-size:14px;line-height:1.45}
+.wallet-stack{margin-top:12px}
+.wcard{position:relative;display:flex;align-items:flex-start;gap:12px;border-radius:18px;
+  padding:13px 14px 30px;color:#fff;box-shadow:0 6px 18px rgba(35,39,46,.20);min-height:86px}
+.wcard+.wcard{margin-top:-26px}
+.wcard:last-child{padding-bottom:14px;min-height:72px}
+.wcard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
+  border-radius:0 0 18px 18px;background:var(--card-accent,transparent)}
+.wcard-main{flex:1;min-width:0;color:inherit;text-align:left;padding:0;min-height:46px}
+.wcard-name{display:block;font-size:19px;font-weight:750;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere}
+.wcard-sub{display:block;margin-top:2px;font-size:13px;line-height:1.35;opacity:.9;overflow-wrap:anywhere}
+.wcard-thumb{flex:none;width:56px;height:38px;object-fit:cover;border-radius:7px;background:#fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.wcard-edit{flex:none;width:42px;height:42px;min-height:42px;border-radius:999px;
+  background:rgba(255,255,255,.22);color:#fff;display:flex;align-items:center;justify-content:center}
+.wcard-edit:active{transform:scale(.94)}
+.wallet-add{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.wallet-add button{display:inline-flex;align-items:center;gap:7px;background:var(--surface);
+  border-radius:999px;padding:8px 14px;font-weight:650;box-shadow:var(--shadow);min-height:42px}
+.wallet-add .brand-dot{width:12px;height:12px;border-radius:999px;flex:none}
+.wallet-form{margin-top:14px;background:var(--surface);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;display:grid;gap:12px}
+.wallet-form h3{margin:0;font-size:17px}
+.brand-pick{display:flex;flex-wrap:wrap;gap:8px}
+.brand-pick button{display:inline-flex;align-items:center;gap:7px;border-radius:999px;
+  padding:8px 14px;font-weight:650;background:var(--surface-alt);color:var(--dim);min-height:42px}
+.brand-pick button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.brand-pick .brand-dot{width:12px;height:12px;border-radius:999px;flex:none}
+.wallet-photo-actions{display:flex;flex-wrap:wrap;gap:8px}
+.wallet-photo-actions label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+  background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:9px 16px;
+  font-weight:650;min-height:44px}
+.wallet-preview{width:100%;max-height:220px;object-fit:contain;background:#fff;
+  border:1px solid var(--border);border-radius:14px}
+.wallet-form-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wallet-delete{color:#c0392b;font-weight:650;padding:8px 6px}
+@media(prefers-color-scheme:dark){.wallet-delete{color:#ff8a7a}}
+/* Plein écran caisse : fond blanc, code immense, écran gardé allumé. */
+.caisse{position:fixed;inset:0;z-index:95;background:#fff;color:#14181e;overflow:auto;
+  display:flex;flex-direction:column;gap:14px;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 16px
+    calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.caisse-brand{font-size:27px;font-weight:800;letter-spacing:-.02em;text-align:center;line-height:1.15}
+.caisse-hint{text-align:center;color:#5d6875;font-size:14px;font-weight:550}
+.caisse-img{width:100%;max-width:640px;margin:0 auto;max-height:54dvh;object-fit:contain;background:#fff}
+.caisse-barcode{width:min(540px,100%);margin:0 auto}
+.caisse-barcode svg{width:100%;height:auto}
+.caisse-number{font-size:clamp(25px,7.5vw,42px);font-weight:750;text-align:center;
+  letter-spacing:.05em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.2}
+.caisse-close{margin-top:auto;width:100%;max-width:640px;margin-left:auto;margin-right:auto;
+  background:#14181e;color:#fff;border-radius:999px;padding:15px 20px;font-size:17px;
+  font-weight:700;min-height:56px}
+.caisse-close:active{transform:scale(.98)}
+
 /* ---------- Budget ---------- */
 .lock-wrap{max-width:384px;margin:0 auto;text-align:center}
 .lock-badge{margin:0 auto;display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
@@ -1654,6 +1713,8 @@ var ICONS = {
   send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
   external:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
   'eye-off':'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/>'
 };
 function icon(name, size, strokeWidth){
@@ -1674,7 +1735,7 @@ var APP_INFO_TEXTS={
   histoires:{t:"Histoires",b:"Choisis un lieu et une aventure : Nora compose une histoire à écouter, en vraie voix enregistrée avec un fond de musique douce.\nLes histoires déjà prêtes sont dans la bibliothèque, sous les choix."},
   documents:{t:"Documents",b:"Photographie ou choisis un document, dis ce que c'est et pour qui : Nora prépare le nom du fichier et le dossier de rangement.\nPrototype pour le moment : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone."},
   menus:{t:"Menus",b:"La semaine est la page d'accueil des Menus : ton calendrier de repas, avec le nom des recettes sur chaque jour et, sous chacune, le nombre de personnes qui mangent (− / +), gamelle du lendemain comprise : une gamelle, c'est une personne de plus. Aujourd'hui est bien marqué en bleu, les jours passés sont un peu transparents. Le petit i ou « Voir en grand » ouvre le détail : ingrédients avec les quantités pour ce nombre de personnes, temps et étapes. Les quantités envoyées aux Courses suivent ce réglage, et si les ingrédients y sont déjà, elles se corrigent toutes seules. En haut, deux boutons : Recettes pour la bibliothèque, Conseils pour les quantités par adulte et par enfant et les conversions cl, ml et litres. Depuis Recettes ou Conseils, Retour ramène à la semaine, pas à l'accueil de Nora.\nPlusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour. Chaque recette se retire avec sa croix, sans toucher aux autres. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va et son ancien jour se vide ; jour déjà occupé, les deux recettes échangent leurs jours.\nRecettes proposées par Nora : les quantités sont proposées pour 4 personnes, puis ajustées au nombre de personnes du repas. Recettes Cookidoo importées : les parts de la recette ne sont jamais modifiées (le TM6 garde ses temps), mais le nombre de personnes du repas ajuste quand même les quantités des Courses."},
-  courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin : légumes, fruits, viandes et poissons, fromagerie, yaourts et desserts, crémerie, petit-déjeuner et goûter (gâteaux, Nutella…), épices et assaisonnements, épicerie, boissons, surgelés, animalerie (litière, croquettes…), maison et hygiène. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent, avec la quantité pour le nombre de personnes du repas, gamelle du lendemain comprise. Un même ingrédient dans plusieurs recettes de la semaine n'apparaît qu'une fois, quantités additionnées : l'ail de trois plats fait une seule ligne, une seule quantité à acheter. Si tu changes ce nombre dans les Menus après l'envoi, les quantités déjà dans la liste se corrigent toutes seules."},
+  courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin : légumes, fruits, viandes et poissons, fromagerie, yaourts et desserts, crémerie, petit-déjeuner et goûter (gâteaux, Nutella…), épices et assaisonnements, épicerie, boissons, surgelés, animalerie (litière, croquettes…), maison et hygiène. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent, avec la quantité pour le nombre de personnes du repas, gamelle du lendemain comprise. Un même ingrédient dans plusieurs recettes de la semaine n'apparaît qu'une fois, quantités additionnées : l'ail de trois plats fait une seule ligne, une seule quantité à acheter. Si tu changes ce nombre dans les Menus après l'envoi, les quantités déjà dans la liste se corrigent toutes seules.\nCartes de fidélité, en haut des Courses : Intermarché, E.Leclerc, Lidl ou une autre enseigne, façon portefeuille. Photographie ta carte, ou importe une capture de son QR code (Lidl Plus, par exemple), et écris son numéro si tu le connais. En caisse, touche la carte : elle s'affiche en très grand sur fond blanc, écran gardé allumé, prête à scanner. Les cartes sont partagées avec la famille et synchronisées chiffrées, comme la liste : Vanessa les retrouve sur son téléphone."},
   contact:{t:"Contact",b:"Les fiches de la famille et des amis : prénom, nom, anniversaire, liens entre vous, budget cadeau anniversaire, qui paie ce cadeau, cadeau de Noël ou pas avec son montant. C'est tout.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nQui paie le cadeau d'anniversaire se choisit dans chaque fiche : le prix entre dans les économies à réaliser de cet utilisateur, et la répartition entre vous s'affiche dans l'onglet Économie du Budget."},
   contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau anniversaire : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nQui paie le cadeau d'anniversaire : choisis l'utilisateur dans le menu déroulant, pour vous répartir les cadeaux dès le début d'année. Le prix apparaît dans les économies à réaliser de celui qui paie (onglet Économie du Budget), pas dans celles de l'autre. « À répartir » tant que ce n'est pas décidé : compté chez celui qui regarde, et signalé dans Économie.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
   contactImport:{t:"Importer des fiches",b:"Colle le texte des fiches préparé avec Muse dans la conversation, puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, jamais doublées ; leurs noms de famille sont ajoutés sans doublon, et les dates déjà saisies sont gardées."},
@@ -3984,6 +4045,131 @@ function freqOptionsHtml(currentDays){
   }).join("");
 }
 
+
+/* ---------- Courses : cartes de fidélité ----------
+   Portefeuille de la famille : Intermarché, E.Leclerc, Lidl, ou une
+   autre enseigne. Chaque carte, c'est une photo (la carte elle-même
+   ou une capture de son QR code) et/ou son numéro. Elles vivent dans
+   les données partagées des Courses : synchronisées chiffrées dans
+   le document famille, Vanessa les retrouve sur son téléphone.
+   La photo est réduite avant d'entrer dans les données (voir
+   processLoyaltyImage) : assez nette pour être scannée en caisse,
+   assez légère pour la synchronisation. Supprimer une carte laisse
+   une trace datée (deleted) pour que la suppression gagne aussi sur
+   l'autre appareil, même si les deux ont touché au portefeuille en
+   même temps ; la fusion se fait carte par carte, la plus récente
+   gagne, aucune carte ajoutée d'un côté n'écrase celle de l'autre. */
+var LOYALTY_BRANDS = [
+  { key:"intermarche", name:"Intermarché",
+    bg:"linear-gradient(135deg,#e2001a,#a80012)", dot:"#e2001a", accent:"rgba(255,255,255,.35)" },
+  { key:"leclerc", name:"E.Leclerc",
+    bg:"linear-gradient(135deg,#0055a4,#003a73)", dot:"#0055a4", accent:"rgba(255,255,255,.35)" },
+  { key:"lidl", name:"Lidl",
+    bg:"linear-gradient(135deg,#0050aa,#003a7d)", dot:"#0050aa", accent:"#fff200" },
+  { key:"autre", name:"Autre enseigne",
+    bg:"linear-gradient(135deg,#4a5568,#2d3748)", dot:"#4a5568", accent:"rgba(255,255,255,.35)" }
+];
+function loyaltyBrand(key){
+  var found = LOYALTY_BRANDS[LOYALTY_BRANDS.length - 1];
+  LOYALTY_BRANDS.forEach(function(b){ if (b.key === key) found = b; });
+  return found;
+}
+function cleanLoyaltyCards(list){
+  if (!Array.isArray(list)) return [];
+  var seen = {}, out = [];
+  list.forEach(function(c){
+    if (!c || typeof c !== "object" || typeof c.id !== "string" || !c.id) return;
+    if (seen[c.id]) return;
+    seen[c.id] = true;
+    var brand = loyaltyBrand(c.brand).key;
+    var image = (typeof c.image === "string"
+      && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(c.image)
+      && c.image.length <= 220000) ? c.image : null;
+    out.push({
+      id: c.id.slice(0, 60),
+      brand: brand,
+      name: (typeof c.name === "string" && c.name.trim()
+        ? c.name.trim() : loyaltyBrand(brand).name).slice(0, 40),
+      number: (typeof c.number === "string"
+        ? c.number.replace(/[^0-9A-Za-z -]/g, "").trim() : "").slice(0, 32),
+      image: c.deleted ? null : image,
+      updatedAt: (typeof c.updatedAt === "string" && !isNaN(Date.parse(c.updatedAt)))
+        ? c.updatedAt : "1970-01-01T00:00:00.000Z",
+      deleted: !!c.deleted
+    });
+  });
+  return out.slice(0, 20);
+}
+function mergeLoyaltyCards(localList, remoteList){
+  var byId = {};
+  cleanLoyaltyCards(localList).concat(cleanLoyaltyCards(remoteList))
+    .forEach(function(c){
+      var old = byId[c.id];
+      if (!old || c.updatedAt > old.updatedAt
+          || (c.updatedAt === old.updatedAt && c.image && !old.image))
+        byId[c.id] = c;
+    });
+  return Object.keys(byId).map(function(id){ return byId[id]; });
+}
+function visibleLoyaltyCards(){
+  var order = {};
+  LOYALTY_BRANDS.forEach(function(b, i){ order[b.key] = i; });
+  return cleanLoyaltyCards(state.loyaltyCards)
+    .filter(function(c){ return !c.deleted; })
+    .sort(function(a, b){
+      return (order[a.brand] - order[b.brand])
+        || a.name.localeCompare(b.name, "fr");
+    });
+}
+function loyaltyCardById(id){
+  var found = null;
+  visibleLoyaltyCards().forEach(function(c){ if (c.id === id) found = c; });
+  return found;
+}
+/* Numéro lisible en caisse : les chiffres sont groupés par quatre. */
+function loyaltyNumberLabel(number){
+  var digits = String(number || "").replace(/\D/g, "");
+  if (digits.length >= 8 && digits === String(number).replace(/[\s-]/g, ""))
+    return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+  return String(number || "");
+}
+/* Code-barres EAN-13 dessiné depuis le numéro, quand c'en est un
+   (13 chiffres, clé juste) : même sans photo, la caisse peut le
+   scanner. Sinon rien n'est dessiné : un faux code serait pire que
+   le numéro en grand. */
+function ean13Svg(number){
+  var digits = String(number || "").replace(/\D/g, "");
+  if (digits.length !== 13) return "";
+  var sum = 0;
+  for (var i = 0; i < 12; i++)
+    sum += Number(digits[i]) * (i % 2 === 0 ? 1 : 3);
+  if ((10 - (sum % 10)) % 10 !== Number(digits[12])) return "";
+  var L = ["0001101","0011001","0010011","0111101","0100011",
+           "0110001","0101111","0111011","0110111","0001011"];
+  var G = ["0100111","0110011","0011011","0100001","0011101",
+           "0111001","0000101","0010001","0001001","0010111"];
+  var R = ["1110010","1100110","1101100","1000010","1011100",
+           "1001110","1010000","1000100","1001000","1110100"];
+  var parity = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG",
+                "LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"][Number(digits[0])];
+  var bits = "101";
+  for (var a = 1; a <= 6; a++)
+    bits += (parity[a - 1] === "L" ? L : G)[Number(digits[a])];
+  bits += "01010";
+  for (var b = 7; b <= 12; b++) bits += R[Number(digits[b])];
+  bits += "101";
+  var rects = "", run = 0;
+  for (var x = 0; x <= bits.length; x++){
+    if (bits[x] === "1") run++;
+    else if (run){ rects += '<rect x="' + (x - run) + '" y="0" width="'
+      + run + '" height="70"/>'; run = 0; }
+  }
+  return '<svg viewBox="-4 0 ' + (bits.length + 8) + ' 70" role="img"'
+    + ' aria-label="Code-barres ' + esc(loyaltyNumberLabel(digits)) + '">'
+    + '<rect x="-4" y="0" width="' + (bits.length + 8)
+    + '" height="70" fill="#fff"/><g fill="#000">' + rects + "</g></svg>";
+}
+
 /* ---------- État local (sur l'appareil uniquement) ---------- */
 var STORAGE_KEY = "nora-safari-v1";
 var MODULE_KEYS = ["histoires","documents","menus","courses","contact","budget","ingenierie"];
@@ -4203,6 +4389,7 @@ function seedState(){
       {id:5, name:"Pain", category:"Épicerie", source:null, checked:true}
     ],
     shoppingHabits: [],
+    loyaltyCards: [],
     menus: DAY_LABELS.map(function(dayLabel, i){
       var dishIndex = (i * 2) % DISHES.length;
       return {dayLabel: dayLabel, dishIndex: dishIndex,
@@ -5441,6 +5628,7 @@ function loadState(){
        une seule ligne, quantités additionnées. */
     parsed.shopping = mergeShoppingRecipeItems(parsed.shopping);
     parsed.shoppingHabits = cleanShoppingHabits(parsed.shoppingHabits, parsed);
+    parsed.loyaltyCards = cleanLoyaltyCards(parsed.loyaltyCards);
     /* Module Comptines retiré : ses anciennes données ne voyagent plus. */
     delete parsed.comptineFavorites;
     delete parsed.customComptines;
@@ -5612,6 +5800,7 @@ function exportWholeUser(){
     shared:{
       shopping:cloneData(state.shopping||[]),
       shoppingHabits:cloneData(state.shoppingHabits||[]),
+      loyaltyCards:cleanLoyaltyCards(state.loyaltyCards),
       menus:cloneData(state.menus||[]),
       menusByWeek:prunedMenusByWeek(state.menusByWeek),
       menusWeekKey:state.menusWeekKey || null,
@@ -5838,6 +6027,10 @@ function applyPendingImport(){
     state.shopping=mergeShoppingRecipeItems(cloneData(shared.shopping));
   if(Array.isArray(shared.shoppingHabits))
     state.shoppingHabits=cleanShoppingHabits(shared.shoppingHabits, state);
+  /* Cartes de fidélité : fusion carte par carte, une ancienne
+     sauvegarde sans portefeuille n'efface pas les cartes d'ici. */
+  if(Array.isArray(shared.loyaltyCards))
+    state.loyaltyCards=mergeLoyaltyCards(state.loyaltyCards, shared.loyaltyCards);
   applySharedMenus(shared);
   if(Array.isArray(shared.customRecipes)) state.customRecipes=cloneData(shared.customRecipes);
   if(Array.isArray(shared.seededRecipes))
@@ -6202,6 +6395,7 @@ function sharedSnapshot(){
   return {
     shopping:cloneData(state.shopping || []),
     shoppingHabits:cloneData(state.shoppingHabits || []),
+    loyaltyCards:cleanLoyaltyCards(state.loyaltyCards),
     menus:cloneData(state.menus || []),
     menusByWeek:prunedMenusByWeek(state.menusByWeek),
     menusWeekKey:state.menusWeekKey || null,
@@ -6293,6 +6487,7 @@ function applyRemoteUserPayload(payload){
   var localSharedBudgetAccounts =
     cleanSharedBudgetAccounts(state.sharedBudgetAccounts);
   var localMenuRotation = cleanMenuRotation(state.menuRotation);
+  var localLoyaltyCards = cleanLoyaltyCards(state.loyaltyCards);
   var localNextId = state.nextId || 100;
   /* Le serveur a pu recevoir les deux profils de même prénom : on les
      réunit avant tout, en gardant celui du titulaire du compte. */
@@ -6312,6 +6507,10 @@ function applyRemoteUserPayload(payload){
   /* Les plats déjà proposés sur cet appareil restent comptés dans la
      rotation, même si la version récupérée est plus ancienne. */
   state.menuRotation = mergeMenuRotation(state.menuRotation, localMenuRotation);
+  /* Cartes de fidélité déjà sur cet appareil : fusionnées avec
+     celles du compte, jamais effacées par une version plus ancienne
+     qui ne les connaît pas encore. */
+  state.loyaltyCards = mergeLoyaltyCards(state.loyaltyCards, localLoyaltyCards);
   /* Appareil vierge (jamais configuré) : ses profils d'exemple ne sont
      pas de vraies personnes, le compte récupéré les remplace. Sinon, ne
      rien perdre de ce qui n'appartient pas au titulaire du compte :
@@ -6441,6 +6640,11 @@ function applyRemoteFamilyPayload(payload){
   }
   if (Array.isArray(shared.shoppingHabits))
     state.shoppingHabits = cleanShoppingHabits(shared.shoppingHabits, state);
+  /* Cartes de fidélité : fusion carte par carte (la plus récente
+     gagne, suppression comprise). Un appareil resté sur l'ancienne
+     version n'envoie pas le champ : les cartes d'ici restent. */
+  if (Array.isArray(shared.loyaltyCards))
+    state.loyaltyCards = mergeLoyaltyCards(state.loyaltyCards, shared.loyaltyCards);
   applySharedMenus(shared);
   if (Array.isArray(shared.customRecipes)) state.customRecipes = cloneData(shared.customRecipes);
   /* Marqueurs des recettes complétées par Muse : union des deux
@@ -7426,6 +7630,9 @@ var menuUi = { notice:null, error:null, openDay:null, openDishIndex:0, pickerAdd
                gridScrollLeft:0, gridScrollY:0, gridScrollWeek:null, renderedWeekKey:null };
 var courseUi = { draft:"", habitDraft:"", habitFreq:null, error:null, notice:null, noticeAt:"top",
                  confirmClear:false, returnToMenus:false };
+var loyaltyUi = { openId:null, editingId:null, brand:"intermarche", name:"",
+                  number:"", image:null, error:null, notice:null,
+                  confirmDelete:false, busy:false };
 var budgetUi = { pin:"", unlocked:false, error:null };
 var pinUi = { targetId: screen === "code" ? currentUserId : null, entered:"", error:null,
               purpose: screen === "code" ? "open" : "switch" };
@@ -10577,6 +10784,264 @@ function shoppingRow(item){
     + '" aria-label="Retirer '+esc(item.name)+' de la liste">'+icon("trash",18)+'</button></li>';
   return html;
 }
+
+/* ---------- Courses : portefeuille de cartes de fidélité ----------
+   En haut des Courses, les cartes empilées façon portefeuille.
+   Toucher une carte l'ouvre en plein écran caisse ; le crayon
+   modifie. Ajouter : photographier la carte, importer une photo ou
+   une capture de QR code, et/ou écrire le numéro. */
+function walletHtml(){
+  var cards = visibleLoyaltyCards();
+  var html = '<section class="wallet" aria-label="Cartes de fidélité">'
+    + '<div class="wallet-head"><h2>' + icon("card", 20)
+    + ' Cartes de fidélité</h2></div>';
+  if (loyaltyUi.notice)
+    html += '<p class="notice" role="status">' + esc(loyaltyUi.notice) + '</p>';
+  if (cards.length){
+    html += '<div class="wallet-stack">';
+    cards.forEach(function(c, i){
+      var brand = loyaltyBrand(c.brand);
+      var sub = c.number ? loyaltyNumberLabel(c.number)
+        : (c.image ? "Photo de la carte · toucher pour la caisse" : "");
+      html += '<div class="wcard" style="background:' + brand.bg
+        + ';--card-accent:' + brand.accent + ';z-index:' + (i + 1) + '">'
+        + '<button type="button" class="wcard-main" data-action="loyalty-open"'
+        + ' data-id="' + esc(c.id) + '" aria-label="Afficher la carte '
+        + esc(c.name) + ' en grand pour la caisse">'
+        + '<span class="wcard-name">' + esc(c.name) + '</span>'
+        + (sub ? '<span class="wcard-sub">' + esc(sub) + '</span>' : '')
+        + '</button>'
+        + (c.image ? '<img class="wcard-thumb" src="' + c.image
+            + '" alt="" aria-hidden="true">' : '')
+        + '<button type="button" class="wcard-edit" data-action="loyalty-edit"'
+        + ' data-id="' + esc(c.id) + '" aria-label="Modifier la carte '
+        + esc(c.name) + '">' + icon("pencil", 18) + '</button></div>';
+    });
+    html += '</div>';
+  } else if (!loyaltyUi.editingId){
+    html += '<p class="wallet-sub">Tes cartes Intermarché, E.Leclerc et Lidl '
+      + 'dans Nora, prêtes à scanner en caisse. Ajoute la première :</p>';
+  }
+  if (!loyaltyUi.editingId){
+    var present = {};
+    cards.forEach(function(c){ present[c.brand] = true; });
+    html += '<div class="wallet-add">';
+    LOYALTY_BRANDS.forEach(function(b){
+      if (b.key !== "autre" && present[b.key]) return;
+      html += '<button type="button" data-action="loyalty-add" data-brand="'
+        + b.key + '" aria-label="Ajouter une carte ' + esc(b.name) + '">'
+        + '<span class="brand-dot" style="background:' + b.dot
+        + '" aria-hidden="true"></span>' + icon("plus", 15) + ' '
+        + esc(b.name) + '</button>';
+    });
+    html += '</div>';
+  }
+  if (loyaltyUi.editingId) html += walletFormHtml();
+  html += '</section>';
+  return html;
+}
+function walletFormHtml(){
+  var isNew = loyaltyUi.editingId === "new";
+  var html = '<form class="wallet-form" id="wallet-form">'
+    + '<h3>' + (isNew ? "Ajouter une carte" : "Modifier la carte") + '</h3>'
+    + '<div class="brand-pick" role="group" aria-label="Enseigne">';
+  LOYALTY_BRANDS.forEach(function(b){
+    html += '<button type="button" data-action="loyalty-brand" data-brand="'
+      + b.key + '" aria-pressed="' + (loyaltyUi.brand === b.key) + '">'
+      + '<span class="brand-dot" style="background:' + b.dot
+      + '" aria-hidden="true"></span>' + esc(b.name) + '</button>';
+  });
+  html += '</div>'
+    + '<label class="flabel"><span>Nom sur la carte</span>'
+    + '<input class="field" data-bind="loyalty-name" value="'
+    + esc(loyaltyUi.name) + '" autocomplete="off" enterkeyhint="next"'
+    + ' placeholder="Intermarché, E.Leclerc, Lidl…"'
+    + ' aria-label="Nom de la carte"></label>'
+    + '<label class="flabel"><span>Numéro de la carte (si tu le connais)</span>'
+    + '<input class="field" data-bind="loyalty-number" value="'
+    + esc(loyaltyUi.number) + '" autocomplete="off" enterkeyhint="done"'
+    + ' placeholder="Le numéro écrit sur la carte"'
+    + ' aria-label="Numéro de la carte"></label>';
+  if (loyaltyUi.image)
+    html += '<img class="wallet-preview" src="' + loyaltyUi.image
+      + '" alt="Photo de la carte à enregistrer">';
+  html += '<div class="wallet-photo-actions">'
+    + '<label>' + icon("camera", 18) + ' Photographier la carte'
+    + '<input type="file" accept="image/*" capture="environment"'
+    + ' class="sr-only" data-bind="loyalty-file"'
+    + ' aria-label="Photographier la carte de fidélité"></label>'
+    + '<label>' + icon("fileup", 18) + ' Importer une photo ou un QR code'
+    + '<input type="file" accept="image/*" class="sr-only"'
+    + ' data-bind="loyalty-file"'
+    + ' aria-label="Importer une photo de la carte ou une capture de son QR code"></label>'
+    + (loyaltyUi.image
+        ? '<button type="button" class="btn-soft" data-action="loyalty-photo-remove">'
+          + 'Retirer la photo</button>' : '')
+    + '</div>';
+  if (loyaltyUi.busy)
+    html += '<p class="small dim" role="status">Photo en cours de préparation…</p>';
+  if (loyaltyUi.error)
+    html += '<p class="small" role="alert" style="font-weight:550">'
+      + esc(loyaltyUi.error) + '</p>';
+  html += '<div class="wallet-form-actions">'
+    + '<button type="submit" class="btn-primary"'
+    + (loyaltyUi.busy ? " disabled" : "") + '>'
+    + (isNew ? "Ajouter la carte" : "Enregistrer") + '</button>'
+    + '<button type="button" class="btn-soft" data-action="loyalty-cancel">Annuler</button>'
+    + (!isNew && !loyaltyUi.confirmDelete
+        ? '<button type="button" class="wallet-delete" data-action="loyalty-delete-ask">'
+          + 'Supprimer cette carte</button>' : '')
+    + '</div>';
+  if (!isNew && loyaltyUi.confirmDelete)
+    html += '<div class="confirm-box" role="alert">'
+      + '<p style="font-weight:650">Supprimer la carte '
+      + esc(loyaltyUi.name || "de fidélité") + ' ?</p>'
+      + '<p class="small dim" style="margin-top:4px">Elle disparaîtra aussi '
+      + 'des autres téléphones de la famille.</p>'
+      + '<div class="cc-actions" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">'
+      + '<button type="button" class="btn-primary btn-clear-confirm"'
+      + ' data-action="loyalty-delete-confirm">Oui, supprimer</button>'
+      + '<button type="button" class="btn-soft" data-action="loyalty-delete-cancel">'
+      + 'Garder la carte</button></div></div>';
+  html += '</form>';
+  return html;
+}
+/* Plein écran caisse : fond blanc, photo et numéro en très grand,
+   code-barres redessiné si le numéro est un EAN-13. role="dialog"
+   dit aussi au contrôle de version de ne pas recharger Nora en
+   pleine caisse. */
+function caisseHtml(){
+  var c = loyaltyCardById(loyaltyUi.openId);
+  if (!c) return "";
+  var barcode = ean13Svg(c.number);
+  return '<div class="caisse" role="dialog" aria-modal="true"'
+    + ' aria-label="Carte ' + esc(c.name) + ' en grand pour la caisse">'
+    + '<p class="caisse-brand">' + esc(c.name) + '</p>'
+    + '<p class="caisse-hint">Présente cet écran au scanner de la caisse</p>'
+    + (c.image ? '<img class="caisse-img" src="' + c.image
+        + '" alt="Photo de la carte ' + esc(c.name) + '">' : '')
+    + (barcode ? '<div class="caisse-barcode">' + barcode + '</div>' : '')
+    + (c.number ? '<p class="caisse-number">'
+        + esc(loyaltyNumberLabel(c.number)) + '</p>' : '')
+    + '<button type="button" class="caisse-close" data-action="loyalty-close">'
+    + 'Fermer</button></div>';
+}
+/* Photo de carte réduite avant d'entrer dans les données : nette
+   pour le scanner, légère pour la synchronisation chiffrée (le
+   document famille a une taille limite). Une capture PNG de QR code
+   reste en PNG si elle tient, pour garder les carrés bien nets. */
+var LOYALTY_IMAGE_MAX = 130000;
+function processLoyaltyImage(file, done){
+  if (!file || String(file.type || "").indexOf("image/") !== 0){
+    done(null, "Choisis une photo de la carte, ou une capture de son QR code.");
+    return;
+  }
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    try {
+      var canvas = document.createElement("canvas");
+      var ctx = canvas.getContext("2d");
+      function render(maxDim){
+        var scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      }
+      var result = null;
+      if (file.type === "image/png"){
+        [1000, 850, 700, 560].forEach(function(maxDim){
+          if (result) return;
+          render(maxDim);
+          var png = canvas.toDataURL("image/png");
+          if (png.length <= LOYALTY_IMAGE_MAX) result = png;
+        });
+      }
+      if (!result){
+        var dims = [1100, 900, 720, 560];
+        var qualities = [0.86, 0.78, 0.68, 0.58];
+        for (var d = 0; d < dims.length && !result; d++){
+          render(dims[d]);
+          for (var q = 0; q < qualities.length; q++){
+            var jpg = canvas.toDataURL("image/jpeg", qualities[q]);
+            if (jpg.length <= LOYALTY_IMAGE_MAX){ result = jpg; break; }
+          }
+        }
+        if (!result){
+          render(480);
+          result = canvas.toDataURL("image/jpeg", 0.55);
+        }
+      }
+      URL.revokeObjectURL(url);
+      done(result, null);
+    } catch (e) {
+      URL.revokeObjectURL(url);
+      done(null, "Cette photo n'a pas pu être lue. Réessaie avec une autre photo ou une capture d'écran du QR code.");
+    }
+  };
+  img.onerror = function(){
+    URL.revokeObjectURL(url);
+    done(null, "Cette photo n'a pas pu être lue. Réessaie avec une autre photo ou une capture d'écran du QR code.");
+  };
+  img.src = url;
+}
+/* Écran gardé allumé pendant la caisse, quand le téléphone le permet. */
+var loyaltyWakeLock = null;
+function loyaltyKeepAwake(on){
+  try {
+    if (on && navigator.wakeLock && navigator.wakeLock.request){
+      navigator.wakeLock.request("screen").then(function(lock){
+        loyaltyWakeLock = lock;
+      }).catch(function(){});
+    } else if (!on && loyaltyWakeLock){
+      loyaltyWakeLock.release().catch(function(){});
+      loyaltyWakeLock = null;
+    }
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden && loyaltyUi.openId) loyaltyKeepAwake(true);
+});
+function saveLoyaltyCard(){
+  var name = loyaltyUi.name.trim().replace(/\s+/g, " ");
+  var number = loyaltyUi.number.replace(/[^0-9A-Za-z -]/g, "").trim();
+  if (!name){
+    loyaltyUi.error = "Écris le nom de l'enseigne, par exemple « Intermarché ».";
+    render(); return;
+  }
+  if (!loyaltyUi.image && !number){
+    loyaltyUi.error = "Ajoute une photo de la carte (ou une capture de son QR code), ou écris son numéro.";
+    render(); return;
+  }
+  if (!Array.isArray(state.loyaltyCards)) state.loyaltyCards = [];
+  var now = new Date().toISOString();
+  if (loyaltyUi.editingId === "new"){
+    state.loyaltyCards.push({
+      id: "carte-" + Date.now().toString(36) + "-"
+        + Math.random().toString(36).slice(2, 8),
+      brand: loyaltyUi.brand, name: name.slice(0, 40),
+      number: number.slice(0, 32), image: loyaltyUi.image,
+      updatedAt: now, deleted: false
+    });
+    loyaltyUi.notice = "Carte " + name + " ajoutée au portefeuille. "
+      + "Touche-la en caisse pour l'afficher en grand.";
+  } else {
+    state.loyaltyCards = state.loyaltyCards.map(function(c){
+      if (c.id !== loyaltyUi.editingId) return c;
+      return { id: c.id, brand: loyaltyUi.brand, name: name.slice(0, 40),
+               number: number.slice(0, 32), image: loyaltyUi.image,
+               updatedAt: now, deleted: false };
+    });
+    loyaltyUi.notice = "Carte " + name + " enregistrée.";
+  }
+  state.loyaltyCards = cleanLoyaltyCards(state.loyaltyCards);
+  loyaltyUi.editingId = null; loyaltyUi.error = null;
+  loyaltyUi.confirmDelete = false;
+  saveState(); render();
+}
+
 function viewCourses(){
   /* Filet de sécurité : quoi qu'il arrive, la liste affichée est
      regroupée, un ingrédient des recettes = une seule ligne. */
@@ -10591,7 +11056,8 @@ function viewCourses(){
         ? '<button type="button" class="back-btn courses-back" data-action="courses-back-menus" '
           + 'aria-label="Retour aux menus de la semaine">'+icon("chevleft",20)+' Retour aux menus</button>' : '')
     + '<div class="title-row"><h1 class="page">Liste de courses</h1>'+infoBtnApp("courses")+'</div>'
-    + '<form class="add-form" id="add-form">'
+    + walletHtml()
+    + '<form class="add-form" id="add-form" style="margin-top:18px">'
     +   '<input data-bind="course-draft" value="'+esc(courseUi.draft)+'" enterkeyhint="done" autocomplete="off"'
     +     ' aria-label="Ajouter un article à la liste de courses" placeholder="Ajouter : courgettes, Nutella, litière…">'
     +   '<button type="submit" class="btn-primary">OK</button></form>';
@@ -10715,7 +11181,7 @@ function viewCourses(){
     +   'aria-label="Fréquence du nouvel habituel, ou laisser Nora estimer">'
     +   freqOptionsHtml(courseUi.habitFreq)+'</select>'
     + '<button type="submit" class="btn-soft" aria-label="Ajouter aux habituels">Ajouter</button></form>'
-    + '</section></div>';
+    + '</section></div>' + caisseHtml();
   return html;
 }
 
@@ -13254,6 +13720,83 @@ app.addEventListener("click", function(e){
     saveState(); render();
   }
 
+  else if (action === "loyalty-add"){
+    var addBrand = loyaltyBrand(btn.getAttribute("data-brand"));
+    loyaltyUi.editingId = "new"; loyaltyUi.brand = addBrand.key;
+    loyaltyUi.name = addBrand.key === "autre" ? "" : addBrand.name;
+    loyaltyUi.number = ""; loyaltyUi.image = null;
+    loyaltyUi.error = null; loyaltyUi.notice = null;
+    loyaltyUi.confirmDelete = false;
+    render();
+    var nameInput = app.querySelector('[data-bind="loyalty-name"]');
+    if (nameInput && addBrand.key === "autre") nameInput.focus();
+    var walletForm = document.getElementById("wallet-form");
+    if (walletForm) walletForm.scrollIntoView({ block:"nearest" });
+  }
+  else if (action === "loyalty-edit"){
+    var editCard = loyaltyCardById(btn.getAttribute("data-id"));
+    if (editCard){
+      loyaltyUi.editingId = editCard.id; loyaltyUi.brand = editCard.brand;
+      loyaltyUi.name = editCard.name; loyaltyUi.number = editCard.number;
+      loyaltyUi.image = editCard.image;
+      loyaltyUi.error = null; loyaltyUi.notice = null;
+      loyaltyUi.confirmDelete = false;
+      render();
+      var editForm = document.getElementById("wallet-form");
+      if (editForm) editForm.scrollIntoView({ block:"nearest" });
+    }
+  }
+  else if (action === "loyalty-brand"){
+    var picked = loyaltyBrand(btn.getAttribute("data-brand"));
+    var wasPreset = LOYALTY_BRANDS.some(function(b){
+      return b.name === loyaltyUi.name.trim();
+    });
+    loyaltyUi.brand = picked.key;
+    if (wasPreset || !loyaltyUi.name.trim())
+      loyaltyUi.name = picked.key === "autre" ? "" : picked.name;
+    render();
+  }
+  else if (action === "loyalty-photo-remove"){
+    loyaltyUi.image = null; loyaltyUi.error = null; render();
+  }
+  else if (action === "loyalty-cancel"){
+    loyaltyUi.editingId = null; loyaltyUi.error = null;
+    loyaltyUi.confirmDelete = false; render();
+  }
+  else if (action === "loyalty-delete-ask"){
+    loyaltyUi.confirmDelete = true; render();
+  }
+  else if (action === "loyalty-delete-cancel"){
+    loyaltyUi.confirmDelete = false; render();
+  }
+  else if (action === "loyalty-delete-confirm"){
+    var deletedName = loyaltyUi.name;
+    state.loyaltyCards = cleanLoyaltyCards(state.loyaltyCards).map(function(c){
+      if (c.id !== loyaltyUi.editingId) return c;
+      return { id:c.id, brand:c.brand, name:c.name, number:"",
+               image:null, updatedAt:new Date().toISOString(), deleted:true };
+    });
+    loyaltyUi.editingId = null; loyaltyUi.confirmDelete = false;
+    loyaltyUi.error = null;
+    loyaltyUi.notice = "Carte " + deletedName + " supprimée du portefeuille.";
+    saveState(); render();
+  }
+  else if (action === "loyalty-open"){
+    if (loyaltyCardById(btn.getAttribute("data-id"))){
+      loyaltyUi.openId = btn.getAttribute("data-id");
+      loyaltyUi.notice = null;
+      render();
+      loyaltyKeepAwake(true);
+      var closeBtn = app.querySelector('[data-action="loyalty-close"]');
+      if (closeBtn) closeBtn.focus();
+    }
+  }
+  else if (action === "loyalty-close"){
+    loyaltyUi.openId = null;
+    loyaltyKeepAwake(false);
+    render();
+  }
+
   else if (action === "pin"){
     var digit = btn.getAttribute("data-digit");
     if (digit === "effacer"){ budgetUi.pin = budgetUi.pin.slice(0, -1); budgetUi.error = null; render(); return; }
@@ -13298,6 +13841,19 @@ app.addEventListener("change", function(e){
     docUi.done = null;
     docUi.preview = f.type.indexOf("image/") === 0 ? URL.createObjectURL(f) : null;
     render();
+  }
+  else if (bind === "loyalty-file"){
+    var loyaltyFile = el.files && el.files[0];
+    el.value = "";
+    if (loyaltyFile){
+      loyaltyUi.busy = true; loyaltyUi.error = null; render();
+      processLoyaltyImage(loyaltyFile, function(image, error){
+        loyaltyUi.busy = false;
+        if (error) loyaltyUi.error = error;
+        else { loyaltyUi.image = image; loyaltyUi.error = null; }
+        render();
+      });
+    }
   }
   else if (bind === "doc-type"){ docUi.docType = el.value; docUi.customDest = null; render(); }
   else if (bind === "doc-person"){ docUi.person = el.value; docUi.customDest = null; render(); }
@@ -13435,6 +13991,8 @@ app.addEventListener("input", function(e){
   var bind = el.getAttribute && el.getAttribute("data-bind");
   if (bind === "doc-dest"){ docUi.customDest = el.value; }
   else if (bind === "course-draft"){ courseUi.draft = el.value; }
+  else if (bind === "loyalty-name"){ loyaltyUi.name = el.value; }
+  else if (bind === "loyalty-number"){ loyaltyUi.number = el.value; }
   else if (bind === "habit-draft"){ courseUi.habitDraft = el.value; }
   else if (bind === "library-query"){
     menuUi.libraryQuery=el.value;
@@ -13972,6 +14530,11 @@ app.addEventListener("submit", function(e){
       + "l'état s'affichera sous le lien. Tes rendez-vous iront sur l'accueil.";
     calendarUi = { key:"", status:"idle", events:[], errors:[], fetchedAt:0 };
     saveState(); ensureCalendarEvents(true); render();
+    return;
+  }
+  if (e.target.id === "wallet-form"){
+    e.preventDefault();
+    if (!loyaltyUi.busy) saveLoyaltyCard();
     return;
   }
   if (e.target.id === "habit-add-form"){
