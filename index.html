@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02h">
+<meta name="nora-build" content="2027-01-02i">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -6501,7 +6501,7 @@ var TOURS = {
     ["Revenu ponctuel du mois", "De l'argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : dans l’onglet Revenus, sous Revenus récurrents, touche « + Ajouter un revenu ponctuel » et indique le montant et la date d'arrivée. Il est compté à cette date, et s'il arrive avant le virement repère de fin de mois, il augmente le solde projeté."],
     ["Potentiel d’économie", "Sur l’Accueil, sous « Combien sur le compte à une date ? » : il suit la date que tu regardes. Nora se base sur le virement récurrent le plus proche de la fin du mois, dans le cycle de cette date. Si ton solde projeté la veille de ce virement est positif, c’est l’argent non utilisé en fin de mois, prêt à être mis de côté. Les petites pastilles i, à côté des titres, donnent le détail de chaque section."],
     ["Économie et projets", "L’onglet Économie montre le potentiel d’économie mois par mois sur l’année, en graphique (mois en abscisse, euros en ordonnée). C’est là que les projets se créent et se suivent. Le total à mettre de côté dans l’année additionne le reste de tes projets, les cadeaux de Noël cochés dans les fiches Contact et les cadeaux d’anniversaire que tu paies, avec le détail par projet et par personne. La répartition des cadeaux d’anniversaire entre Jeremy et Vanessa s’y affiche aussi : qui paie quoi, combien chacun."],
-    ["Arrêter une charge", "Une charge présente dans le Budget est comptée. Pour arrêter une mise de côté un mois ou deux, supprime la charge, puis rajoute-la quand tu recommences. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
+    ["Arrêter une charge", "Une charge présente dans le Budget est comptée. Pour arrêter une mise de côté un mois ou deux, supprime la charge, puis rajoute-la quand tu recommences. Dans l’onglet Charges, seules les charges encore d’actualité le mois choisi s’affichent : une charge de novembre à février ne se voit plus en mars ni en avril. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
     ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Revenus, Charges, Événements et Économie ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert. La roue dentée en haut, à côté de Verrouiller, ouvre les Réglages du Budget."],
     ["Partager le compte commun", "Ouvre le compte commun, puis active l’interrupteur « Partagé avec la famille », juste sous tes comptes. Vanessa le voit alors dans son Budget, dès qu’elle a rejoint la famille Simon avec le code famille, et vous modifiez le même compte, synchronisé et chiffré sur le serveur. Tes comptes personnels restent privés : personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."]
   ]
@@ -12204,11 +12204,11 @@ function birthdayCheckHTML(id,name){
 var INFO_TEXTS={
   potentiel:{t:"Potentiel d’économie",b:"Règle : Nora se base sur le virement récurrent le plus proche de la fin du mois, sur le compte ouvert. Le potentiel suit la date regardée dans « Combien sur le compte à une date ? » : c’est le solde projeté la veille du virement du cycle de cette date, avant qu’il tombe. L’argent non utilisé en fin de mois, prêt à être mis de côté. C’est le même chiffre que « Combien sur le compte à une date ? » visé sur cette veille.\nUn petit revenu en début de mois (allocations le 5…) ne change donc pas ce repère si ton salaire tombe le 25 : c’est le 25, le plus proche de la fin du mois, qui compte. À jour égal, le plus gros virement gagne.\nIl tient compte des charges, enveloppes, projets et anniversaires, et des prélèvements carte déjà connus. Un prélèvement carte pas encore connu n’est pas compté, et celui qui tombe après le virement n’est pas retiré de ce montant."},
   dateProjection:{t:"Combien sur le compte à une date ?",b:"Le gros chiffre est ce que la banque afficherait ce soir-là, après les mouvements jusqu’à ce jour inclus : avant le virement repère, il n’est pas compté ; le prélèvement carte ne sort que le jour dit.\nLe solde ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions — jamais une baisse chaque jour.\nCarte à débit différé : seuls les prélèvements que tu connais sont comptés. Un mois pas encore connu n’est jamais estimé : il est affiché « pas encore connu : pas compté »."},
-  charges:{t:"Tes charges",b:"Touche une charge pour la modifier et dire si elle est obligatoire ou ajustable. Une charge présente est comptée : pour arrêter une mise de côté un mois ou deux, supprime la charge, puis rajoute-la quand tu recommences."},
+  charges:{t:"Tes charges",b:"La liste suit le mois choisi en haut : seules les charges encore d’actualité ce mois-là s’affichent. Une charge de novembre à février (télé payée) se voit de novembre à février, plus en mars ni en avril. Pour la modifier après sa fin, reviens sur un mois où elle existait.\nTouche une charge pour la modifier et dire si elle est obligatoire ou ajustable. Une charge présente est comptée : pour arrêter une mise de côté un mois ou deux, supprime la charge, puis rajoute-la quand tu recommences."},
   enveloppes:{t:"Enveloppes mensuelles estimées",b:"Courses, essence… Choisis une date de prélèvement pour chaque enveloppe (Modifier), comme une dépense ponctuelle : le montant entier sort ce jour-là, chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie.\nSans date, l’enveloppe est comptée en une fois pour le mois."},
   carte:{t:"Carte à débit différée",b:"Les montants se recopient sur l’Accueil, avec ton solde. Ici, tu règles le compte et le jour de prélèvement (Modifier).\nSeuls les prélèvements que tu connais sont comptés : un mois pas encore connu n’est jamais estimé.\nSi tes enveloppes courses/essence sont payées par cette carte, baisse-les d’autant, sinon elles seraient comptées deux fois."},
   mensualites:{t:"Mensualités du mois",b:"Lecture d’abord : Nora répartit selon les dates, prévue avant aujourd’hui = déjà passée. Le cadenas sert seulement à corriger, pour aujourd’hui, une mensualité pas encore débitée par la banque (week-end, jour férié) : remets-la en « À venir ». Demain, Nora repartira automatiquement des dates réelles.\nUne mensualité en « À venir » est déduite de la projection à date. En « Déjà passées », elle est déjà comprise dans ton solde de départ, donc non redéduite."},
-  projection:{t:"Projection du mois entier",b:"Le résultat du mois compare seulement les revenus et sorties de ce mois, hors montant reporté et hors prélèvement de carte différée. Le repère à suivre est ce qui te restera avant le virement le plus proche de la fin du mois, avant qu’il tombe.\nToutes les charges présentes sont comptées."},
+  projection:{t:"Projection du mois entier",b:"Le résultat du mois compare seulement les revenus et sorties de ce mois, hors montant reporté et hors prélèvement de carte différée. Le repère à suivre est ce qui te restera avant le virement le plus proche de la fin du mois, avant qu’il tombe.\nSeules les charges encore d’actualité ce mois-là sont comptées."},
   economie:{t:"Économie",b:"Le graphique montre ton potentiel d'économie mois par mois sur l'année à venir : en abscisse les mois, en ordonnée les euros. Chaque point est le solde projeté la veille du virement récurrent le plus proche de la fin du mois, sur le compte ouvert — le même chiffre que le Potentiel d'économie de l'Accueil, pour chaque cycle. Un mois avec anniversaires ou grosses charges descend, un mois léger remonte. Sous le zéro, le point passe en rose : ce cycle-là, rien à mettre de côté.\n« À mettre de côté dans l'année » additionne le reste de tes projets de ce compte, les cadeaux de Noël cochés dans les fiches Contact et les cadeaux d'anniversaire que tu paies, avec le détail par projet et par personne. C'est ici que les projets se créent et se suivent.\nQui paie chaque cadeau d'anniversaire se choisit dans la fiche Contact, menu « Qui paie le cadeau d'anniversaire » : le prix entre dans les économies à réaliser de celui qui paie, pas dans celles de l'autre. La répartition entre vous, pour le reste de l'année, s'affiche sous le total ; un anniversaire déjà passé en sort. Pas encore réparti : compté dans ton total et signalé « à répartir », jusqu'à la décision.\nNoël se règle dans Contact : coche « Cadeau de Noël » sur la fiche et indique le montant par personne."},
   anniversaires:{t:"Anniversaires",b:"Les anniversaires préremplis depuis tes fiches Contact (avec fourchette cadeau indiquée, comptés sur le maximum), plus ceux que tu ajoutes à la main ici quand un anniversaire n'était pas prévu.\nLa section suit le mois sélectionné en haut : en avril, seul l'anniversaire d'avril s'affiche, pas celui de janvier. Un échéancier coché reste visible chaque mois où sa mensualité tombe, puisqu'elle y est comptée.\nUn anniversaire déjà passé cette année n'apparaît plus dans cette section : il reviendra l'année suivante. Sans fourchette dans la fiche, l'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget. La fourchette se règle ici ou dans la fiche, c'est la même.\nQui paie le cadeau se choisit dans la fiche Contact : payé par l'autre utilisateur, l'anniversaire reste visible ici mais rien n'est compté sur ton compte, le prix est dans ses économies à lui. Pas encore réparti : compté chez toi comme avant.\nAnniversaire dans plus de deux mois : échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité. Anniversaire proche (deux mois ou moins) : pas de plan d'épargne, montant entier déboursé le mois de l'anniversaire.\nNoël et les autres fêtes sont dans la section Fêtes, juste en dessous, avec leur provision sur la fenêtre choisie. Les cadeaux de Noël par personne se cochent dans les fiches Contact et se totalisent dans l'onglet Économie, avec les projets."},
   revenuPonctuel:{t:"Revenu ponctuel du mois",b:"De l’argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : ajoute-le avec sa date d’arrivée. Il est compté à cette date, et s’il arrive avant le prochain salaire, il augmente le solde projeté."},
@@ -13064,18 +13064,6 @@ function chargesInMonth(y,m){
       monthlyActiveInMonth(c.day,y,m,c.startDate,c.endDate);
   }).slice().sort(function(a,b){
     return chargeDateInMonth(a,y,m)-chargeDateInMonth(b,y,m); });
-}
-/* Charges à durée limitée terminées avant le mois regardé (ex. télé,
-   dernière mensualité le 2 février : terminée en mars/avril, 0 €).
-   Sans cette fonction, projectionHTML plantait et l'onglet Charges
-   restait bloqué sur l'Accueil — le bug signalé par Jeremy. */
-function chargeChangesInMonth(y,m){
-  var first=new Date(y,m,1), floor=new Date(y-1,m,1);
-  var ended=state.charges.filter(function(c){
-    var last=parseISO(c.endDate);
-    return inActiveWindow(c) && last && last<first && last>=floor;
-  }).slice().sort(function(a,b){ return parseISO(a.endDate)-parseISO(b.endDate); });
-  return {ended:ended};
 }
 /* Lignes anniversaires et fêtes d'un mois regardé : fête le jour dit,
    anniversaire proche en entier le mois de l'anniversaire,
@@ -13993,19 +13981,8 @@ function projectionHTML(){
   }else{
     h+='<section class="card empty" style="margin-top:12px"><p>Aucune charge en '+monthLabel(y,m)+'.</p></section>';
   }
-  var _changes=chargeChangesInMonth(y,m);
-  if(_changes.ended.length){
-    h+='<section class="card" style="margin-top:12px" aria-label="Charges terminées, plus déduites en '+monthLabel(y,m)+'">'+
-       '<p class="free-note" style="margin-bottom:6px"><strong>Terminées, plus déduites en '+
-       monthLabel(y,m)+' :</strong></p>'+
-       _changes.ended.map(function(c){
-         return '<div class="mensu-row passed"><div><div style="font-weight:700">'+esc(c.name)+
-           ' <span class="tag end">terminée</span></div>'+
-           '<div class="when">Dernière mensualité le '+fmtDateLong(parseISO(c.endDate))+
-           ' · 0 € en '+monthLabel(y,m)+'</div></div>'+
-           '<span class="amt num" style="color:var(--soft)">0 €</span></div>';
-       }).join("")+'</section>';
-  }
+  /* Pas de rappel des charges terminées ici : en avril, une charge
+     finie en février ne doit plus apparaître du tout dans Charges. */
   return h;
 }
 
@@ -14036,34 +14013,37 @@ function viewCharges(){
   var h='<h2 class="screen">Charges</h2>'+monthNavHTML();
 
   h+='<section class="budget-section tint-sky" style="margin-top:6px">'+
-     '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Tes charges'+
-     infoBtn("charges")+'</h3>';
-  var myCharges=state.charges.filter(inActiveWindow);
+     '<h3 class="section"><span class="dot" style="background:var(--sky)"></span>Tes charges — '+
+     monthLabel(viewYear,viewMonth)+infoBtn("charges")+'</h3>';
+  /* Seulement les charges encore d'actualité le mois choisi :
+     une charge de novembre à février (télé payée) se voit de
+     novembre à février, plus en mars ni en avril. Même règle
+     que les mensualités et la projection ci-dessous
+     (chargesInMonth, bornée par première/dernière mensualité).
+     Pour modifier une charge terminée, revenir sur un mois où
+     elle existait. */
+  var myCharges=chargesInMonth(viewYear,viewMonth);
   if(myCharges.length){
-    var totalCharges=chargesInMonth(viewYear,viewMonth)
+    var totalCharges=myCharges
       .reduce(function(sum,c){
       return sum+chargeAmountInMonth(c,viewYear,viewMonth); },0);
     h+='<div class="grid cols2">';
-    myCharges.slice().sort(function(a,b){return a.day-b.day;}).forEach(function(c){
+    myCharges.forEach(function(c){
       var last=parseISO(c.endDate), first=parseISO(c.startDate);
-      var status=!accountById(c.accountId)
-          ? " · compte à resélectionner (Modifier), pas comptée"
-        : !monthlyActiveInMonth(c.day,viewYear,viewMonth,c.startDate,c.endDate)
-          ? (last && last<new Date(viewYear,viewMonth,1)
-              ? " · terminée, plus déduite en "+monthLabel(viewYear,viewMonth)
-              : " · pas encore commencée en "+monthLabel(viewYear,viewMonth))
-          : "";
       h+=itemCard(c.name,"Le "+c.day+" de chaque mois · "+esc(accountName(c.accountId))+
         (c.startDate?" · première mensualité le "+fmtDateLong(first):"")+
         (c.endDate?" · arrêt après le "+fmtDateLong(last)+" (dernière mensualité)":"")+
-        (chargePendingInMonth(c,today0().getFullYear(),today0().getMonth())
-          ?" · encore à venir ce mois-ci":"")+status+
+        (chargePendingInMonth(c,viewYear,viewMonth)
+          ?" · encore à venir ce mois-ci":"")+
         (planReductionFor(c,chargeDateInMonth(c,viewYear,viewMonth),state.recoveryPlans||[])>0
           ?" · plan de redressement ce mois-ci":""),
         "−"+fmt(Math.abs(c.amount)),"charge",c.id,chargeTag(c));
     });
     h+='</div><p class="sub" style="margin:12px 0 10px">Total en '+monthLabel(viewYear,viewMonth)+
        ' : <strong class="num">'+fmt(totalCharges)+'</strong></p>';
+  }else if(state.charges.some(inActiveWindow)){
+    h+='<section class="card empty"><p>Aucune charge en '+monthLabel(viewYear,viewMonth)+
+       ' sur ce compte.</p></section><div style="height:12px"></div>';
   }else{
     h+='<section class="card empty"><p>Aucune charge sur ce compte pour l\'instant.</p></section><div style="height:12px"></div>';
   }
