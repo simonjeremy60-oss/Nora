@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02p">
+<meta name="nora-build" content="2027-01-02q">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -625,14 +625,14 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
 
 /* ---------- Menus ----------
    Écran resserré : les jours doivent se voir dès l'ouverture, sur
-   iPhone comme sur iPad. Titre et onglets fins, semaine sur une
+   iPhone comme sur iPad. Titre et boutons fins, semaine sur une
    ligne, légende courte, boutons compacts — pas de grande bannière. */
 .menu-head{display:grid;gap:10px}
 .menu-title{font-size:25px}
 @media(min-width:760px){
   .menu-head{display:flex;align-items:center;gap:18px}
   .menu-title{flex:none;font-size:28px}
-  .menu-head .menu-tabs{flex:1;max-width:620px;margin-left:auto}
+  .menu-head .menu-tabs{flex:1;max-width:460px;margin-left:auto}
 }
 .menu-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .menu-actions .btn-soft{padding:7px 14px;font-size:14px;min-height:38px;white-space:nowrap}
@@ -640,14 +640,15 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
   .menu-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .menu-actions .btn-soft{padding:7px 4px;font-size:13.5px}
 }
-/* Onglets Semaine / Recettes : un seul des deux s'affiche,
-   on passe de l'un à l'autre en touchant l'onglet. */
-.menu-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-alt);
+/* La semaine est la page d'accueil des Menus : pas de bouton
+   Semaine, seulement Recettes et Conseils. Depuis Recettes ou
+   Conseils, Retour ramène à la semaine (voir backTarget). */
+.menu-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--surface-alt);
   border-radius:999px;padding:3px}
 .menu-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;
   border-radius:999px;min-height:38px;padding:6px 10px;font-weight:650;font-size:15px;
   color:var(--dim);line-height:1.15;white-space:nowrap}
-.menu-tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.menu-tabs button[aria-current="page"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
 .menu-tabs button:active{transform:scale(.98)}
 .advice-wrap{display:grid;gap:12px;margin-top:14px;max-width:860px}
 .advice-search{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:999px;box-shadow:var(--shadow);padding:5px 8px 5px 16px;max-width:860px}
@@ -1652,7 +1653,7 @@ var APP_INFO_TEXTS={
   modules:{t:"Modules de ton accueil",b:"Coche ce que tu veux voir sur ton accueil, décoche le reste. Contact, avec les fiches Famille et Amis, reste toujours affiché.\nTu pourras changer plus tard dans les Réglages, et déplacer les modules par appui long sur l'accueil."},
   histoires:{t:"Histoires",b:"Choisis un lieu et une aventure : Nora compose une histoire à écouter, en vraie voix enregistrée avec un fond de musique douce.\nLes histoires déjà prêtes sont dans la bibliothèque, sous les choix."},
   documents:{t:"Documents",b:"Photographie ou choisis un document, dis ce que c'est et pour qui : Nora prépare le nom du fichier et le dossier de rangement.\nPrototype pour le moment : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone."},
-  menus:{t:"Menus",b:"Semaine : ton calendrier de repas, avec seulement le nom des recettes sur chaque jour. Aujourd'hui est bien marqué en bleu, les jours passés sont un peu transparents. Le petit i ou « Voir en grand » ouvre le détail : ingrédients, temps et étapes. Recettes : la bibliothèque. Conseils : les quantités par adulte et par enfant, et les conversions cl, ml et litres.\nPlusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour. Chaque recette se retire avec sa croix, sans toucher aux autres. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va et son ancien jour se vide ; jour déjà occupé, les deux recettes échangent leurs jours."},
+  menus:{t:"Menus",b:"La semaine est la page d'accueil des Menus : ton calendrier de repas, avec seulement le nom des recettes sur chaque jour. Aujourd'hui est bien marqué en bleu, les jours passés sont un peu transparents. Le petit i ou « Voir en grand » ouvre le détail : ingrédients, temps et étapes. En haut, deux boutons : Recettes pour la bibliothèque, Conseils pour les quantités par adulte et par enfant et les conversions cl, ml et litres. Depuis Recettes ou Conseils, Retour ramène à la semaine, pas à l'accueil de Nora.\nPlusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour. Chaque recette se retire avec sa croix, sans toucher aux autres. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va et son ancien jour se vide ; jour déjà occupé, les deux recettes échangent leurs jours."},
   courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent."},
   contact:{t:"Contact",b:"Les fiches de la famille et des amis : prénom, nom, anniversaire, liens entre vous, budget cadeau anniversaire, qui paie ce cadeau, cadeau de Noël ou pas avec son montant. C'est tout.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nQui paie le cadeau d'anniversaire se choisit dans chaque fiche : le prix entre dans les économies à réaliser de cet utilisateur, et la répartition entre vous s'affiche dans l'onglet Économie du Budget."},
   contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau anniversaire : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nQui paie le cadeau d'anniversaire : choisis l'utilisateur dans le menu déroulant, pour vous répartir les cadeaux dès le début d'année. Le prix apparaît dans les économies à réaliser de celui qui paie (onglet Économie du Budget), pas dans celles de l'autre. « À répartir » tant que ce n'est pas décidé : compté chez celui qui regarde, et signalé dans Économie.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
@@ -6578,6 +6579,9 @@ document.getElementById("logo-home").addEventListener("click", function(){
 function backTarget(){
   if (screen === "histoires" && player) return {label:"Retour au choix des histoires"};
   if (screen === "menus" && menuUi.openDay) return {label:"Retour aux menus de la semaine"};
+  /* Recettes et Conseils sont des pages du module Menus : Retour
+     ramène à la semaine, page d'accueil du module, pas à Nora. */
+  if (screen === "menus" && menuUi.tab !== "semaine") return {label:"Retour aux menus de la semaine"};
   if (screen === "courses" && courseUi.returnToMenus) return {label:"Retour aux menus de la semaine"};
   if (screen === "code" && pinUi.purpose !== "open") return {label:"Retour"};
   if (screen === "profils" && state.deviceUserId) return {label:"Retour à l'accueil"};
@@ -6599,6 +6603,13 @@ function updateHeaderBack(){
 document.getElementById("header-back").addEventListener("click", function(){
   if (screen === "histoires" && player){ stopPlayer(); render(); window.scrollTo(0, 0); return; }
   if (screen === "menus" && menuUi.openDay){ menuUi.openDay = null; render(); return; }
+  if (screen === "menus" && menuUi.tab !== "semaine"){
+    /* Retour depuis Recettes ou Conseils : on revient à la semaine,
+       à la même place (render remet le défilement des jours). */
+    menuUi.tab = "semaine";
+    menuUi.pickerDay = null; menuUi.pickerAdd = false; menuUi.ideaDay = null;
+    render(); return;
+  }
   if (screen === "courses" && courseUi.returnToMenus){ courseUi.returnToMenus = false; screen = "menus"; render(); return; }
   if (screen === "code" && pinUi.purpose === "device"){ screen = "reglages"; render(); window.scrollTo(0,0); return; }
   if (screen === "code"){ screen = "profils"; render(); window.scrollTo(0,0); return; }
@@ -6846,9 +6857,9 @@ var TOURS = {
   menus: [
     ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Sur chaque jour, seulement le nom des recettes. Le jour d'aujourd'hui est en bleu ; touche un jour pour le sélectionner, il passe en violet, puis « Trouver une idée pour ce jour » ne remplit que lui. Plusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour ; chaque recette a sa croix pour la retirer seule. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va ; jour occupé, les recettes échangent leurs jours. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
     ["La recette en pleine page", "Le petit i ou « Voir en grand », sur chaque recette de la semaine, ouvre son détail en pleine page : ingrédients, temps et étapes, Thermomix TM6 compris quand il y en a. La flèche retour te ramène à la semaine, au même endroit."],
-    ["Trois onglets : semaine, recettes, conseils", "En haut, trois onglets : « Semaine » pour ton calendrier, « Recettes » pour la bibliothèque, « Conseils » pour les quantités par adulte et par enfant, les conversions cl/ml/l, les températures, la conservation, l’apéro, la raclette, la fondue et la congélation. Touche un onglet pour passer de l'un à l'autre. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre : elle s'ajoute à celles déjà prévues ce jour-là ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
+    ["Recettes et conseils", "La semaine est la page d'accueil des Menus : pas de bouton Semaine. En haut, deux boutons : « Recettes » pour la bibliothèque, « Conseils » pour les quantités par adulte et par enfant, les conversions cl/ml/l, les températures, la conservation, l’apéro, la raclette, la fondue et la congélation. Depuis Recettes ou Conseils, la flèche Retour ramène à la semaine, pas à l'accueil de Nora. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre : elle s'ajoute à celles déjà prévues ce jour-là ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
     ["Des idées qui tournent", "Nora se souvient des plats déjà passés : elle propose d’abord les recettes pas revenues depuis le plus longtemps, jamais deux fois le même plat dans la semaine, et elle diversifie la semaine : pas le même ingrédient principal deux fois, pommes de terre le lundi puis pommes sautées le mercredi par exemple, et pas la même famille, pâtes sur pâtes ou poisson sur poisson. Un plat écarté avec « Autre idée » part en fin de file, il ne revient pas au prochain toucher. Dans la bibliothèque, chaque recette affiche son dernier passage, ou « jamais passé au menu » : ce sont celles-là que Nora proposera en premier. Tu peux toujours choisir un plat toi-même dans la bibliothèque, même s’il vient de passer."],
-    ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans l'onglet Bibliothèque de recettes, en haut de la liste. Tu peux écrire ton plat toi-même, ou coller le lien d'une recette Cookidoo ou d'un autre site : la fiche est créée avec le lien dessus, ouvrable d'un toucher. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Ajoute plusieurs liens si tu veux, puis touche « Envoyer à Muse » : le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses. Une fois la fiche complétée, elle sort toute seule de la liste, le lien reste sur la fiche. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil."]
+    ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans Recettes, en haut de la liste. Tu peux écrire ton plat toi-même, ou coller le lien d'une recette Cookidoo ou d'un autre site : la fiche est créée avec le lien dessus, ouvrable d'un toucher. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Ajoute plusieurs liens si tu veux, puis touche « Envoyer à Muse » : le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses. Une fois la fiche complétée, elle sort toute seule de la liste, le lien reste sur la fiche. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil."]
   ],
   courses: [
     ["Ajouter directement", "Écris l'article dans le champ sous le titre et valide : pas d'écran en plus. Nora le range toute seule dans le bon rayon, et tu peux corriger le rayon avec le petit menu à droite."],
@@ -8941,13 +8952,15 @@ function viewMenus(){
   }).length;
   var onLibrary = menuUi.tab === "bibliotheque";
   var onAdvice = menuUi.tab === "conseils";
-  var tabsHtml = '<div class="menu-tabs" role="tablist" aria-label="Menus de la semaine, recettes ou conseils">'
-    + '<button type="button" role="tab" data-action="menu-tab" data-tab="semaine" aria-selected="'+(!onLibrary&&!onAdvice)+'">'
-    +   icon("calendar",17)+' Semaine</button>'
-    + '<button type="button" role="tab" data-action="menu-tab" data-tab="bibliotheque" aria-selected="'+onLibrary+'" '
+  /* Pas de bouton Semaine : la semaine est l'accueil du module.
+     Recettes et Conseils s'ouvrent depuis ici ; Retour y ramène. */
+  var tabsHtml = '<div class="menu-tabs" role="group" aria-label="Recettes ou conseils">'
+    + '<button type="button" data-action="menu-tab" data-tab="bibliotheque"'
+    +   (onLibrary ? ' aria-current="page"' : '') + ' '
     +   'aria-label="Bibliothèque de recettes, '+allDishes().length+' recettes">'
     +   icon("book",17)+' Recettes ('+allDishes().length+')</button>'
-    + '<button type="button" role="tab" data-action="menu-tab" data-tab="conseils" aria-selected="'+onAdvice+'">'
+    + '<button type="button" data-action="menu-tab" data-tab="conseils"'
+    +   (onAdvice ? ' aria-current="page"' : '') + '>'
     +   icon("ruler",17)+' Conseils</button>'
     + '</div>';
   var avoided = avoidedFoods();
@@ -9192,8 +9205,18 @@ var menuDishDrag = null;    /* déplacement en cours */
 var suppressMenuClickUntil = 0;
 
 function moveMenuDishToDay(sourceLabel, sourceIndex, targetLabel){
-  var source = findMenuDay(sourceLabel);
-  var target = findMenuDay(targetLabel);
+  /* Les deux jours se prennent dans la même semaine, en une seule
+     lecture : findMenuDay() re-normalise la semaine en cours et
+     remplace ses objets jour, donc un jour de départ lu avant le
+     jour de destination ne serait plus celui affiché — la recette
+     était copiée au lieu d'être déplacée, et l'échange perdait la
+     recette de destination. Ici, destination vide : la recette
+     quitte son jour de départ ; destination occupée : échange. */
+  var source = null, target = null;
+  displayedWeekMenus().forEach(function(m){
+    if (m.dayLabel === sourceLabel) source = m;
+    if (m.dayLabel === targetLabel) target = m;
+  });
   if (!source || !target || source === target || source.absent || target.absent)
     return null;
   var sourceEntries = ensureMenuDayShape(source).slice();
@@ -11481,9 +11504,8 @@ app.addEventListener("click", function(e){
     var wantedTab = ["bibliotheque","conseils"].indexOf(btn.getAttribute("data-tab")) !== -1 ? btn.getAttribute("data-tab") : "semaine";
     if (wantedTab !== menuUi.tab){
       menuUi.tab = wantedTab;
-      /* Passer d'un onglet à l'autre repart en navigation libre :
-         plus de jour en cours de choix, on revoit la semaine ou
-         toute la bibliothèque. */
+      /* Passer de Recettes à Conseils (ou l'inverse) repart en
+         navigation libre : plus de jour en cours de choix. */
       menuUi.pickerDay=null; menuUi.pickerAdd=false; menuUi.ideaDay=null;
       menuUi.libraryPickKey=null; menuUi.confirmRecipeId=null;
       menuUi.notice=null; menuUi.error=null;
