@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02o">
+<meta name="nora-build" content="2027-01-02p">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -6847,7 +6847,7 @@ var TOURS = {
     ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Sur chaque jour, seulement le nom des recettes. Le jour d'aujourd'hui est en bleu ; touche un jour pour le sélectionner, il passe en violet, puis « Trouver une idée pour ce jour » ne remplit que lui. Plusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour ; chaque recette a sa croix pour la retirer seule. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va ; jour occupé, les recettes échangent leurs jours. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
     ["La recette en pleine page", "Le petit i ou « Voir en grand », sur chaque recette de la semaine, ouvre son détail en pleine page : ingrédients, temps et étapes, Thermomix TM6 compris quand il y en a. La flèche retour te ramène à la semaine, au même endroit."],
     ["Trois onglets : semaine, recettes, conseils", "En haut, trois onglets : « Semaine » pour ton calendrier, « Recettes » pour la bibliothèque, « Conseils » pour les quantités par adulte et par enfant, les conversions cl/ml/l, les températures, la conservation, l’apéro, la raclette, la fondue et la congélation. Touche un onglet pour passer de l'un à l'autre. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre : elle s'ajoute à celles déjà prévues ce jour-là ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
-    ["Des idées qui tournent", "Nora se souvient des plats déjà passés : elle propose d’abord les recettes pas revenues depuis le plus longtemps, jamais deux fois le même plat dans la semaine, et elle évite de remettre la même famille, pâtes sur pâtes par exemple. Un plat écarté avec « Autre idée » part en fin de file, il ne revient pas au prochain toucher. Dans la bibliothèque, chaque recette affiche son dernier passage, ou « jamais passé au menu » : ce sont celles-là que Nora proposera en premier. Tu peux toujours choisir un plat toi-même dans la bibliothèque, même s’il vient de passer."],
+    ["Des idées qui tournent", "Nora se souvient des plats déjà passés : elle propose d’abord les recettes pas revenues depuis le plus longtemps, jamais deux fois le même plat dans la semaine, et elle diversifie la semaine : pas le même ingrédient principal deux fois, pommes de terre le lundi puis pommes sautées le mercredi par exemple, et pas la même famille, pâtes sur pâtes ou poisson sur poisson. Un plat écarté avec « Autre idée » part en fin de file, il ne revient pas au prochain toucher. Dans la bibliothèque, chaque recette affiche son dernier passage, ou « jamais passé au menu » : ce sont celles-là que Nora proposera en premier. Tu peux toujours choisir un plat toi-même dans la bibliothèque, même s’il vient de passer."],
     ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans l'onglet Bibliothèque de recettes, en haut de la liste. Tu peux écrire ton plat toi-même, ou coller le lien d'une recette Cookidoo ou d'un autre site : la fiche est créée avec le lien dessus, ouvrable d'un toucher. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Ajoute plusieurs liens si tu veux, puis touche « Envoyer à Muse » : le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses. Une fois la fiche complétée, elle sort toute seule de la liste, le lien reste sur la fiche. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil."]
   ],
   courses: [
@@ -8104,18 +8104,174 @@ function menuRotationLabel(dish){
   if (weeks === 1) return "dernier passage la semaine dernière";
   return "dernier passage il y a " + weeks + " semaines";
 }
+/* ---------- Variété des idées dans la semaine ----------
+   Deux plats peuvent être différents et pourtant se ressembler :
+   « Haricots verts, pommes de terre et lardons » le lundi, puis
+   « Steak haché, haricots verts et pommes sautées » le mercredi,
+   c'est pommes de terre et haricots verts deux fois. Nora lit donc
+   le nom et les ingrédients de chaque recette pour repérer ses
+   ingrédients principaux (pommes de terre sous toutes leurs formes,
+   pâtes, riz, poulet, haricots verts…) et sa famille (soupe, gratin,
+   tarte, volaille, poisson…), puis elle évite de reproposer dans la
+   même semaine un ingrédient principal ou une famille déjà au menu.
+   Un mot du nom partagé par deux recettes (« betterave », « moules »)
+   compte aussi, pour les recettes ajoutées à la main dont
+   l'ingrédient principal n'est pas dans la liste ci-dessous. */
+var DISH_MAIN_PATTERNS = [
+  ["pommes de terre", /\b(pommes? de terre|pommes? (sautees?|vapeur|grenaille)|frites(?!\s+de patates)|parmentier|dauphinois|gnocchis?)\b/],
+  ["patates douces", /\bpatates? douces?\b/],
+  ["pates", /\b(pates|spaghetti|macaroni|lasagnes|vermicelles|nouilles|raviolis|cannellonis)\b/],
+  ["riz", /\b(riz|risotto|paella)\b/],
+  ["semoule", /\b(semoule|couscous)\b/],
+  ["quinoa", /\bquinoa\b/],
+  ["boulgour", /\bboulgour\b/],
+  ["polenta", /\bpolenta\b/],
+  ["lentilles", /\blentilles\b/],
+  ["pois chiches", /\bpois chiches\b/],
+  ["haricots verts", /\bharicots verts\b/],
+  ["haricots secs", /\bharicots (rouges|blancs)\b/],
+  ["petits pois", /\bpetits pois\b/],
+  ["courgettes", /\bcourgettes?\b/],
+  ["carottes", /\bcarottes?\b/],
+  ["poireaux", /\bpoireaux\b/],
+  ["brocolis", /\bbrocolis\b/],
+  ["chou-fleur", /\bchou-fleur\b/],
+  ["chou", /\bchoux?\b(?!-fleur)/],
+  ["champignons", /\bchampignons?\b/],
+  ["aubergines", /\baubergines?\b/],
+  ["poivrons", /\bpoivrons?\b/],
+  ["epinards", /\bepinards\b/],
+  ["courge", /\b(butternut|potimarron|courges?)\b/],
+  ["concombre", /\bconcombres?\b/],
+  ["mais", /\bmais\b/],
+  ["tomates", /\btomates?\b/],
+  ["lait de coco", /\blait de coco\b/],
+  ["pesto", /\bpesto\b/],
+  ["poulet", /\bpoulet\b/],
+  ["dinde", /\bdinde\b/],
+  ["saucisses de volaille", /\bsaucisses? de volaille\b/],
+  ["boeuf", /\b(boeuf|steaks? haches?|viande hachee)\b/],
+  ["porc", /\b(porc|jambon|lardons)\b|\bsaucisses?(?! de volaille)\b/],
+  ["saumon", /\bsaumon\b/],
+  ["cabillaud", /\bcabillaud\b/],
+  ["colin", /\bcolin\b/],
+  ["thon", /\bthon\b/],
+  ["poisson", /\bpoisson\b/],
+  ["crevettes", /\bcrevettes?\b/],
+  ["calamars", /\bcalamars?\b/],
+  ["moules", /\bmoules?\b/],
+  ["agneau", /\bagneau\b/],
+  ["veau", /\bveau\b/],
+  ["canard", /\bcanard\b/],
+  ["tofu", /\btofu\b/],
+  ["oeufs", /\boeufs?\b/],
+  ["fromage", /\b(fromage|mozzarella|gruyere|cheddar|ricotta|comte)\b/]
+];
+/* Familles lues dans le nom seulement : une salade verte en
+   accompagnement d'une quiche ne fait pas de la quiche une salade. */
+var DISH_FAMILY_PATTERNS = [
+  ["volaille", /\b(poulet|dinde|saucisses? de volaille)\b/],
+  ["poisson", /\b(saumon|cabillaud|colin|thon|poisson|crevettes?|calamars?|moules?)\b/],
+  ["legumineuses", /\b(lentilles|pois chiches|haricots (rouges|blancs))\b/],
+  ["soupe", /\b(soupe|veloute|minestrone)\b/],
+  ["gratin", /\b(gratin|gratines?|parmentier|dauphinois)\b/],
+  ["tarte", /\b(tarte|quiche)\b/],
+  ["pizza", /\bpizza\b/],
+  ["curry", /\b(curry|dahl)\b/],
+  ["mijote", /\b(mijote|blanquette|chili|couscous)\b/],
+  ["salade", /\bsalade\b/],
+  ["omelette", /\b(omelette|tortilla|frittata)\b/],
+  ["crepes-gaufres", /\b(crepes|gaufres)\b/],
+  ["sandwich", /\b(burgers?|wraps?|tacos|croque-monsieur)\b/],
+  ["pane", /\b(pane|panees|panes|nuggets|falafels)\b/],
+  ["farci", /\bfarcis?\b/],
+  ["roti", /\broti\b/],
+  ["brioche", /\bbrioche\b/]
+];
+/* Mots du nom qui ne disent pas l'ingrédient principal : liaisons,
+   qualificatifs, formes déjà comptées en famille, et ingrédients
+   déjà repérés par les listes ci-dessus (pas de double compte). */
+var DISH_NAME_STOP = {};
+("avec aux des les une sur par pour dans sauce douce doux maison legume "
+  + "creme fromage salade verte vert frais fraiche tiede gratine pane roti "
+  + "mijote farci vapeur sautee grenaille pomme terre petit grand super "
+  + "bonne bon basmati puree ecrase lait coco huile olive citron persil "
+  + "poulet dinde boeuf porc jambon lardon saucisse saumon cabillaud colin "
+  + "thon poisson crevette calamar moule agneau veau canard tofu oeuf "
+  + "tomate carotte courgette poireau brocoli champignon aubergine poivron "
+  + "epinard concombre lentille haricot pate spaghetti macaroni lasagne "
+  + "semoule couscous quinoa boulgour polenta soupe veloute gratin tarte "
+  + "quiche pizza curry salade omelette tortilla frittata crepe gaufre "
+  + "burger wrap taco brioche pesto mais chou courge butternut potimarron "
+  + "parmentier dauphinois hachis blanquette chili dahl minestrone risotto "
+  + "paella falafel nugget croque monsieur").split(" ")
+  .forEach(function(word){ DISH_NAME_STOP[word] = true; });
+/* Le profil d'une recette : ingrédients principaux avec leur poids
+   (2 = dans le nom ou premier ingrédient, 1 = parmi les ingrédients
+   qui suivent, 0,5 = plus loin dans la liste, comme les recettes
+   Cookidoo rangées dans l'ordre de préparation), familles et mots
+   du nom. */
+function dishVarietyProfile(dish){
+  var name = normalizeFood(dish && dish.name);
+  var main = {}, family = {}, tokens = {};
+  function mark(tag, strength){
+    if (!main[tag] || strength > main[tag]) main[tag] = strength;
+  }
+  DISH_MAIN_PATTERNS.forEach(function(pattern){
+    if (pattern[1].test(name)) mark(pattern[0], 2);
+  });
+  ((dish && dish.ingredients) || []).forEach(function(ingredient, index){
+    var text = normalizeFood(ingredient);
+    var strength = index === 0 ? 2 : (index <= 3 ? 1 : 0.5);
+    DISH_MAIN_PATTERNS.forEach(function(pattern){
+      if (pattern[1].test(text)) mark(pattern[0], strength);
+    });
+  });
+  DISH_FAMILY_PATTERNS.forEach(function(pattern){
+    if (pattern[1].test(name)) family[pattern[0]] = true;
+  });
+  name.split(/[^a-z0-9]+/).forEach(function(word){
+    if (word.length < 4 || DISH_NAME_STOP[word]) return;
+    var token = word.replace(/(s|x)$/, "");
+    if (token.length >= 4 && !DISH_NAME_STOP[token]) tokens[token] = true;
+  });
+  return { main:main, family:family, tokens:tokens,
+    emoji:(dish && dish.emoji) || "" };
+}
+/* À quel point deux recettes se ressemblent : ingrédient principal
+   partagé 100, mot du nom partagé 80, même famille 60, ingrédient
+   secondaire partagé 45, ingrédient lointain 20, même emoji 15. */
+function dishVarietyConflict(a, b){
+  var score = 0;
+  Object.keys(a.main).forEach(function(tag){
+    if (!b.main[tag]) return;
+    var weakest = Math.min(a.main[tag], b.main[tag]);
+    score += weakest >= 2 ? 100 : (weakest >= 1 ? 45 : 20);
+  });
+  Object.keys(a.family).forEach(function(tag){
+    if (b.family[tag]) score += 60;
+  });
+  Object.keys(a.tokens).forEach(function(token){
+    if (b.tokens[token]) score += 80;
+  });
+  if (a.emoji && a.emoji !== "🍽️" && a.emoji === b.emoji) score += 15;
+  return score;
+}
 /* Choisir une idée sans répéter les mêmes menus : parmi les recettes
    possibles, Nora pioche au hasard dans le tiers pas revenu depuis le
    plus longtemps (jamais passées d'abord). Un plat déjà mis un autre
-   jour de la semaine affichée n'est pas reproposé, et si la semaine
-   contient déjà des pâtes, un poisson… elle évite la même famille
-   quand il reste assez de choix. Les replis ne servent que si la
-   bibliothèque devient très petite. */
+   jour de la semaine affichée n'est pas reproposé, et elle évite le
+   même ingrédient principal et la même famille que les plats déjà au
+   menu cette semaine (pommes de terre deux fois, pâtes sur pâtes,
+   poisson sur poisson…). Les replis ne servent que si la
+   bibliothèque devient très petite ou la semaine déjà très remplie. */
 function pickDishIndex(excludeIndex, dayLabel){
   var all = allDishes();
   if (!all.length) return -1;
   var rotation = ensureMenuRotation();
-  var weekIds = {}, weekNames = {}, weekEmojis = {};
+  var weekIds = {}, weekNames = {}, weekDishes = [];
+  var excludedDish = excludeIndex >= 0 ? all[excludeIndex] : null;
+  var skippedReplaced = false;
   /* Lecture directe, sans displayedWeekMenus() : celui-ci re-nettoie
      la semaine en cours et remplace ses objets jour, ce qui rendrait
      orphelin le jour que l'appelant s'apprête à remplir. */
@@ -8127,7 +8283,13 @@ function pickDishIndex(excludeIndex, dayLabel){
     dishesForDay(day).forEach(function(dish){
       if (dish.id) weekIds[dish.id] = true;
       weekNames[dish.name] = true;
-      if (dish.emoji && dish.emoji !== "🍽️") weekEmojis[dish.emoji] = true;
+      /* Le plat remplacé par « Autre idée » ne compte pas contre la
+         variété : c'est lui qui s'en va. Les autres recettes du même
+         jour, elles, comptent. */
+      if (!skippedReplaced && excludedDish && day.dayLabel === dayLabel
+          && dish.id && dish.id === excludedDish.id)
+        skippedReplaced = true;
+      else weekDishes.push(dish);
     });
   });
   function candidates(allowWeekRepeat, allowAvoided){
@@ -8148,11 +8310,54 @@ function pickDishIndex(excludeIndex, dayLabel){
   if (!pool.length) pool = candidates(false, true);
   if (!pool.length) pool = candidates(true, true);
   if (!pool.length) return excludeIndex >= 0 && all[excludeIndex] ? excludeIndex : 0;
-  /* Variété dans la semaine : autre famille de plat si possible. */
-  var varied = pool.filter(function(i){
-    return !all[i].emoji || all[i].emoji === "🍽️" || !weekEmojis[all[i].emoji];
-  });
-  if (varied.length >= 12) pool = varied;
+  /* Variété dans la semaine : chaque recette possible est notée
+     contre tous les plats déjà au menu (ingrédient principal, famille,
+     mot du nom partagés). Nora garde le palier le plus varié qui
+     laisse assez de choix pour la rotation : rien de partagé, puis
+     juste le même emoji, puis un ingrédient secondaire, puis une
+     famille, et seulement en dernier recours un ingrédient principal
+     déjà présent dans la semaine. */
+  if (weekDishes.length){
+    var weekProfiles = weekDishes.map(dishVarietyProfile);
+    var scored = pool.map(function(i){
+      var profile = dishVarietyProfile(all[i]);
+      var score = 0;
+      weekProfiles.forEach(function(weekProfile){
+        score += dishVarietyConflict(profile, weekProfile);
+      });
+      return { index:i, score:score };
+    });
+    /* Les deux premiers paliers s'élargissent pour laisser du choix à
+       la rotation, mais on ne franchit jamais une répétition de
+       famille (60) ni d'ingrédient principal (100) tant qu'une
+       recette en dessous existe, même si elle est seule. */
+    var tiers = [
+      { min:4, list:scored.filter(function(s){ return s.score === 0; }) },
+      { min:6, list:scored.filter(function(s){ return s.score <= 15; }) },
+      { min:1, list:scored.filter(function(s){ return s.score <= 45; }) },
+      { min:1, list:scored.filter(function(s){ return s.score < 100; }) },
+      { min:1, list:scored }
+    ];
+    var chosenTier = null, chosenTierIndex = -1;
+    for (var t = 0; t < tiers.length; t++){
+      if (tiers[t].list.length >= tiers[t].min){
+        chosenTier = tiers[t].list; chosenTierIndex = t; break;
+      }
+    }
+    if (chosenTier && chosenTier.length){
+      /* Semaine déjà très remplie : si une répétition de famille ou
+         d'ingrédient principal est inévitable, Nora ne garde que les
+         recettes les moins répétitives, pas toute la bibliothèque. */
+      if (chosenTierIndex >= 3){
+        var bestScore = Math.min.apply(null,
+          chosenTier.map(function(s){ return s.score; }));
+        chosenTier = chosenTier.filter(function(s){
+          return s.score <= bestScore + 15;
+        });
+      }
+      pool = chosenTier.map(function(s){ return s.index; });
+    }
+  }
   /* Le tiers le plus ancien, ordre mélangé à date égale pour que deux
      semaines de suite ne donnent pas la même suite de plats. */
   var jitter = {};
@@ -11254,7 +11459,7 @@ app.addEventListener("click", function(e){
     menuUi.notice=noDish && !filled
       ?"La bibliothèque est vide : remets les recettes retirées ou ajoute la tienne, Nora n’a rien à proposer."
       :filled?("Nora a rempli "+filled+" jour"+(filled>1?"s":"")+" vide"+(filled>1?"s":"")
-        +" avec des recettes pas revenues depuis longtemps. Les menus déjà choisis n’ont pas bougé.")
+        +" avec des recettes pas revenues depuis longtemps, variées dans la semaine. Les menus déjà choisis n’ont pas bougé.")
       :"Aucun jour vide à remplir : Nora n’a rien changé.";
     menuUi.error=null; saveState(); render();
   }
