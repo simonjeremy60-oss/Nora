@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02b">
+<meta name="nora-build" content="2027-01-02c">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -8581,6 +8581,13 @@ var FAMILY_TYPES = {
 var familyUi = { editingId:null, confirmDeleteId:null, notice:null, error:null,
                  openMemberId:null, editingMemberId:null, confirmDeleteMemberId:null,
                  query:"", tab:"famille", draftCircle:null, draftParents:null, importOpen:false };
+/* Recherche dans les fiches : casse et accents ignorés, « clea »
+   trouve Cléa, « papy » trouve le lien Papy. Sans cette fonction,
+   l'écran Contact plantait dès qu'une fiche existait. */
+function normalizeSearch(t){
+  return String(t || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
 function familyDateLabel(iso){
   var d = new Date(iso + "T12:00:00");
   if (isNaN(d)) return iso;
