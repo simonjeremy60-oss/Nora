@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02l">
+<meta name="nora-build" content="2027-01-02m">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -2439,7 +2439,26 @@ var SEEDED_RECIPES = [
       "Sel : 2 c. à café",
       "Sucre en grains : 50 g"
     ],
-    link: "https://cookidoo.fr/recipes/recipe/fr-FR/r90473" }
+    link: "https://cookidoo.fr/recipes/recipe/fr-FR/r90473" },
+  { seedId: "saucisse-montbeliard-lentilles-vertes-cookidoo-r665972",
+    id: "recette-saucisse-montbeliard-lentilles-vertes",
+    name: "Saucisse de Montbéliard aux lentilles vertes", emoji: "🍲",
+    minutes: 10, totalMinutes: 55, servings: 4,
+    thermomix: "Étapes à suivre sur Cookidoo ou sur ton TM6, via le lien de la fiche.",
+    ingredients: [
+      "Oignon : 80 g",
+      "Huile d'olive : 10 g",
+      "Lardons fumés : 60 g",
+      "Lentilles vertes sèches : 250 g",
+      "Carotte : 100 g",
+      "Eau : 700 g",
+      "Sel : 1 c. à café",
+      "Thym : 1 branche",
+      "Laurier : 1 feuille",
+      "Saucisses de Montbéliard : 4",
+      "Persil : 2 brins"
+    ],
+    link: "https://cookidoo.fr/recipes/recipe/fr-FR/r665972" }
 ];
 function ensureSeededRecipes(s){
   if (!s || typeof s !== "object") return s;
@@ -9808,6 +9827,7 @@ function mountBudget(){
   var me = currentUser();
   var resetTab = budgetMountedFor !== me.id;
   budgetMountedFor = me.id;
+  try{
   BudgetEco.mount(root, composeBudgetForUser(me.id), function(data, opts){
     splitBudgetForUser(me.id, data);
     /* L'enregistrement d'ouverture du Budget (normalisation) n'est
@@ -9846,6 +9866,22 @@ function mountBudget(){
     familyName: currentFamily(me).name || "",
     familyLinked: !!(syncSession && syncSession.familyId && syncSession.familyKeyB64)
   }, familyChristmasForBudget(), familyBirthdayGiftsForBudget());
+  }catch(e){
+    /* Jamais d'écran Budget vide en silence (vu sur iPad après une
+       synchronisation) : on le dit, les données restent, et on peut
+       réessayer sans quitter le module. */
+    if (window.console && console.error) console.error(e);
+    var appEl = document.getElementById("eco-app");
+    if (appEl){
+      appEl.innerHTML = '<section class="card empty" role="alert">'
+        + '<p>Le Budget n\'a pas pu s\'afficher sur cet appareil. '
+        + 'Tes données sont toujours là, rien n\'a été effacé.</p>'
+        + '<button class="btn primary" id="budget-retry" type="button">Réessayer</button>'
+        + '</section>';
+      var retry = document.getElementById("budget-retry");
+      if (retry) retry.addEventListener("click", function(){ render(); });
+    }
+  }
 }
 
 /* ---------- Ingénierie (profil Jeremy) : carnet mécanique hors ligne,
@@ -12881,8 +12917,14 @@ function normalize(){
         });
       });
     }
+    /* Le compte actif mémorisé peut ne plus être dans la liste
+       affichée sur cet appareil (compte partagé pas encore arrivé
+       par la synchronisation, compte supprimé depuis l'autre
+       appareil…) : on ouvre alors le premier compte personnel,
+       sinon le premier compte, au lieu de planter avant le premier
+       rendu et de laisser un écran Budget vide. */
     if(!state.accounts.some(function(a){return a.id===state.activeAccountId;}))
-      state.activeAccountId=firstId;
+      state.activeAccountId=(firstOwn || state.accounts[0]).id;
   }else state.activeAccountId="";
   /* Anniversaires des fiches Contact avec fourchette cadeau indiquée
      (les autres n'arrivent pas jusqu'ici) : événements virtuels,
