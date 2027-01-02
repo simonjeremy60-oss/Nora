@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02j">
+<meta name="nora-build" content="2027-01-02k">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -32,10 +32,11 @@
      bouton. Au contrôle suivant, si la saisie est terminée, le
      rechargement se fait tout seul. « Plus tard » repousse cette
      version d'un quart d'heure.
-   Sur l'accueil, tirer vers le bas en haut de page force le contrôle
-   et recharge aussitôt, même si la version est déjà la bonne :
-   c'est le geste « donne-moi la dernière version, maintenant ».
-   La synchronisation des données n'est pas concernée. */
+   Sur l'accueil, tirer vers le bas en haut de page synchronise
+   d'abord les données (le geste que Jeremy fait quand l'accueil dit
+   « Non synchronisé »), puis contrôle la version : rechargement
+   seulement si le serveur a plus récent, sinon on reste sur place,
+   données à jour. */
 (function(){
   /* Version de cette copie : lue dans la balise ci-dessus, jamais
      réécrite ici, sinon les deux finissent par différer et le
@@ -151,15 +152,27 @@
     if (navigator.onLine === false) return Promise.resolve(null);
     if (document.visibilityState === "hidden") return Promise.resolve(null);
     checking = true; lastCheck = now;
+    /* Délai maximal : une requête bloquée (retour dans l'app iOS,
+       changement de réseau) ne doit pas laisser le contrôle — ni le
+       geste tirer-vers-le-bas — tourner sans fin. */
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var ctrlTimer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 10000) : null;
     checkPromise = fetch(location.pathname + "?nora-check=" + now, {
       cache: "no-store", credentials: "same-origin",
-      headers: { "Range": "bytes=0-4095" }
+      headers: { "Range": "bytes=0-4095" },
+      signal: ctrl ? ctrl.signal : undefined
     }).then(readHead)
     .then(function(t){
       var m = t.match(/name="nora-build" content="([^"]+)"/);
       if (!m) return null;
       var remote = m[1];
-      if (manual){ reloadFor(remote, true); return remote; }
+      if (manual){
+        /* Geste tirer-vers-le-bas : les données viennent d'être
+           synchronisées ; ne recharger que pour une vraie nouvelle
+           version, sinon l'écran reste, à jour. */
+        if (isNewer(remote, BUILD)) reloadFor(remote, true);
+        return remote;
+      }
       if (!isNewer(remote, BUILD)){
         var bar = document.getElementById("nora-update");
         if (bar) bar.remove();
@@ -172,7 +185,10 @@
       else banner(remote);
       return remote;
     }).catch(function(){ return null; })
-    .then(function(remote){ checking = false; return remote; });
+    .then(function(remote){
+      if (ctrlTimer) clearTimeout(ctrlTimer);
+      checking = false; return remote;
+    });
     return checkPromise;
   }
   /* ---------- Tirer vers le bas pour actualiser (accueil) ----------
@@ -223,7 +239,7 @@
     ptrEl.style.transform = "translate(-50%," + (pull - 56) + "px)";
     ptrIcon.className = "";
     ptrIcon.style.transform = "rotate(" + Math.min(270, Math.max(0, dy) * 2.2) + "deg)";
-    ptrLabel.textContent = ready ? "Relâcher pour actualiser" : "Tirer pour actualiser";
+    ptrLabel.textContent = ready ? "Relâcher pour synchroniser" : "Tirer pour synchroniser";
   }
   function ptrHide(){
     if (!ptrEl) return;
@@ -240,7 +256,7 @@
     ptrEl.style.transform = "translate(-50%,0)";
     ptrIcon.style.transform = "";
     ptrIcon.className = "ptr-spin";
-    ptrLabel.textContent = "Vérification de la version…";
+    ptrLabel.textContent = "Synchronisation…";
   }
   function ptrMessage(msg){
     if (!ptrEl) return;
@@ -276,7 +292,7 @@
       } else return;
     }
     e.preventDefault();
-    var ready = dy >= 80;
+    var ready = dy >= 64;
     if (ready && !ptr.ready && navigator.vibrate) navigator.vibrate(10);
     ptr.ready = ready;
     ptrShow(dy, ready);
@@ -290,9 +306,32 @@
     suppressClickUntil = Date.now() + 450;
     if (!ready){ ptrHide(); return; }
     ptrRefreshing();
-    check(true, true).then(function(remote){
-      if (!remote)
-        ptrMessage(navigator.onLine === false ? "Hors ligne" : "Actualisation impossible");
+    /* D'abord les données : c'est ce que le geste demande quand
+       l'accueil dit « Non synchronisé ». Le contrôle de version suit,
+       sans recharger si l'app est déjà la bonne. Attente bornée : si
+       la synchronisation traîne, le contrôle de version part quand
+       même et un rechargement la relancera à l'ouverture. */
+    var hook = window.__noraSyncNow;
+    var syncing = hook
+      ? Promise.resolve().then(hook).catch(function(){ return "error"; })
+      : Promise.resolve("none");
+    var capped = Promise.race([syncing, new Promise(function(resolve){
+      setTimeout(function(){ resolve("busy"); }, 12000);
+    })]);
+    capped.then(function(status){
+      return check(true, true).then(function(remote){
+        if (!remote){
+          ptrMessage(navigator.onLine === false ? "Hors ligne" : "Actualisation impossible");
+        } else if (status === "conflict"){
+          ptrMessage("Deux versions à départager dans Réglages");
+        } else if (status === "error"){
+          ptrMessage("Synchronisation impossible, voir Réglages");
+        } else if (status === "none"){
+          ptrMessage("Non synchronisé : compte à connecter dans Réglages");
+        } else {
+          ptrMessage("À jour");
+        }
+      });
     });
   }, { passive: false });
   document.addEventListener("touchcancel", function(){
@@ -4368,8 +4407,26 @@ function loadState(){
 var state = loadState();
 ensureCurrentWeekMenus(state);
 seedMenuRotationFromWeeks(state);
-function saveState(){
+/* Vraies modifications locales depuis la dernière synchronisation
+   réussie. C'est ce drapeau — pas la seule empreinte des données,
+   qui change aussi lors d'une migration de version ou d'un
+   changement de semaine — qui décide si une version plus récente du
+   serveur doit attendre un choix ou s'appliquer toute seule. Sans
+   lui, un iPad resté quelques jours sans ouvrir Nora voyait ses
+   données « modifiées » par la migration et restait bloqué sur
+   l'ancienne version, pastille « Non synchronisé », sans que
+   « Synchroniser maintenant » dise pourquoi. */
+var localEditSeq = 0;
+function saveState(options){
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  if ((!options || !options.notDirty)
+      && typeof syncSession !== "undefined" && syncSession){
+    localEditSeq++;
+    if (!syncSession.localEdits){
+      syncSession.localEdits = true;
+      if (typeof saveSyncSession === "function") saveSyncSession();
+    }
+  }
   if (typeof scheduleSync === "function") scheduleSync();
 }
 saveState();
@@ -4400,7 +4457,9 @@ function setCurrentUser(id, makeDevice){
   if (makeDevice) state.deviceUserId = u.id;
   docUi.person = u.name;
   budgetUi.unlocked = false; budgetUi.pin = ""; budgetUi.error = null;
-  saveState();
+  /* Choisir qui ouvre Nora sur cet appareil ne modifie pas les
+     données du compte : pas un motif de conflit de versions. */
+  saveState({ notDirty:true });
 }
 /* Fusion des doublons dans l'état vivant : l'utilisateur en cours, le
    titulaire du compte synchronisé et l'ouverture directe suivent le
@@ -4431,7 +4490,7 @@ function hasSyncedAccount(){
 function ensureSingleProfiles(){
   var map = mergeDuplicatesInState(
     hasSyncedAccount() ? syncSession.ownerUserId : null);
-  if (Object.keys(map).length) saveState();
+  if (Object.keys(map).length) saveState({ notDirty:true });
 }
 
 /* ---------- Familles et compte utilisateur ---------- */
@@ -4789,6 +4848,7 @@ var syncUi = {
   decryptFailed: !!(syncSession && syncSession.decryptFailed), confirmResend: false
 };
 var syncTimer = null, syncInFlight = false, syncAgain = false;
+var syncStartedAt = 0, syncGeneration = 0;
 var pendingSignup = null;   /* {email,password} le temps de choisir les modules */
 var pendingAuth = null;     /* compte connecté sans données : profil à compléter */
 function saveSyncSession(){
@@ -4918,6 +4978,31 @@ function randomFamilyId(){
 }
 
 /* ---------- REST Firebase ---------- */
+/* Délai maximal sur chaque requête du compte : sans lui, une requête
+   bloquée au retour dans l'app (iPad/iPhone) laissait la
+   synchronisation « en cours » pour toujours, et chaque appui sur
+   « Synchroniser maintenant » ne faisait visiblement rien, sans
+   aucun code d'erreur. Au-delà du délai : erreur N-105, et on peut
+   réessayer. */
+function fetchWithTimeout(url, options, ms){
+  options = options || {};
+  if (!window.AbortController) return fetch(url, options);
+  var ctrl = new AbortController();
+  var timer = window.setTimeout(function(){ ctrl.abort(); }, ms || 15000);
+  options.signal = ctrl.signal;
+  return fetch(url, options).then(function(res){
+    window.clearTimeout(timer);
+    return res;
+  }, function(err){
+    window.clearTimeout(timer);
+    if (err && err.name === "AbortError"){
+      var timeout = new Error("Le serveur ne répond pas : vérifie ta connexion, puis réessaie.");
+      timeout.code = "TIMEOUT";
+      throw timeout;
+    }
+    throw err;
+  });
+}
 function firebaseError(data, fallback){
   var code = data && data.error && (data.error.message || data.error.status) || "";
   var messages = {
@@ -4936,7 +5021,7 @@ function firebaseError(data, fallback){
   return err;
 }
 function authPost(path, body){
-  return fetch("https://identitytoolkit.googleapis.com/v1/" + path +
+  return fetchWithTimeout("https://identitytoolkit.googleapis.com/v1/" + path +
       "?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey), {
     method:"POST", headers:{"Content-Type":"application/json"},
     body:JSON.stringify(body)
@@ -4951,7 +5036,7 @@ function refreshSyncToken(){
   if (!syncSession) return Promise.reject(new Error("non-connecte"));
   if (syncSession.idToken && syncSession.expiresAt > Date.now() + 60000)
     return Promise.resolve(syncSession.idToken);
-  return fetch("https://securetoken.googleapis.com/v1/token?key=" +
+  return fetchWithTimeout("https://securetoken.googleapis.com/v1/token?key=" +
       encodeURIComponent(FIREBASE_CONFIG.apiKey), {
     method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
     body:"grant_type=refresh_token&refresh_token=" + encodeURIComponent(syncSession.refreshToken)
@@ -4972,7 +5057,7 @@ function firestoreUrl(path){
 }
 function firestoreRequest(method, path, body, query){
   return refreshSyncToken().then(function(token){
-    return fetch(firestoreUrl(path) + (query ? "?" + query : ""), {
+    return fetchWithTimeout(firestoreUrl(path) + (query ? "?" + query : ""), {
       method:method,
       headers:{"Authorization":"Bearer " + token, "Content-Type":"application/json"},
       body:body ? JSON.stringify(body) : undefined
@@ -5050,6 +5135,13 @@ function userSnapshot(ownerId){
   var snap = cloneData(state);
   snap.deviceUserId = null;
   snap.onboarded = true;
+  /* Le prénom affiché sur cet appareil ne voyage pas : l'instantané
+     du compte porte celui du titulaire, sinon changer d'utilisateur
+     sur l'iPad faisait différer l'empreinte sans aucune saisie. */
+  var ownerProfile = (snap.users || []).filter(function(u){
+    return u.id === ownerId;
+  })[0];
+  if (ownerProfile) snap.profile = ownerProfile.name;
   snap.sync = { lastExportAt:(state.sync || {}).lastExportAt || null,
                 lastImportAt:(state.sync || {}).lastImportAt || null };
   /* Le Budget synchronisé est celui du titulaire du compte. Les autres
@@ -5367,6 +5459,7 @@ function setSyncStatus(status, message){
    N-101 hors ligne. N-102 accès refusé par Firestore (règles de
    sécurité non publiées ou session invalide). N-103 session expirée.
    N-104 échec inattendu (serveur, réseau ou réponse illisible).
+   N-105 le serveur ne répond pas dans le délai (requête bloquée).
    N-201 compte et mot de passe acceptés, mais la copie du serveur a
    été chiffrée avec un autre mot de passe (par exemple avant une
    réinitialisation par e-mail) : illisible, se reconnecter ne change
@@ -5386,7 +5479,7 @@ function syncErrorHtml(extraClass){
 }
 function syncErrorFromErr(err, fallbackMessage){
   var codes = {
-    "PERMISSION_DENIED":"N-102", "TOKEN_EXPIRED":"N-103",
+    "PERMISSION_DENIED":"N-102", "TOKEN_EXPIRED":"N-103", "TIMEOUT":"N-105",
     "INVALID_REFRESH_TOKEN":"N-103", "USER_NOT_FOUND":"N-103",
     "INVALID_LOGIN_CREDENTIALS":"N-301", "INVALID_PASSWORD":"N-301",
     "EMAIL_EXISTS":"N-302", "EMAIL_NOT_FOUND":"N-303",
@@ -5622,9 +5715,14 @@ function syncFamily(){
                 saveSyncSession();
                 return false;
               }
-              var localDirty = syncSession.familyHash
-                ? localHash !== syncSession.familyHash
-                : state.onboarded;
+              /* Conflit seulement si de vraies saisies locales
+                 attendent ; une empreinte qui a bougé par migration
+                 laisse la version famille du serveur s'appliquer. */
+              var localDirty = syncSession.localEdits === true ? true
+                : syncSession.localEdits === false ? false
+                : syncSession.familyHash
+                  ? localHash !== syncSession.familyHash
+                  : state.onboarded;
               if (localDirty){
                 syncUi.pendingFamily = { payload:payload, rev:remote.rev,
                                          updateTime:remote._updateTime };
@@ -5799,12 +5897,16 @@ function syncNow(){
       }
       var offline = !navigator.onLine || (err && err.name === "TypeError");
       setSyncStatus(offline ? "offline" : "error",
-        offline ? null : syncErrorText("N-104", "Impossible de relire la version du compte."));
+        offline ? null : syncErrorFromErr(err, "Impossible de relire la version du compte."));
+      if (document.querySelector(".sync-panel")) render();
       return false;
     });
   }
   if (syncInFlight){ syncAgain = true; return Promise.resolve(false); }
   syncInFlight = true;
+  syncStartedAt = Date.now();
+  var generation = ++syncGeneration;
+  var editSeqAtStart = localEditSeq;
   setSyncStatus("syncing");
   var applied = false;
   return firestoreGet(userDocPath()).then(function(remote){
@@ -5826,9 +5928,11 @@ function syncNow(){
           "utilisateurs/" + syncSession.uid).then(function(payload){
         var ownerId = payload.ownerUserId || syncSession.ownerUserId;
         return hashObject(userSnapshot(ownerId)).then(function(localHash){
-          var localDirty = syncSession.userHash
-            ? localHash !== syncSession.userHash
-            : (state.onboarded && localHash !== payload.snapshotHash);
+          var localDirty = syncSession.localEdits === true ? true
+            : syncSession.localEdits === false ? false
+            : syncSession.userHash
+              ? localHash !== syncSession.userHash
+              : (state.onboarded && localHash !== payload.snapshotHash);
           if (localDirty && localHash !== payload.snapshotHash){
             syncUi.pendingRemote = { payload:payload, rev:remote.rev,
                                      updateTime:remote._updateTime };
@@ -5893,6 +5997,10 @@ function syncNow(){
     }
     return false;
   }).then(function(){
+    /* Une synchronisation relancée à la main après un blocage a pris
+       le relais : l'ancienne, si elle finit par répondre, ne touche
+       plus ni à l'état affiché ni au drapeau en cours. */
+    if (generation !== syncGeneration) return false;
     syncInFlight = false;
     if (syncUi.pendingRemote || syncUi.pendingFamily){
       setSyncStatus("conflict");
@@ -5901,6 +6009,12 @@ function syncNow(){
       setSyncStatus("synced");
       render();
     } else {
+      /* Tout est parti et revenu : plus de saisie locale en attente,
+         sauf si l'utilisateur a saisi pendant la synchronisation. */
+      if (localEditSeq === editSeqAtStart && syncSession.localEdits){
+        syncSession.localEdits = false;
+        saveSyncSession();
+      }
       syncUi.error = null;
       setSyncStatus("synced");
       if (applied) render(); else updateSyncDom();
@@ -5908,6 +6022,7 @@ function syncNow(){
     if (syncAgain){ syncAgain = false; return syncNow(); }
     return true;
   }).catch(function(err){
+    if (generation !== syncGeneration) return false;
     syncInFlight = false;
     if (err && err.code === "DECRYPT_FAILED"){
       markDecryptFailed();
@@ -5949,7 +6064,8 @@ function connectWithPassword(email, password, isSignup, options){
         ownerUserId:options.ownerId || currentUser().id,
         familyId:null, familyKeyB64:null, saltB64:null, derivedKeyB64:null,
         userRev:0, familyRev:0, userHash:null, familyHash:null,
-        lastSyncAt:null, pendingChoice:false, metaDirty:false
+        lastSyncAt:null, pendingChoice:false, metaDirty:false,
+        localEdits:false
       };
       syncSession = baseSession;
       return firestoreGet(userDocPath()).then(function(remote){
@@ -6104,6 +6220,72 @@ function recheckDecryptFailed(){
     return false;
   });
 }
+/* Appui manuel sur « Synchroniser maintenant » (et geste
+   tirer-vers-le-bas sur l'accueil) : toujours une réponse visible,
+   jamais un bouton qui ne fait rien sans code. Avant, un conflit de
+   versions en attente ou une synchronisation bloquée rendait
+   l'appui muet : l'iPad restait « Non synchronisé » sans dire
+   pourquoi. Renvoie "ok", "conflict", "error", "busy" ou "none". */
+function syncNowManual(){
+  if (!syncSession){
+    syncUi.error = "Connecte ton compte ci-dessus pour synchroniser cet appareil.";
+    render();
+    return Promise.resolve("none");
+  }
+  if (syncUi.pendingRemote || syncUi.pendingFamily){
+    syncUi.notice = "Deux versions existent : choisis ci-dessus celle à garder, "
+      + "puis la synchronisation reprendra toute seule.";
+    render();
+    var choice = document.querySelector(".sync-choice");
+    if (choice) choice.scrollIntoView({ block:"center" });
+    return Promise.resolve("conflict");
+  }
+  if (syncUi.decryptFailed){
+    return recheckDecryptFailed().then(function(){
+      return syncUi.decryptFailed ? "error" : "ok";
+    });
+  }
+  if (syncInFlight){
+    if (Date.now() - syncStartedAt > 60000){
+      /* Bloquée depuis plus d'une minute malgré les délais maximaux :
+         on repart proprement, l'ancienne réponse éventuelle sera
+         ignorée (génération). */
+      syncGeneration++;
+      syncInFlight = false;
+      syncAgain = false;
+    } else {
+      syncAgain = true;
+      syncUi.notice = "Synchronisation déjà en cours…";
+      setSyncStatus("syncing");
+      render();
+      return Promise.resolve("busy");
+    }
+  }
+  syncUi.error = null;
+  syncUi.notice = null;
+  setSyncStatus("syncing");
+  render();
+  return syncNow().then(function(){
+    if (syncUi.pendingRemote || syncUi.pendingFamily){
+      syncUi.notice = "Deux versions existent : choisis ci-dessus celle à garder, "
+        + "puis la synchronisation reprendra toute seule.";
+      render();
+      var choice = document.querySelector(".sync-choice");
+      if (choice) choice.scrollIntoView({ block:"center" });
+      return "conflict";
+    }
+    if (syncUi.status === "error" || syncUi.status === "offline"){
+      if (document.querySelector(".sync-panel")) render();
+      return "error";
+    }
+    syncUi.notice = "À jour : synchronisation terminée.";
+    if (document.querySelector(".sync-panel")) render();
+    else updateSyncDom();
+    return "ok";
+  });
+}
+/* Le geste tirer-vers-le-bas (script d'en-tête) passe par ici. */
+window.__noraSyncNow = syncNowManual;
 function initSync(){
   if (syncSession && syncUi.decryptFailed){
     markDecryptFailed();
@@ -9666,9 +9848,12 @@ function mountBudget(){
   var me = currentUser();
   var resetTab = budgetMountedFor !== me.id;
   budgetMountedFor = me.id;
-  BudgetEco.mount(root, composeBudgetForUser(me.id), function(data){
+  BudgetEco.mount(root, composeBudgetForUser(me.id), function(data, opts){
     splitBudgetForUser(me.id, data);
-    saveState();
+    /* L'enregistrement d'ouverture du Budget (normalisation) n'est
+       pas une saisie : ouvrir le Budget pour regarder ne doit pas
+       bloquer l'arrivée de la version du téléphone. */
+    saveState(opts && opts.mount ? { notDirty:true } : undefined);
   }, resetTab, familyBirthdaysForBudget(), function(ev, min, max){
     /* Fourchette du budget cadeau indiquée depuis le Budget : elle
        s'enregistre dans la fiche membre (ou l'ancienne information
@@ -10351,10 +10536,7 @@ app.addEventListener("click", function(e){
     if (syncSection) syncSection.scrollIntoView();
     else window.scrollTo(0,0);
   }
-  else if (action === "sync-now"){
-    if (syncUi.decryptFailed){ recheckDecryptFailed(); }
-    else { syncUi.error = null; syncNow(); }
-  }
+  else if (action === "sync-now"){ syncNowManual(); }
   else if (action === "sync-resend-ask"){ syncUi.confirmResend = true; render(); }
   else if (action === "sync-resend-cancel"){ syncUi.confirmResend = false; render(); }
   else if (action === "sync-disconnect"){ disconnectSync(); }
@@ -12175,6 +12357,7 @@ var BudgetEco = (function(){
    réseau ; données dans l'espace de l'utilisateur Nora, sur cet appareil. */
 var storageOK = true;
 var budgetRootEl = null, onSaveCb = null, onFamilyBudgetCb = null;
+var mountingEco = false;
 var shareCtx = { userName:"", familyName:"", familyLinked:false };
 function budgetRoot(){ return budgetRootEl || document; }
 
@@ -12760,7 +12943,9 @@ function mountEco(root, data, onSave, resetTab, familyBirthdays, onFamilyBudget,
   state = data ? JSON.parse(JSON.stringify(data)) : exampleData();
   normalize();
   processCardRollovers();
+  mountingEco = true;
   save();
+  mountingEco = false;
   renderEco();
 }
 function normalize(){
@@ -12939,7 +13124,7 @@ function normalize(){
   });
 }
 function save(){
-  if (onSaveCb) onSaveCb(state);
+  if (onSaveCb) onSaveCb(state, { mount:mountingEco });
 }
 function accountById(id){ return state.accounts.filter(function(a){return a.id===id;})[0]||null; }
 function accountName(id){ var a=accountById(id); return a?a.name:"Compte supprimé"; }
