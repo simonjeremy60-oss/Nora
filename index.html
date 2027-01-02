@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02c">
+<meta name="nora-build" content="2027-01-02d">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -6432,7 +6432,7 @@ var TOURS = {
     ["Combien sur le compte à une date ?", "Change la date en haut de l’Accueil : le gros chiffre est ce qu’il y aura sur tes comptes ce soir-là. Il ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions, nommés sous le chiffre — jamais une baisse chaque jour. Carte à débit différé : seuls les prélèvements que tu connais sont comptés ; un mois pas encore connu n'est jamais estimé, il est affiché « pas encore connu : pas compté »."],
     ["Enveloppes mensuelles estimées", "Courses, essence… : dans l’onglet Charges, touche Modifier sur une enveloppe et choisis sa date de prélèvement, comme une dépense ponctuelle. Le montant entier sort ce jour-là, puis le même jour chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie et le prochain prélèvement tombe le mois suivant. Sans date, l’enveloppe reste comptée en une fois pour le mois."],
     ["Revenu ponctuel du mois", "De l'argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : dans l’onglet Revenus, sous Revenus récurrents, touche « + Ajouter un revenu ponctuel » et indique le montant et la date d'arrivée. Il est compté à cette date, et s'il arrive avant le virement repère de fin de mois, il augmente le solde projeté. Décoche-le pour ne pas le compter."],
-    ["Potentiel d’économie", "Sur l’Accueil, sous « Combien sur le compte à une date ? » : Nora se base sur le virement récurrent le plus proche de la fin du mois. Si ton solde projeté la veille de ce virement est positif, c’est l’argent non utilisé en fin de mois, prêt à être mis de côté. Les petites pastilles i, à côté des titres, donnent le détail de chaque section."],
+    ["Potentiel d’économie", "Sur l’Accueil, sous « Combien sur le compte à une date ? » : il suit la date que tu regardes. Nora se base sur le virement récurrent le plus proche de la fin du mois, dans le cycle de cette date. Si ton solde projeté la veille de ce virement est positif, c’est l’argent non utilisé en fin de mois, prêt à être mis de côté. Les petites pastilles i, à côté des titres, donnent le détail de chaque section."],
     ["Cocher / décocher les charges", "Dans Charges et Événements/Projets, coche ou décoche directement une charge ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le solde à une date se recalcule tout de suite. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
     ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Revenus, Charges et Événements/Projets ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert. La roue dentée en haut, à côté de Verrouiller, ouvre les Réglages du Budget."],
     ["Partager le compte commun", "Ouvre le compte commun, puis active l’interrupteur « Partagé avec la famille », juste sous tes comptes. Vanessa le voit alors dans son Budget, dès qu’elle a rejoint la famille Simon avec le code famille, et vous modifiez le même compte, synchronisé et chiffré sur le serveur. Tes comptes personnels restent privés : personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."]
@@ -12253,7 +12253,7 @@ function countCheckHTML(kind,id,name){
    Ce qui reste important mais long vit ici, derrière une petite
    pastille « i » cliquable, à côté du titre de la section. */
 var INFO_TEXTS={
-  potentiel:{t:"Potentiel d’économie",b:"Règle : Nora se base sur le virement récurrent le plus proche de la fin du mois, sur le compte ouvert. Le potentiel, c’est le solde projeté la veille de ce virement, avant qu’il tombe : l’argent non utilisé en fin de mois, prêt à être mis de côté. C’est le même chiffre que « Combien sur le compte à une date ? » visé sur cette veille.\nUn petit revenu en début de mois (allocations le 5…) ne change donc pas ce repère si ton salaire tombe le 25 : c’est le 25, le plus proche de la fin du mois, qui compte. À jour égal, le plus gros virement gagne.\nIl tient compte des charges, enveloppes, projets et anniversaires cochés, et des prélèvements carte déjà connus. Un prélèvement carte pas encore connu n’est pas compté, et celui qui tombe après le virement n’est pas retiré de ce montant.\nDécoche une charge dans Charges : le potentiel bouge tout de suite."},
+  potentiel:{t:"Potentiel d’économie",b:"Règle : Nora se base sur le virement récurrent le plus proche de la fin du mois, sur le compte ouvert. Le potentiel suit la date regardée dans « Combien sur le compte à une date ? » : c’est le solde projeté la veille du virement du cycle de cette date, avant qu’il tombe. L’argent non utilisé en fin de mois, prêt à être mis de côté. C’est le même chiffre que « Combien sur le compte à une date ? » visé sur cette veille.\nUn petit revenu en début de mois (allocations le 5…) ne change donc pas ce repère si ton salaire tombe le 25 : c’est le 25, le plus proche de la fin du mois, qui compte. À jour égal, le plus gros virement gagne.\nIl tient compte des charges, enveloppes, projets et anniversaires cochés, et des prélèvements carte déjà connus. Un prélèvement carte pas encore connu n’est pas compté, et celui qui tombe après le virement n’est pas retiré de ce montant.\nDécoche une charge dans Charges : le potentiel bouge tout de suite."},
   dateProjection:{t:"Combien sur le compte à une date ?",b:"Le gros chiffre est ce que la banque afficherait ce soir-là, après les mouvements jusqu’à ce jour inclus : avant le virement repère, il n’est pas compté ; le prélèvement carte ne sort que le jour dit.\nLe solde ne bouge que les jours de charge, prélèvement carte, anniversaire ou revenu, plus les enveloppes à leur date de prélèvement, et une seule fois par mois pour les projets et provisions — jamais une baisse chaque jour.\nCarte à débit différé : seuls les prélèvements que tu connais sont comptés. Un mois pas encore connu n’est jamais estimé : il est affiché « pas encore connu : pas compté »."},
   charges:{t:"Tes charges",b:"Touche une charge pour la modifier et dire si elle est obligatoire ou ajustable. Coche ou décoche la case sous chaque charge : décochée, elle n’est plus comptée, elle ne sort pas du compte, et le solde à une date bouge tout de suite."},
   enveloppes:{t:"Enveloppes mensuelles estimées",b:"Courses, essence… Choisis une date de prélèvement pour chaque enveloppe (Modifier), comme une dépense ponctuelle : le montant entier sort ce jour-là, chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie.\nSans date, l’enveloppe est comptée en une fois pour le mois. Décoche une enveloppe pour ne plus la compter."},
@@ -12321,13 +12321,22 @@ function nextEndMonthTransferFlow(flows, after){
    récurrent le plus proche de la fin du mois,
    avant qu’il tombe. Positif, c’est l’argent non utilisé en fin
    de mois, prêt à être économisé.
+   Il suit la date regardée dans « Combien sur le compte à une
+   date ? » : on vise la veille du virement du cycle de cette
+   date, comme le bouton « Avant virement » juste au-dessus.
+   Regarder le 27 mars (veille du salaire du 28 mars, 395 €)
+   donne donc 395 € de potentiel, et non le cycle en cours
+   depuis aujourd’hui (veille du 28 janvier, négative, 0 €) —
+   c’était le bug signalé par Jeremy le 2 janvier.
    Même calcul que « Combien sur le compte à une date ? » visé sur
    cette veille : charges, carte connue, enveloppes, projets et
    anniversaires cochés déjà retirés, salaire pas encore compté.
    Décocher une charge le fait bouger tout de suite. */
 function savingsPotentialHTML(){
-  var t=today0(), flows=datedFlows(92,state.scenario,activeAccountId());
-  var nextIncome=nextEndMonthTransferFlow(flows,null);
+  var t=today0(), selected=ensureProjectionDate();
+  var horizonSelected=Math.max(0,Math.round((selected-t)/86400000));
+  var flows=datedFlows(horizonSelected+70,state.scenario,activeAccountId());
+  var nextIncome=nextEndMonthTransferFlow(flows,selected);
   var h='<section class="budget-section tint-mint" aria-label="Potentiel d’économie">'+
     '<h3 class="section"><span class="dot" style="background:var(--mint)"></span>'+
     'Potentiel d’économie'+infoBtn("potentiel")+'</h3>';
@@ -12348,7 +12357,7 @@ function savingsPotentialHTML(){
        : 'Solde projeté le '+fmtDateLong(veille)+', veille du virement « '+
          esc(nextIncome.label)+' » du '+fmtDateLong(nextIncome.date)+
          ' : <strong class="num">'+fmt(solde)+
-         '</strong>. Rien à mettre de côté ce mois-ci.')+'</p>';
+         '</strong>. Rien à mettre de côté pour ce cycle.')+'</p>';
   return h+'</section>';
 }
 /* ---------- Sections pliables, état mémorisé ----------
