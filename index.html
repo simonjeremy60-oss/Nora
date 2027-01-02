@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02f">
+<meta name="nora-build" content="2027-01-02g">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -1574,8 +1574,8 @@ var APP_INFO_TEXTS={
   documents:{t:"Documents",b:"Photographie ou choisis un document, dis ce que c'est et pour qui : Nora prépare le nom du fichier et le dossier de rangement.\nPrototype pour le moment : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone."},
   menus:{t:"Menus",b:"Semaine : ton calendrier de repas. Recettes : la bibliothèque. Conseils : les quantités par adulte et par enfant, et les conversions cl, ml et litres."},
   courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent."},
-  contact:{t:"Contact",b:"Les fiches de la famille et des amis : prénom, nom, anniversaire, liens entre vous, budget cadeau anniversaire, cadeau de Noël ou pas avec son montant. C'est tout.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget."},
-  contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau anniversaire : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
+  contact:{t:"Contact",b:"Les fiches de la famille et des amis : prénom, nom, anniversaire, liens entre vous, budget cadeau anniversaire, qui paie ce cadeau, cadeau de Noël ou pas avec son montant. C'est tout.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nQui paie le cadeau d'anniversaire se choisit dans chaque fiche : le prix entre dans les économies à réaliser de cet utilisateur, et la répartition entre vous s'affiche dans l'onglet Économie du Budget."},
+  contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau anniversaire : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nQui paie le cadeau d'anniversaire : choisis l'utilisateur dans le menu déroulant, pour vous répartir les cadeaux dès le début d'année. Le prix apparaît dans les économies à réaliser de celui qui paie (onglet Économie du Budget), pas dans celles de l'autre. « À répartir » tant que ce n'est pas décidé : compté chez celui qui regarde, et signalé dans Économie.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
   contactImport:{t:"Importer des fiches",b:"Colle le texte des fiches préparé avec Muse dans la conversation, puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, jamais doublées ; leurs noms de famille sont ajoutés sans doublon, et les dates déjà saisies sont gardées."},
   ingenierie:{t:"Ingénierie",b:"Carnet de référence personnel : rien de ton entreprise ici, aucun plan, aucune donnée client. Que des repères généraux et des calculateurs hors ligne."},
   reglages:{t:"Réglages",b:"Utilisateur de cet appareil, modules et codes par personne, calendriers partagés, Contact, aides de première utilisation et synchronisation entre tes appareils."},
@@ -3177,6 +3177,46 @@ function giftRangeLabel(r){
     ? giftNumLabel(r.min) + "–" + giftNumLabel(r.max) + " €"
     : giftNumLabel(r.max) + " €";
 }
+/* Qui paie le cadeau d'anniversaire : choisi dans la fiche Contact
+   parmi les utilisateurs de la famille (Jeremy, Vanessa…), pour se
+   répartir les cadeaux dès le début d'année. Le prix n'entre que
+   dans les économies à réaliser de celui qui paie ; chez l'autre,
+   l'anniversaire reste visible mais rien n'est compté sur son
+   compte. Pas encore réparti (« À répartir ») : compté comme avant
+   chez celui qui regarde, et signalé dans Économie jusqu'à la
+   répartition. Identifiant + prénom gardés ensemble : l'identifiant
+   peut différer d'un appareil à l'autre, le prénom (accents et
+   casse ignorés) reconnaît la même personne. */
+function giftPayerOf(o){
+  if (!o) return null;
+  var id = typeof o.giftPayerId === "string" ? o.giftPayerId.trim() : "";
+  var name = typeof o.giftPayerName === "string"
+    ? o.giftPayerName.trim().replace(/\s+/g, " ") : "";
+  if (!id && !name) return null;
+  return { id: id, name: name };
+}
+function giftPayerIsUser(payer, user){
+  if (!payer || !user) return false;
+  /* Le prénom décide quand il est là : deux identifiants créés au
+     même instant sur deux appareils ne doivent pas faire payer
+     Vanessa pour Jeremy. L'identifiant ne sert qu'en secours. */
+  if (payer.name && user.name)
+    return userNameKey(payer.name) === userNameKey(user.name);
+  return !!payer.id && !!user.id && payer.id === user.id;
+}
+/* Les utilisateurs proposés dans le menu déroulant : ceux de la
+   famille de l'utilisateur courant (Jeremy et Vanessa dès le
+   départ, même avant que Vanessa ait rejoint la famille). */
+function giftPayerUsers(){
+  var fam = null;
+  try { fam = currentFamily(); } catch (e) { fam = null; }
+  var users = (state.users || []).filter(function(u){
+    return u && typeof u.name === "string" && u.name.trim();
+  });
+  var inFamily = fam
+    ? users.filter(function(u){ return u.familyId === fam.id; }) : [];
+  return inFamily.length ? inFamily : users;
+}
 function cleanMemberIdList(v){
   var out = [], seen = {};
   (Array.isArray(v) ? v : []).forEach(function(x){
@@ -3215,6 +3255,11 @@ function cleanFamilyMember(m, familyId, container){
     notes: txt(m.notes).slice(0, 1200),
     giftBudgetMin: range.min, giftBudgetMax: range.max,
     giftBudget: range.max,
+    /* Qui paie le cadeau d'anniversaire (menu déroulant de la
+       fiche) : identifiant et prénom de l'utilisateur, vides tant
+       que le cadeau n'est pas réparti. */
+    giftPayerId: txt(m.giftPayerId).trim().slice(0, 80),
+    giftPayerName: txt(m.giftPayerName).trim().replace(/\s+/g, " ").slice(0, 60),
     /* Cadeau de Noël : coché ou non, et son montant par personne.
        Le total des fiches cochées entre dans l'onglet Économie
        du Budget (à mettre de côté dans l'année). */
@@ -3457,6 +3502,10 @@ function repairHomonymFiches(s){
       if (!canonical.christmasGift && duplicate.christmasGift){
         canonical.christmasGift = true;
         canonical.christmasAmount = duplicate.christmasAmount || 0;
+      }
+      if (!giftPayerOf(canonical) && giftPayerOf(duplicate)){
+        canonical.giftPayerId = duplicate.giftPayerId || "";
+        canonical.giftPayerName = duplicate.giftPayerName || "";
       }
       if (duplicate.notes
           && (canonical.notes || "").indexOf(duplicate.notes) === -1)
@@ -6437,8 +6486,8 @@ var TOURS = {
     ["Tout vider et les habituels", "« Tout vider », sous le champ d'ajout, retire toute la liste d'un coup, après confirmation, sans toucher à tes habituels. En bas, « Habituels » garde les produits que tu rachètes souvent : Un produit y entre après trois achats cochés dans le caddie, à des jours différents : Nora estime alors sa fréquence, chaque semaine, une fois par mois, et propose le rachat quand l'échéance approche, ici et sur l'accueil. Les ingrédients des recettes ne comptent jamais. Tu peux aussi rentrer un habituel toi-même avec ta propre fréquence, chaque semaine, chaque mois, tous les deux mois : elle prime sur l'estimation et se modifie sur la ligne du produit. « Ajouter » remet le produit dans la liste, la croix le retire."]
   ],
   contact: [
-    ["Toutes les fiches au même endroit", "Famille d'un côté, Amis de l'autre, avec les onglets en haut. Chaque fiche garde le prénom, le nom de famille — affiché avec le prénom, il distingue les homonymes et la recherche le trouve —, l'anniversaire, les liens entre vous, le budget cadeau anniversaire et le cadeau de Noël ou pas, avec son montant. C'est tout. Touche une fiche pour l'ouvrir, et les noms en pastilles pour passer d'une personne à l'autre : parents, enfants, frères et sœurs."],
-    ["Ce que les autres modules en font", "Les rappels d'anniversaire arrivent sur l'accueil. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée dans la fiche sont listés : sans fourchette, aucun montant là-bas. Anniversaire dans plus de deux mois : échéancier « mettre de côté » proposé décoché, à cocher pour mettre de côté chaque mois. Anniversaire proche : montant entier le mois de l'anniversaire, sans plan d'épargne. Tu peux aussi importer des fiches préparées avec Muse, en bas de la liste."]
+    ["Toutes les fiches au même endroit", "Famille d'un côté, Amis de l'autre, avec les onglets en haut. Chaque fiche garde le prénom, le nom de famille — affiché avec le prénom, il distingue les homonymes et la recherche le trouve —, l'anniversaire, les liens entre vous, le budget cadeau anniversaire, qui paie ce cadeau, et le cadeau de Noël ou pas, avec son montant. C'est tout. Touche une fiche pour l'ouvrir, et les noms en pastilles pour passer d'une personne à l'autre : parents, enfants, frères et sœurs."],
+    ["Ce que les autres modules en font", "Les rappels d'anniversaire arrivent sur l'accueil. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée dans la fiche sont listés : sans fourchette, aucun montant là-bas. Anniversaire dans plus de deux mois : échéancier « mettre de côté » proposé décoché, à cocher pour mettre de côté chaque mois. Anniversaire proche : montant entier le mois de l'anniversaire, sans plan d'épargne. Qui paie le cadeau se choisit dans la fiche : le prix entre dans les économies à réaliser de cet utilisateur, et la répartition entre Jeremy et Vanessa s'affiche dans l'onglet Économie du Budget. Tu peux aussi importer des fiches préparées avec Muse, en bas de la liste."]
   ],
   ingenierie: [
     ["Trois ensembles repliables", "Assemblage (couples de serrage, filetages métriques), Procédés de fabrication (usinage, tolérances) et Calculateurs. Touche un ensemble, puis une fiche : le tableau ne s'affiche que lorsque tu le demandes."],
@@ -6451,7 +6500,7 @@ var TOURS = {
     ["Enveloppes mensuelles estimées", "Courses, essence… : dans l’onglet Charges, touche Modifier sur une enveloppe et choisis sa date de prélèvement, comme une dépense ponctuelle. Le montant entier sort ce jour-là, puis le même jour chaque mois. Si la date de ce mois est déjà passée, elle est considérée comme déjà sortie et le prochain prélèvement tombe le mois suivant. Sans date, l’enveloppe reste comptée en une fois pour le mois."],
     ["Revenu ponctuel du mois", "De l'argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : dans l’onglet Revenus, sous Revenus récurrents, touche « + Ajouter un revenu ponctuel » et indique le montant et la date d'arrivée. Il est compté à cette date, et s'il arrive avant le virement repère de fin de mois, il augmente le solde projeté. Décoche-le pour ne pas le compter."],
     ["Potentiel d’économie", "Sur l’Accueil, sous « Combien sur le compte à une date ? » : il suit la date que tu regardes. Nora se base sur le virement récurrent le plus proche de la fin du mois, dans le cycle de cette date. Si ton solde projeté la veille de ce virement est positif, c’est l’argent non utilisé en fin de mois, prêt à être mis de côté. Les petites pastilles i, à côté des titres, donnent le détail de chaque section."],
-    ["Économie et projets", "L’onglet Économie montre le potentiel d’économie mois par mois sur l’année, en graphique (mois en abscisse, euros en ordonnée). C’est là que les projets se créent et se suivent. Le total à mettre de côté dans l’année additionne le reste de tes projets et les cadeaux de Noël cochés dans les fiches Contact, avec le détail par projet et par personne."],
+    ["Économie et projets", "L’onglet Économie montre le potentiel d’économie mois par mois sur l’année, en graphique (mois en abscisse, euros en ordonnée). C’est là que les projets se créent et se suivent. Le total à mettre de côté dans l’année additionne le reste de tes projets, les cadeaux de Noël cochés dans les fiches Contact et les cadeaux d’anniversaire que tu paies, avec le détail par projet et par personne. La répartition des cadeaux d’anniversaire entre Jeremy et Vanessa s’y affiche aussi : qui paie quoi, combien chacun."],
     ["Cocher / décocher les charges", "Dans Charges, Événements et Économie, coche ou décoche directement une charge ou de l’argent mis de côté : décoché, ça ne sort pas du compte et le solde à une date se recalcule tout de suite. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut, coche-le pour compter sa mensualité. Anniversaire proche : montant entier le mois de l’anniversaire (ce mois-ci si c’est ce mois-ci), sans plan d’épargne."],
     ["Tes comptes", "En haut du Budget, touche un compte pour ouvrir sa fenêtre : Accueil, Revenus, Charges, Événements et Économie ne montrent que ce compte. Le bouton « + Ajouter un compte » crée une nouvelle fenêtre, et « Renommer » change le nom du compte ouvert. La roue dentée en haut, à côté de Verrouiller, ouvre les Réglages du Budget."],
     ["Partager le compte commun", "Ouvre le compte commun, puis active l’interrupteur « Partagé avec la famille », juste sous tes comptes. Vanessa le voit alors dans son Budget, dès qu’elle a rejoint la famille Simon avec le code famille, et vous modifiez le même compte, synchronisé et chiffré sur le serveur. Tes comptes personnels restent privés : personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."]
@@ -6521,7 +6570,7 @@ var MODULES = [
   {screen:"documents", name:"Documents", desc:"Photographier et ranger tes papiers au bon endroit", icon:"scan", badge:"Privé", tint:"#c9d9ec"},
   {screen:"menus", name:"Menus", desc:"Les repas de la semaine, sans te creuser la tête", icon:"utensils", badge:"Famille", tint:"#f9d976"},
   {screen:"courses", name:"Courses", desc:"Ta liste rangée par rayon, alimentée par les menus", icon:"cart", badge:"Famille", tint:"#b7e0c0"},
-  {screen:"contact", name:"Contact", desc:"Les fiches de la famille et des amis : anniversaires, liens, Noël, budgets cadeau", icon:"users", badge:"Famille", tint:"#f3d9cf"},
+  {screen:"contact", name:"Contact", desc:"Les fiches de la famille et des amis : anniversaires, liens, Noël, budgets cadeau, qui paie", icon:"users", badge:"Famille", tint:"#f3d9cf"},
   {screen:"budget", name:"Budget", desc:"Savoir ce qu'il te reste vraiment, sans accès bancaire", icon:"coins", badge:"Privé", tint:"#ddd3f2"},
   {screen:"ingenierie", name:"Ingénierie", desc:"Ton carnet mécanique de poche, hors ligne", icon:"wrench", badge:"IA autorisée", tint:"#cfe3d8"}
 ];
@@ -8783,8 +8832,10 @@ function memberCardHtml(member){
   if (member.relation) meta.push(member.relation);
   if (parts) meta.push(memberBirthLabel(member));
   var displayName = memberDisplayName(member);
+  var payer = giftPayerOf(member);
   var searchText = normalizeSearch([member.name, memberLastName(member),
     displayName, member.relation || "",
+    payer ? payer.name : "",
     partner ? memberDisplayName(partner) : ""]
     .concat(parents.map(function(p){ return memberDisplayName(p); }))
     .concat(children.map(function(c){ return memberDisplayName(c); })).join(" "));
@@ -8820,6 +8871,9 @@ function memberCardHtml(member){
         var r = giftRangeOf(member);
         return r.max ? giftRangeLabel(r) : "";
       })())
+    + memberRow("Cadeau d’anniversaire payé par",
+        payer ? (payer.name || "À répartir")
+          : (giftRangeOf(member).max ? "À répartir" : ""))
     + memberRow("Cadeau de Noël", member.christmasGift
         ? ("Oui" + (member.christmasAmount
             ? " · " + giftNumLabel(member.christmasAmount) + " €" : " · montant à indiquer"))
@@ -8868,6 +8922,29 @@ function memberFormHtml(editing){
         }).join("");
   }
   var parentIds = m.parentIds || [];
+  /* Menu déroulant « qui paie le cadeau d'anniversaire » : les
+     utilisateurs de la famille, plus « À répartir » tant que ce
+     n'est pas décidé. Un payeur gardé dans la fiche mais absent
+     de la liste (renommé, autre appareil) reste proposé tel quel,
+     jamais perdu en silence. */
+  var mPayer = giftPayerOf(m);
+  var payerUsers = giftPayerUsers();
+  var payerKnown = mPayer && payerUsers.some(function(u){
+    return giftPayerIsUser(mPayer, u);
+  });
+  /* Valeur = le prénom, unique chez les utilisateurs : deux
+     identifiants créés au même instant sur deux appareils ne
+     peuvent pas confondre Jeremy et Vanessa dans le menu. */
+  var payerOptions = '<option value=""'
+    + (!mPayer ? " selected" : "") + '>À répartir</option>'
+    + payerUsers.map(function(u){
+        return '<option value="user:' + esc(u.name) + '"'
+          + (mPayer && giftPayerIsUser(mPayer, u) ? " selected" : "")
+          + '>' + esc(u.name) + '</option>';
+      }).join("")
+    + (mPayer && !payerKnown
+        ? '<option value="user:' + esc(mPayer.name) + '" selected>'
+          + esc(mPayer.name || "À répartir") + '</option>' : "");
   return '<form class="card family-form" id="family-member-form" aria-label="'
     + (editing ? "Modifier la fiche de " + esc(memberDisplayName(m))
        : circle === "amis" ? "Ajouter un ami" : "Ajouter un membre de la famille") + '">'
@@ -8922,6 +8999,10 @@ function memberFormHtml(editing){
     + '<input class="field" id="member-budget-max" type="number" inputmode="decimal" min="0"'
     + ' placeholder="Ex. 80" value="' + (mRange.max ? mRange.max : "") + '"'
     + ' aria-label="Budget cadeau anniversaire maximum en euros"></label></div>'
+    + '<label class="flabel"><span>Qui paie le cadeau d’anniversaire</span>'
+    + '<select class="field" id="member-gift-payer"'
+    + ' aria-label="Qui paie le cadeau d’anniversaire">'
+    + payerOptions + '</select></label>'
     + '<div class="family-grid">'
     + '<label class="christmas-row"><input type="checkbox" id="member-christmas"'
     + (m.christmasGift ? ' checked' : '')
@@ -9077,16 +9158,24 @@ function familySectionHtml(inContactModule){
    s'ajuster depuis le Budget comme depuis la fiche. */
 function familyBirthdaysForBudget(){
   var out = [], seen = {};
+  var me = currentUser();
   currentFamilyMembers().forEach(function(m){
     var parts = memberBirthParts(m);
     if (!parts) return;
     var r = giftRangeOf(m);
     if (!r.max) return; /* pas de fourchette : rien dans le Budget */
     seen[memberIdentityOf(m) + "|" + parts.month + "|" + parts.day] = true;
+    var payer = giftPayerOf(m);
     out.push({ id: "famille-membre-" + m.id, memberId: m.id,
       name: "Anniversaire de " + memberDisplayName(m),
       day: parts.day, month: parts.month,
-      budget: r.max, budgetMin: r.min, budgetMax: r.max, leadMonths: 3 });
+      budget: r.max, budgetMin: r.min, budgetMax: r.max, leadMonths: 3,
+      /* Qui paie le cadeau : compté seulement chez lui. Pas encore
+         réparti : compté comme avant chez celui qui regarde. */
+      payerId: payer ? payer.id : "",
+      payerName: payer ? payer.name : "",
+      payerAssigned: !!payer,
+      payerIsMe: payer ? giftPayerIsUser(payer, me) : false });
   });
   /* Filet de sécurité : un anniversaire resté en information (ancien
      appareil pas encore migré) compte aussi s'il porte une
@@ -9122,6 +9211,45 @@ function familyChristmasForBudget(){
         amount: Math.round(Math.abs(+m.christmasAmount || 0) * 100) / 100 };
     })
     .sort(function(a, b){ return a.name.localeCompare(b.name, "fr"); });
+}
+
+/* Tous les cadeaux d'anniversaire de l'année, pour l'onglet
+   Économie : qui paie quoi, pour se répartir les cadeaux entre
+   Jeremy et Vanessa dès le début d'année et voir les économies à
+   réaliser par chacun. Une fiche entre ici dès qu'elle a un
+   anniversaire et un budget cadeau ou un payeur choisi. Le prix
+   compté est le maximum de la fourchette, comme partout. Un
+   anniversaire déjà passé cette année est marqué passé : il sort
+   des économies à réaliser, il reviendra l'année suivante. */
+function familyBirthdayGiftsForBudget(){
+  var me = currentUser();
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  return currentFamilyMembers()
+    .map(function(m){
+      var parts = memberBirthParts(m);
+      if (!parts) return null;
+      var r = giftRangeOf(m);
+      var payer = giftPayerOf(m);
+      if (!r.max && !payer) return null;
+      var lastDay = new Date(today.getFullYear(), parts.month, 0).getDate();
+      var occ = new Date(today.getFullYear(), parts.month - 1,
+        Math.min(parts.day, lastDay));
+      occ.setHours(0, 0, 0, 0);
+      return { id: "anniversaire-membre-" + m.id, memberId: m.id,
+        name: memberDisplayName(m),
+        day: parts.day, month: parts.month,
+        amount: r.max, amountMin: r.min,
+        payerId: payer ? payer.id : "",
+        payerName: payer ? payer.name : "",
+        payerAssigned: !!payer,
+        payerIsMe: payer ? giftPayerIsUser(payer, me) : false,
+        passed: occ < today };
+    })
+    .filter(Boolean)
+    .sort(function(a, b){
+      return a.month - b.month || a.day - b.day
+        || a.name.localeCompare(b.name, "fr");
+    });
 }
 
 /* ---------- Budget : Éconora injecté, visuel Nora ---------- */
@@ -9329,7 +9457,7 @@ function mountBudget(){
     userName: me.name,
     familyName: currentFamily(me).name || "",
     familyLinked: !!(syncSession && syncSession.familyId && syncSession.familyKeyB64)
-  }, familyChristmasForBudget());
+  }, familyChristmasForBudget(), familyBirthdayGiftsForBudget());
 }
 
 /* ---------- Ingénierie (profil Jeremy) : carnet mécanique hors ligne,
@@ -11506,6 +11634,28 @@ app.addEventListener("submit", function(e){
     savedMember.giftBudget = mBudgetMax;
     savedMember.christmasGift = !!((document.getElementById("member-christmas") || {}).checked);
     savedMember.christmasAmount = memberAmount("member-christmas-amount");
+    /* Qui paie le cadeau d'anniversaire : l'utilisateur choisi dans
+       le menu déroulant, ou « À répartir » (vide). Le prix entrera
+       dans les économies à réaliser de cet utilisateur. */
+    var mPayerRaw = memberField("member-gift-payer");
+    var mPayerName = mPayerRaw.indexOf("user:") === 0
+      ? mPayerRaw.slice(5).trim() : "";
+    var mPayerUser = null;
+    if (mPayerName) giftPayerUsers().forEach(function(u){
+      if (userNameKey(u.name) === userNameKey(mPayerName)) mPayerUser = u;
+    });
+    if (mPayerUser){
+      savedMember.giftPayerId = mPayerUser.id;
+      savedMember.giftPayerName = mPayerUser.name;
+    } else if (mPayerName){
+      /* Payeur gardé tel quel, absent de la liste des utilisateurs
+         de cet appareil : jamais perdu en silence. */
+      savedMember.giftPayerId = savedMember.giftPayerId || "";
+      savedMember.giftPayerName = mPayerName;
+    } else {
+      savedMember.giftPayerId = "";
+      savedMember.giftPayerName = "";
+    }
     /* Anciens champs retirés de la fiche : on ne touche pas à leurs
        anciennes valeurs, elles restent dans les données. */
     familyUi.tab = mCircle;
@@ -11784,6 +11934,7 @@ var state;
 var familyBirthdaysRaw = [];
 var familyEvents = [];
 var christmasGiftsRaw = []; /* cadeaux de Noël cochés dans Contact */
+var birthdayGiftsRaw = []; /* cadeaux d'anniversaire + qui paie (Économie) */
 function allEvents(){ return (state.events || []).concat(familyEvents); }
 /* ---------- Cocher / décocher directement ----------
    Chaque charge, enveloppe, fête, projet ou dépense ponctuelle a
@@ -11880,11 +12031,19 @@ function setBirthdayChoice(ev, choice){
 }
 /* proposal = loin, échéancier proposé décoché · plan = échéancier
    coché · full = proche, montant entier le mois de l'anniversaire ·
-   off = décoché par Jeremy · past = date passée, rien à compter. */
+   off = décoché par Jeremy · past = date passée, rien à compter ·
+   other = cadeau payé par l'autre utilisateur (choisi dans la fiche
+   Contact) : visible ici, mais compté dans ses économies à lui,
+   rien ne sort de ce compte. Pas encore réparti : compté comme
+   avant chez celui qui regarde. */
+function birthdayPaidByOther(ev){
+  return !!(ev && ev.family && ev.payerAssigned && !ev.payerIsMe);
+}
 function birthdayMode(ev){
   if(!isBirthdayEvent(ev)) return null;
   var occ=birthdayOccurrence(ev);
   if(!occ || occ<today0()) return "past";
+  if(birthdayPaidByOther(ev)) return "other";
   var choice=birthdayChoiceRaw(ev);
   if(choice) return choice.mode;
   return birthdayIsFar(ev,occ) ? "proposal" : "full";
@@ -11944,6 +12103,9 @@ function birthdayMonthLabel(y,m){
 function birthdayStatusText(ev){
   var mode=birthdayMode(ev), occ=birthdayOccurrence(ev);
   if(!mode || !occ) return "";
+  if(mode==="other")
+    return "Payé par "+(ev.payerName||"l’autre utilisateur")+
+      " : compté dans ses économies, pas sur ton compte.";
   var budget=fmt(Math.abs(ev.budget||0));
   var occMonth=birthdayMonthLabel(occ.getFullYear(),occ.getMonth());
   var info=birthdayPlanInfo(ev);
@@ -11981,7 +12143,8 @@ function notCounted(kind,item){
   if(!item) return false;
   if(kind==="event" && isBirthdayEvent(item)){
     var mode=birthdayMode(item);
-    return mode==="proposal" || mode==="off" || mode==="past";
+    return mode==="proposal" || mode==="off" || mode==="past"
+      || mode==="other";
   }
   if(item.counted===false) return true;
   return !!(state.projectionExclusions &&
@@ -12016,6 +12179,13 @@ function setCounted(kind,id,counted){
 }
 function countCheckHTML(kind,id,name){
   var item=findCountedItem(kind,id)||{id:id};
+  /* Cadeau payé par l'autre : pas de case ici, ce n'est pas à ce
+     compte de le compter. La répartition se change dans la fiche
+     Contact. */
+  if(kind==="event" && birthdayPaidByOther(item))
+    return '<p class="free-note" style="margin-top:10px">Payé par '+
+      esc(item.payerName||"l’autre utilisateur")+
+      ' — répartition dans la fiche Contact.</p>';
   var off=notCounted(kind,item);
   var label=null, aria="Compter "+name+" dans le Budget";
   if(kind==="event" && isBirthdayEvent(item)){
@@ -12055,8 +12225,8 @@ var INFO_TEXTS={
   carte:{t:"Carte à débit différée",b:"Les montants se recopient sur l’Accueil, avec ton solde. Ici, tu règles le compte et le jour de prélèvement (Modifier).\nSeuls les prélèvements que tu connais sont comptés : un mois pas encore connu n’est jamais estimé.\nSi tes enveloppes courses/essence sont payées par cette carte, baisse-les d’autant, sinon elles seraient comptées deux fois."},
   mensualites:{t:"Mensualités du mois",b:"Lecture d’abord : Nora répartit selon les dates, prévue avant aujourd’hui = déjà passée. Le cadenas sert seulement à corriger, pour aujourd’hui, une mensualité pas encore débitée par la banque (week-end, jour férié) : remets-la en « À venir ». Demain, Nora repartira automatiquement des dates réelles.\nUne mensualité en « À venir » est déduite de la projection à date. En « Déjà passées », elle est déjà comprise dans ton solde de départ, donc non redéduite."},
   projection:{t:"Projection du mois entier",b:"Le résultat du mois compare seulement les revenus et sorties de ce mois, hors montant reporté et hors prélèvement de carte différée. Le repère à suivre est ce qui te restera avant le virement le plus proche de la fin du mois, avant qu’il tombe.\nCoche ou décoche une charge directement : décochée, elle n’est plus comptée, et le solde à date et le potentiel d’économie se recalculent tout de suite."},
-  economie:{t:"Économie",b:"Le graphique montre ton potentiel d'économie mois par mois sur l'année à venir : en abscisse les mois, en ordonnée les euros. Chaque point est le solde projeté la veille du virement récurrent le plus proche de la fin du mois, sur le compte ouvert — le même chiffre que le Potentiel d'économie de l'Accueil, pour chaque cycle. Un mois avec anniversaires ou grosses charges descend, un mois léger remonte. Sous le zéro, le point passe en rose : ce cycle-là, rien à mettre de côté.\n« À mettre de côté dans l'année » additionne le reste de tes projets cochés de ce compte et les cadeaux de Noël cochés dans les fiches Contact, avec le détail par projet et par personne. C'est ici que les projets se créent et se suivent.\nNoël se règle dans Contact : coche « Cadeau de Noël » sur la fiche et indique le montant par personne."},
-  anniversaires:{t:"Anniversaires",b:"Les anniversaires préremplis depuis tes fiches Contact (avec fourchette cadeau indiquée, comptés sur le maximum), plus ceux que tu ajoutes à la main ici quand un anniversaire n'était pas prévu.\nLa section suit le mois sélectionné en haut : en avril, seul l'anniversaire d'avril s'affiche, pas celui de janvier. Un échéancier coché reste visible chaque mois où sa mensualité tombe, puisqu'elle y est comptée.\nUn anniversaire déjà passé cette année n'apparaît plus dans cette section : il reviendra l'année suivante. Sans fourchette dans la fiche, l'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget. La fourchette se règle ici ou dans la fiche, c'est la même.\nAnniversaire dans plus de deux mois : échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité. Anniversaire proche (deux mois ou moins) : pas de plan d'épargne, montant entier déboursé le mois de l'anniversaire.\nNoël et les autres fêtes sont dans la section Fêtes, juste en dessous, avec leur provision sur la fenêtre choisie. Les cadeaux de Noël par personne se cochent dans les fiches Contact et se totalisent dans l'onglet Économie, avec les projets."},
+  economie:{t:"Économie",b:"Le graphique montre ton potentiel d'économie mois par mois sur l'année à venir : en abscisse les mois, en ordonnée les euros. Chaque point est le solde projeté la veille du virement récurrent le plus proche de la fin du mois, sur le compte ouvert — le même chiffre que le Potentiel d'économie de l'Accueil, pour chaque cycle. Un mois avec anniversaires ou grosses charges descend, un mois léger remonte. Sous le zéro, le point passe en rose : ce cycle-là, rien à mettre de côté.\n« À mettre de côté dans l'année » additionne le reste de tes projets cochés de ce compte, les cadeaux de Noël cochés dans les fiches Contact et les cadeaux d'anniversaire que tu paies, avec le détail par projet et par personne. C'est ici que les projets se créent et se suivent.\nQui paie chaque cadeau d'anniversaire se choisit dans la fiche Contact, menu « Qui paie le cadeau d'anniversaire » : le prix entre dans les économies à réaliser de celui qui paie, pas dans celles de l'autre. La répartition entre vous, pour le reste de l'année, s'affiche sous le total ; un anniversaire déjà passé en sort. Pas encore réparti : compté dans ton total et signalé « à répartir », jusqu'à la décision.\nNoël se règle dans Contact : coche « Cadeau de Noël » sur la fiche et indique le montant par personne."},
+  anniversaires:{t:"Anniversaires",b:"Les anniversaires préremplis depuis tes fiches Contact (avec fourchette cadeau indiquée, comptés sur le maximum), plus ceux que tu ajoutes à la main ici quand un anniversaire n'était pas prévu.\nLa section suit le mois sélectionné en haut : en avril, seul l'anniversaire d'avril s'affiche, pas celui de janvier. Un échéancier coché reste visible chaque mois où sa mensualité tombe, puisqu'elle y est comptée.\nUn anniversaire déjà passé cette année n'apparaît plus dans cette section : il reviendra l'année suivante. Sans fourchette dans la fiche, l'anniversaire reste visible dans Contact et sur l'accueil, sans montant dans le Budget. La fourchette se règle ici ou dans la fiche, c'est la même.\nQui paie le cadeau se choisit dans la fiche Contact : payé par l'autre utilisateur, l'anniversaire reste visible ici mais rien n'est compté sur ton compte, le prix est dans ses économies à lui. Pas encore réparti : compté chez toi comme avant.\nAnniversaire dans plus de deux mois : échéancier « mettre de côté » proposé, décoché par défaut — coche sa case pour compter sa mensualité. Anniversaire proche (deux mois ou moins) : pas de plan d'épargne, montant entier déboursé le mois de l'anniversaire.\nNoël et les autres fêtes sont dans la section Fêtes, juste en dessous, avec leur provision sur la fenêtre choisie. Les cadeaux de Noël par personne se cochent dans les fiches Contact et se totalisent dans l'onglet Économie, avec les projets."},
   revenuPonctuel:{t:"Revenu ponctuel du mois",b:"De l’argent qui arrive une seule fois sur le compte (remboursement, prime, vente…) : ajoute-le avec sa date d’arrivée. Il est compté à cette date, et s’il arrive avant le prochain salaire, il augmente le solde projeté. Décoche-le pour ne pas le compter."},
   partage:{t:"Partagé avec la famille",b:"Activé, ce compte, ses charges, revenus, projets et sa carte différée sont visibles et modifiables par la famille dans leur Budget, dès qu’ils ont rejoint la famille avec le code famille. Les données passent par le serveur chiffrées sur cet appareil : le serveur ne voit qu’un bloc illisible.\nTes autres comptes restent privés, personne ne les voit. Pour retirer l’accès, éteins l’interrupteur."},
   confidentialite:{t:"Confidentialité",b:"Ton Budget ne se connecte à aucune banque et ne contient aucun outil de mesure. Si ton compte Nora est relié, ton Budget est chiffré sur cet appareil avant l’envoi et se retrouve sur ton téléphone et ton iPad.\nSeul un compte dont l’interrupteur « Partagé avec la famille » est activé, en haut du Budget, est visible par la famille dans leur Budget, chiffré de la même façon sur le serveur. Tes autres comptes restent privés."},
@@ -12238,11 +12408,12 @@ function applyCollapsibleSections(){
     reflect();
   });
 }
-function mountEco(root, data, onSave, resetTab, familyBirthdays, onFamilyBudget, shareContext, christmasGifts){
+function mountEco(root, data, onSave, resetTab, familyBirthdays, onFamilyBudget, shareContext, christmasGifts, birthdayGifts){
   budgetRootEl = root; onSaveCb = onSave; onFamilyBudgetCb = onFamilyBudget || null;
   shareCtx = shareContext || { userName:"", familyName:"", familyLinked:false };
   familyBirthdaysRaw = Array.isArray(familyBirthdays) ? familyBirthdays : [];
   christmasGiftsRaw = Array.isArray(christmasGifts) ? christmasGifts : [];
+  birthdayGiftsRaw = Array.isArray(birthdayGifts) ? birthdayGifts : [];
   if (resetTab) currentTab = "accueil";
   state = data ? JSON.parse(JSON.stringify(data)) : exampleData();
   normalize();
@@ -12306,7 +12477,9 @@ function normalize(){
     return {id:b.id, memberId:b.memberId, infoId:b.infoId, name:b.name,
       accountId:firstAccountId, month:b.month, day:b.day,
       annual:true, budget:b.budget||0, budgetMin:b.budgetMin||0, budgetMax:b.budgetMax||b.budget||0,
-      gifts:1, date:"", leadMonths:b.leadMonths||3, family:true};
+      gifts:1, date:"", leadMonths:b.leadMonths||3, family:true,
+      payerId:b.payerId||"", payerName:b.payerName||"",
+      payerAssigned:!!b.payerAssigned, payerIsMe:!!b.payerIsMe};
   });
   /* Ajustements manuels : valables aujourd'hui seulement. Un autre jour,
      la répartition repart des dates réelles. */
@@ -13000,6 +13173,9 @@ function ponctuellesHTML(){
         detail='échéancier proposé, décoché : pas compté';
       else if(mode==="off")
         detail='pas compté';
+      else if(mode==="other")
+        detail='payé par '+(x.ev.payerName||"l’autre utilisateur")+
+          ' : pas compté sur ton compte';
       else
         detail='anniversaire / fête'+
           (notCounted("event",x.ev)?' · pas compté':'');
@@ -13007,12 +13183,14 @@ function ponctuellesHTML(){
         : (mode==="plan" ? x.countedAmount : Math.abs(x.ev.budget||0));
       h+='<div class="mensu-row'+
         (notCounted("event",x.ev)&&!proposal?' excluded':'')+'"><div>'+
-        '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("event",x.ev.id))+'"'+
-        (notCounted("event",x.ev)?'':' checked')+
-        ' aria-label="'+esc(proposal||mode==="plan"
-          ? 'Mettre de côté chaque mois pour '+x.ev.name
-          : 'Compter '+x.ev.name+' dans le Budget')+'">'+
-        '<span class="proj-name" style="font-weight:700">'+esc(x.ev.name)+'</span></label>'+
+        (mode==="other"
+          ? '<span class="proj-name" style="font-weight:700">'+esc(x.ev.name)+'</span>'
+          : '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("event",x.ev.id))+'"'+
+            (notCounted("event",x.ev)?'':' checked')+
+            ' aria-label="'+esc(proposal||mode==="plan"
+              ? 'Mettre de côté chaque mois pour '+x.ev.name
+              : 'Compter '+x.ev.name+' dans le Budget')+'">'+
+            '<span class="proj-name" style="font-weight:700">'+esc(x.ev.name)+'</span></label>')+
         '<div class="when">'+fmtDateLong(x.date)+' · '+esc(detail)+
         (evRange(x.ev).min<evRange(x.ev).max
           ? ' · budget '+esc(evRangeLabel(x.ev))+', compté au maximum' : '')+
@@ -13806,16 +13984,19 @@ function projectionHTML(){
     h+='<div class="flow-row'+
        (notCounted("event",x.ev)&&!proposal?' excluded':'')+'"'+
        (notCounted("event",x.ev)&&!proposal?' style="opacity:.55"':'')+'><div>'+
-       '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("event",x.ev.id))+'"'+
-       (notCounted("event",x.ev)?'':' checked')+
-       ' aria-label="'+esc(proposal||mode==="plan"
-         ? 'Mettre de côté chaque mois pour '+x.ev.name
-         : 'Compter '+x.ev.name+' dans le Budget')+'">'+
-       '<span class="proj-name">'+esc(x.ev.name)+'</span></label> <span class="tag cal">'+
+       (mode==="other"
+         ? '<span class="proj-name">'+esc(x.ev.name)+'</span>'
+         : '<label class="proj-check"><input type="checkbox" data-counted="'+esc(countKey("event",x.ev.id))+'"'+
+           (notCounted("event",x.ev)?'':' checked')+
+           ' aria-label="'+esc(proposal||mode==="plan"
+             ? 'Mettre de côté chaque mois pour '+x.ev.name
+             : 'Compter '+x.ev.name+' dans le Budget')+'">'+
+           '<span class="proj-name">'+esc(x.ev.name)+'</span></label>')+
+       ' <span class="tag cal">'+
        (x.ev.family?'fiche Contact':'fête saisie dans Événements')+'</span>'+
        '<div class="when">'+fmtDateLong(x.date)+' · '+detail+
        '</div></div><div class="amt num out">'+
-       (proposal?'0 € compté':'−'+(mode==="plan"?fmtC(shown):fmt(shown)))+
+       (proposal||mode==="other"?'0 € compté':'−'+(mode==="plan"?fmtC(shown):fmt(shown)))+
        '</div></div>';
   });
   h+='<div class="flow-row total" style="font-weight:800"><div>Résultat du mois (revenus − sorties ci-dessus)</div>'+
@@ -14052,6 +14233,8 @@ function familyBirthdayCard(ev){
     '<div class="d">Fiche Contact · chaque année le '+fmtDateLong(nd)+
     (days===0?' · aujourd\'hui !':' · dans '+days+' j')+'<br>'+
     'Budget cadeau '+esc(evRangeLabel(ev))+
+    ' · payé par '+esc(ev.payerAssigned
+      ? (ev.payerName||"l’autre utilisateur") : "à répartir")+
     '<br>'+esc(birthdayStatusText(ev))+
     '</div></div><div class="right"><div class="amt num">'+esc(evRangeLabel(ev))+'</div></div></div>'+
     birthdayScheduleHTML(ev)+
@@ -14384,7 +14567,12 @@ function viewEconomie(){
       'ton potentiel d’économie mois par mois sur l’année.</p>';
   }
   h+='</section>';
-  /* 2. À mettre de côté dans l'année : projets + Noël Contact. */
+  /* 2. À mettre de côté dans l'année : projets + Noël Contact +
+     les cadeaux d'anniversaire que TU paies (payeur choisi dans la
+     fiche Contact), plus ceux pas encore répartis. Ceux payés par
+     l'autre utilisateur sont dans ses économies à lui : ils
+     n'entrent pas dans ton total, mais la répartition complète
+     s'affiche en dessous pour équilibrer dès le début d'année. */
   var myProjects=state.projects.filter(inActiveWindow)
     .filter(function(p){ return !notCounted("project",p); })
     .slice().sort(function(a,b){return (parseISO(a.targetDate)||0)-(parseISO(b.targetDate)||0);});
@@ -14397,11 +14585,18 @@ function viewEconomie(){
   });
   var projTotal=projRows.reduce(function(sum,r){return sum+r.reste;},0);
   var noelTotal=christmasGiftsRaw.reduce(function(sum,g){return sum+(g.amount||0);},0);
-  var grandTotal=projTotal+noelTotal;
+  /* Anniversaires restants cette année, par payeur. */
+  var upcomingBirthdays=birthdayGiftsRaw.filter(function(g){return !g.passed;});
+  var myBirthdays=upcomingBirthdays.filter(function(g){return g.payerIsMe;});
+  var unassignedBirthdays=upcomingBirthdays.filter(function(g){return !g.payerAssigned;});
+  var myBirthdayTotal=myBirthdays.reduce(function(sum,g){return sum+(g.amount||0);},0);
+  var unassignedTotal=unassignedBirthdays.reduce(function(sum,g){return sum+(g.amount||0);},0);
+  var grandTotal=projTotal+noelTotal+myBirthdayTotal+unassignedTotal;
+  var meName=(shareCtx && shareCtx.userName) || "toi";
   h+='<section class="budget-section tint-rose" aria-label="À mettre de côté dans l’année">'+
     '<h3 class="section"><span class="dot" style="background:var(--rose)"></span>'+
     'À mettre de côté dans l’année'+infoBtn("economie")+'</h3>';
-  if(projRows.length || christmasGiftsRaw.length){
+  if(projRows.length || christmasGiftsRaw.length || upcomingBirthdays.length){
     projRows.forEach(function(r){
       h+='<div class="setaside-row"><div class="what"><div>'+esc(r.name)+'</div>'+
         '<div class="d">'+esc(r.detail)+'</div></div>'+
@@ -14413,17 +14608,73 @@ function viewEconomie(){
         (g.amount?"":" · montant à indiquer dans la fiche")+'</div></div>'+
         '<div class="amt num">'+fmt(g.amount||0)+'</div></div>';
     });
+    /* Tes cadeaux d'anniversaire, et ceux pas encore répartis :
+       le prix de chacun entre dans tes économies à réaliser. */
+    myBirthdays.concat(unassignedBirthdays).forEach(function(g){
+      h+='<div class="setaside-row"><div class="what"><div>Anniversaire — '+esc(g.name)+'</div>'+
+        '<div class="d">'+g.day+' '+MOIS[g.month-1]+' · '+
+        (g.payerIsMe ? 'payé par '+esc(meName) : 'à répartir')+
+        (g.amount?"":" · budget cadeau à indiquer dans la fiche")+'</div></div>'+
+        '<div class="amt num">'+fmt(g.amount||0)+'</div></div>';
+    });
     h+='<div class="setaside-row"><div class="what"><div>Projets</div></div>'+
       '<div class="amt num">'+fmt(projTotal)+'</div></div>'+
       '<div class="setaside-row"><div class="what"><div>Noël</div></div>'+
-      '<div class="amt num">'+fmt(noelTotal)+'</div></div>'+
-      '<div class="setaside-total"><span>Total dans l’année</span>'+
+      '<div class="amt num">'+fmt(noelTotal)+'</div></div>';
+    if(myBirthdays.length)
+      h+='<div class="setaside-row"><div class="what"><div>Anniversaires — '+esc(meName)+'</div></div>'+
+        '<div class="amt num">'+fmt(myBirthdayTotal)+'</div></div>';
+    if(unassignedBirthdays.length)
+      h+='<div class="setaside-row"><div class="what"><div>Anniversaires — à répartir</div></div>'+
+        '<div class="amt num">'+fmt(unassignedTotal)+'</div></div>';
+    h+='<div class="setaside-total"><span>Total dans l’année</span>'+
       '<span class="amt num">'+fmt(grandTotal)+'</span></div>'+
       '<p class="free-note" style="margin-top:8px">Soit '+fmt(grandTotal/12)+
       ' / mois sur 12 mois.</p>';
+    /* Répartition des cadeaux d'anniversaire entre utilisateurs,
+       pour le reste de l'année : qui paie quoi, combien chacun.
+       Se change dans chaque fiche Contact, menu « Qui paie le
+       cadeau d’anniversaire ». */
+    if(upcomingBirthdays.length){
+      var groups={}, order=[];
+      upcomingBirthdays.forEach(function(g){
+        var key=g.payerAssigned ? "p:"+String(g.payerName||"").toLowerCase() : "";
+        if(!groups[key]){
+          groups[key]={label:g.payerAssigned
+              ? (g.payerName||"Autre utilisateur") : "À répartir",
+            mine:!!g.payerIsMe, assigned:!!g.payerAssigned,
+            total:0, gifts:[]};
+          order.push(key);
+        }
+        groups[key].total+=g.amount||0;
+        groups[key].gifts.push(g);
+      });
+      order.sort(function(a,b){
+        var ga=groups[a], gb=groups[b];
+        if(ga.mine!==gb.mine) return ga.mine?-1:1;
+        if(ga.assigned!==gb.assigned) return ga.assigned?-1:1;
+        return ga.label.localeCompare(gb.label,"fr");
+      });
+      h+='<p class="free-note" style="margin-top:16px"><strong>'+
+        'Répartition des cadeaux d’anniversaire</strong> — reste de l’année. '+
+        'Le total ci-dessus ne compte que tes cadeaux'+
+        (unassignedBirthdays.length?' et ceux à répartir':'')+
+        ' ; ceux de l’autre sont dans ses économies.</p>';
+      order.forEach(function(key){
+        var gr=groups[key];
+        h+='<div class="setaside-row"><div class="what"><div>'+
+          esc(gr.label)+' — '+gr.gifts.length+' cadeau'+
+          (gr.gifts.length>1?'x':'')+'</div>'+
+          '<div class="d">'+gr.gifts.map(function(g){
+            return esc(g.name)+' '+fmt(g.amount||0);
+          }).join(' · ')+'</div></div>'+
+          '<div class="amt num">'+fmt(gr.total)+'</div></div>';
+      });
+    }
   }else{
     h+='<p class="free-note">Rien pour l’instant : ajoute un projet ci-dessous, '+
-      'et coche « Cadeau de Noël » avec son montant dans les fiches Contact. '+
+      'coche « Cadeau de Noël » avec son montant dans les fiches Contact, '+
+      'et choisis qui paie chaque cadeau d’anniversaire dans sa fiche. '+
       'Le total à mettre de côté dans l’année apparaîtra ici.</p>';
   }
   h+='</section>';
