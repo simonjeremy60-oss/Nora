@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02e">
+<meta name="nora-build" content="2027-01-02f">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -1178,14 +1178,6 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .family-section.contact-section{margin-top:6px;border-top:0;padding-top:0}
 .switch-input:disabled{opacity:.55;cursor:default}
 .family-section h2{font-size:22px;font-weight:700;margin-top:20px}
-.family-list{margin-top:14px;overflow:hidden}
-.family-list li{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
-.family-list li+li{border-top:1px solid var(--border)}
-.family-main{flex:1;min-width:180px}
-.family-title{display:block;font-weight:650;overflow-wrap:anywhere}
-.family-meta{display:block;font-size:14px;color:var(--dim);overflow-wrap:anywhere}
-.family-badge{display:inline-flex;align-items:center;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;flex:none}
-.family-acts{display:flex;gap:8px;flex-wrap:wrap}
 .family-form{margin-top:16px;padding:20px;display:grid;gap:14px}
 .family-form h3{margin:0;font-size:17px;font-weight:700}
 .family-grid{display:grid;gap:14px}
@@ -1207,15 +1199,6 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .member-next{margin-top:12px;background:var(--accent-soft);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600}
 .member-hint{margin-top:10px;font-size:14px;color:var(--dim);overflow-wrap:anywhere;white-space:pre-line}
 .member-detail{margin-top:14px;border-top:1px solid var(--border);padding-top:12px;display:grid;gap:9px}
-.interests{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
-.interests h3{margin:0 0 8px;font-size:15px;font-weight:700}
-.interest-list{display:grid;gap:6px}
-.interest-item{display:flex;align-items:center;gap:8px;background:var(--surface-alt);border-radius:12px;padding:8px 8px 8px 14px}
-.interest-item span{flex:1;min-width:0;overflow-wrap:anywhere}
-.interest-remove{flex:none;width:36px;height:36px;border-radius:999px;background:var(--surface);color:var(--dim);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
-.interest-add{margin-top:10px;display:flex;gap:8px}
-.interest-add .field{flex:1;min-width:0}
-.interest-add button{flex:none}
 .member-row{display:grid;grid-template-columns:128px 1fr;gap:10px;font-size:15px}
 .member-row dt{color:var(--dim);font-size:13px;font-weight:600;padding-top:2px}
 .member-row dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
@@ -1236,7 +1219,6 @@ textarea.field{font:inherit;color:inherit;width:100%}
 .member-link-btn{background:var(--accent-soft);color:var(--accent);border-radius:999px;
   padding:5px 12px;font-size:14px;font-weight:650;min-height:34px}
 .member-link-btn:active{transform:scale(.97)}
-.family-subhead{margin-top:34px;font-size:18px;font-weight:700}
 .family-add-row{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 textarea.field{resize:vertical;min-height:64px}
 .recipe-form{margin-top:16px;padding:20px;display:grid;gap:14px}
@@ -1590,11 +1572,11 @@ var APP_INFO_TEXTS={
   modules:{t:"Modules de ton accueil",b:"Coche ce que tu veux voir sur ton accueil, décoche le reste. Contact, avec les fiches Famille et Amis, reste toujours affiché.\nTu pourras changer plus tard dans les Réglages, et déplacer les modules par appui long sur l'accueil."},
   histoires:{t:"Histoires",b:"Choisis un lieu et une aventure : Nora compose une histoire à écouter, en vraie voix enregistrée avec un fond de musique douce.\nLes histoires déjà prêtes sont dans la bibliothèque, sous les choix."},
   documents:{t:"Documents",b:"Photographie ou choisis un document, dis ce que c'est et pour qui : Nora prépare le nom du fichier et le dossier de rangement.\nPrototype pour le moment : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone."},
-  menus:{t:"Menus",b:"Semaine : ton calendrier de repas. Recettes : la bibliothèque. Conseils : les quantités par adulte et par enfant, et les conversions cl, ml et litres.\nLes aliments détestés notés dans les fiches Famille sont évités dans les idées proposées."},
+  menus:{t:"Menus",b:"Semaine : ton calendrier de repas. Recettes : la bibliothèque. Conseils : les quantités par adulte et par enfant, et les conversions cl, ml et litres."},
   courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent."},
-  contact:{t:"Contact",b:"Les fiches de la famille et des amis : anniversaires, liens entre vous, passions, idées cadeaux, tailles, aliments détestés.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nLes aliments détestés de la famille sont évités dans les idées de Menus."},
-  contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
-  contactImport:{t:"Importer des fiches",b:"Colle le texte des fiches préparé avec Muse dans la conversation, puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, jamais doublées ; leurs noms de famille et notes sont ajoutés sans doublon, et les dates déjà saisies sont gardées."},
+  contact:{t:"Contact",b:"Les fiches de la famille et des amis : prénom, nom, anniversaire, liens entre vous, budget cadeau anniversaire, cadeau de Noël ou pas avec son montant. C'est tout.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget."},
+  contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau anniversaire : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
+  contactImport:{t:"Importer des fiches",b:"Colle le texte des fiches préparé avec Muse dans la conversation, puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, jamais doublées ; leurs noms de famille sont ajoutés sans doublon, et les dates déjà saisies sont gardées."},
   ingenierie:{t:"Ingénierie",b:"Carnet de référence personnel : rien de ton entreprise ici, aucun plan, aucune donnée client. Que des repères généraux et des calculateurs hors ligne."},
   reglages:{t:"Réglages",b:"Utilisateur de cet appareil, modules et codes par personne, calendriers partagés, Contact, aides de première utilisation et synchronisation entre tes appareils."},
   calendriers:{t:"Calendriers partagés",b:"Lien iCal en lecture seule : tes rendez-vous des 14 prochains jours arrivent sur l'accueil. Nora lit le lien directement depuis l'appareil, sans l'envoyer ailleurs.\nCalendrier iPhone/iCloud : rends le calendrier public dans iCloud, puis colle son lien ici. Certains fournisseurs bloquent cette lecture directe : Nora le dit honnêtement au lieu d'afficher un agenda vide."},
@@ -6455,8 +6437,8 @@ var TOURS = {
     ["Tout vider et les habituels", "« Tout vider », sous le champ d'ajout, retire toute la liste d'un coup, après confirmation, sans toucher à tes habituels. En bas, « Habituels » garde les produits que tu rachètes souvent : Un produit y entre après trois achats cochés dans le caddie, à des jours différents : Nora estime alors sa fréquence, chaque semaine, une fois par mois, et propose le rachat quand l'échéance approche, ici et sur l'accueil. Les ingrédients des recettes ne comptent jamais. Tu peux aussi rentrer un habituel toi-même avec ta propre fréquence, chaque semaine, chaque mois, tous les deux mois : elle prime sur l'estimation et se modifie sur la ligne du produit. « Ajouter » remet le produit dans la liste, la croix le retire."]
   ],
   contact: [
-    ["Toutes les fiches au même endroit", "Famille d'un côté, Amis de l'autre, avec les onglets en haut. Chaque fiche garde le prénom, le nom de famille — affiché avec le prénom, il distingue les homonymes et la recherche le trouve —, l'anniversaire, le lien avec vous, les passions, les idées cadeaux, les tailles et les aliments détestés. Touche une fiche pour l'ouvrir, et les noms en pastilles pour passer d'une personne à l'autre : parents, enfants, frères et sœurs."],
-    ["Ce que les autres modules en font", "Les rappels d'anniversaire arrivent sur l'accueil. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée dans la fiche sont listés : sans fourchette, aucun montant là-bas. Anniversaire dans plus de deux mois : échéancier « mettre de côté » proposé décoché, à cocher pour mettre de côté chaque mois. Anniversaire proche : montant entier le mois de l'anniversaire, sans plan d'épargne. Les aliments détestés de la famille sont évités dans les idées de Menus. Tu peux aussi importer des fiches préparées avec Muse, en bas de la liste."]
+    ["Toutes les fiches au même endroit", "Famille d'un côté, Amis de l'autre, avec les onglets en haut. Chaque fiche garde le prénom, le nom de famille — affiché avec le prénom, il distingue les homonymes et la recherche le trouve —, l'anniversaire, les liens entre vous, le budget cadeau anniversaire et le cadeau de Noël ou pas, avec son montant. C'est tout. Touche une fiche pour l'ouvrir, et les noms en pastilles pour passer d'une personne à l'autre : parents, enfants, frères et sœurs."],
+    ["Ce que les autres modules en font", "Les rappels d'anniversaire arrivent sur l'accueil. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée dans la fiche sont listés : sans fourchette, aucun montant là-bas. Anniversaire dans plus de deux mois : échéancier « mettre de côté » proposé décoché, à cocher pour mettre de côté chaque mois. Anniversaire proche : montant entier le mois de l'anniversaire, sans plan d'épargne. Tu peux aussi importer des fiches préparées avec Muse, en bas de la liste."]
   ],
   ingenierie: [
     ["Trois ensembles repliables", "Assemblage (couples de serrage, filetages métriques), Procédés de fabrication (usinage, tolérances) et Calculateurs. Touche un ensemble, puis une fiche : le tableau ne s'affiche que lorsque tu le demandes."],
@@ -6539,7 +6521,7 @@ var MODULES = [
   {screen:"documents", name:"Documents", desc:"Photographier et ranger tes papiers au bon endroit", icon:"scan", badge:"Privé", tint:"#c9d9ec"},
   {screen:"menus", name:"Menus", desc:"Les repas de la semaine, sans te creuser la tête", icon:"utensils", badge:"Famille", tint:"#f9d976"},
   {screen:"courses", name:"Courses", desc:"Ta liste rangée par rayon, alimentée par les menus", icon:"cart", badge:"Famille", tint:"#b7e0c0"},
-  {screen:"contact", name:"Contact", desc:"Les fiches de la famille et des amis : anniversaires, liens, idées cadeaux", icon:"users", badge:"Famille", tint:"#f3d9cf"},
+  {screen:"contact", name:"Contact", desc:"Les fiches de la famille et des amis : anniversaires, liens, Noël, budgets cadeau", icon:"users", badge:"Famille", tint:"#f3d9cf"},
   {screen:"budget", name:"Budget", desc:"Savoir ce qu'il te reste vraiment, sans accès bancaire", icon:"coins", badge:"Privé", tint:"#ddd3f2"},
   {screen:"ingenierie", name:"Ingénierie", desc:"Ton carnet mécanique de poche, hors ligne", icon:"wrench", badge:"IA autorisée", tint:"#cfe3d8"}
 ];
@@ -7560,26 +7542,15 @@ function normalizeFood(t){
     .replace(/[àâä]/g,"a").replace(/[éèêë]/g,"e").replace(/[îï]/g,"i")
     .replace(/[ôö]/g,"o").replace(/[ùûü]/g,"u").replace(/ç/g,"c").replace(/œ/g,"oe");
 }
+/* Les aliments détestés ne sont plus un champ des fiches Contact
+   (épuration demandée par Jeremy : nom, prénom, anniversaire, liens,
+   Noël, budget cadeau anniversaire, c'est tout). Les anciennes
+   valeurs restent dans les données synchronisées, au cas où le
+   champ reviendrait un jour, mais elles ne filtrent plus les idées
+   de Menus : un avertissement impossible à corriger dans Contact
+   serait pire que pas d'avertissement. */
 function avoidedFoods(){
-  var out = [], seen = {};
-  function add(food, person){
-    food = String(food || "").trim();
-    if (!food) return;
-    var key = food.toLowerCase() + "|" + String(person || "").toLowerCase();
-    if (seen[key]) return;
-    seen[key] = true;
-    out.push({ food:food, person:person || "la famille" });
-  }
-  currentFamilyMembers().forEach(function(m){
-    if (memberCircle(m) === "amis") return;
-    String(m.dislikedFoods || "").split(/[,;\n]+/).forEach(function(food){
-      add(food, m.name);
-    });
-  });
-  currentFamilyInfos().filter(function(f){
-    return f.type === "gout" && f.text && f.text.trim();
-  }).forEach(function(f){ add(f.text, f.person || "la famille"); });
-  return out;
+  return [];
 }
 function dishAvoidedBy(dish){
   var hay = normalizeFood(dish.name + " " + (dish.ingredients || []).join(" "));
@@ -8605,9 +8576,15 @@ function viewCourses(){
    synchronisé comme les anciennes informations Famille, sans
    déplacement de données : ce sont les mêmes fiches, seul l'écran
    qui les montre a changé. Les autres modules piochent dedans :
-   Budget provisionne les anniversaires des fiches, Menus évite les
-   aliments détestés des fiches, l'accueil rappelle les
-   anniversaires proches et renvoie ici. */
+   Budget provisionne les anniversaires des fiches et totalise les
+   cadeaux de Noël, l'accueil rappelle les anniversaires proches et
+   renvoie ici. Une fiche, c'est : prénom, nom, anniversaire, liens
+   relationnels, Noël ou pas avec montant, budget cadeau
+   anniversaire. C'est tout : les anciens champs (passions, idées
+   cadeaux, points d'intérêt, tailles, aliments détestés, infos
+   libres) ne s'affichent plus et ne se saisissent plus ; leurs
+   anciennes valeurs restent dans les données, intactes, au cas où
+   Jeremy voudrait en rajouter un au cas par cas. */
 var FAMILY_TYPES = {
   anniversaire: "Anniversaire",
   naissance: "Naissance",
@@ -8786,47 +8763,10 @@ function familyReminders(){
     var detail = when + (turning > 0
       ? " · " + turning + (turning === 1 ? " an" : " ans") : "")
       + (memberCircle(m) === "amis" ? " · ami" : "");
-    if (days <= 21){
-      if (m.giftIdeas)
-        detail += " · idées notées : " + m.giftIdeas.replace(/\s*\n\s*/g, ", ");
-      else if (m.interests && m.interests.length)
-        detail += " · points d’intérêt : " + m.interests.join(", ");
-      else if (m.passions)
-        detail += " · passions : " + m.passions.replace(/\s*\n\s*/g, ", ");
-    }
     out.push({ days:days, kind:"anniversaire",
                title:"Anniversaire de " + memberDisplayName(m), detail:detail });
   });
-  currentFamilyInfos().forEach(function(f){
-    if (f.date && f.type !== "naissance" && f.type !== "anniversaire"){
-      var d = new Date(f.date + "T00:00:00");
-      if (isNaN(d)) return;
-      var off = Math.round((d - today) / 86400000);
-      if (off >= 0 && off <= 7){
-        out.push({ days:off, kind:"info",
-          title:(f.text || FAMILY_TYPES[f.type])
-            + (f.person ? " (" + f.person + ")" : ""),
-          detail:(off === 0 ? "Aujourd'hui" : off === 1 ? "Demain"
-            : frDayLabel(d).replace(/^./, function(c){ return c.toUpperCase(); }))
-            + " · information famille" });
-      }
-    }
-  });
   return out.sort(function(a, b){ return a.days - b.days; });
-}
-function familyInfoTitle(f){
-  if (f.type === "anniversaire") return "Anniversaire de " + (f.person || f.text || "…");
-  if (f.type === "naissance") return "Naissance" + (f.person ? " de " + f.person : "")
-    + (f.text ? " — " + f.text : "");
-  if (f.type === "gout") return (f.person || "Quelqu'un") + " déteste : " + f.text;
-  if (f.type === "habitude") return (f.person ? f.person + " : " : "") + f.text;
-  return (f.person ? f.person + " — " : "") + f.text;
-}
-function familyInfoMeta(f){
-  var bits = [];
-  if (f.date) bits.push(familyDateLabel(f.date));
-  if (f.type === "gout") bits.push("évité dans les propositions de Menus");
-  return bits.join(" · ");
 }
 function memberRow(label, value){
   if (!value) return "";
@@ -8841,7 +8781,7 @@ function memberCardHtml(member){
   var children = childrenOf(member);
   var meta = [];
   if (member.relation) meta.push(member.relation);
-  meta.push(memberBirthLabel(member));
+  if (parts) meta.push(memberBirthLabel(member));
   var displayName = memberDisplayName(member);
   var searchText = normalizeSearch([member.name, memberLastName(member),
     displayName, member.relation || "",
@@ -8859,7 +8799,7 @@ function memberCardHtml(member){
     + '<span class="member-avatar" style="background:' + esc(memberTint(member)) + '" aria-hidden="true">'
     + esc(member.name.charAt(0).toUpperCase()) + '</span>'
     + '<span class="member-head-main"><span class="member-name">' + esc(displayName) + '</span>'
-    + '<span class="member-meta">' + esc(meta.join(" · ")) + '</span>'
+    + (meta.length ? '<span class="member-meta">' + esc(meta.join(" · ")) + '</span>' : '')
     + '</span><span class="member-chev" aria-hidden="true">' + (open ? "⌄" : "›") + '</span></button>';
   if (parts)
     html += '<p class="member-next">' + esc(memberNextLabel(member)) + '</p>';
@@ -8871,44 +8811,20 @@ function memberCardHtml(member){
   }
   var siblings = siblingsOf(member);
   html += '<dl class="member-detail">'
-    + memberRow("Lien", member.relation)
     + memberLinkRow("En couple avec", partner ? [partner] : [])
     + memberLinkRow("Parents", parents)
     + memberLinkRow("Enfants", children)
     + memberLinkRow("Frères et sœurs", siblings.full)
     + memberLinkRow("Par alliance", siblings.step)
-    + memberRow("Naissance", parts && parts.year ? familyDateLabel(member.birthDate) : "")
-    + memberRow("Âge", parts && parts.year ? memberAgeLabel(member.birthDate) : "")
-    + memberRow("Passions", member.passions)
-    + memberRow("Idées cadeaux", member.giftIdeas)
-    + memberRow("Tailles", member.sizes)
-    + memberRow("Aliments détestés", member.dislikedFoods)
-    + memberRow("Budget cadeau", (function(){
+    + memberRow("Budget cadeau anniversaire", (function(){
         var r = giftRangeOf(member);
         return r.max ? giftRangeLabel(r) : "";
       })())
     + memberRow("Cadeau de Noël", member.christmasGift
         ? ("Oui" + (member.christmasAmount
             ? " · " + giftNumLabel(member.christmasAmount) + " €" : " · montant à indiquer"))
-        : "")
-    + memberRow("Infos libres", member.notes)
-    + '</dl>'
-    + '<div class="interests"><h3>Points d’intérêt</h3>'
-    + ((member.interests && member.interests.length)
-        ? '<ul class="interest-list">' + member.interests.map(function(item, idx){
-            return '<li class="interest-item"><span>' + esc(item) + '</span>'
-              + '<button type="button" class="interest-remove" data-action="interest-remove"'
-              + ' data-id="' + member.id + '" data-index="' + idx + '"'
-              + ' aria-label="Retirer le point d’intérêt ' + esc(item)
-              + ' de la fiche de ' + esc(displayName) + '">×</button></li>';
-          }).join("") + '</ul>'
-        : '')
-    + '<form class="interest-add" id="member-interest-form" data-id="' + member.id + '">'
-    + '<input class="field" id="member-interest-input" autocomplete="off" maxlength="120"'
-    + ' placeholder="Ex. Lego, PSG, dinosaures…"'
-    + ' aria-label="Nouveau point d’intérêt pour ' + esc(displayName) + '">'
-    + '<button type="submit" class="btn-soft">' + icon("plus", 16) + ' Ajouter</button>'
-    + '</form></div>';
+        : "Non")
+    + '</dl>';
   if (familyUi.confirmDeleteMemberId === member.id){
     html += '<div class="member-acts">'
       + '<button type="button" class="btn-primary" data-action="member-delete-confirm" data-id="' + member.id + '">'
@@ -8930,8 +8846,7 @@ function memberCardHtml(member){
 }
 function memberFormHtml(editing){
   var m = editing || { name:"", lastName:"", relation:"", birthDate:"", birthDayMonth:"",
-                       giftBudget:0, passions:"", giftIdeas:"", interests:[],
-                       sizes:"", dislikedFoods:"", notes:"",
+                       giftBudget:0,
                        circle:familyUi.draftCircle || familyUi.tab,
                        partnerId:null, parentIds:familyUi.draftParents || [] };
   var mRange = giftRangeOf(m);
@@ -8999,14 +8914,14 @@ function memberFormHtml(editing){
     + '<select class="field" id="member-parent-2" aria-label="Deuxième parent">'
     + peopleOptions(parentIds[1], "— à définir —") + '</select></label>'
     + '<div class="family-grid">'
-    + '<label class="flabel"><span>Budget cadeau min (€)</span>'
+    + '<label class="flabel"><span>Budget cadeau anniversaire min (€)</span>'
     + '<input class="field" id="member-budget-min" type="number" inputmode="decimal" min="0"'
     + ' placeholder="Ex. 50" value="' + (mRange.max ? mRange.min : "") + '"'
-    + ' aria-label="Budget cadeau minimum en euros"></label>'
-    + '<label class="flabel"><span>Budget cadeau max (€)</span>'
+    + ' aria-label="Budget cadeau anniversaire minimum en euros"></label>'
+    + '<label class="flabel"><span>Budget cadeau anniversaire max (€)</span>'
     + '<input class="field" id="member-budget-max" type="number" inputmode="decimal" min="0"'
     + ' placeholder="Ex. 80" value="' + (mRange.max ? mRange.max : "") + '"'
-    + ' aria-label="Budget cadeau maximum en euros"></label></div>'
+    + ' aria-label="Budget cadeau anniversaire maximum en euros"></label></div>'
     + '<div class="family-grid">'
     + '<label class="christmas-row"><input type="checkbox" id="member-christmas"'
     + (m.christmasGift ? ' checked' : '')
@@ -9015,31 +8930,6 @@ function memberFormHtml(editing){
     + '<input class="field" id="member-christmas-amount" type="number" inputmode="decimal" min="0"'
     + ' placeholder="Ex. 80" value="' + (m.christmasAmount ? m.christmasAmount : "") + '"'
     + ' aria-label="Montant du cadeau de Noël en euros"></label></div>'
-    + '<label class="flabel"><span>Passions et centres d’intérêt</span>'
-    + '<textarea class="field" id="member-passions" rows="2" maxlength="600"'
-    + ' placeholder="Ex. Lego, foot, dessins…" aria-label="Passions et centres d’intérêt">'
-    + esc(m.passions) + '</textarea></label>'
-    + '<label class="flabel"><span>Idées cadeaux</span>'
-    + '<textarea class="field" id="member-gifts" rows="2" maxlength="600"'
-    + ' placeholder="Une idée par ligne, notée quand elle te vient" aria-label="Idées cadeaux">'
-    + esc(m.giftIdeas) + '</textarea></label>'
-    + '<label class="flabel"><span>Points d’intérêt, un par ligne</span>'
-    + '<textarea class="field" id="member-interests" rows="3" maxlength="1200"'
-    + ' placeholder="Lego\nFoot\nDinosaures" aria-label="Points d’intérêt, un par ligne">'
-    + esc((m.interests || []).join("\n")) + '</textarea></label>'
-    + '<div class="family-grid">'
-    + '<label class="flabel"><span>Tailles</span>'
-    + '<input class="field" id="member-sizes" autocomplete="off" maxlength="200"'
-    + ' placeholder="Ex. vêtements 6 ans, chaussures 28" value="' + esc(m.sizes) + '"'
-    + ' aria-label="Tailles"></label>'
-    + '<label class="flabel"><span>Aliments détestés</span>'
-    + '<input class="field" id="member-disliked" autocomplete="off" maxlength="400"'
-    + ' placeholder="Ex. brocolis, champignons" value="' + esc(m.dislikedFoods) + '"'
-    + ' aria-label="Aliments détestés"></label></div>'
-    + '<label class="flabel"><span>Infos libres</span>'
-    + '<textarea class="field" id="member-notes" rows="3" maxlength="1200"'
-    + ' placeholder="Tout ce que tu veux retrouver plus tard" aria-label="Infos libres">'
-    + esc(m.notes) + '</textarea></label>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
     + '<button type="submit" class="btn-primary">' + icon(editing ? "check" : "plus", 18) + ' '
     + (editing ? "Enregistrer la fiche"
@@ -9082,9 +8972,6 @@ function familySectionHtml(inContactModule){
   var familleCount = sortedMembers("famille").length;
   var amisCount = sortedMembers("amis").length;
   var members = sortedMembers(tab);
-  var infos = currentFamilyInfos().slice();
-  var editingInfo = null;
-  infos.forEach(function(f){ if (f.id === familyUi.editingId) editingInfo = f; });
   var editingMember = null;
   currentFamilyMembers().forEach(function(m){
     if (m.id === familyUi.editingMemberId) editingMember = m;
@@ -9160,68 +9047,6 @@ function familySectionHtml(inContactModule){
     html += '</section>';
     return html;
   }
-
-  /* Autres informations : habitudes, naissance, infos libres de la maison.
-     Les anniversaires et les goûts vivent maintenant dans les fiches. */
-  html += '<h3 class="family-subhead">Autres informations</h3>';
-  if (infos.length){
-    html += '<ul class="card family-list">';
-    infos.forEach(function(f){
-      html += '<li><span class="family-badge">' + esc(FAMILY_TYPES[f.type] || "Information") + '</span>'
-        + '<span class="family-main"><span class="family-title">' + esc(familyInfoTitle(f)) + '</span>'
-        + (familyInfoMeta(f) ? '<span class="family-meta">' + esc(familyInfoMeta(f)) + '</span>' : '')
-        + '</span>';
-      if (familyUi.confirmDeleteId === f.id){
-        html += '<span class="family-acts">'
-          + '<button type="button" class="btn-primary" data-action="family-delete-confirm" data-id="' + f.id + '">Confirmer la suppression</button>'
-          + '<button type="button" class="btn-soft" data-action="family-delete-cancel">Annuler</button></span>';
-      } else {
-        html += '<span class="family-acts">'
-          + '<button type="button" class="btn-soft" data-action="family-edit" data-id="' + f.id + '" aria-label="Modifier : ' + esc(familyInfoTitle(f)) + '">Modifier</button>'
-          + '<button type="button" class="trash-btn" data-action="family-delete-ask" data-id="' + f.id + '" aria-label="Supprimer : ' + esc(familyInfoTitle(f)) + '">' + icon("trash", 18) + '</button>'
-          + '</span>';
-      }
-      html += '</li>';
-    });
-    html += '</ul>';
-  } else {
-    html += '<p class="dim" style="margin-top:10px">Rien d’autre pour le moment : '
-      + 'une habitude de la semaine, une naissance à noter…</p>';
-  }
-  var people = currentFamilyMembers().map(function(m){ return memberDisplayName(m); })
-    .concat(state.users.map(function(u){ return u.name; })).concat(["Famille"]);
-  people = people.filter(function(n, i){ return people.indexOf(n) === i; });
-  var infoTypes = ["gout","habitude","naissance","info"];
-  if (editingInfo && infoTypes.indexOf(editingInfo.type) === -1) infoTypes.unshift(editingInfo.type);
-  html += '<form class="card family-form" id="family-form" aria-label="'
-    + (editingInfo ? "Modifier une information famille" : "Ajouter une information famille") + '">'
-    + '<h3>' + (editingInfo ? "Modifier l’information" : "Ajouter une information") + '</h3>'
-    + '<div class="family-grid">'
-    + '<label class="flabel"><span>Type d’information</span>'
-    + '<select class="field" id="family-type" aria-label="Type d’information">'
-    + infoTypes.map(function(k){
-        return '<option value="' + k + '"' + ((editingInfo && editingInfo.type === k) ? " selected" : "") + '>'
-          + FAMILY_TYPES[k] + '</option>';
-      }).join("") + '</select></label>'
-    + '<label class="flabel"><span>Personne concernée</span>'
-    + '<input class="field" id="family-person" list="family-people" autocomplete="off" maxlength="40" '
-    + 'placeholder="Ex. Cléa, Famille" value="' + esc(editingInfo ? editingInfo.person : "") + '" '
-    + 'aria-label="Personne concernée"><datalist id="family-people">'
-    + people.map(function(n){ return '<option value="' + esc(n) + '"></option>'; }).join("")
-    + '</datalist></label></div>'
-    + '<label class="flabel"><span>Détail</span>'
-    + '<input class="field" id="family-text" autocomplete="off" maxlength="140" '
-    + 'placeholder="Ex. sport tous les mercredis soirs · née le matin, 3,2 kg" '
-    + 'value="' + esc(editingInfo ? editingInfo.text : "") + '" aria-label="Détail de l’information"></label>'
-    + '<label class="flabel"><span>Date (naissance, rendez-vous…)</span>'
-    + '<input class="field" id="family-date" type="date" value="' + esc(editingInfo ? editingInfo.date : "") + '" '
-    + 'aria-label="Date de l’information"></label>'
-
-    + '<div style="display:flex;gap:10px;flex-wrap:wrap">'
-    + '<button type="submit" class="btn-primary">' + icon(editingInfo ? "check" : "plus", 18) + ' '
-    + (editingInfo ? "Enregistrer" : "Ajouter l’information") + '</button>'
-    + (editingInfo ? '<button type="button" class="btn-soft" data-action="family-edit-cancel">Annuler</button>' : '')
-    + '</div></form>';
 
   /* Nom de famille, en bas : les fiches d'abord. */
   html += '<form class="family-name-form" id="family-name-form">'
@@ -10869,16 +10694,6 @@ app.addEventListener("click", function(e){
     else engUi.open[engId]=!engUi.open[engId];
     render();
   }
-  else if (action === "interest-remove"){
-    var intMemberId = Number(btn.getAttribute("data-id"));
-    var intIndex = Number(btn.getAttribute("data-index"));
-    (state.familyMembers || []).forEach(function(m){
-      if (m.id === intMemberId && Array.isArray(m.interests))
-        m.interests.splice(intIndex, 1);
-    });
-    familyUi.error = null; familyUi.notice = null;
-    saveState(); render();
-  }
   else if (action === "family-search-clear"){
     familyUi.query = ""; render();
     var fq = document.querySelector('[data-bind="family-query"]');
@@ -10980,31 +10795,6 @@ app.addEventListener("click", function(e){
     familyUi.confirmDeleteMemberId = null;
     familyUi.notice = delMember
       ? "Fiche de " + memberDisplayName(delMember) + " supprimée." : "Fiche supprimée.";
-    familyUi.error = null;
-    saveState(); render();
-  }
-  else if (action === "family-edit"){
-    familyUi.editingId = Number(btn.getAttribute("data-id"));
-    familyUi.confirmDeleteId = null; familyUi.error = null; familyUi.notice = null;
-    render();
-    var ff = document.getElementById("family-form");
-    if (ff) ff.scrollIntoView({behavior:"smooth", block:"center"});
-  }
-  else if (action === "family-edit-cancel"){
-    familyUi.editingId = null; familyUi.error = null; render();
-  }
-  else if (action === "family-delete-ask"){
-    familyUi.confirmDeleteId = Number(btn.getAttribute("data-id")); render();
-  }
-  else if (action === "family-delete-cancel"){
-    familyUi.confirmDeleteId = null; render();
-  }
-  else if (action === "family-delete-confirm"){
-    var famId = Number(btn.getAttribute("data-id"));
-    state.familyInfos = (state.familyInfos || []).filter(function(f){ return f.id !== famId; });
-    if (familyUi.editingId === famId) familyUi.editingId = null;
-    familyUi.confirmDeleteId = null;
-    familyUi.notice = "Information famille supprimée.";
     familyUi.error = null;
     saveState(); render();
   }
@@ -11614,29 +11404,6 @@ app.addEventListener("submit", function(e){
     }
     familyUi.error=null; saveState(); render(); return;
   }
-  if (e.target.id === "member-interest-form"){
-    e.preventDefault();
-    var intFormMemberId = Number(e.target.getAttribute("data-id"));
-    var intValue = ((document.getElementById("member-interest-input") || {}).value || "")
-      .trim().replace(/\s+/g, " ");
-    if (!intValue) return;
-    var intMember = null;
-    (state.familyMembers || []).forEach(function(m){
-      if (m.id === intFormMemberId) intMember = m;
-    });
-    if (!intMember) return;
-    if (!Array.isArray(intMember.interests)) intMember.interests = [];
-    var intExists = intMember.interests.some(function(x){
-      return memberNameKey(x) === memberNameKey(intValue);
-    });
-    if (!intExists) intMember.interests.push(intValue.slice(0, 120));
-    familyUi.openMemberId = intMember.id;
-    familyUi.error = null; familyUi.notice = null;
-    saveState(); render();
-    var intInput = document.getElementById("member-interest-input");
-    if (intInput) intInput.focus();
-    return;
-  }
   if (e.target.id === "family-member-form"){
     e.preventDefault();
     function memberField(id){
@@ -11739,13 +11506,8 @@ app.addEventListener("submit", function(e){
     savedMember.giftBudget = mBudgetMax;
     savedMember.christmasGift = !!((document.getElementById("member-christmas") || {}).checked);
     savedMember.christmasAmount = memberAmount("member-christmas-amount");
-    savedMember.passions = memberField("member-passions");
-    savedMember.giftIdeas = memberField("member-gifts");
-    savedMember.interests = memberField("member-interests").split(/\n+/)
-      .map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 50);
-    savedMember.sizes = memberField("member-sizes");
-    savedMember.dislikedFoods = memberField("member-disliked");
-    savedMember.notes = memberField("member-notes");
+    /* Anciens champs retirés de la fiche : on ne touche pas à leurs
+       anciennes valeurs, elles restent dans les données. */
     familyUi.tab = mCircle;
     familyUi.openMemberId = savedMember.id;
     familyUi.editingMemberId = null;
@@ -11803,41 +11565,6 @@ app.addEventListener("submit", function(e){
             + (importResult.completed > 1 ? "s" : "")
           : "")
       + ". Vérifie les anniversaires marqués « à définir » quand tu les connaîtras.";
-    saveState(); render();
-    return;
-  }
-  if (e.target.id === "family-form"){
-    e.preventDefault();
-    var fType = (document.getElementById("family-type") || {}).value || "info";
-    var fPerson = ((document.getElementById("family-person") || {}).value || "").trim();
-    var fText = ((document.getElementById("family-text") || {}).value || "").trim();
-    var fDate = (document.getElementById("family-date") || {}).value || "";
-    familyUi.notice = null;
-    if (fType === "gout" && !fText){
-      familyUi.error = "Écris l'aliment détesté dans le détail, par exemple « brocolis ».";
-      render(); return;
-    }
-    if (!fPerson && !fText){
-      familyUi.error = "Écris au moins la personne concernée ou le détail.";
-      render(); return;
-    }
-    if (!Array.isArray(state.familyInfos)) state.familyInfos = [];
-    if (familyUi.editingId != null){
-      state.familyInfos.forEach(function(f){
-        if (f.id === familyUi.editingId){
-          f.type = fType; f.person = fPerson; f.text = fText; f.date = fDate;
-        }
-      });
-      familyUi.notice = "Information famille mise à jour.";
-      familyUi.editingId = null;
-    } else {
-      state.familyInfos.push({ id: state.nextId++, familyId: currentFamily().id, type: fType,
-        person: fPerson, text: fText, date: fDate, budget: 0 });
-      familyUi.notice = "Information famille ajoutée.";
-    }
-    /* Un aliment détesté pour une personne qui a sa fiche la rejoint. */
-    migrateFamilyBirthdays(state);
-    familyUi.error = null;
     saveState(); render();
     return;
   }
@@ -14329,11 +14056,11 @@ function familyBirthdayCard(ev){
     '</div></div><div class="right"><div class="amt num">'+esc(evRangeLabel(ev))+'</div></div></div>'+
     birthdayScheduleHTML(ev)+
     '<form class="gift-budget-form" data-family-budget="'+esc(ev.id)+'">'+
-    '<label class="field"><span>Budget cadeau min (€)</span>'+
+    '<label class="field"><span>Budget cadeau anniversaire min (€)</span>'+
     '<input type="text" inputmode="decimal" name="amountMin" autocomplete="off" placeholder="Ex. 50"'+
     ' value="'+String(r.min).replace(".",",")+'"'+
     ' aria-label="Budget cadeau minimum pour l\'anniversaire de '+esc(person)+' en euros"></label>'+
-    '<label class="field"><span>Budget cadeau max (€)</span>'+
+    '<label class="field"><span>Budget cadeau anniversaire max (€)</span>'+
     '<input type="text" inputmode="decimal" name="amountMax" autocomplete="off" placeholder="Ex. 80"'+
     ' value="'+String(r.max).replace(".",",")+'"'+
     ' aria-label="Budget cadeau maximum pour l\'anniversaire de '+esc(person)+' en euros"></label>'+
