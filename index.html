@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02q">
+<meta name="nora-build" content="2027-01-02r">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -797,6 +797,26 @@ input[type="range"]{width:100%;margin-top:10px;accent-color:var(--accent);height
 .day-dish-remove{flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;border-radius:999px;background:var(--surface-alt);color:var(--dim);font-size:17px;line-height:1}
 .day-dish-remove:active{transform:scale(.95)}
 .day-dish .see-big{margin-top:0;min-height:34px;padding:4px 0;font-size:14.5px}
+/* Nombre de personnes du repas, sur chaque recette du jour :
+   gamelle du lendemain comprise (une gamelle = une personne de
+   plus). Compact sur la carte, grand dans le détail. */
+.day-dish-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.people-stepper{margin-left:auto;display:inline-flex;align-items:center;gap:2px;
+  background:var(--surface-alt);border-radius:999px;padding:2px}
+.people-stepper button{flex:none;width:30px;height:30px;min-height:30px;border-radius:999px;
+  background:var(--surface);box-shadow:var(--shadow);color:var(--accent);
+  font-size:17px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center}
+.people-stepper button:active{transform:scale(.94)}
+.people-stepper button:disabled{opacity:.35;box-shadow:none}
+.people-stepper .p-count{min-width:52px;text-align:center;font-weight:700;font-size:14px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.people-box{margin-top:12px;padding:16px}
+.people-box h2{font-size:17px;font-weight:650}
+.people-row{margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.people-row .people-stepper{margin-left:0;padding:3px}
+.people-row .people-stepper button{width:40px;height:40px;min-height:40px;font-size:21px}
+.people-row .people-stepper .p-count{min-width:86px;font-size:17px}
+.people-note{flex:1;min-width:200px;color:var(--dim);font-size:14px;line-height:1.45}
 .day-dish.drag-source{opacity:.35}
 .menu-card.drop-target{outline:3px solid var(--accent);outline-offset:-3px;
   background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
@@ -1653,16 +1673,16 @@ var APP_INFO_TEXTS={
   modules:{t:"Modules de ton accueil",b:"Coche ce que tu veux voir sur ton accueil, décoche le reste. Contact, avec les fiches Famille et Amis, reste toujours affiché.\nTu pourras changer plus tard dans les Réglages, et déplacer les modules par appui long sur l'accueil."},
   histoires:{t:"Histoires",b:"Choisis un lieu et une aventure : Nora compose une histoire à écouter, en vraie voix enregistrée avec un fond de musique douce.\nLes histoires déjà prêtes sont dans la bibliothèque, sous les choix."},
   documents:{t:"Documents",b:"Photographie ou choisis un document, dis ce que c'est et pour qui : Nora prépare le nom du fichier et le dossier de rangement.\nPrototype pour le moment : pas encore de vraie connexion pCloud, le rangement est simulé et le fichier reste sur ton téléphone."},
-  menus:{t:"Menus",b:"La semaine est la page d'accueil des Menus : ton calendrier de repas, avec seulement le nom des recettes sur chaque jour. Aujourd'hui est bien marqué en bleu, les jours passés sont un peu transparents. Le petit i ou « Voir en grand » ouvre le détail : ingrédients, temps et étapes. En haut, deux boutons : Recettes pour la bibliothèque, Conseils pour les quantités par adulte et par enfant et les conversions cl, ml et litres. Depuis Recettes ou Conseils, Retour ramène à la semaine, pas à l'accueil de Nora.\nPlusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour. Chaque recette se retire avec sa croix, sans toucher aux autres. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va et son ancien jour se vide ; jour déjà occupé, les deux recettes échangent leurs jours."},
-  courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent."},
+  menus:{t:"Menus",b:"La semaine est la page d'accueil des Menus : ton calendrier de repas, avec le nom des recettes sur chaque jour et, sous chacune, le nombre de personnes qui mangent (− / +), gamelle du lendemain comprise : une gamelle, c'est une personne de plus. Aujourd'hui est bien marqué en bleu, les jours passés sont un peu transparents. Le petit i ou « Voir en grand » ouvre le détail : ingrédients avec les quantités pour ce nombre de personnes, temps et étapes. Les quantités envoyées aux Courses suivent ce réglage, et si les ingrédients y sont déjà, elles se corrigent toutes seules. En haut, deux boutons : Recettes pour la bibliothèque, Conseils pour les quantités par adulte et par enfant et les conversions cl, ml et litres. Depuis Recettes ou Conseils, Retour ramène à la semaine, pas à l'accueil de Nora.\nPlusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour. Chaque recette se retire avec sa croix, sans toucher aux autres. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va et son ancien jour se vide ; jour déjà occupé, les deux recettes échangent leurs jours.\nRecettes proposées par Nora : les quantités sont proposées pour 4 personnes, puis ajustées au nombre de personnes du repas. Recettes Cookidoo importées : les parts de la recette ne sont jamais modifiées (le TM6 garde ses temps), mais le nombre de personnes du repas ajuste quand même les quantités des Courses."},
+  courses:{t:"Courses",b:"La liste suit l'ordre des rayons du magasin. Coche un article quand il est dans le caddie.\nUn produit acheté trois fois devient un habituel : Nora te le reproposera. Les ingrédients venus des Menus indiquent le plat pour lequel ils servent, avec la quantité pour le nombre de personnes du repas, gamelle du lendemain comprise. Si tu changes ce nombre dans les Menus après l'envoi, les quantités déjà dans la liste se corrigent toutes seules."},
   contact:{t:"Contact",b:"Les fiches de la famille et des amis : prénom, nom, anniversaire, liens entre vous, budget cadeau anniversaire, qui paie ce cadeau, cadeau de Noël ou pas avec son montant. C'est tout.\nLes rappels d'anniversaire arrivent sur l'accueil. Cadeau de Noël coché avec son montant : il entre dans le total à mettre de côté de l'onglet Économie du Budget. Dans le Budget, seuls les anniversaires dont la fourchette du cadeau est indiquée entrent : échéancier proposé décoché s'il est loin, montant entier s'il est proche. Un anniversaire déjà passé cette année ne s'affiche plus dans la section Anniversaires du Budget.\nQui paie le cadeau d'anniversaire se choisit dans chaque fiche : le prix entre dans les économies à réaliser de cet utilisateur, et la répartition entre vous s'affiche dans l'onglet Économie du Budget."},
   contactForm:{t:"Fiche contact",b:"Le nom de famille s'affiche avec le prénom : il distingue les homonymes, et la recherche le trouve aussi.\nLes enfants se déduisent des parents : crée la fiche de chaque enfant avec ses parents, ou touche « Ajouter un enfant » sur la fiche d'un parent.\nBudget cadeau anniversaire : le Budget compte sur le maximum de la fourchette. Anniversaire dans plus de deux mois : échéancier proposé décoché par défaut. Anniversaire proche : montant entier le mois de l'anniversaire. Sans fourchette, l'anniversaire reste visible ici et sur l'accueil, sans montant dans le Budget. La fourchette peut aussi s'ajuster dans le Budget : c'est la même des deux côtés.\nQui paie le cadeau d'anniversaire : choisis l'utilisateur dans le menu déroulant, pour vous répartir les cadeaux dès le début d'année. Le prix apparaît dans les économies à réaliser de celui qui paie (onglet Économie du Budget), pas dans celles de l'autre. « À répartir » tant que ce n'est pas décidé : compté chez celui qui regarde, et signalé dans Économie.\nCadeau de Noël : coche la case et indique le montant par personne ; le total Noël des fiches s'ajoute aux projets dans l'onglet Économie du Budget, pour savoir combien mettre de côté dans l'année."},
   contactImport:{t:"Importer des fiches",b:"Colle le texte des fiches préparé avec Muse dans la conversation, puis touche « Importer ces fiches ». Les fiches déjà présentes sont complétées, jamais doublées ; leurs noms de famille sont ajoutés sans doublon, et les dates déjà saisies sont gardées."},
   ingenierie:{t:"Ingénierie",b:"Carnet de référence personnel : rien de ton entreprise ici, aucun plan, aucune donnée client. Que des repères généraux et des calculateurs hors ligne."},
   reglages:{t:"Réglages",b:"Utilisateur de cet appareil, modules et codes par personne, calendriers partagés, Contact, aides de première utilisation et synchronisation entre tes appareils."},
   calendriers:{t:"Calendriers partagés",b:"Lien iCal en lecture seule : tes rendez-vous des 14 prochains jours arrivent sur l'accueil. Nora lit le lien directement depuis l'appareil, sans l'envoyer ailleurs.\nCalendrier iPhone/iCloud : rends le calendrier public dans iCloud, puis colle son lien ici. Certains fournisseurs bloquent cette lecture directe : Nora le dit honnêtement au lieu d'afficher un agenda vide."},
-  recetteAjout:{t:"Ajouter une recette",b:"Deux façons : colle le lien de la recette (Cookidoo ou autre site), ou écris-la toi-même.\nUn lien collé crée la fiche tout de suite, avec le lien dessus. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Touche « Envoyer à Muse », colle le message dans ta conversation, et il complétera la fiche, ingrédients compris pour les Courses."},
-  recetteBibliotheque:{t:"Bibliothèque de recettes",b:"Touche une recette pour voir ses ingrédients, puis le jour où la mettre : elle s'ajoute aux recettes déjà prévues ce jour-là, sans les remplacer. La corbeille retire une recette : elle ne sera plus proposée dans les menus, et tu pourras la remettre depuis le bas de la liste."},
+  recetteAjout:{t:"Ajouter une recette",b:"Deux façons : colle le lien de la recette (Cookidoo ou autre site), ou écris-la toi-même.\nUn lien collé crée la fiche tout de suite, avec le lien dessus. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Touche « Envoyer à Muse », colle le message dans ta conversation, et il complétera la fiche, ingrédients compris pour les Courses. Si tu écris ta recette toi-même, écris les quantités si tu les connais et pour combien de personnes elles sont écrites : Nora les ajustera au nombre de personnes de chaque repas. Pour Cookidoo, les parts de la recette ne se règlent pas ici, elles viennent de la fiche."},
+  recetteBibliotheque:{t:"Bibliothèque de recettes",b:"Touche une recette pour voir ses ingrédients avec leurs quantités (proposées pour 4 personnes pour les recettes Nora, parts de la fiche pour Cookidoo), puis le jour où la mettre : elle s'ajoute aux recettes déjà prévues ce jour-là, sans les remplacer. La corbeille retire une recette : elle ne sera plus proposée dans les menus, et tu pourras la remettre depuis le bas de la liste."},
   compte:{t:"Ton compte Nora",b:"Même compte sur iPad et téléphone : tes informations reviennent chiffrées, sans ressaisie. La sauvegarde par fichier reste là en secours, indépendante du compte."}
 };
 function infoBtnApp(key){
@@ -2622,6 +2642,237 @@ function recipeTimeLabel(dish){
   if (dish.servings)
     parts.push(dish.servings + " part" + (dish.servings > 1 ? "s" : ""));
   return parts.join(" · ");
+}
+/* ---------- Nombre de personnes du repas et quantités ----------
+   Chaque recette mise un jour porte son nombre de personnes qui
+   mangent, gamelle du lendemain comprise (une gamelle = une
+   personne de plus à préparer). Ce nombre vit sur le menu du jour,
+   pas sur la fiche recette : la même recette peut être pour 4 un
+   soir et pour 5 le lendemain de gamelle.
+   - Recettes proposées par Nora : les ingrédients n'avaient pas de
+     quantités, Nora en propose (pour 4 personnes) et les ajuste au
+     nombre de personnes du repas, dans le détail comme dans
+     Courses.
+   - Recettes Cookidoo importées : les parts de la recette ne sont
+     jamais modifiées (les temps du TM6 restent ceux de Cookidoo),
+     mais le nombre de personnes du repas ajuste quand même les
+     quantités envoyées aux Courses, au prorata des parts.
+   - Recettes écrites à la main : une quantité écrite (« Farine :
+     500 g », « 2 oignons ») est ajustée au prorata ; un ingrédient
+     sans quantité reçoit la quantité proposée par Nora quand elle
+     le connaît. */
+function cleanMenuPeople(v){
+  var n = parseInt(v, 10);
+  return n >= 1 ? Math.min(20, n) : null;
+}
+/* Pour combien de personnes les quantités de la fiche sont écrites :
+   les parts Cookidoo quand elles sont connues, sinon 4 (la tablée
+   de la maison, et la base des quantités proposées par Nora). */
+function recipeBaseServings(dish){
+  var n = parseInt(dish && dish.servings, 10);
+  return n > 0 ? Math.min(100, n) : 4;
+}
+function isCookidooDish(dish){
+  return !!(dish && isCookidooLink(dish.link));
+}
+function menuEntryPeople(entry, dish){
+  return cleanMenuPeople(entry && entry.people) || recipeBaseServings(dish);
+}
+function qtyNumberText(n){
+  var r = Math.round(n * 100) / 100;
+  return String(r).replace(".", ",");
+}
+function roundQty(n, unit){
+  if (unit === "g" || unit === "ml"){
+    if (n >= 100) return Math.max(5, Math.round(n / 5) * 5);
+    if (n >= 20) return Math.round(n);
+    return Math.max(0.5, Math.round(n * 2) / 2);
+  }
+  if (unit === "kg" || unit === "l" || unit === "cl")
+    return Math.max(0.05, Math.round(n * 100) / 100);
+  /* Cuillères, pincées, gousses, branches… : au quart près. */
+  return Math.max(0.25, Math.round(n * 4) / 4);
+}
+/* Ajuste une quantité écrite : « 200 g », « 400 - 500 g »,
+   « 4 × 125 g » (le nombre de pièces bouge, pas leur poids),
+   « 1,5 c. à café », « 4 » (pièces, arrondies au-dessus). */
+function scaleQuantityText(qty, factor){
+  var text = String(qty || "").trim();
+  if (!text || factor === 1) return text;
+  var m = text.match(/^(\d+(?:[.,]\d+)?)\s*×\s*(.+)$/);
+  if (m){
+    var pieces = Math.max(1, Math.round(parseFloat(m[1].replace(",", ".")) * factor));
+    return pieces + " × " + m[2];
+  }
+  m = text.match(/^(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)\s*(.*)$/);
+  if (m){
+    var unitR = m[3].trim();
+    return qtyNumberText(roundQty(parseFloat(m[1].replace(",", ".")) * factor, unitR))
+      + " - " + qtyNumberText(roundQty(parseFloat(m[2].replace(",", ".")) * factor, unitR))
+      + (unitR ? " " + unitR : "");
+  }
+  m = text.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+  if (!m) return text;
+  var value = parseFloat(m[1].replace(",", ".")) * factor;
+  var rest = m[2].trim();
+  if (!rest) return String(Math.max(1, Math.ceil(value)));
+  /* Branches, feuilles, gousses, pincées : à la demie près, et
+     l'accord suit (« 1,5 branches », « 1 pincée »). */
+  var countable = rest.match(/^(branche|feuille|gousse|brin|pincée)s?\b(.*)$/);
+  if (countable){
+    var rounded = Math.max(0.5, Math.round(value * 2) / 2);
+    return qtyNumberText(rounded) + " " + countable[1]
+      + (rounded > 1 ? "s" : "") + countable[2];
+  }
+  return qtyNumberText(roundQty(value, rest.split(/\s+/)[0])) + " " + rest;
+}
+/* Ingrédient avec quantité écrite, ajusté au prorata. Renvoie null
+   quand aucune quantité n'est écrite (Nora proposera la sienne). */
+function scaleWrittenIngredient(text, factor){
+  var raw = String(text || "").trim();
+  var colon = raw.indexOf(" : ");
+  if (colon !== -1){
+    var name = raw.slice(0, colon).trim();
+    var qty = raw.slice(colon + 3).trim();
+    if (!/\d/.test(qty)) return raw;
+    /* « 75 g + 1 pour la dorure » : la dorure ne bouge pas, mais
+       « 2 pincées + 1 pincée » s'ajuste des deux côtés. */
+    var segments = qty.split(/\s*\+\s*/).map(function(seg, i){
+      if (i === 0) return scaleQuantityText(seg, factor);
+      return /^\d+(?:[.,]\d+)?\s*(g|kg|ml|cl|l|c\.|pinc)/i.test(seg)
+        ? scaleQuantityText(seg, factor) : seg;
+    });
+    return name + " : " + segments.join(" + ");
+  }
+  var m = raw.match(/^(\d+(?:[.,]\d+)?)\s*(g|kg|ml|cl|l)\s+(?:de\s+|d['’]\s*)?(.+)$/i);
+  if (m)
+    return scaleQuantityText(m[1] + " " + m[2], factor) + " de " + m[3];
+  m = raw.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(g|kg|ml|cl|l)$/i);
+  if (m)
+    return m[1] + " : " + scaleQuantityText(m[2] + " " + m[3], factor);
+  m = raw.match(/^(\d+(?:[.,]\d+)?)\s+(.+)$/);
+  if (m)
+    return Math.max(1, Math.ceil(parseFloat(m[1].replace(",", ".")) * factor))
+      + " " + m[2];
+  return null;
+}
+/* Quantité proposée par Nora pour un ingrédient sans quantité,
+   selon le nombre de personnes. Repères de la maison : pâtes
+   90 g, riz et semoule 65 g secs, pommes de terre 220 g, viande
+   et poisson 150 g, légumes 120 à 150 g par personne (les mêmes
+   que l'onglet Conseils). Renvoie null pour ce qu'elle ne sait pas
+   quantifier (sel, poivre, eau…) : le nom part tel quel. */
+function proposedIngredientLabel(name, dishName, people){
+  var n = normalizeFood(name);
+  var dish = normalizeFood(dishName);
+  function per(amount, unit){
+    return name + " : " + qtyNumberText(roundQty(amount * people, unit)) + " " + unit;
+  }
+  function count(perPerson, singular, plural){
+    var c = Math.max(1, Math.ceil(perPerson * people));
+    return name + " : " + c + (singular ? " " + (c > 1 ? plural : singular) : "");
+  }
+  function batchCount(perFour, singular, plural){
+    var c = Math.max(1, Math.ceil(perFour * people / 4));
+    return name + " : " + c + (singular ? " " + (c > 1 ? plural : singular) : "");
+  }
+  function batchSpoon(amount, spoon){
+    return name + " : " + qtyNumberText(roundQty(amount * people / 4, "c."))
+      + " c. à " + spoon;
+  }
+  if (/^(eau|sel|poivre|sel et poivre)$/.test(n)) return null;
+  if (/lait de coco/.test(n)) return per(100, "ml");
+  if (/tomates concassees|pulpe de tomates|concentre de tomate/.test(n)) return per(100, "g");
+  if (/pate brisee|pate a pizza|pate feuilletee/.test(n)) return batchCount(1, "", "");
+  if (/plaques de lasagnes/.test(n)) return count(3, "", "");
+  if (/vermicelles/.test(n)) return per(30, "g");
+  if (/petites pates/.test(n)) return per(40, "g");
+  if (/gnocchis/.test(n)) return per(200, "g");
+  if (/pates|spaghetti|macaroni|nouilles/.test(n)) return per(90, "g");
+  if (/riz a risotto/.test(n)) return per(80, "g");
+  if (/riz|semoule|quinoa|boulgour|polenta|couscous/.test(n)) return per(65, "g");
+  if (/pommes de terre|patates douces/.test(n)) return per(220, "g");
+  if (/lentilles|pois chiches secs/.test(n)) return per(70, "g");
+  if (/pois chiches|haricots (blancs|rouges)/.test(n)) return per(120, "g");
+  if (/petits pois|mais/.test(n)) return per(100, "g");
+  if (/haricots verts/.test(n)) return per(150, "g");
+  if (/champignons/.test(n)) return per(100, "g");
+  if (/tomates cerises/.test(n)) return per(60, "g");
+  if (/carottes|courgettes|poireaux|brocolis|aubergines|poivrons|epinards|concombre|tomates/.test(n))
+    return per(130, "g");
+  if (/chou-fleur|potimarron|butternut|courge/.test(n)) return batchCount(1, "", "");
+  if (/salade/.test(n)) return batchCount(1, "sachet", "sachets");
+  if (/oignons/.test(n)) return count(0.5, "", "");
+  if (/ail/.test(n)) return batchCount(2, "gousse", "gousses");
+  if (/citron/.test(n)) return count(0.5, "", "");
+  if (/pommes$/.test(n)) return count(1, "", "");
+  if (/poulet entier/.test(n)) return batchCount(1, "", "");
+  if (/cuisses de poulet/.test(n)) return count(1, "", "");
+  if (/steaks haches/.test(n)) return count(1, "", "");
+  if (/saucisses/.test(n)) return count(2, "", "");
+  if (/paves de|filets de (saumon|cabillaud|colin)/.test(n)) return count(1, "", "");
+  if (/crevettes/.test(n)) return per(120, "g");
+  if (/thon/.test(n)) return batchCount(2, "boîte", "boîtes");
+  if (/lardons/.test(n)) return per(50, "g");
+  if (/jambon/.test(n)) return count(1, "tranche", "tranches");
+  if (/filets de poulet|escalopes|viande hachee|boeuf|filet mignon|roti de porc|porc|veau|agneau|canard|dinde|poulet|poisson/.test(n))
+    return per(150, "g");
+  if (/oeufs/.test(n))
+    return count(/omelette|tortilla|frittata/.test(dish) ? 2 : 1, "", "");
+  if (/creme/.test(n)) return per(50, "g");
+  if (/lait/.test(n)) return per(/crepe|gaufre/.test(dish) ? 125 : 100, "ml");
+  if (/beurre/.test(n)) return per(15, "g");
+  if (/mozzarella/.test(n)) return per(/pizza/.test(dish) ? 60 : 40, "g");
+  if (/ricotta|fromage frais/.test(n)) return per(50, "g");
+  if (/parmesan/.test(n)) return per(20, "g");
+  if (/gruyere|cheddar|comte|fromage/.test(n)) return per(35, "g");
+  if (/yaourt/.test(n)) return batchCount(2, "pot", "pots");
+  if (/farine/.test(n))
+    return per(/pizza/.test(dish) ? 120
+      : /crepe|gaufre|galette/.test(dish) ? 50
+      : /gateau|brioche|tarte/.test(dish) ? 80 : 20, "g");
+  if (/levure/.test(n)) return batchCount(1, "sachet", "sachets");
+  if (/pains burger/.test(n)) return count(1, "", "");
+  if (/tortillas/.test(n)) return count(2, "", "");
+  if (/pain de mie/.test(n)) return count(2, "tranche", "tranches");
+  if (/pain/.test(n)) return batchCount(1, "baguette", "baguettes");
+  if (/bouillon/.test(n)) return per(250, "ml");
+  if (/pesto/.test(n)) return per(25, "g");
+  if (/chapelure/.test(n)) return per(15, "g");
+  if (/raisins secs|olives/.test(n)) return per(30, "g");
+  if (/huile/.test(n)) return batchSpoon(2, "soupe");
+  if (/moutarde/.test(n)) return batchSpoon(1, "soupe");
+  if (/curry|curcuma|paprika|cannelle|epices|cumin/.test(n)) return batchSpoon(1, "café");
+  if (/persil|basilic|menthe|aneth|romarin|thym|ciboule|coriandre/.test(n))
+    return batchCount(1, "bouquet", "bouquets");
+  return null;
+}
+/* Les ingrédients d'une recette pour le nombre de personnes du
+   repas : quantités écrites ajustées au prorata des parts de la
+   fiche, quantités proposées par Nora pour les autres. */
+function ingredientsForPeople(dish, people){
+  var base = recipeBaseServings(dish);
+  var count = cleanMenuPeople(people) || base;
+  var factor = count / base;
+  return ((dish && dish.ingredients) || []).map(function(ingredient){
+    var written = scaleWrittenIngredient(ingredient, factor);
+    if (written) return written;
+    return proposedIngredientLabel(ingredient, dish && dish.name, count)
+      || ingredient;
+  });
+}
+/* Le nom de l'ingrédient sans sa quantité : il reconnaît la même
+   ligne dans Courses quand le nombre de personnes change. */
+function shoppingIngredientBaseKey(label){
+  var text = String(label || "").trim();
+  var colon = text.indexOf(" : ");
+  if (colon !== -1) text = text.slice(0, colon);
+  else {
+    text = text.replace(/^\d+(?:[.,]\d+)?\s*(g|kg|ml|cl|l)\s+(?:de\s+|d['’]\s*)?/i, "")
+      .replace(/^\d+(?:[.,]\d+)?\s+/, "")
+      .replace(/\s+\d+(?:[.,]\d+)?\s*(g|kg|ml|cl|l)$/i, "");
+  }
+  return normalizeFood(text).trim();
 }
 /* Étapes Thermomix TM6 détaillées, par plat (prototype) */
 var TM6_STEPS = {
@@ -4246,8 +4497,12 @@ function cleanCustomDish(cd){
 }
 function cleanMenuDishEntry(e){
   if (!e || typeof e !== "object") return null;
+  /* Nombre de personnes qui mangent ce repas-là, gamelle du
+     lendemain comprise. Absent (ancien menu) : il vaudra les parts
+     de la recette, donc les quantités ne bougent pas. */
+  var people = cleanMenuPeople(e.people);
   var custom = cleanCustomDish(e.customDish);
-  if (custom) return { dishIndex:null, dishId:null, customDish:custom };
+  if (custom) return { dishIndex:null, dishId:null, customDish:custom, people:people };
   var dishId = typeof e.dishId === "string" && e.dishId ? e.dishId : null;
   var dishIndex = typeof e.dishIndex === "number" && isFinite(e.dishIndex)
     ? Math.floor(e.dishIndex) : null;
@@ -4257,13 +4512,14 @@ function cleanMenuDishEntry(e){
   if (!dishId && dishIndex !== null && DISHES[dishIndex])
     dishId = DISHES[dishIndex].id;
   if (!dishId && dishIndex === null) return null;
-  return { dishIndex:dishIndex, dishId:dishId, customDish:null };
+  return { dishIndex:dishIndex, dishId:dishId, customDish:null, people:people };
 }
 function syncMenuDayLegacy(day){
   var first = (day.dishes && day.dishes[0]) || null;
   day.dishIndex = first ? first.dishIndex : null;
   day.dishId = first ? first.dishId : null;
   day.customDish = first ? first.customDish : null;
+  day.people = first ? cleanMenuPeople(first.people) : null;
   return day;
 }
 function cleanMenuDay(m){
@@ -4282,7 +4538,7 @@ function cleanMenuDay(m){
     if (legacy) entries.push(legacy);
   }
   return syncMenuDayLegacy({ dayLabel:m.dayLabel, absent:!!m.absent,
-    dishIndex:null, dishId:null, customDish:null, dishes:entries });
+    dishIndex:null, dishId:null, customDish:null, people:null, dishes:entries });
 }
 /* Normalise un jour en place (ancien format compris) et rend sa liste
    de recettes, modifiable par l'appelant. */
@@ -4296,7 +4552,7 @@ function ensureMenuDayShape(day){
 }
 function emptyMenuDay(dayLabel){
   return { dayLabel:dayLabel, dishIndex:null, dishId:null, customDish:null,
-    dishes:[], absent:false };
+    people:null, dishes:[], absent:false };
 }
 function cleanMenuWeek(list){
   var byDay = {};
@@ -4511,6 +4767,7 @@ function loadState(){
       m.dishIndex = cleanedDay.dishIndex;
       m.dishId = cleanedDay.dishId;
       m.customDish = cleanedDay.customDish;
+      m.people = cleanedDay.people;
     });
     /* Calendrier des menus : les menus déjà choisis deviennent ceux de
        la semaine en cours, les autres semaines sont gardées datées. */
@@ -6855,8 +7112,8 @@ var TOURS = {
     ["La destination est annoncée", "Avant de ranger, Nora affiche le chemin proposé, par exemple pCloud / Famille / Santé. Tu peux le corriger avant de valider : rien ne part sans que tu voies où ça va."]
   ],
   menus: [
-    ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Sur chaque jour, seulement le nom des recettes. Le jour d'aujourd'hui est en bleu ; touche un jour pour le sélectionner, il passe en violet, puis « Trouver une idée pour ce jour » ne remplit que lui. Plusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour ; chaque recette a sa croix pour la retirer seule. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va ; jour occupé, les recettes échangent leurs jours. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
-    ["La recette en pleine page", "Le petit i ou « Voir en grand », sur chaque recette de la semaine, ouvre son détail en pleine page : ingrédients, temps et étapes, Thermomix TM6 compris quand il y en a. La flèche retour te ramène à la semaine, au même endroit."],
+    ["La semaine en calendrier", "Ta semaine commence le jour que tu choisis en haut (vendredi chez vous), avec le mois et la date sur chaque jour, par exemple vendredi 1er janvier. Sur chaque jour, le nom des recettes et, sous chacune, le compteur de personnes qui mangent (− / +), gamelle du lendemain comprise. Le jour d'aujourd'hui est en bleu ; touche un jour pour le sélectionner, il passe en violet, puis « Trouver une idée pour ce jour » ne remplit que lui. Plusieurs recettes le même jour : « Ajouter une recette » sur la carte du jour ; chaque recette a sa croix pour la retirer seule. Appui long sur une recette, puis glisse-la vers un autre jour : jour vide, elle y va ; jour occupé, les recettes échangent leurs jours. Les boutons Précédente et Suivante changent de semaine : préparer la semaine prochaine n'écrase pas celle-ci. Sur l'iPad, cinq jours larges s'affichent : glisse vers la gauche ou la droite pour voir les autres."],
+    ["La recette en pleine page", "Le petit i ou « Voir en grand », sur chaque recette de la semaine, ouvre son détail en pleine page : nombre de personnes du repas, ingrédients avec les quantités pour ce nombre de personnes, temps et étapes, Thermomix TM6 compris quand il y en a. Recette Cookidoo : ses parts ne changent pas sur le TM6, mais le nombre de personnes ajuste les quantités des Courses. La flèche retour te ramène à la semaine, au même endroit."],
     ["Recettes et conseils", "La semaine est la page d'accueil des Menus : pas de bouton Semaine. En haut, deux boutons : « Recettes » pour la bibliothèque, « Conseils » pour les quantités par adulte et par enfant, les conversions cl/ml/l, les températures, la conservation, l’apéro, la raclette, la fondue et la congélation. Depuis Recettes ou Conseils, la flèche Retour ramène à la semaine, pas à l'accueil de Nora. Dans la bibliothèque, touche une recette pour voir ses ingrédients, puis le jour où la mettre : elle s'ajoute à celles déjà prévues ce jour-là ; la corbeille à côté d'une recette la retire, elle ne sera plus proposée dans les menus. « Réinitialiser » vide la semaine sans rien proposer ; « Trouver des idées » remplit seulement les jours vides, et « Trouver une idée pour ce jour » ne touche qu'au jour sélectionné en violet."],
     ["Des idées qui tournent", "Nora se souvient des plats déjà passés : elle propose d’abord les recettes pas revenues depuis le plus longtemps, jamais deux fois le même plat dans la semaine, et elle diversifie la semaine : pas le même ingrédient principal deux fois, pommes de terre le lundi puis pommes sautées le mercredi par exemple, et pas la même famille, pâtes sur pâtes ou poisson sur poisson. Un plat écarté avec « Autre idée » part en fin de file, il ne revient pas au prochain toucher. Dans la bibliothèque, chaque recette affiche son dernier passage, ou « jamais passé au menu » : ce sont celles-là que Nora proposera en premier. Tu peux toujours choisir un plat toi-même dans la bibliothèque, même s’il vient de passer."],
     ["Ajouter ta recette, voir les courses", "Le bouton « Ajouter une recette » est dans Recettes, en haut de la liste. Tu peux écrire ton plat toi-même, ou coller le lien d'une recette Cookidoo ou d'un autre site : la fiche est créée avec le lien dessus, ouvrable d'un toucher. Nora ne lit pas le lien toute seule : la recette attend dans « À traiter par Muse », en haut de la bibliothèque. Ajoute plusieurs liens si tu veux, puis touche « Envoyer à Muse » : le message part en partage ou il est copié, tu le colles dans ta conversation avec Muse, et il ira lire les liens pour compléter les fiches, ingrédients compris pour les Courses. Une fois la fiche complétée, elle sort toute seule de la liste, le lien reste sur la fiche. « Voir les courses », depuis les menus de la semaine, ouvre la liste de courses ; la flèche Retour te ramène alors aux menus, pas à l'accueil."]
@@ -7916,10 +8173,89 @@ function weekOrder(){
 function weekEndLabel(){
   return weekOrder()[6];
 }
-function ingredientsHtml(dish){
+function ingredientsHtml(dish, people){
   return '<ul class="ingredients">'
-    + dish.ingredients.map(function(ing){ return '<li>'+esc(ing)+'</li>'; }).join("")
+    + ingredientsForPeople(dish, people).map(function(ing){
+        return '<li>'+esc(ing)+'</li>';
+      }).join("")
     + '</ul>';
+}
+/* Le compteur de personnes d'une recette mise un jour : − / +,
+   gamelle du lendemain comprise. Sur la carte du jour comme dans
+   le détail, c'est le même réglage, gardé sur le menu du jour. */
+function peopleStepperHtml(dayLabel, item){
+  var people = menuEntryPeople(item.entry, item.dish);
+  function btn(delta, label, disabled){
+    return '<button type="button" data-action="menu-people" data-daylabel="'
+      + esc(dayLabel) + '" data-index="' + item.index + '" data-delta="' + delta
+      + '" aria-label="' + esc(label) + '"' + (disabled ? ' disabled' : '')
+      + '>' + (delta < 0 ? '−' : '+') + '</button>';
+  }
+  return '<span class="people-stepper" role="group" aria-label="Nombre de personnes qui mangent '
+    + esc(item.dish.name) + ', gamelle du lendemain comprise">'
+    + btn(-1, 'Une personne de moins pour ' + item.dish.name, people <= 1)
+    + '<span class="p-count" aria-live="polite">' + people + ' pers.</span>'
+    + btn(1, 'Une personne de plus pour ' + item.dish.name
+        + ' (gamelle du lendemain comprise)', people >= 20)
+    + '</span>';
+}
+/* Envoyer les ingrédients d'une recette du jour aux Courses, avec
+   les quantités du nombre de personnes réglé. Une ligne déjà là
+   pour ce même menu est mise à jour (quantité corrigée), jamais
+   doublée ; une ligne déjà dans le caddie ne bloque pas un nouvel
+   envoi. */
+function sendMenuItemToShopping(day, item){
+  var people = menuEntryPeople(item.entry, item.dish);
+  var source = "Menu du " + menuDateLabelLower(day.dayLabel) + " · " + item.dish.name;
+  var result = { added:0, updated:0, unchanged:0, people:people, source:source };
+  var usedIds = {};
+  ingredientsForPeople(item.dish, people).forEach(function(label){
+    var baseKey = shoppingIngredientBaseKey(label);
+    var existing = null;
+    state.shopping.forEach(function(i){
+      if (!existing && !i.checked && i.source === source && !usedIds[i.id]
+          && shoppingIngredientBaseKey(i.name) === baseKey)
+        existing = i;
+    });
+    if (existing){
+      usedIds[existing.id] = true;
+      if (existing.name !== label){
+        existing.name = label;
+        existing.category = categorize(label);
+        result.updated++;
+      } else result.unchanged++;
+      return;
+    }
+    var created = { id: state.nextId++, name: label,
+      category: categorize(label), source: source, checked: false };
+    state.shopping.push(created);
+    usedIds[created.id] = true;
+    result.added++;
+  });
+  return result;
+}
+/* Le nombre de personnes vient de changer : si les ingrédients de
+   ce menu sont déjà dans Courses (pas encore dans le caddie), leurs
+   quantités suivent tout de suite, sans renvoyer quoi que ce soit. */
+function refreshShoppingForMenuItem(day, item){
+  var source = "Menu du " + menuDateLabelLower(day.dayLabel) + " · " + item.dish.name;
+  var labels = ingredientsForPeople(item.dish,
+    menuEntryPeople(item.entry, item.dish));
+  var usedIds = {}, updated = 0;
+  labels.forEach(function(label){
+    var baseKey = shoppingIngredientBaseKey(label);
+    state.shopping.forEach(function(i){
+      if (i.checked || i.source !== source || usedIds[i.id]
+          || shoppingIngredientBaseKey(i.name) !== baseKey) return;
+      usedIds[i.id] = true;
+      if (i.name !== label){
+        i.name = label;
+        i.category = categorize(label);
+        updated++;
+      }
+    });
+  });
+  return updated;
 }
 function masterDishes(){
   return DISHES.concat(state.customRecipes || []);
@@ -7986,7 +8322,11 @@ function menuDishEntryForDish(dish){
     /* Le numéro gardé est celui de la liste complète, pour qu'un ancien
        appareil retrouve la même recette. */
     dishIndex: dish ? masterDishes().indexOf(dish) : null,
-    customDish: null };
+    customDish: null,
+    /* Au départ, autant de personnes que de parts de la recette
+       (4 pour les recettes Nora) : les quantités ne bougent que
+       quand Jeremy règle le nombre de personnes du repas. */
+    people: recipeBaseServings(dish) };
 }
 function stampDishRotationForDay(day, dish){
   /* Tout plat mis un jour, proposé par Nora ou choisi à la main, passe
@@ -8027,7 +8367,7 @@ function addMenuCustomDish(day, customDish){
   var cleaned = cleanCustomDish(customDish);
   if (!cleaned) return null;
   var entries = day.absent ? [] : ensureMenuDayShape(day).slice();
-  entries.push({ dishIndex:null, dishId:null, customDish:cleaned });
+  entries.push({ dishIndex:null, dishId:null, customDish:cleaned, people:4 });
   day.absent = false;
   day.dishes = entries.slice(0, 10);
   syncMenuDayLegacy(day);
@@ -8041,7 +8381,12 @@ function replaceMenuDishAt(day, entryIndex, index){
   var entries = ensureMenuDayShape(day).slice();
   if (entryIndex < 0 || entryIndex >= entries.length)
     return addMenuDish(day, index);
-  entries[entryIndex] = menuDishEntryForDish(dish);
+  var replacedEntry = menuDishEntryForDish(dish);
+  /* « Autre idée » change la recette, pas le repas : le nombre de
+     personnes déjà réglé (gamelle comprise) reste. */
+  var keptPeople = cleanMenuPeople(entries[entryIndex].people);
+  if (keptPeople) replacedEntry.people = keptPeople;
+  entries[entryIndex] = replacedEntry;
   day.absent = false;
   day.dishes = entries;
   syncMenuDayLegacy(day);
@@ -8058,7 +8403,7 @@ function removeMenuDishAt(day, entryIndex){
 }
 function clearMenuDay(day){
   day.absent=false; day.dishes=[];
-  day.dishIndex=null; day.dishId=null; day.customDish=null;
+  day.dishIndex=null; day.dishId=null; day.customDish=null; day.people=null;
 }
 function normalizeFood(t){
   return String(t || "").toLowerCase()
@@ -8560,9 +8905,11 @@ function recipeFormHtml(){
     + '<input class="field" id="recipe-name" autocomplete="off" maxlength="80" value="'+esc(d.name || '')+'" placeholder="Ex. Tarte aux poireaux de Vanessa" aria-label="Nom du plat"></label>'
     + '<label class="flabel"><span>Temps de préparation (minutes)</span>'
     + '<input class="field" id="recipe-minutes" type="number" inputmode="numeric" min="1" max="600" value="'+esc(d.minutes || '30')+'" aria-label="Temps de préparation en minutes"></label>'
+    + '<label class="flabel"><span>Quantités écrites pour combien de personnes ? (pas pour Cookidoo : ses parts viendront de la fiche)</span>'
+    + '<input class="field" id="recipe-servings" type="number" inputmode="numeric" min="1" max="20" value="'+esc(d.servings || '4')+'" aria-label="Nombre de personnes pour lequel les quantités sont écrites"></label>'
     + '</div>'
-    + '<label class="flabel"><span>Ingrédients, un par ligne (optionnel si tu colles un lien : Muse les complétera)</span>'
-    + '<textarea class="field" id="recipe-ingredients" rows="5" placeholder="Poireaux\nPâte brisée\nCrème fraîche\nŒufs" aria-label="Ingrédients, un par ligne">'+esc(d.ingredients || '')+'</textarea></label>'
+    + '<label class="flabel"><span>Ingrédients, un par ligne, avec les quantités si tu les connais (optionnel si tu colles un lien : Muse les complétera)</span>'
+    + '<textarea class="field" id="recipe-ingredients" rows="5" placeholder="Poireaux : 500 g\nPâte brisée : 1\nCrème fraîche : 200 g\nŒufs : 4" aria-label="Ingrédients, un par ligne, avec les quantités si tu les connais">'+esc(d.ingredients || '')+'</textarea></label>'
     + '<label class="toggle-row" style="padding:4px 0">'
     + '<span class="t-text"><span class="t-name">Se fait au Thermomix TM6</span>'
     + '<span class="t-desc">Le badge bleu Thermomix TM6 s\'affichera sur la carte du menu. Un lien Cookidoo le coche tout seul.</span></span>'
@@ -8642,7 +8989,11 @@ function recipeLibraryHtml(contextDay){
     if(open){
       var steps=TM6_STEPS[dish.name]||(dish.steps&&dish.steps.length?dish.steps:null);
       html+='<div class="library-detail" id="library-detail-'+esc(key)+'" aria-label="Ingrédients de '+esc(dish.name)+'">'
-        +'<h3>Ingrédients</h3>'
+        +'<h3>Ingrédients'
+        +(isCookidooDish(dish)
+          ? (dish.servings ? ' (recette de '+dish.servings+' part'+(dish.servings>1?'s':'')+')' : '')
+          : ' pour '+recipeBaseServings(dish)+' personnes')
+        +'</h3>'
         +((dish.ingredients||[]).length?ingredientsHtml(dish)
           :'<p class="small dim" style="margin-top:8px">'
             +(isIncompleteLinkRecipe(dish)
@@ -8710,8 +9061,8 @@ function ideaFormHtml(dayLabel){
         +'. Ton idée s\'ajoutera, sans remplacer.</p>' : '')
     +'<label class="flabel"><span>Nom du plat</span>'
     +'<input class="field" id="idea-name" autocomplete="off" maxlength="80" placeholder="Ex. Restes de poulet en salade" aria-label="Nom de ton idée de plat"></label>'
-    +'<label class="flabel"><span>Ingrédients, un par ligne (optionnel)</span>'
-    +'<textarea class="field" id="idea-ingredients" rows="4" placeholder="Poulet\nSalade\nTomates" aria-label="Ingrédients de ton idée, un par ligne"></textarea></label>'
+    +'<label class="flabel"><span>Ingrédients, un par ligne, avec les quantités si tu les connais (optionnel)</span>'
+    +'<textarea class="field" id="idea-ingredients" rows="4" placeholder="Steaks hachés : 4\nSalade verte\nTomates : 500 g" aria-label="Ingrédients de ton idée, un par ligne"></textarea></label>'
     +'<label class="toggle-row" style="padding:2px 0"><span class="t-text"><span class="t-name">Garder aussi dans la bibliothèque</span>'
     +'<span class="t-desc">Tu pourras la rechoisir un autre jour. Décoche pour une idée juste pour cette semaine.</span></span>'
     +'<input type="checkbox" class="switch-input" id="idea-keep" checked aria-label="Garder cette idée dans la bibliothèque de recettes"></label>'
@@ -9097,8 +9448,11 @@ function viewMenus(){
           +   '<button type="button" class="day-dish-remove" data-action="menu-remove-dish" data-daylabel="'+esc(day.dayLabel)+'" data-index="'+item.index+'" '
           +     'aria-label="Retirer '+esc(d.name)+' du '+esc(menuDateLabelLower(day.dayLabel))+'" title="Retirer cette recette">×</button>'
           + '</div>'
-          + '<button type="button" class="see-big" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" data-index="'+item.index+'" '
-          +   'aria-label="Voir en grand : '+esc(d.name)+', le '+esc(menuDateLabelLower(day.dayLabel))+'">Voir en grand →</button>'
+          + '<div class="day-dish-foot">'
+          +   '<button type="button" class="see-big" data-action="menu-open" data-daylabel="'+esc(day.dayLabel)+'" data-index="'+item.index+'" '
+          +     'aria-label="Voir en grand : '+esc(d.name)+', le '+esc(menuDateLabelLower(day.dayLabel))+'">Voir en grand →</button>'
+          +   peopleStepperHtml(day.dayLabel, item)
+          + '</div>'
           + '</div>';
       });
       html += '<div class="menu-btns">'
@@ -9145,9 +9499,31 @@ function viewMenuDetail(day){
     + '</button>';
   if (menuUi.notice) html += '<p class="notice" role="status">✅ '+esc(menuUi.notice)+'</p>';
   if(menuUi.ideaDay===day.dayLabel) html += ideaFormHtml(day.dayLabel);
+  /* Nombre de personnes du repas : il règle les quantités ci-dessous
+     et celles des Courses. Recette Cookidoo : ses parts ne sont pas
+     modifiées (le TM6 garde ses temps), seul le repas se règle. */
+  var people = menuEntryPeople(current.entry, dish);
+  var baseServings = recipeBaseServings(dish);
+  var peopleNote = isCookidooDish(dish)
+    ? 'Recette Cookidoo de ' + (dish.servings
+        ? dish.servings + ' part' + (dish.servings > 1 ? 's' : '')
+        : 'parts non indiquées')
+      + ' : les parts de la recette ne changent pas sur le TM6. '
+      + 'Le nombre de personnes du repas, gamelle du lendemain comprise, '
+      + 'ajuste les quantités des ingrédients pour les Courses.'
+    : 'Personnes qui mangent, gamelle du lendemain comprise : '
+      + 'une gamelle, c’est une personne de plus. Les quantités '
+      + 'des ingrédients et des Courses suivent'
+      + (dish.servings && baseServings !== people
+          ? ' (recette écrite pour ' + baseServings + ' personnes).' : '.');
+  html += '<section class="card people-box" aria-label="Nombre de personnes">'
+    + '<h2>Combien de personnes mangent ?</h2>'
+    + '<div class="people-row">' + peopleStepperHtml(day.dayLabel, current)
+    + '<p class="people-note">' + esc(peopleNote) + '</p></div></section>';
   html += '<div class="detail-cols">'
-    + '<section class="card detail-box" aria-label="Ingrédients"><h2>Ingrédients</h2>'
-    +   ((dish.ingredients||[]).length?ingredientsHtml(dish)
+    + '<section class="card detail-box" aria-label="Ingrédients"><h2>Ingrédients pour '
+    + people + ' personne' + (people > 1 ? 's' : '') + '</h2>'
+    +   ((dish.ingredients||[]).length?ingredientsHtml(dish, people)
           :'<p class="dim" style="margin-top:12px">'
             +(isIncompleteLinkRecipe(dish)
               ? 'Ingrédients à compléter par Muse.'
@@ -9259,9 +9635,10 @@ function menuDishRowFromEvent(e){
   if (!e.target.closest) return null;
   var row = e.target.closest(".day-dish[data-drag-daylabel]");
   if (!row) return null;
-  /* Le petit i, « Voir en grand » et la croix restent des touchers
-     ordinaires : seul le nom de la recette se glisse. */
-  if (e.target.closest(".day-dish-info,.day-dish-remove,.see-big"))
+  /* Le petit i, « Voir en grand », la croix et le compteur de
+     personnes restent des touchers ordinaires : seul le nom de la
+     recette se glisse. */
+  if (e.target.closest(".day-dish-info,.day-dish-remove,.see-big,.people-stepper"))
     return null;
   return row;
 }
@@ -11797,6 +12174,35 @@ app.addEventListener("click", function(e){
       saveState(); render();
     }
   }
+  else if (action === "menu-people"){
+    var peopleDay = findMenuDay(btn.getAttribute("data-daylabel"));
+    var peopleIndex = Number(btn.getAttribute("data-index"));
+    if (peopleDay && !peopleDay.absent){
+      var peopleItem = menuDayDishItems(peopleDay).filter(function(item){
+        return item.index === peopleIndex;
+      })[0];
+      if (peopleItem){
+        var newPeople = Math.max(1, Math.min(20,
+          menuEntryPeople(peopleItem.entry, peopleItem.dish)
+            + Number(btn.getAttribute("data-delta") || 0)));
+        peopleItem.entry.people = newPeople;
+        syncMenuDayLegacy(peopleDay);
+        /* Déjà envoyé aux Courses : les quantités suivent tout de
+           suite, sans doublon et sans renvoyer. */
+        var refreshed = refreshShoppingForMenuItem(peopleDay, peopleItem);
+        menuUi.selectedDay = peopleDay.dayLabel;
+        menuUi.notice = "« " + peopleItem.dish.name + " » le "
+          + menuDateLabelLower(peopleDay.dayLabel) + " : " + newPeople
+          + " personne" + (newPeople > 1 ? "s" : "")
+          + " qui mangent, gamelle du lendemain comprise. "
+          + (refreshed
+              ? "Les quantités déjà dans Courses sont ajustées."
+              : "Les quantités des ingrédients sont ajustées pour les Courses.");
+        menuUi.error = null;
+        saveState(); render();
+      }
+    }
+  }
   else if (action === "menu-send-one" || action === "menu-send-day"){
     var d3 = findMenuDay(btn.getAttribute("data-daylabel"));
     if (d3 && !d3.absent){
@@ -11809,56 +12215,58 @@ app.addEventListener("click", function(e){
         if (!sendItems.length && menuDayDishItems(d3).length)
           sendItems = [menuDayDishItems(d3)[0]];
       }
-      var added1 = 0;
+      var added1 = 0, updated1 = 0;
       sendItems.forEach(function(item){
-        var source1 = "Menu du " + menuDateLabelLower(d3.dayLabel) + " · " + item.dish.name;
-        (item.dish.ingredients||[]).forEach(function(ingredient){
-          var exists = state.shopping.some(function(i){
-            return !i.checked && i.name.toLowerCase() === ingredient.toLowerCase() && i.source === source1;
-          });
-          if (exists) return;
-          state.shopping.push({ id: state.nextId++, name: ingredient,
-            category: categorize(ingredient), source: source1, checked: false });
-          added1++;
-        });
+        var sent = sendMenuItemToShopping(d3, item);
+        added1 += sent.added;
+        updated1 += sent.updated;
       });
       saveState();
-      menuUi.notice = added1 === 0
-        ? "Les ingrédients de ce menu sont déjà dans ta liste de courses."
-        : added1 + " ingrédient" + (added1 > 1 ? "s" : "") + " du " + menuDateLabelLower(d3.dayLabel)
-          + (sendItems.length > 1 ? " ("+sendItems.length+" recettes)" : "")
-          + " déposé" + (added1 > 1 ? "s" : "") + " dans Courses.";
+      menuUi.notice = added1 === 0 && updated1 === 0
+        ? "Les ingrédients de ce menu sont déjà dans ta liste de courses, avec les bonnes quantités."
+        : (added1
+            ? added1 + " ingrédient" + (added1 > 1 ? "s" : "") + " du "
+              + menuDateLabelLower(d3.dayLabel)
+              + (sendItems.length > 1 ? " ("+sendItems.length+" recettes)" : "")
+              + " déposé" + (added1 > 1 ? "s" : "") + " dans Courses"
+              + (sendItems.length === 1
+                  ? ", quantités pour " + menuEntryPeople(sendItems[0].entry, sendItems[0].dish)
+                    + " personnes" : "")
+              + "."
+            : "Quantités ajustées dans Courses pour le "
+              + menuDateLabelLower(d3.dayLabel) + ".")
+          + (added1 && updated1
+              ? " " + updated1 + " quantité" + (updated1 > 1 ? "s" : "")
+                + " déjà présente" + (updated1 > 1 ? "s" : "") + " corrigée"
+                + (updated1 > 1 ? "s" : "") + "." : "");
       menuUi.error = null;
       render();
     }
   }
   else if (action === "menu-send"){
-    var existing = {};
-    state.shopping.forEach(function(i){
-      if (!i.checked) existing[i.name.toLowerCase() + "|" + (i.source || "")] = true;
-    });
-    var added = 0;
+    var added = 0, updatedWeek = 0;
     weekOrder().forEach(function(dayLabel){
       var day = findMenuDay(dayLabel);
       if (!day || day.absent) return;
-      /* Toutes les recettes de chaque jour, chacune avec sa provenance. */
-      dishesForDay(day).forEach(function(dish){
-        var source = "Menu du " + menuDateLabelLower(day.dayLabel) + " · " + dish.name;
-        (dish.ingredients||[]).forEach(function(ingredient){
-          var key = ingredient.toLowerCase() + "|" + source;
-          if (existing[key]) return;
-          existing[key] = true;
-          state.shopping.push({ id: state.nextId++, name: ingredient,
-            category: categorize(ingredient), source: source, checked: false });
-          added++;
-        });
+      /* Toutes les recettes de chaque jour, chacune avec sa provenance
+         et les quantités de son nombre de personnes. */
+      menuDayDishItems(day).forEach(function(item){
+        var sentWeek = sendMenuItemToShopping(day, item);
+        added += sentWeek.added;
+        updatedWeek += sentWeek.updated;
       });
     });
     saveState();
-    menuUi.notice = added === 0
-      ? "Les ingrédients de la semaine sont déjà dans ta liste de courses."
-      : added + " ingrédient" + (added > 1 ? "s" : "") + " déposé" + (added > 1 ? "s" : "")
-        + " dans Courses, avec le menu de provenance pour chacun.";
+    menuUi.notice = added === 0 && updatedWeek === 0
+      ? "Les ingrédients de la semaine sont déjà dans ta liste de courses, avec les bonnes quantités."
+      : (added
+          ? added + " ingrédient" + (added > 1 ? "s" : "") + " déposé" + (added > 1 ? "s" : "")
+            + " dans Courses, quantités ajustées au nombre de personnes de chaque repas."
+          : "Quantités de la semaine ajustées dans Courses.")
+        + (added && updatedWeek
+            ? " " + updatedWeek + " quantité" + (updatedWeek > 1 ? "s" : "")
+              + " déjà présente" + (updatedWeek > 1 ? "s" : "") + " corrigée"
+              + (updatedWeek > 1 ? "s" : "") + "." : "");
     menuUi.error = null;
     render();
   }
@@ -12482,9 +12890,12 @@ app.addEventListener("submit", function(e){
     var rMinutesText = fieldValue("recipe-minutes");
     var rMinutes = parseInt(rMinutesText, 10);
     var rTm6 = !!(document.getElementById("recipe-thermomix") || {}).checked;
+    var rServingsText = fieldValue("recipe-servings");
+    var rServings = parseInt(rServingsText, 10);
     var rEmoji = fieldValue("recipe-emoji").trim();
     /* En cas d'erreur, rien de ce qui a été collé ou tapé n'est perdu. */
     menuUi.recipeDraft = { link:rawLink, name:rName, minutes:rMinutesText,
+      servings:rServingsText,
       ingredients:rIngText, steps:rStepsText, thermomix:rTm6, emoji:rEmoji };
     if (rawLink && !rLink){
       menuUi.recipeError = "Ce lien ne ressemble pas à un lien de recette : il commence en général par https://. "
@@ -12519,6 +12930,10 @@ app.addEventListener("submit", function(e){
           savedRecipe.ingredients.push(ing);
       });
       if (rSteps.length && !(savedRecipe.steps || []).length) savedRecipe.steps = rSteps;
+      /* Cookidoo : les parts de la recette ne se règlent pas ici,
+         elles viennent de la fiche complétée par Muse. */
+      if (!isCookidooLink(rLink) && rServings > 0)
+        savedRecipe.servings = Math.min(20, rServings);
       if (rTm6 || isCookidooLink(rLink))
         savedRecipe.thermomix = savedRecipe.thermomix || "Au Thermomix TM6.";
       savedRecipe.link = rLink;
@@ -12538,6 +12953,8 @@ app.addEventListener("submit", function(e){
     } else {
       savedRecipe = { id: "recette-" + (state.nextId++), name: rName,
         emoji: rEmoji || "🍽️", minutes: Math.min(600, Math.max(1, rMinutes || 30)),
+        servings: isCookidooLink(rLink) ? null
+          : (rServings > 0 ? Math.min(20, rServings) : 4),
         thermomix: (rTm6 || isCookidooLink(rLink)) ? "Au Thermomix TM6." : null,
         ingredients: rIng, steps: rSteps, custom: true,
         link: rLink, linkPending: !!rLink, linkSentAt: null,
