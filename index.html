@@ -10,7 +10,7 @@
      la lit ici, pour ne plus jamais comparer deux numéros différents
      (bandeau de mise à jour proposé en permanence alors que l'app
      était déjà à jour). -->
-<meta name="nora-build" content="2027-01-02k">
+<meta name="nora-build" content="2027-01-02l">
 <title>Nora</title>
 <script>
 /* ---------- Mise à jour de l'app installée ----------
@@ -322,8 +322,6 @@
       return check(true, true).then(function(remote){
         if (!remote){
           ptrMessage(navigator.onLine === false ? "Hors ligne" : "Actualisation impossible");
-        } else if (status === "conflict"){
-          ptrMessage("Deux versions à départager dans Réglages");
         } else if (status === "error"){
           ptrMessage("Synchronisation impossible, voir Réglages");
         } else if (status === "none"){
@@ -1530,10 +1528,6 @@ a.btn-primary,a.btn-soft{text-decoration:none}
 .sync-seg button{flex:1;min-width:150px;border-radius:999px;background:var(--surface);padding:10px 14px;font-weight:700;color:var(--dim)}
 .sync-seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .family-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:700;overflow-wrap:anywhere;background:var(--surface);border-radius:12px;padding:12px 14px;margin-top:10px}
-.sync-choice{display:grid;gap:10px;margin-top:14px}
-@media(min-width:640px){.sync-choice{grid-template-columns:1fr 1fr}}
-.sync-choice button{text-align:left;background:var(--surface);border-radius:16px;padding:16px;box-shadow:var(--shadow);font-weight:650;line-height:1.45}
-.sync-choice button small{display:block;color:var(--dim);font-weight:500;margin-top:4px}
 .link-btn{color:var(--accent);font-weight:650;padding:8px 2px;text-align:left}
 </style>
 </head>
@@ -4408,24 +4402,24 @@ var state = loadState();
 ensureCurrentWeekMenus(state);
 seedMenuRotationFromWeeks(state);
 /* Vraies modifications locales depuis la dernière synchronisation
-   réussie. C'est ce drapeau — pas la seule empreinte des données,
-   qui change aussi lors d'une migration de version ou d'un
-   changement de semaine — qui décide si une version plus récente du
-   serveur doit attendre un choix ou s'appliquer toute seule. Sans
-   lui, un iPad resté quelques jours sans ouvrir Nora voyait ses
-   données « modifiées » par la migration et restait bloqué sur
-   l'ancienne version, pastille « Non synchronisé », sans que
-   « Synchroniser maintenant » dise pourquoi. */
+   réussie, avec la date de la dernière saisie. C'est ce drapeau —
+   pas la seule empreinte des données, qui change aussi lors d'une
+   migration de version ou d'un changement de semaine — qui dit si
+   cet appareil a quelque chose à envoyer. Et c'est la date qui
+   départage automatiquement, sans jamais demander : la dernière
+   sauvegarde gagne, qu'elle vienne de l'iPhone, de l'iPad ou de cet
+   appareil-ci. Sans le drapeau, un iPad resté quelques jours sans
+   ouvrir Nora voyait ses données « modifiées » par la migration et
+   restait bloqué sur l'ancienne version. */
 var localEditSeq = 0;
 function saveState(options){
   try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   if ((!options || !options.notDirty)
       && typeof syncSession !== "undefined" && syncSession){
     localEditSeq++;
-    if (!syncSession.localEdits){
-      syncSession.localEdits = true;
-      if (typeof saveSyncSession === "function") saveSyncSession();
-    }
+    syncSession.localEdits = true;
+    syncSession.lastLocalEditAt = new Date().toISOString();
+    if (typeof saveSyncSession === "function") saveSyncSession();
   }
   if (typeof scheduleSync === "function") scheduleSync();
 }
@@ -5419,8 +5413,6 @@ function canApplyRemoteNow(){
 function syncStatusInfo(){
   var last = syncSession && syncSession.lastSyncAt
     ? " · " + importDateLabel(syncSession.lastSyncAt) : "";
-  if (syncUi.pendingRemote || syncUi.pendingFamily)
-    return { cls:"warn", label:"Deux versions à départager" };
   if (syncUi.decryptFailed)
     return { cls:"err", label:"Compte connecté · Erreur N-201" };
   if (syncUi.needsFamilyCode)
@@ -5494,8 +5486,6 @@ function syncErrorFromErr(err, fallbackMessage){
    c'est synchronisé, rouge quand ça ne l'est pas. Aucune activation
    ici — toucher la pastille ouvre les Réglages, là où tout se règle. */
 function syncPillInfo(){
-  if (syncUi.pendingRemote || syncUi.pendingFamily)
-    return { cls:"err", label:"Non synchronisé" };
   if (syncUi.decryptFailed)
     return { cls:"err", label:"Non synchronisé · Erreur N-201" };
   if (syncUi.needsFamilyCode)
@@ -5560,7 +5550,9 @@ function syncPanelHtml(){
     html += '<p class="small dim" style="margin-top:6px">Connecte ton compte : iPad et téléphone restent à jour tout seuls.</p>'
       + syncAuthFormHtml();
   } else {
-    html += '<p class="small dim" style="margin-top:6px">Compte '+esc(syncSession.email || "")+'</p>';
+    html += '<p class="small dim" style="margin-top:6px">Compte '+esc(syncSession.email || "")+'</p>'
+      + '<p class="small dim">Automatique : la dernière sauvegarde du compte fait foi '
+      + 'sur l’iPhone comme sur l’iPad, sans choix à faire.</p>';
     if (syncUi.decryptFailed && state.onboarded){
       if (!syncUi.confirmResend){
         html += '<div class="account-actions"><button type="button" class="btn-primary" data-action="sync-resend-ask">'
@@ -5579,24 +5571,6 @@ function syncPanelHtml(){
           + '<button type="button" class="btn-soft" data-action="sync-resend-cancel">Annuler</button>'
           + '</div></form>';
       }
-    }
-    if (syncUi.pendingRemote){
-      var remote = syncUi.pendingRemote;
-      html += '<p style="margin-top:12px;font-weight:650">Deux versions existent : choisis celle à garder.</p>'
-        + '<div class="sync-choice">'
-        + '<button type="button" data-action="sync-use-remote">Récupérer la version du compte'
-        + '<small>'+esc(remote.payload.savedAt ? importDateLabel(remote.payload.savedAt) : "Date inconnue")
-        + ' · remplace les données de cet appareil</small></button>'
-        + '<button type="button" data-action="sync-keep-local">Garder la version de cet appareil'
-        + '<small>Elle remplacera celle du compte, sans ressaisie</small></button></div>';
-    }
-    if (syncUi.pendingFamily){
-      html += '<p style="margin-top:12px;font-weight:650">Les données famille diffèrent : choisis la version à garder.</p>'
-        + '<div class="sync-choice">'
-        + '<button type="button" data-action="sync-use-family">Récupérer la famille du serveur'
-        + '<small>Menus, Courses et informations famille du serveur</small></button>'
-        + '<button type="button" data-action="sync-keep-family">Envoyer la famille de cet appareil'
-        + '<small>Elle remplacera la version partagée du serveur</small></button></div>';
     }
     if (syncUi.needsFamilyCode && !syncUi.decryptFailed){
       html += '<p style="margin-top:14px;font-weight:650">Relier la famille'
@@ -5691,6 +5665,22 @@ function pushFamilyDoc(remoteUpdateTime, force){
     });
   });
 }
+/* La dernière sauvegarde gagne, sans demander de départager : si la
+   copie du serveur a été enregistrée après la dernière saisie de cet
+   appareil, elle s'applique toute seule, peu importe qu'elle vienne
+   de l'iPhone ou de l'iPad. Si les saisies d'ici sont plus récentes
+   (saisies hors ligne, par exemple), ce sont elles qui partent.
+   Pas de date de saisie connue (session d'avant cette règle) : le
+   serveur fait foi. Avant d'écraser quoi que ce soit, une copie de
+   l'état local est gardée sur l'appareil (backupLocalBeforeSync). */
+function remoteIsLatest(payload){
+  var remoteAt = payload && payload.savedAt ? Date.parse(payload.savedAt) : NaN;
+  var localAt = syncSession && syncSession.lastLocalEditAt
+    ? Date.parse(syncSession.lastLocalEditAt) : NaN;
+  if (isNaN(localAt)) return true;
+  if (isNaN(remoteAt)) return false;
+  return remoteAt >= localAt;
+}
 function syncFamily(){
   return familyIdForCurrent().then(function(fid){
     if (!fid || !syncSession.familyKeyB64){
@@ -5715,28 +5705,34 @@ function syncFamily(){
                 saveSyncSession();
                 return false;
               }
-              /* Conflit seulement si de vraies saisies locales
-                 attendent ; une empreinte qui a bougé par migration
-                 laisse la version famille du serveur s'appliquer. */
+              /* De vraies saisies locales attendent : la plus
+                 récente des deux versions gagne, toute seule. Une
+                 empreinte qui a bougé par migration laisse la
+                 version famille du serveur s'appliquer. */
               var localDirty = syncSession.localEdits === true ? true
                 : syncSession.localEdits === false ? false
                 : syncSession.familyHash
                   ? localHash !== syncSession.familyHash
                   : state.onboarded;
-              if (localDirty){
-                syncUi.pendingFamily = { payload:payload, rev:remote.rev,
-                                         updateTime:remote._updateTime };
-                return false;
+              if (localDirty && !remoteIsLatest(payload)){
+                /* Saisies d'ici plus récentes que la dernière
+                   sauvegarde famille du serveur : elles partent. */
+                syncSession.familyRev = remote.rev;
+                syncSession.familyHash = null;
+                saveSyncSession();
+                return pushFamilyDoc(remote._updateTime, true);
               }
               if (!canApplyRemoteNow()){
                 setSyncStatus("syncing", "Nouvelle version de la famille disponible…");
                 window.setTimeout(scheduleSync, 4000);
                 return false;
               }
+              backupLocalBeforeSync();
               applyRemoteFamilyPayload(payload);
               return hashObject(familySnapshot(fid)).then(function(newHash){
                 syncSession.familyRev = remote.rev;
                 syncSession.familyHash = newHash;
+                syncSession.lastLocalEditAt = null;
                 syncSession.lastSyncAt = new Date().toISOString();
                 saveSyncSession();
                 render();
@@ -5869,38 +5865,12 @@ function syncNow(){
   if (!syncSession) return Promise.resolve(false);
   if (syncUi.decryptFailed) return Promise.resolve(false);
   if (syncSession.pendingChoice){
-    if (syncUi.pendingRemote) return Promise.resolve(false);
-    /* Après fermeture/réouverture, retrouver la version du compte
-       à départager au lieu de rester bloqué. */
-    return firestoreGet(userDocPath()).then(function(remote){
-      if (!remote){
-        syncSession.pendingChoice = false;
-        saveSyncSession();
-        return syncNow();
-      }
-      return decryptPayload(remote, syncSession.derivedKeyB64,
-          "utilisateurs/" + syncSession.uid).then(function(payload){
-        syncUi.pendingRemote = { payload:payload, rev:remote.rev,
-                                 updateTime:remote._updateTime };
-        setSyncStatus("conflict");
-        render();
-        return false;
-      });
-    }).catch(function(err){
-      if (err && err.name === "OperationError"){
-        syncSession.pendingChoice = false;
-        syncUi.pendingRemote = null;
-        saveSyncSession();
-        markDecryptFailed();
-        render();
-        return false;
-      }
-      var offline = !navigator.onLine || (err && err.name === "TypeError");
-      setSyncStatus(offline ? "offline" : "error",
-        offline ? null : syncErrorFromErr(err, "Impossible de relire la version du compte."));
-      if (document.querySelector(".sync-panel")) render();
-      return false;
-    });
+    /* Session d'avant la synchronisation automatique : un choix de
+       versions attendait. Il n'y a plus rien à départager, la
+       dernière sauvegarde du serveur fait foi (voir remoteIsLatest). */
+    syncSession.pendingChoice = false;
+    syncUi.pendingRemote = null;
+    saveSyncSession();
   }
   if (syncInFlight){ syncAgain = true; return Promise.resolve(false); }
   syncInFlight = true;
@@ -5933,13 +5903,16 @@ function syncNow(){
             : syncSession.userHash
               ? localHash !== syncSession.userHash
               : (state.onboarded && localHash !== payload.snapshotHash);
-          if (localDirty && localHash !== payload.snapshotHash){
-            syncUi.pendingRemote = { payload:payload, rev:remote.rev,
-                                     updateTime:remote._updateTime };
-            syncSession.pendingChoice = true;
+          if (localDirty && localHash !== payload.snapshotHash
+              && !remoteIsLatest(payload)){
+            /* Saisies d'ici plus récentes que la dernière sauvegarde
+               du compte : elles partent, sans demander. Sinon, la
+               version du serveur s'applique ci-dessous. */
+            syncSession.userRev = remote.rev;
+            syncSession.userHash = null;
+            syncSession.metaDirty = true;
             saveSyncSession();
-            render();
-            return false;
+            return pushUserDoc(remote._updateTime, true);
           }
           if (localHash === payload.snapshotHash){
             syncSession.userRev = remote.rev;
@@ -5970,6 +5943,7 @@ function syncNow(){
           return hashObject(userSnapshot(ownerId)).then(function(newHash){
             syncSession.userRev = remote.rev;
             syncSession.userHash = newHash;
+            syncSession.lastLocalEditAt = null;
             syncSession.lastSyncAt = new Date().toISOString();
             saveSyncSession();
             render();
@@ -5989,7 +5963,7 @@ function syncNow(){
   }).then(function(){
     return syncFamily();
   }).then(function(){
-    if (syncSession && syncSession.metaDirty && !syncUi.pendingRemote && !syncUi.pendingFamily){
+    if (syncSession && syncSession.metaDirty){
       return firestoreGet(userDocPath()).then(function(remote){
         if (remote && remote.rev !== (syncSession.userRev || 0)) return false;
         return pushUserDoc(remote ? remote._updateTime : null, true);
@@ -6002,10 +5976,7 @@ function syncNow(){
        plus ni à l'état affiché ni au drapeau en cours. */
     if (generation !== syncGeneration) return false;
     syncInFlight = false;
-    if (syncUi.pendingRemote || syncUi.pendingFamily){
-      setSyncStatus("conflict");
-      render();
-    } else if (syncUi.needsFamilyCode){
+    if (syncUi.needsFamilyCode){
       setSyncStatus("synced");
       render();
     } else {
@@ -6041,7 +6012,7 @@ function syncNow(){
   });
 }
 function scheduleSync(){
-  if (!syncSession || syncSession.pendingChoice || syncUi.decryptFailed) return;
+  if (!syncSession || syncUi.decryptFailed) return;
   if (syncTimer) window.clearTimeout(syncTimer);
   syncTimer = window.setTimeout(function(){ syncTimer = null; syncNow(); }, 900);
 }
@@ -6054,6 +6025,10 @@ function connectWithPassword(email, password, isSignup, options){
   syncUi.email = email;
   setSyncStatus("connecting");
   render();
+  /* Session précédente de cet appareil, s'il y en a une : sa date de
+     dernière saisie dit si les données d'ici sont plus récentes que
+     la dernière sauvegarde du compte. */
+  var previousSession = syncSession;
   var authBody = { email:email, password:password, returnSecureToken:true };
   return authPost(isSignup ? "accounts:signUp" : "accounts:signInWithPassword", authBody)
     .then(function(auth){
@@ -6065,7 +6040,8 @@ function connectWithPassword(email, password, isSignup, options){
         familyId:null, familyKeyB64:null, saltB64:null, derivedKeyB64:null,
         userRev:0, familyRev:0, userHash:null, familyHash:null,
         lastSyncAt:null, pendingChoice:false, metaDirty:false,
-        localEdits:false
+        localEdits:!!(previousSession && previousSession.localEdits),
+        lastLocalEditAt:previousSession ? previousSession.lastLocalEditAt || null : null
       };
       syncSession = baseSession;
       return firestoreGet(userDocPath()).then(function(remote){
@@ -6110,29 +6086,30 @@ function connectWithPassword(email, password, isSignup, options){
             baseSession.familyHash = payload.family.familyHash || null;
           }
           return hashObject(userSnapshot(baseSession.ownerUserId)).then(function(localHash){
-            if (state.onboarded && localHash !== payload.snapshotHash){
-              baseSession.userRev = remote.rev;
-              baseSession.pendingChoice = true;
-              syncSession = baseSession;
-              setDecryptFailed(false);
-              syncUi.pendingRemote = { payload:payload, rev:remote.rev,
-                                       updateTime:remote._updateTime };
-              saveSyncSession();
-              syncUi.busy = false;
-              setSyncStatus("conflict");
-              screen = "profils";
-              render(); window.scrollTo(0, 0);
-              return false;
-            }
             syncSession = baseSession;
             setDecryptFailed(false);
             saveSyncSession();
             syncUi.busy = false;
+            if (state.onboarded && localHash !== payload.snapshotHash
+                && !remoteIsLatest(payload)){
+              /* Saisies d'ici plus récentes que la dernière
+                 sauvegarde du compte : elles partent, sans demander.
+                 Sinon, la version du compte s'applique ci-dessous. */
+              baseSession.userRev = remote.rev;
+              baseSession.userHash = null;
+              baseSession.metaDirty = true;
+              saveSyncSession();
+              syncUi.notice = "Tes dernières modifications de cet appareil partent vers ton compte.";
+              go("accueil");
+              return syncNow();
+            }
             if (!state.onboarded || localHash !== payload.snapshotHash){
               applyRemoteUserPayload(payload);
               return hashObject(userSnapshot(baseSession.ownerUserId)).then(function(newHash){
                 syncSession.userRev = remote.rev;
                 syncSession.userHash = newHash;
+                syncSession.lastLocalEditAt = null;
+                syncSession.localEdits = false;
                 syncSession.lastSyncAt = new Date().toISOString();
                 saveSyncSession();
                 syncUi.notice = "Compte récupéré : tes données sont là, sans ressaisie.";
@@ -6222,23 +6199,14 @@ function recheckDecryptFailed(){
 }
 /* Appui manuel sur « Synchroniser maintenant » (et geste
    tirer-vers-le-bas sur l'accueil) : toujours une réponse visible,
-   jamais un bouton qui ne fait rien sans code. Avant, un conflit de
-   versions en attente ou une synchronisation bloquée rendait
-   l'appui muet : l'iPad restait « Non synchronisé » sans dire
-   pourquoi. Renvoie "ok", "conflict", "error", "busy" ou "none". */
+   jamais un bouton qui ne fait rien sans code. La dernière
+   sauvegarde gagne toute seule, il n'y a plus de versions à
+   départager. Renvoie "ok", "error", "busy" ou "none". */
 function syncNowManual(){
   if (!syncSession){
     syncUi.error = "Connecte ton compte ci-dessus pour synchroniser cet appareil.";
     render();
     return Promise.resolve("none");
-  }
-  if (syncUi.pendingRemote || syncUi.pendingFamily){
-    syncUi.notice = "Deux versions existent : choisis ci-dessus celle à garder, "
-      + "puis la synchronisation reprendra toute seule.";
-    render();
-    var choice = document.querySelector(".sync-choice");
-    if (choice) choice.scrollIntoView({ block:"center" });
-    return Promise.resolve("conflict");
   }
   if (syncUi.decryptFailed){
     return recheckDecryptFailed().then(function(){
@@ -6266,14 +6234,6 @@ function syncNowManual(){
   setSyncStatus("syncing");
   render();
   return syncNow().then(function(){
-    if (syncUi.pendingRemote || syncUi.pendingFamily){
-      syncUi.notice = "Deux versions existent : choisis ci-dessus celle à garder, "
-        + "puis la synchronisation reprendra toute seule.";
-      render();
-      var choice = document.querySelector(".sync-choice");
-      if (choice) choice.scrollIntoView({ block:"center" });
-      return "conflict";
-    }
     if (syncUi.status === "error" || syncUi.status === "offline"){
       if (document.querySelector(".sync-panel")) render();
       return "error";
@@ -10584,73 +10544,6 @@ app.addEventListener("click", function(e){
         syncUi.error = syncErrorFromErr(err, "Envoi impossible pour le moment.");
         render();
       });
-  }
-  else if (action === "sync-use-remote"){
-    if (syncUi.pendingRemote && syncSession){
-      var pending = syncUi.pendingRemote;
-      syncUi.pendingRemote = null;
-      syncSession.pendingChoice = false;
-      applyRemoteUserPayload(pending.payload);
-      syncSession.ownerUserId = pending.payload.ownerUserId || syncSession.ownerUserId;
-      if (pending.payload.family){
-        syncSession.familyId = pending.payload.family.remoteId || syncSession.familyId;
-        syncSession.familyKeyB64 = pending.payload.family.keyB64 || syncSession.familyKeyB64;
-        syncSession.familyRev = pending.payload.family.familyRev || 0;
-        syncSession.familyHash = pending.payload.family.familyHash || null;
-      }
-      hashObject(userSnapshot(syncSession.ownerUserId)).then(function(hash){
-        syncSession.userRev = pending.rev;
-        syncSession.userHash = hash;
-        syncSession.lastSyncAt = new Date().toISOString();
-        saveSyncSession();
-        syncUi.notice = "Version du compte récupérée sur cet appareil.";
-        go("accueil");
-        syncNow();
-      });
-    }
-  }
-  else if (action === "sync-keep-local"){
-    if (syncUi.pendingRemote && syncSession){
-      syncSession.userRev = syncUi.pendingRemote.rev;
-      syncUi.pendingRemote = null;
-      syncSession.pendingChoice = false;
-      syncSession.ownerUserId = currentUser().id;
-      syncSession.userHash = null;
-      syncSession.metaDirty = true;
-      saveSyncSession();
-      syncUi.notice = "Version de cet appareil envoyée vers ton compte.";
-      render();
-      syncNow();
-    }
-  }
-  else if (action === "sync-use-family"){
-    if (syncUi.pendingFamily && syncSession){
-      var pendingFam = syncUi.pendingFamily;
-      syncUi.pendingFamily = null;
-      applyRemoteFamilyPayload(pendingFam.payload);
-      familyIdForCurrent().then(function(fid){
-        return hashObject(familySnapshot(fid)).then(function(hash){
-          syncSession.familyRev = pendingFam.rev;
-          syncSession.familyHash = hash;
-          syncSession.metaDirty = true;
-          saveSyncSession();
-          syncUi.notice = "Données partagées de la famille récupérées.";
-          render();
-          syncNow();
-        });
-      });
-    }
-  }
-  else if (action === "sync-keep-family"){
-    if (syncUi.pendingFamily && syncSession){
-      syncSession.familyRev = syncUi.pendingFamily.rev;
-      syncUi.pendingFamily = null;
-      syncSession.familyHash = null;
-      saveSyncSession();
-      syncUi.notice = "Données partagées de cet appareil envoyées à la famille.";
-      render();
-      syncNow();
-    }
   }
   else if (action === "onboard-no-account"){
     var nameEl = document.getElementById("welcome-name");
